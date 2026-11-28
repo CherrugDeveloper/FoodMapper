@@ -1,3 +1,10 @@
+## [2.12.178] - 2026-11-28
+
+### Fixed
+- **mealGenerator**: Fixed breakfast fat pool - removed aglio (238b) and cipolla (239b) which are condiments/spices, not actual fats. Breakfast fat pool now contains only: mandorle (38), semi chia (39), semi zucca (40), noci (68), olive (72), sesamo/tahina (83)
+- **mealGenerator**: Fixed breakfast fat portion generation to properly select from the filtered pool and generate valid portions
+- **breakfastRealism.test**: Updated test expectations to match corrected breakfast fat pool
+
 ## [2.12.177] - 2026-11-28
 
 ### Fixed
