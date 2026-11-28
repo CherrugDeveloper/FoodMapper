@@ -6,6 +6,189 @@ import { RECIPES_DATABASE } from '../../utils/recipesData';
 import { formatMealForCopy, formatNum, getUnitDisplay, cleanFoodName, formatPortionDisplay } from '../../utils/mealCopyFormatter';
 import type { MealPortion, GeneratedMeal, MealKey, DietPhase, Recipe } from '../../types/dietPlan';
 
+/**
+ * Verifica che tutti gli ingredienti del pasto siano menzionati nelle istruzioni.
+ * Se mancano ingredienti, aggiunge step di preparazione per coprirli.
+ * Requirement: TUTTI gli ingredienti della ricetta devono essere nel pasto (recipe ⊆ meal).
+ * Non tutti gli ingredienti del pasto devono essere nella ricetta, ma le istruzioni devono coprirli tutti.
+ */
+function ensureInstructionCoverage(
+  steps: string[],
+  portions: MealPortion[]
+): string[] {
+  const covered = new Set<string>();
+  const stepText = steps.join(' ').toLowerCase();
+  
+  // Parole chiave che indicano copertura per tipo di ingrediente
+  const coverageKeywords: Record<string, string[]> = {
+    // Verdure
+    'zucchin': ['zucchin'],
+    'melanzan': ['melanzan'],
+    'peperon': ['peperon'],
+    'pomodor': ['pomodor'],
+    'spinac': ['spinac'],
+    'rucola': ['rucola'],
+    'lattuga': ['lattuga', 'insalata'],
+    'carot': ['carot'],
+    'patat': ['patat'],
+    'broccol': ['broccol', 'cavolfior'],
+    'finocch': ['finocch'],
+    'cavol': ['cavol', 'cavolfior', 'cavolini'],
+    'piselli': ['pisell'],
+    'mais': ['mais'],
+    // Frutta
+    'banana': ['banana'],
+    'aranc': ['aranc'],
+    'mela': ['mela'],
+    'pera': ['pera'],
+    'fragol': ['fragol'],
+    'mirtill': ['mirtill'],
+    'lampon': ['lampon'],
+    'kiwi': ['kiwi'],
+    'pesca': ['pesca'],
+    'albicocc': ['albicocc'],
+    'melone': ['melone'],
+    'anguria': ['anguria'],
+    'uva': ['uva'],
+    'mandar': ['mandar'],
+    'cilieg': ['cilieg'],
+    'prugn': ['prugn'],
+    // Proteine
+    'uova': ['uova', 'uovo'],
+    'pollo': ['pollo', 'petto'],
+    'tacchino': ['tacchino'],
+    'pesce': ['pesce', 'branzino', 'salmone', 'merluzz', 'tonno', 'sgombro'],
+    'tofu': ['tofu'],
+    'tempeh': ['tempeh'],
+    'legumin': ['ceci', 'lenticch', 'fagiol', 'legumin'],
+    'yogurt': ['yogurt'],
+    // Carboidrati
+    'riso': ['riso'],
+    'pasta': ['pasta', 'spaghetti', 'penne', 'fusilli', 'farfalle'],
+    'pane': ['pane', 'gallette', 'cracker', 'fette biscottate'],
+    'avena': ['avena', 'fiocchi', 'crusca', 'muesli', 'granola'],
+    // Grassi/Condimenti
+    'olio': ['olio'],
+    'mandorl': ['mandorl'],
+    'noci': ['noci'],
+    'nocciol': ['nocciol'],
+    'anacard': ['anacard'],
+    'pistacch': ['pistacch'],
+    'semi': ['semi', 'chia', 'lino', 'zucca', 'girasol'],
+    'olive': ['olive'],
+    'tahina': ['tahina', 'sesamo'],
+    'burro': ['burro'],
+    'avocado': ['avocado'],
+    // Spezie/Condimenti
+    'sale': ['sale'],
+    'pepe': ['pepe'],
+    'zenzero': ['zenzero'],
+    'curcuma': ['curcuma'],
+    'limone': ['limone'],
+    'aceto': ['aceto'],
+    'aglio': ['aglio'],
+    'cipolla': ['cipolla'],
+    'prezzemol': ['prezzemol'],
+    'basilic': ['basilic'],
+    'origan': ['origan'],
+    'rosmarin': ['rosmarin'],
+  };
+  
+  // Marca ingredienti coperti
+  for (const [key, keywords] of Object.entries(coverageKeywords)) {
+    if (keywords.some(k => stepText.includes(k))) {
+      covered.add(key);
+    }
+  }
+  
+  // Condimenti puri che non richiedono step di preparazione dedicati
+  const condimentKeywords = ['olio', 'sale', 'pepe', 'spezie', 'curcuma', 'zenzero', 'curry', 'paprika', 'origano', 'basilico', 'prezzemolo', 'rosmarino', 'salvia', 'menta', 'timo', 'alloro', 'cannella', 'vaniglia', 'limone', 'aceto', 'aglio', 'cipolla'];
+  
+  // Trova ingredienti mancanti
+  const missing: string[] = [];
+  for (const portion of portions) {
+    const name = portion.foodName.toLowerCase();
+    
+    // Salta condimenti puri
+    if (condimentKeywords.some(k => name.includes(k))) continue;
+    
+    let isCovered = false;
+    
+    for (const [key, keywords] of Object.entries(coverageKeywords)) {
+      if (keywords.some(k => name.includes(k)) && covered.has(key)) {
+        isCovered = true;
+        break;
+      }
+    }
+    
+    // Controllo generico: se il nome dell'ingrediente appare nel testo
+    if (!isCovered && stepText.includes(name)) {
+      isCovered = true;
+    }
+    
+    if (!isCovered) {
+      missing.push(portion.foodName);
+    }
+  }
+  
+  // Aggiungi step per ingredienti mancanti
+  if (missing.length > 0) {
+    const prepSteps: string[] = [];
+    for (const foodName of missing) {
+      const lower = foodName.toLowerCase();
+      if (lower.includes('zucchin') || lower.includes('melanzan') || lower.includes('peperon')) {
+        prepSteps.push(`lavare e tagliare le ${foodName} a cubetti`);
+      } else if (lower.includes('pomodor')) {
+        prepSteps.push(`lavare e tagliare i ${foodName}`);
+      } else if (lower.includes('spinac') || lower.includes('rucola') || lower.includes('lattuga')) {
+        prepSteps.push(`lavare bene le ${foodName}`);
+      } else if (lower.includes('carot')) {
+        prepSteps.push(`pelare e grattugiare le ${foodName}`);
+      } else if (lower.includes('patat')) {
+        prepSteps.push(`pelare e tagliare le ${foodName}`);
+      } else if (lower.includes('broccol') || lower.includes('cavolfior') || lower.includes('cavolini')) {
+        prepSteps.push(`lavare e tagliare i ${foodName} a cimette`);
+      } else if (lower.includes('finocch')) {
+        prepSteps.push(`lavare e tagliare i ${foodName} a fette`);
+      } else if (lower.includes('pisell') || lower.includes('mais')) {
+        prepSteps.push(`preparare i ${foodName}`);
+      } else if (lower.includes('banana')) {
+        prepSteps.push(`sbucciare e tagliare le ${foodName}`);
+      } else if (lower.includes('aranc') || lower.includes('mela') || lower.includes('pera') || lower.includes('fragol') || lower.includes('mirtill') || lower.includes('lampon') || lower.includes('kiwi') || lower.includes('pesca') || lower.includes('albicocc') || lower.includes('melone') || lower.includes('anguria') || lower.includes('uva') || lower.includes('mandar') || lower.includes('cilieg') || lower.includes('prugn')) {
+        prepSteps.push(`lavare e tagliare la ${foodName}`);
+      } else if (lower.includes('pane') || lower.includes('gallette') || lower.includes('cracker') || lower.includes('fette biscottate')) {
+        prepSteps.push(`tostare il ${foodName}`);
+      } else if (lower.includes('mandorl') || lower.includes('noci') || lower.includes('nocciol') || lower.includes('anacard') || lower.includes('pistacch')) {
+        prepSteps.push(`tritare la ${foodName}`);
+      } else if (lower.includes('semi') || lower.includes('chia') || lower.includes('lino') || lower.includes('zucca') || lower.includes('girasol')) {
+        prepSteps.push(`preparare i ${foodName}`);
+      } else if (lower.includes('yogurt')) {
+        prepSteps.push(`versare lo ${foodName} in una ciotola`);
+      } else if (lower.includes('avena') || lower.includes('fiocchi') || lower.includes('crusca') || lower.includes('muesli') || lower.includes('granola')) {
+        prepSteps.push(`preparare i ${foodName}`);
+      } else if (lower.includes('olio') || lower.includes('olive') || lower.includes('tahina') || lower.includes('burro') || lower.includes('avocado')) {
+        prepSteps.push(`preparare ${foodName}`);
+      } else if (lower.includes('uova') || lower.includes('uovo')) {
+        prepSteps.push(`preparare le ${foodName}`);
+      } else if (lower.includes('pollo') || lower.includes('tacchino') || lower.includes('pesce') || lower.includes('tofu') || lower.includes('tempeh')) {
+        prepSteps.push(`preparare il ${foodName}`);
+      } else if (lower.includes('ceci') || lower.includes('lenticch') || lower.includes('fagiol') || lower.includes('legumin')) {
+        prepSteps.push(`sciacquare e scaldare i ${foodName}`);
+      } else if (lower.includes('riso') || lower.includes('pasta')) {
+        prepSteps.push(`cuocere il ${foodName}`);
+      } else {
+        prepSteps.push(`preparare ${foodName}`);
+      }
+    }
+    
+    if (prepSteps.length > 0) {
+      steps.push(prepSteps.join('; ') + '.');
+    }
+  }
+  
+  return steps;
+}
+
 interface MealCardProps {
   meal: GeneratedMeal;
   onConfirm: () => void;
@@ -319,7 +502,6 @@ export function MealCard({
         if (hasSeeds) compositeBreakfast.push('Preparare i semi e guarnire il pasto.');
         if (compositeBreakfast.length > 0) {
           steps.push(...compositeBreakfast);
-          return steps;
         }
       }
       if (hasEggs && hasPotatoes && (hasZucchini || hasSpinach || hasPeppers)) {
@@ -547,7 +729,8 @@ export function MealCard({
       else steps.push('Regolare di sale e spezie a piacere.');
     }
 
-    return steps;
+    // Coverage check: assicura che TUTTI gli ingredienti del pasto siano menzionati nelle istruzioni
+    return ensureInstructionCoverage(steps, portions);
   };
 
   // Find or create a recipe from meal ingredients

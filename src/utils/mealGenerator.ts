@@ -168,11 +168,11 @@ export const FAT_TARGET_MEDIAN = 20; // g per pasto
  * Per spuntini mattina/pomeriggio si usano solo carboidrati complessi (non patate).
  */
 const POOLS: Record<SlotRole, string[]> = {
-  carb: ['3', '2', '16', '24', '18'], // Rimosso grano saraceno (17) e quinoa (15) - insolito per colazione italiana. Quinoa disponibile solo per pranzo/cena
+  carb: ['3', '2', '16', '24', '18', '234b'], // Rimosso grano saraceno (17) e quinoa (15) - insolito per colazione italiana. Quinoa disponibile solo per pranzo/cena
   protein: ['33', '100', '34', '13', '35', '36', '12', '57'], // Aggiunto Tacchino (100) - pollo e tacchino separati
-  fat: ['37', '38', '39', '40', '41', '68', '72', '83'], // Aggiunte noci (68), olive (72) e olio di sesamo/tahina (83) - grassi buoni e omega-3
-  veg: ['5', '6', '19', '20', '21', '22', '25', '26'],
-  fruit: ['9', '27', '28', '29', '30', '31'], // Papaia (52) rimossa - difficile da trovare/costosa in Italia
+  fat: ['37', '38', '39', '40', '41', '68', '72', '83'], // Grassi: EVO (lunch_dinner), mandorle, chia, zucca, noci, olive, sesamo/tahina
+  veg: ['5', '6', '19', '20', '21', '22', '25', '26', '230b', '231b', '232b', '233b'], // Aggiunti broccoli (230b), cavolfiore (231b), cavolini di Bruxelles (232b), piselli freschi (233b) medium FODMAP
+  fruit: ['9', '27', '28', '29', '30', '31', '235b', '236b', '237b'], // Papaia (52) rimossa - difficile da trovare/costosa in Italia; Aggiunte pesche (235b), prugne (236b), ciliegie (237b) medium FODMAP
 };
 
 /**

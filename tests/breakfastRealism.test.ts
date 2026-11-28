@@ -70,7 +70,8 @@ describe('Breakfast Meal Realism', () => {
 
   // Expected breakfast fat pool (realistic options - includes olives as lower-calorie alternative,
   // walnuts and tahina which have breakfast mealSuitability)
-  const EXPECTED_BREAKFAST_FAT_POOL = ["38", "39", "40", "41", "68", "72", "83"]; // Almonds, Chia, Pumpkin seeds, Dark chocolate, Walnuts, Olives, Tahina
+  // Note: '41' (Cioccolato fondente) has mealSuitability: 'snack' only, not 'breakfast'
+  const EXPECTED_BREAKFAST_FAT_POOL = ["38", "39", "40", "68", "72", "83"]; // Almonds, Chia, Pumpkin seeds, Walnuts, Olives, Tahina
 
   // Expected breakfast carb pool (realistic options)
   // Rice (id '2') removed from breakfast - not suitable for Italian breakfast
@@ -187,7 +188,7 @@ describe('Breakfast Meal Realism', () => {
       );
       
       expect(fatPortion).toBeDefined();
-      expect(['38', '39', '40', '41', '68', '72', '83']).toContain(fatPortion!.foodId);
+      expect(['38', '39', '40', '68', '72', '83']).toContain(fatPortion!.foodId);
       
       // Verify it's one of the realistic options
       const validBreakfastFats = [
@@ -328,7 +329,7 @@ describe('Breakfast Meal Realism', () => {
           EXPECTED_BREAKFAST_FAT_POOL.includes(p.foodId)
         )?.foodId;
         expect(fatFoodId).toBeDefined();
-        expect(['38', '39', '40', '41', '68', '72', '83']).toContain(fatFoodId);
+        expect(['38', '39', '40', '68', '72', '83']).toContain(fatFoodId);
         
         // Ensure no inappropriate foods
         const allFoodIds = breakfast!.portions.map(p => p.foodId);
