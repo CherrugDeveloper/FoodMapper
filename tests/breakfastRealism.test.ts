@@ -138,7 +138,7 @@ describe('Breakfast Meal Realism', () => {
       const validBreakfastProteins = [
         '13', // Uova e Carne fresca (eggs)
         '36', // Yogurt greco senza lattosio
-        '35'  // Tofu sodo
+        '35'  // Tofu
       ];
       expect(validBreakfastProteins).toContain(proteinPortion!.foodId);
     });

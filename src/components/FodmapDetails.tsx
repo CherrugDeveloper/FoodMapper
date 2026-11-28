@@ -194,7 +194,7 @@ export default function FodmapDetails({ foodId, isOpen, onClose }: FodmapDetails
                   ? t('fodmap_details.medium_fodmap', { defaultValue: 'FODMAP Medio' })
                   : t('fodmap_details.low_fodmap', { defaultValue: 'FODMAP Basso' })}
             </span>
-            <InfoPopup infoKey={content.fodmapLevel === 'high' ? 'fodmap_high' : 'fodmap_low'} className="ml-2" />
+            <InfoPopup infoKey={content.fodmapLevel === 'high' ? 'fodmap_high' : content.fodmapLevel === 'medium' ? 'fodmap_medium' : 'fodmap_low'} className="ml-2" />
           </div>
 
           {/* Standard Portion */}

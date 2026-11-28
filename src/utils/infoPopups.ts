@@ -54,6 +54,7 @@ const INFO_KEYS = [
   'fodmap_Galattani',
   'fodmap_Polioli',
   'fodmap_high',
+  'fodmap_medium',
   'fodmap_low',
 
   // WorkoutPlan

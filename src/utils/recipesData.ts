@@ -1268,6 +1268,22 @@ export function isRecipeLowFODMAP(recipe: Omit<Recipe, 'id' | 'createdAt' | 'upd
 }
 
 /**
+ * Verifica se una ricetta è sicura per la dieta FODMAP.
+ * Se allowMedium è true, permette anche cibi con livello medium (in porzioni appropriate).
+ * Se allowMedium è false, richiede che tutti gli ingredienti siano low FODMAP.
+ */
+export function isRecipeFodmapSafe(recipe: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'> | Recipe, allowMedium: boolean = false): boolean {
+  return recipe.portions.every(portion => {
+    const food = FOODS_DATABASE.find(f => f.id === portion.foodId);
+    if (!food) return false;
+    if (allowMedium) {
+      return food.fodmapLevel !== 'high';
+    }
+    return food.fodmapLevel === 'low';
+  });
+}
+
+/**
  * Ottiene le stagioni coperte dagli ingredienti di una ricetta
  */
 export function getRecipeSeasons(recipe: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'> | Recipe): number[] {

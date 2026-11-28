@@ -1,3 +1,18 @@
+## [2.12.177] - 2026-11-28
+
+### Fixed
+- **MealCard**: `generateInstructions` now generates composite instructions for breakfast meals with 3+ main ingredients (e.g., eggs + potatoes + fruit + olives) instead of stopping at the first if/else match — all ingredients are now included in the preparation steps
+- **FoodFilter**: InfoPopup now correctly shows `fodmap_medium` description for medium-FODMAP foods (previously defaulted to `fodmap_low`)
+- **FodmapDetails**: InfoPopup now correctly shows `fodmap_medium` description for medium-FODMAP foods (previously defaulted to `fodmap_low`)
+
+### Added
+- **Three-tier FODMAP system**: Complete low/medium/high classification across the entire application
+- **Translations**: Added `filter_badge_medium` and `fodmap_medium` keys in all 5 languages (it, en, de, es, fr)
+- **infoPopups**: Added `'fodmap_medium'` to `INFO_KEYS` array
+- **recipesData**: New `isRecipeFodmapSafe(recipe, allowMedium)` function — allows medium-FODMAP ingredients when `allowMedium=true`, otherwise requires all-low
+- **foodsData**: Added 10 new medium-FODMAP foods with detailed `fodmapDetails` (Monash thresholds): Broccoli, Cavolfiore, Cavolini di Bruxelles, Piselli freschi, Mais dolce, Pesche, Prugne, Ciliegie, Aglio, Cipolla
+- **breakfastRealism.test**: Updated Tofu comment (removed stale "sodo" reference)
+
 ## [2.12.176] - 2026-11-28
 
 ### Fixed

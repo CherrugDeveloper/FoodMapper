@@ -311,7 +311,7 @@ export default function FoodFilter() {
                     }`}>
                       {food.fodmapLevel === 'high' ? t('filter_badge_high') : food.fodmapLevel === 'medium' ? t('filter_badge_medium') : t('filter_badge_low')}
                     </span>
-                    <InfoPopup infoKey={food.fodmapLevel === 'high' ? 'fodmap_high' : 'fodmap_low'} className="ml-1.5" />
+                    <InfoPopup infoKey={food.fodmapLevel === 'high' ? 'fodmap_high' : food.fodmapLevel === 'medium' ? 'fodmap_medium' : 'fodmap_low'} className="ml-1.5" />
                     <span className="text-[10px] sm:text-xs text-(--text) text-right leading-snug">
                       {seasonalityLabel(food)}
                     </span>

@@ -31,7 +31,17 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **Workout Plans**: Personalized exercise recommendations based on user data
 - **Multi-language Support**: Available in Italian, English, German, French, and Spanish
 
-### Current Release (v2.12.176)
+### Current Release (v2.12.177)
+
+- **MealCard generateInstructions**: Composite fallback for breakfast meals with 3+ main ingredients — now includes all ingredients (e.g., eggs + potatoes + fruit + olives) instead of stopping at first if/else match
+- **Three-tier FODMAP system**: Complete low/medium/high classification across the entire application
+- **FoodFilter & FodmapDetails**: InfoPopup now correctly shows `fodmap_medium` description for medium-FODMAP foods (previously defaulted to `fodmap_low`)
+- **Translations**: Added `filter_badge_medium` and `fodmap_medium` keys in all 5 languages (it, en, de, es, fr)
+- **infoPopups**: Added `'fodmap_medium'` to `INFO_KEYS` array
+- **recipesData**: New `isRecipeFodmapSafe(recipe, allowMedium)` function — allows medium-FODMAP ingredients when `allowMedium=true`, otherwise requires all-low
+- **foodsData**: Added 10 new medium-FODMAP foods with detailed `fodmapDetails` (Monash thresholds): Broccoli, Cavolfiore, Cavolini di Bruxelles, Piselli freschi, Mais dolce, Pesche, Prugne, Ciliegie, Aglio, Cipolla
+
+### Previous Release (v2.12.176)
 
 - **MealCard generateRecipeName**: Fixed false "frutta secca" in names when meal contains only seeds (e.g., "semi di zucca") — separated `hasSeeds` from `hasNuts`; `hasNuts` now only matches true nuts (mandorle, noci, nocciole, anacardi, pistacchi)
 - **MealCard generateRecipeName**: Removed `'banana'` from `hasFruit` detection — "banana verde" no longer triggers fruit-based recipe names

@@ -299,6 +299,29 @@ export function MealCard({
 
     // COLAZIONE - Istruzioni specifiche
     if (isBreakfast) {
+      // FIX: Istruzioni composite per pasti con 3+ ingredienti principali
+      const breakfastMainCount = [hasEggs, hasOats, hasYogurt, hasBread, hasFruit, hasNuts, hasSeeds, hasPotatoes].filter(Boolean).length;
+      if (breakfastMainCount >= 3) {
+        const compositeBreakfast: string[] = [];
+        if (hasEggs) {
+          if (hasPotatoes) {
+            compositeBreakfast.push('Cuocere le patate in padella con un filo d\'olio per 10-12 minuti finché tenere e dorate.');
+            compositeBreakfast.push('Sbattere le uova con sale e versarle sulle patate; cuocere la frittata 8-10 minuti coperta, poi girare e cuocere 3-4 minuti.');
+          } else {
+            compositeBreakfast.push('Cuocere le uova secondo preferenza: sode (8-9 min), in camicia (3-4 min in acqua bollente con aceto), o strapazzate (3-4 min in padella).');
+          }
+        }
+        if (hasOats) compositeBreakfast.push('Cuocere i fiocchi d\'avena con acqua o latte per 5-7 minuti mescolando, finché cremosi.');
+        if (hasYogurt) compositeBreakfast.push('Versare lo yogurt in una ciotola.');
+        if (hasBread) compositeBreakfast.push('Tostare il pane o le gallette finché croccanti.');
+        if (hasFruit) compositeBreakfast.push('Lavare e tagliare la frutta a pezzi; servirla fresca o come spuntino.');
+        if (hasNuts) compositeBreakfast.push('Tritare la frutta secca e guarnire il pasto.');
+        if (hasSeeds) compositeBreakfast.push('Preparare i semi e guarnire il pasto.');
+        if (compositeBreakfast.length > 0) {
+          steps.push(...compositeBreakfast);
+          return steps;
+        }
+      }
       if (hasEggs && hasPotatoes && (hasZucchini || hasSpinach || hasPeppers)) {
         // Frittata di verdure con patate
         steps.push('Pelare e tagliare le patate a cubetti piccoli; lavare e tagliare le verdure a dadini.');
