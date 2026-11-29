@@ -4,7 +4,9 @@
 
 - [Overview](#overview)
 - [Features](#features)
-- [Current Release (v2.12.190)](#current-release-v212190)
+- [Current Release (v2.12.192)](#current-release-v212192)
+- [Previous Release (v2.12.191)](#previous-release-v212191)
+- [Previous Release (v2.12.190)](#previous-release-v212190)
 - [Previous Release (v2.12.189)](#previous-release-v212189)
 - [Previous Release (v2.12.188)](#previous-release-v212188)
 - [Previous Release (v2.12.187)](#previous-release-v212187)
@@ -42,7 +44,16 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **Workout Plans**: Personalized exercise recommendations based on user data
 - **Multi-language Support**: Available in Italian, English, German, French, and Spanish
 
-### Current Release (v2.12.190)
+### Current Release (v2.12.192)
+
+- **mealGenerator IBS-D sodium filtering**: Added sodium >400mg/100g filtering to snack protein pool for IBS-D users, ensuring consistency with breakfast and lunch_dinner sodium filtering.
+
+### Previous Release (v2.12.191)
+
+- **mealGenerator IBS-D protein cap with bio-hacking**: Upgraded IBS-D protein cap from 1.4 g/kg to 1.6 g/kg when bio-hacking is enabled, supporting higher protein intake (up to 166g vs 133g for 95kg user) for muscle preservation and satiety.
+- **mealGenerator dynamic protein cap**: Both per-meal and total daily protein caps now check `userData.bioHacking` flag to determine the correct protein limit.
+
+### Previous Release (v2.12.190)
 
 - **mealGenerator total protein cap**: Applied the IBS-D protein cap (1.4 g/kg, max 133g) to total daily protein, not just per-meal — prevents daily protein overshoot (was 161.5g vs 133g target).
 - **mealGenerator sodium filtering**: Extended `ibsType` propagation to all `getMealPool` calls (protein, veg/fruit, fat, carb) so high-sodium foods (>400mg/100g) are excluded from every meal role for IBS-D users.

@@ -1,3 +1,8 @@
+## [2.12.192] - 2026-11-29
+
+### Fixed
+- **mealGenerator IBS-D sodium filtering**: Added sodium >400mg/100g filtering to snack protein pool for IBS-D users, ensuring consistency with breakfast and lunch_dinner sodium filtering.
+
 ## [2.12.191] - 2026-11-29
 
 ### Fixed
