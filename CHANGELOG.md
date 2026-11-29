@@ -1,3 +1,9 @@
+## [2.12.191] - 2026-11-29
+
+### Fixed
+- **mealGenerator IBS-D protein cap with bio-hacking**: Upgraded IBS-D protein cap from 1.4 g/kg to 1.6 g/kg when bio-hacking is enabled, supporting higher protein intake (up to 166g vs 133g for 95kg user) for muscle preservation and satiety.
+- **mealGenerator dynamic protein cap**: Both per-meal and total daily protein caps now check `userData.bioHacking` flag to determine the correct protein limit.
+
 ## [2.12.190] - 2026-11-29
 
 ### Fixed

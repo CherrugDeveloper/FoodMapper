@@ -1044,23 +1044,25 @@ export function generateDayPlan(
   // Track fat already contributed by other slots
 
   const meals: GeneratedMeal[] = mealKeys.map((mealKey, mealIdx) => {
-    // Track cumulative protein from previous meals
-    const mealKcal = results.targetCaloriesKcal * kcalShares[mealIdx];
-    // IBS-D: cap proteine per pasto a 1.4 g/kg in deficit (evita overshoot totali)
-    const IBS_D_PROTEIN_CAP_G_PER_KG = 1.4;
-    const IBS_D_PROTEIN_CAP_GRAMS = userData?.weightKg
-      ? userData.weightKg * IBS_D_PROTEIN_CAP_G_PER_KG
-      : Infinity;
-    const effectiveProteinCap = userData?.ibsType === 'IBS-D'
-      ? Math.min(IBS_D_PROTEIN_CAP_GRAMS, 133) // 133g max per 95kg
-      : Infinity;
-    // IBS-D: cap del target proteico TOTALE giornaliero (non solo per-pasto),
-    // così la somma delle porzioni reali resta <= cap (es. 133g per 95kg).
-    // Senza questo, ogni pasto resta sotto il cap ma il totale lo supera.
-    const effectiveTotalProtein = userData?.ibsType === 'IBS-D'
-      ? Math.min(results.proteins, effectiveProteinCap)
-      : results.proteins;
-    const proteinTarget = Math.min(effectiveTotalProtein * proteinShares[mealIdx], effectiveProteinCap);
+  // Track cumulative protein from previous meals
+  const mealKcal = results.targetCaloriesKcal * kcalShares[mealIdx];
+  // IBS-D: cap proteine per-pasto a 1.4 g/kg (1.6 g/kg con bio-hacking) per evitare overshoot totali
+  const IBS_D_PROTEIN_CAP_G_PER_KG = userData?.ibsType === 'IBS-D'
+    ? (userData.bioHacking ? 1.6 : 1.4)
+    : 1.4;
+  const IBS_D_PROTEIN_CAP_GRAMS = userData?.weightKg
+    ? userData.weightKg * IBS_D_PROTEIN_CAP_G_PER_KG
+    : Infinity;
+  const effectiveProteinCap = userData?.ibsType === 'IBS-D'
+    ? Math.min(IBS_D_PROTEIN_CAP_GRAMS, userData.bioHacking ? 166 : 133) // 166g per 95kg con bio-hacking (1.6g/kg)
+    : Infinity;
+  // IBS-D: cap del target proteico TOTALE giornaliero (non solo per-pasto),
+  // così la somma delle porzioni reali resta <= cap (es. 166g con bio-hacking, 133g senza).
+  // Senza questo, ogni pasto resta sotto il cap ma il totale lo supera.
+  const effectiveTotalProtein = userData?.ibsType === 'IBS-D'
+    ? Math.min(results.proteins, effectiveProteinCap)
+    : results.proteins;
+  const proteinTarget = Math.min(effectiveTotalProtein * proteinShares[mealIdx], effectiveProteinCap);
     const portions: MealPortion[] = [];
     let usedKcal = 0;
     let mealFatGrams = 0;
@@ -1486,11 +1488,13 @@ if (phase === 'phase3' && isMainMealType(mealKey) && reintroPool.length > 0) {
     fiber: m.totalNutrition.fiber
   }), emptyNutrition());
 
-  // Cap proteine: max 1.4 g/kg in deficit per IBS-D (evita eccessi proteici)
-  // Applichiamo il cap a livello di pasto per evitare overshoot
-  const PROTEIN_CAP_G_PER_KG = 1.4;
+  // Cap proteine: max 1.4 g/kg in deficit per IBS-D (1.6 g/kg con bio-hacking)
+  // Applichiamo il cap per evitare overshoot
+  const PROTEIN_CAP_G_PER_KG = userData?.ibsType === 'IBS-D'
+    ? (userData.bioHacking ? 1.6 : 1.4)
+    : 1.4;
   const proteinCapGrams = userData?.weightKg
-    ? Math.min(userData.weightKg * PROTEIN_CAP_G_PER_KG, 133) // 133g max per 95kg
+    ? Math.min(userData.weightKg * PROTEIN_CAP_G_PER_KG, userData.bioHacking ? 166 : 133) // 166g max per 95kg con bio-hacking (1.6g/kg)
     : Infinity;
 
   const cappedProtein = Math.min(totals.protein, proteinCapGrams);
