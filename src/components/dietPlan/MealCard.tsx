@@ -323,14 +323,16 @@ export function MealCard({
     const hasLegumes = mainIngredients.some(i => i.includes('ceci') || i.includes('lenticch') || i.includes('fagiol') || i.includes('legumin'));
     const hasTofu = mainIngredients.some(i => i.includes('tofu') || i.includes('tempeh'));
     const hasVeggies = mainIngredients.some(i => i.includes('zucchin') || i.includes('melanzan') || i.includes('peperon') || i.includes('pomodor') || i.includes('spinac') || i.includes('rucola') || i.includes('lattuga') || i.includes('carot') || i.includes('broccol') || i.includes('finocch'));
+    const hasCarrots = mainIngredients.some(i => i.includes('carot'));
     const hasFruit = mainIngredients.some(i => i.includes('aranc') || i.includes('mela') || i.includes('pera') || i.includes('fragol') || i.includes('mirtill') || i.includes('lampon') || i.includes('kiwi') || i.includes('pesca') || i.includes('albicocc') || i.includes('melone') || i.includes('anguria') || i.includes('uva') || i.includes('mandar'));
     const hasNuts = mainIngredients.some(i => i.includes('mandorl') || i.includes('noci') || i.includes('nocciol') || i.includes('anacard') || i.includes('pistacch'));
+    const hasChocolate = mainIngredients.some(i => i.includes('cioccolat') || i.includes('chocolate'));
     const hasSeeds = mainIngredients.some(i => i.includes('semi') || i.includes('chia') || i.includes('lino') || i.includes('zucca') || i.includes('girasol'));
     const hasOats = mainIngredients.some(i => i.includes('avena') || i.includes('fiocchi') || i.includes('crusca') || i.includes('muesli') || i.includes('granola'));
     const hasYogurt = mainIngredients.some(i => i.includes('yogurt'));
 
     // Se ci sono 3+ ingredienti principali, usa fallback descrittivo per includerli tutti
-    const mainIngredientCount = [hasEggs, hasChicken, hasFish, hasPotatoes, hasRice, hasPasta, hasBread, hasLegumes, hasTofu, hasVeggies, hasFruit, hasNuts, hasSeeds, hasOats, hasYogurt].filter(Boolean).length;
+    const mainIngredientCount = [hasEggs, hasChicken, hasFish, hasPotatoes, hasRice, hasPasta, hasBread, hasLegumes, hasTofu, hasVeggies, hasFruit, hasNuts, hasChocolate, hasSeeds, hasOats, hasYogurt].filter(Boolean).length;
     if (mainIngredientCount >= 3) {
       const primary = mainIngredients[0];
       const others = mainIngredients.slice(1, 3);
@@ -342,6 +344,7 @@ export function MealCard({
 
     // Nomi creativi per COLAZIONE
     if (mealKey === 'colazione') {
+      if (hasEggs && hasPotatoes && hasFruit) return 'Frittata di patate con frutta fresca';
       if (hasEggs && hasBread && hasVeggies) return 'Frittata di verdure con pane tostato';
       if (hasEggs && hasPotatoes) return 'Frittata di patate';
       if (hasEggs && hasVeggies) return 'Uova strapazzate alle verdure';
@@ -365,6 +368,8 @@ export function MealCard({
 
     // Nomi creativi per SPUNTINI
     if (mealKey.includes('spuntino')) {
+      if (hasBread && hasChocolate && (hasNuts || hasSeeds)) return 'Spuntino: Gallette con cioccolato e frutta secca';
+      if (hasBread && hasChocolate) return 'Spuntino: Gallette con cioccolato';
       if (hasFruit && (hasNuts || hasSeeds)) return 'Spuntino: Frutta fresca con frutta secca';
       if (hasFruit && hasYogurt) return 'Spuntino: Frutta con yogurt';
       if (hasBread && hasFruit && (hasNuts || hasSeeds)) return 'Spuntino: Gallette con crema di frutta secca';
@@ -377,6 +382,7 @@ export function MealCard({
 
     // Nomi creativi per PRANZO
     if (mealKey === 'pranzo') {
+      if (hasChicken && hasVeggies && hasBread && hasNuts) return 'Petto di pollo alla piastra con zucchine e pane';
       if (hasPasta && hasFish && hasVeggies) return 'Pasta con pesce e verdure';
       if (hasPasta && hasChicken && hasVeggies) return 'Pasta con pollo e verdure';
       if (hasPasta && hasLegumes && hasVeggies) return 'Pasta e legumi con verdure';
@@ -414,6 +420,10 @@ export function MealCard({
 
     // Nomi creativi per CENA
     if (mealKey === 'cena') {
+      if (hasTofu && hasCarrots && hasNuts && hasPotatoes) return 'Tofu saltato con carote, noci e patate';
+      if (hasTofu && hasCarrots && hasPotatoes) return 'Tofu con carote e patate al forno';
+      if (hasTofu && hasVeggies && hasNuts) return 'Tofu saltato con verdure e frutta secca';
+      if (hasTofu && hasVeggies) return 'Tofu saltato con verdure';
       if (hasFish && hasVeggies && hasPotatoes) return 'Pesce al forno con patate e verdure';
       if (hasFish && hasVeggies) return 'Pesce alle verdure';
       if (hasFish && hasPotatoes) return 'Pesce con patate';
@@ -422,7 +432,6 @@ export function MealCard({
       if (hasChicken && hasVeggies) return 'Pollo alle verdure';
       if (hasChicken && hasPotatoes) return 'Pollo con patate';
       if (hasChicken) return 'Petto di pollo alla piastra';
-      if (hasTofu && hasVeggies) return 'Tofu saltato con verdure';
       if (hasLegumes && hasVeggies) return 'Vellutata di legumi e verdure';
       if (hasEggs && hasVeggies) return 'Frittata di verdure';
       if (hasEggs && hasPotatoes) return 'Frittata di patate';
@@ -479,11 +488,12 @@ export function MealCard({
     const hasOats = lowerNames.some(n => n.includes('avena') || n.includes('fiocchi') || n.includes('crusca') || n.includes('muesli') || n.includes('granola'));
     const hasOil = lowerNames.some(n => n.includes('olio'));
     const hasFruit = lowerNames.some(n => n.includes('banana') || n.includes('aranc') || n.includes('mela') || n.includes('pera') || n.includes('fragol') || n.includes('mirtill') || n.includes('lampon') || n.includes('kiwi') || n.includes('pesca') || n.includes('albicocc') || n.includes('melone') || n.includes('anguria') || n.includes('uva') || n.includes('mandar'));
+    const hasChocolate = lowerNames.some(n => n.includes('cioccolat') || n.includes('chocolate'));
 
     // COLAZIONE - Istruzioni specifiche
     if (isBreakfast) {
       // FIX: Istruzioni composite per pasti con 3+ ingredienti principali
-      const breakfastMainCount = [hasEggs, hasOats, hasYogurt, hasBread, hasFruit, hasNuts, hasSeeds, hasPotatoes].filter(Boolean).length;
+      const breakfastMainCount = [hasEggs, hasOats, hasYogurt, hasBread, hasFruit, hasNuts, hasChocolate, hasSeeds, hasPotatoes].filter(Boolean).length;
       if (breakfastMainCount >= 3) {
         const compositeBreakfast: string[] = [];
         if (hasEggs) {
@@ -500,11 +510,11 @@ export function MealCard({
         if (hasFruit) compositeBreakfast.push('Lavare e tagliare la frutta a pezzi; servirla fresca o come spuntino.');
         if (hasNuts) compositeBreakfast.push('Tritare la frutta secca e guarnire il pasto.');
         if (hasSeeds) compositeBreakfast.push('Preparare i semi e guarnire il pasto.');
+        if (hasChocolate) compositeBreakfast.push('Sciogliere il cioccolato a bagnomaria o al microonde e guarnire il pasto.');
         if (compositeBreakfast.length > 0) {
           steps.push(...compositeBreakfast);
         }
-      }
-      if (hasEggs && hasPotatoes && (hasZucchini || hasSpinach || hasPeppers)) {
+      } else if (hasEggs && hasPotatoes && (hasZucchini || hasSpinach || hasPeppers)) {
         // Frittata di verdure con patate
         steps.push('Pelare e tagliare le patate a cubetti piccoli; lavare e tagliare le verdure a dadini.');
         steps.push('In una padella antiaderente, cuocere le patate con un filo d\'olio per 10 minuti finché dorate; aggiungere le verdure e cuocere 5 minuti.');
@@ -573,7 +583,11 @@ export function MealCard({
 
     // SPUNTINI - Istruzioni specifiche
     if (isSnack) {
-      if (hasFruit && hasNuts) {
+      if (hasBread && hasChocolate && (hasNuts || hasSeeds)) {
+        steps.push('Spalmare la crema di cioccolato sulle gallette o fette di pane.');
+      } else if (hasBread && hasChocolate) {
+        steps.push('Gustare le gallette o il pane con cioccolato.');
+      } else if (hasFruit && hasNuts) {
         steps.push('Lavare la frutta, tagliarla a pezzi e unire la frutta secca per uno spuntino bilanciato.');
       } else if (hasFruit && hasYogurt) {
         steps.push('Versare lo yogurt in una ciotola e aggiungere la frutta lavata e tagliata a pezzi.');
@@ -655,7 +669,11 @@ export function MealCard({
         steps.push('Saltare le verdure in padella con olio per 8 minuti; adagiare il pesce sopra, coprire e cuocere 8-10 minuti a fuoco medio-basso.');
       } else if (hasFish) {
         steps.push('Cuocere il pesce al vapore per 10-12 minuti o in padella con olio, limone e prezzemolo per 8-10 minuti.');
-      } else if (hasTofu && (hasZucchini || hasTomatoes || hasSpinach || hasPeppers)) {
+      } else if (hasTofu && hasCarrots && hasPotatoes) {
+        steps.push('Pelare le patate e le carote, tagliarle a cubetti e cuocerle al forno a 200°C con olio, sale e rosmarino per 25-30 minuti finché dorate.');
+        steps.push('Tagliare il tofu a cubetti, passarlo in poco amido di mais e dorarlo in padella con olio per 5-7 minuti finché croccante.');
+        steps.push('Unire tofu e verdure al forno, guarnire con le noci tritate e servire caldo.');
+      } else if (hasTofu && (hasZucchini || hasTomatoes || hasSpinach || hasPeppers || hasCarrots)) {
         steps.push('Tagliare il tofu a cubetti, passarlo in poco amido di mais e dorarlo in padella con olio per 5-7 minuti; togliere e saltare le verdure nello stesso tegame, poi riunire tutto.');
       } else if (hasTofu) {
         steps.push('Tagliare il tofu a cubetti e dorarlo in padella con olio per 5-7 minuti.');

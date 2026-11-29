@@ -7,6 +7,25 @@
 
 ## [2.12.177] - 2026-11-28
 
+### Added
+- **Copy recipe button**: Added `handleCopyRecipe` callback in `RecipeDetail.tsx` using Clipboard API to copy recipe to clipboard with toast notification feedback
+- **Improved recipe names**: Enhanced `generateRecipeName` in `MealCard.tsx` with more descriptive, real recipe names including:
+  - Colazione: "Frittata di patate con frutta fresca" for eggs + potatoes + fruit
+  - Pranzo: "Petto di pollo alla piastra con zucchine e pane" for chicken + zucchini + bread + nuts
+  - Cena: "Tofu saltato con carote, noci e patate" for tofu + carrots + nuts + potatoes
+- **Improved recipe instructions**: Enhanced `generateInstructions` in `MealCard.tsx` with more cohesive, real recipe steps:
+  - Breakfast: Composite instructions for eggs + potatoes + fruit combinations
+  - Snacks: Chocolate-based instructions for gallette with cioccolato + nuts/seeds
+  - Dinner: Specific tofu + carrots + nuts + potatoes cooking instructions
+  - Fixed composite breakfast / detailed instructions duplication issue
+- **TypeScript**: Fixed unused variable errors and clean compile
+
+### Fixed
+- **TypeScript**: Fixed unused `food` variable in `RecipeDetail.tsx` line 188
+- **TypeScript**: Added missing `hasCarrots` variable to `generateRecipeName` and removed unused `hasZucchini`
+
+## [2.12.177] - 2026-11-28
+
 ### Fixed
 - **MealCard**: `generateInstructions` now generates composite instructions for breakfast meals with 3+ main ingredients (e.g., eggs + potatoes + fruit + olives) instead of stopping at the first if/else match — all ingredients are now included in the preparation steps
 - **FoodFilter**: InfoPopup now correctly shows `fodmap_medium` description for medium-FODMAP foods (previously defaulted to `fodmap_low`)

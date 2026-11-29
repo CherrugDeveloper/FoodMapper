@@ -176,6 +176,29 @@ export default function RecipeDetail({ recipeId: propRecipeId }: RecipeDetailPro
     }
   }, [mealCardBackRef, navigate, recipeId]);
 
+  // Copy recipe to clipboard
+  const handleCopyRecipe = useCallback(async () => {
+    if (!recipe) return;
+
+    const lines: string[] = [
+      `${recipe.name}`.trim(),
+      '',
+      'Ingredienti:',
+      ...recipe.portions.map(p => `- ${p.foodName}: ${p.grams}g`),
+      '',
+      'Preparazione:',
+      ...recipe.instructions.map((step, i) => `${i + 1}. ${step}`),
+    ];
+
+    const recipeText = lines.join('\n');
+    try {
+      await navigator.clipboard.writeText(recipeText);
+      setToast({ message: 'Ricetta copiata negli appunti!', type: 'success' });
+    } catch {
+      setToast({ message: 'Impossibile copiare la ricetta', type: 'error' });
+    }
+  }, [recipe]);
+
   if (!recipe) {
     return null;
   }
@@ -233,6 +256,19 @@ export default function RecipeDetail({ recipeId: propRecipeId }: RecipeDetailPro
         ← {t('recipes.back_to_meal', { defaultValue: 'Torna al pasto' })}
       </button>
     </div>
+
+    {/* Copy recipe button */}
+    {recipe && (
+      <div className="flex items-center gap-3 mb-4 sm:mb-6">
+        <button
+          onClick={handleCopyRecipe}
+          className="inline-flex items-center gap-2 text-(--text) hover:text-(--text-h) rounded-lg px-3 py-1.5 text-sm font-medium transition-colors"
+          title="Copia la ricetta"
+        >
+          📋 {t('recipes.copy_recipe', { defaultValue: 'Copia' })}
+        </button>
+      </div>
+    )}
 
     {toast && (
       <div className={`mb-4 p-3 rounded-lg text-sm ${toast.type === 'success' ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400' : 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400'}`}>

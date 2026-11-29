@@ -31,7 +31,21 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **Workout Plans**: Personalized exercise recommendations based on user data
 - **Multi-language Support**: Available in Italian, English, German, French, and Spanish
 
-### Current Release (v2.12.177)
+### Current Release (v2.12.178)
+
+- **RecipeDetail copy button**: Added "Copia la ricetta" button using Clipboard API to copy recipe (name, ingredients, instructions) to clipboard with toast notification feedback
+- **MealCard generateRecipeName**: Enhanced with more descriptive, real recipe names:
+  - Colazione: "Frittata di patate con frutta fresca" for eggs + potatoes + fruit
+  - Pranzo: "Petto di pollo alla piastra con zucchine e pane" for chicken + zucchini + bread + nuts
+  - Cena: "Tofu saltato con carote, noci e patate" for tofu + carrots + nuts + potatoes
+- **MealCard generateInstructions**: Enhanced with more cohesive, real recipe steps:
+  - Breakfast: Composite instructions for eggs + potatoes + fruit combinations
+  - Snacks: Chocolate-based instructions for gallette with cioccolato + nuts/seeds
+  - Dinner: Specific tofu + carrots + nuts + potatoes cooking instructions
+  - Fixed composite breakfast / detailed instructions duplication issue
+- **TypeScript**: Clean compile with all unused variable errors resolved
+
+### Previous Release (v2.12.177)
 
 - **MealCard generateInstructions**: Composite fallback for breakfast meals with 3+ main ingredients — now includes all ingredients (e.g., eggs + potatoes + fruit + olives) instead of stopping at first if/else match
 - **Three-tier FODMAP system**: Complete low/medium/high classification across the entire application
