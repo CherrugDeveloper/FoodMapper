@@ -31,7 +31,7 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **Workout Plans**: Personalized exercise recommendations based on user data
 - **Multi-language Support**: Available in Italian, English, German, French, and Spanish
 
-### Current Release (v2.12.178)
+### Current Release (v2.12.180)
 
 - **RecipeDetail copy button**: Added "Copia la ricetta" button using Clipboard API to copy recipe (name, ingredients, instructions) to clipboard with toast notification feedback
 - **MealCard generateRecipeName**: Enhanced with more descriptive, real recipe names:
@@ -43,6 +43,9 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
   - Snacks: Chocolate-based instructions for gallette with cioccolato + nuts/seeds
   - Dinner: Specific tofu + carrots + nuts + potatoes cooking instructions
   - Fixed composite breakfast / detailed instructions duplication issue
+- **MealCard recipe coherence**: Fixed coherence between recipe names and preparations — recipe names now match the actual cooking instructions
+- **MealCard generateInstructions**: Added specific instruction branches for actual generated meal combinations (pollo + mais + broccoli + mandorle, tofu + pane integrale + noci + cavolini di Bruxelles)
+- **MealCard ensureInstructionCoverage**: Fixed to respect recipe ⊆ meal constraint — no longer forces all meal ingredients into the recipe. Fixed grammar errors (removed incorrect articles)
 - **TypeScript**: Clean compile with all unused variable errors resolved
 
 ### Previous Release (v2.12.177)

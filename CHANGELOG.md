@@ -1,3 +1,15 @@
+## [2.12.180] - 2026-11-29
+
+### Fixed
+- **MealCard recipe coherence**: Fixed coherence between recipe names and preparations — recipe names now match the actual cooking instructions
+- **MealCard generateRecipeName**: Moved generic `mainIngredientCount >= 3` fallback to AFTER meal-specific name chains, so specific names (e.g., "Frittata di patate con frutta fresca") are no longer overridden by generic "X con Y e Z" names
+- **MealCard generateInstructions**: Added specific instruction branches for actual generated meal combinations:
+  - Pranzo: `hasChicken && (hasRice || hasBread || hasPasta) && hasVeggies && hasNuts` — coherent single-dish recipe for pollo + mais + broccoli + mandorle
+  - Cena: `hasTofu && hasBread && hasNuts && hasVeggies` — coherent recipe for tofu + pane integrale + noci + cavolini di Bruxelles
+  - Added `hasCavolini` detection (cavolini di Bruxelles not previously matched by `hasBroccoli`)
+- **MealCard ensureInstructionCoverage**: Fixed to respect recipe ⊆ meal constraint — no longer forces all meal ingredients into the recipe. Ingredients eaten as-is (fruit, nuts, seeds, olives, chocolate, yogurt) are skipped. Fixed grammar errors (removed incorrect articles: "la Arance" → "Arance", "i Mais dolce" → "Mais dolce", "la Noci" → "Noci", "la Mandorle" → "Mandorle")
+- **MealCard ensureInstructionCoverage**: Added lenient coverage check — generic "verdure"/"contorno" mentions now cover all vegetable ingredients in the meal
+
 ## [2.12.178] - 2026-11-28
 
 ### Fixed

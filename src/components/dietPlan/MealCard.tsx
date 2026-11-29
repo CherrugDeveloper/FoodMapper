@@ -126,56 +126,61 @@ function ensureInstructionCoverage(
       isCovered = true;
     }
     
+    // Controllo generico per verdure: se la ricetta menziona generiche "verdure"
+    // o "contorno", considera coperti tutti gli ingredienti vegetali del pasto
+    const veggieKeywords = ['zucchin', 'melanzan', 'peperon', 'pomodor', 'spinac', 'rucola', 'lattuga', 'carot', 'patat', 'broccol', 'cavolfior', 'cavolini', 'finocch', 'pisell', 'mais'];
+    if (!isCovered && veggieKeywords.some(k => name.includes(k)) && (stepText.includes('verdure') || stepText.includes('verdura') || stepText.includes('contorno'))) {
+      isCovered = true;
+    }
+    
     if (!isCovered) {
       missing.push(portion.foodName);
     }
   }
   
-  // Aggiungi step per ingredienti mancanti
+  // Aggiungi step per ingredienti mancanti.
+  // Nota: non tutti gli alimenti del pasto devono essere nella ricetta (es. frutta, frutta secca, olive si mangiano così).
+  // Solo gli ingredienti che richiedono una preparazione effettiva vengono aggiunti.
   if (missing.length > 0) {
     const prepSteps: string[] = [];
     for (const foodName of missing) {
       const lower = foodName.toLowerCase();
+      
+      // Salta alimenti che si consumano tal quali, senza preparazione dedicata
+      if (lower.includes('banana') || lower.includes('aranc') || lower.includes('mela') || lower.includes('pera') || lower.includes('fragol') || lower.includes('mirtill') || lower.includes('lampon') || lower.includes('kiwi') || lower.includes('pesca') || lower.includes('albicocc') || lower.includes('melone') || lower.includes('anguria') || lower.includes('uva') || lower.includes('mandar') || lower.includes('cilieg') || lower.includes('prugn')) continue;
+      if (lower.includes('mandorl') || lower.includes('noci') || lower.includes('nocciol') || lower.includes('anacard') || lower.includes('pistacch')) continue;
+      if (lower.includes('semi') || lower.includes('chia') || lower.includes('lino') || lower.includes('zucca') || lower.includes('girasol')) continue;
+      if (lower.includes('olive') || lower.includes('tahina') || lower.includes('cioccolat') || lower.includes('yogurt') || lower.includes('burro') || lower.includes('avocado')) continue;
+      
       if (lower.includes('zucchin') || lower.includes('melanzan') || lower.includes('peperon')) {
-        prepSteps.push(`lavare e tagliare le ${foodName} a cubetti`);
+        prepSteps.push(`lavare e tagliare ${foodName} a cubetti`);
       } else if (lower.includes('pomodor')) {
-        prepSteps.push(`lavare e tagliare i ${foodName}`);
+        prepSteps.push(`lavare e tagliare ${foodName}`);
       } else if (lower.includes('spinac') || lower.includes('rucola') || lower.includes('lattuga')) {
-        prepSteps.push(`lavare bene le ${foodName}`);
+        prepSteps.push(`lavare bene ${foodName}`);
       } else if (lower.includes('carot')) {
-        prepSteps.push(`pelare e grattugiare le ${foodName}`);
+        prepSteps.push(`pelare e grattugiare ${foodName}`);
       } else if (lower.includes('patat')) {
-        prepSteps.push(`pelare e tagliare le ${foodName}`);
+        prepSteps.push(`pelare e tagliare ${foodName}`);
       } else if (lower.includes('broccol') || lower.includes('cavolfior') || lower.includes('cavolini')) {
-        prepSteps.push(`lavare e tagliare i ${foodName} a cimette`);
+        prepSteps.push(`lavare e tagliare ${foodName} a cimette`);
       } else if (lower.includes('finocch')) {
-        prepSteps.push(`lavare e tagliare i ${foodName} a fette`);
+        prepSteps.push(`lavare e tagliare ${foodName} a fette`);
       } else if (lower.includes('pisell') || lower.includes('mais')) {
-        prepSteps.push(`preparare i ${foodName}`);
-      } else if (lower.includes('banana')) {
-        prepSteps.push(`sbucciare e tagliare le ${foodName}`);
-      } else if (lower.includes('aranc') || lower.includes('mela') || lower.includes('pera') || lower.includes('fragol') || lower.includes('mirtill') || lower.includes('lampon') || lower.includes('kiwi') || lower.includes('pesca') || lower.includes('albicocc') || lower.includes('melone') || lower.includes('anguria') || lower.includes('uva') || lower.includes('mandar') || lower.includes('cilieg') || lower.includes('prugn')) {
-        prepSteps.push(`lavare e tagliare la ${foodName}`);
-      } else if (lower.includes('pane') || lower.includes('gallette') || lower.includes('cracker') || lower.includes('fette biscottate')) {
-        prepSteps.push(`tostare il ${foodName}`);
-      } else if (lower.includes('mandorl') || lower.includes('noci') || lower.includes('nocciol') || lower.includes('anacard') || lower.includes('pistacch')) {
-        prepSteps.push(`tritare la ${foodName}`);
-      } else if (lower.includes('semi') || lower.includes('chia') || lower.includes('lino') || lower.includes('zucca') || lower.includes('girasol')) {
-        prepSteps.push(`preparare i ${foodName}`);
-      } else if (lower.includes('yogurt')) {
-        prepSteps.push(`versare lo ${foodName} in una ciotola`);
-      } else if (lower.includes('avena') || lower.includes('fiocchi') || lower.includes('crusca') || lower.includes('muesli') || lower.includes('granola')) {
-        prepSteps.push(`preparare i ${foodName}`);
-      } else if (lower.includes('olio') || lower.includes('olive') || lower.includes('tahina') || lower.includes('burro') || lower.includes('avocado')) {
         prepSteps.push(`preparare ${foodName}`);
+      } else if (lower.includes('pane') || lower.includes('gallette') || lower.includes('cracker') || lower.includes('fette biscottate')) {
+        prepSteps.push(`tostare ${foodName}`);
       } else if (lower.includes('uova') || lower.includes('uovo')) {
-        prepSteps.push(`preparare le ${foodName}`);
+        prepSteps.push(`preparare ${foodName}`);
       } else if (lower.includes('pollo') || lower.includes('tacchino') || lower.includes('pesce') || lower.includes('tofu') || lower.includes('tempeh')) {
-        prepSteps.push(`preparare il ${foodName}`);
+        prepSteps.push(`preparare ${foodName}`);
       } else if (lower.includes('ceci') || lower.includes('lenticch') || lower.includes('fagiol') || lower.includes('legumin')) {
-        prepSteps.push(`sciacquare e scaldare i ${foodName}`);
+        prepSteps.push(`sciacquare e scaldare ${foodName}`);
       } else if (lower.includes('riso') || lower.includes('pasta')) {
-        prepSteps.push(`cuocere il ${foodName}`);
+        prepSteps.push(`cuocere ${foodName}`);
+      } else if (lower.includes('olio') || lower.includes('sale') || lower.includes('pepe') || lower.includes('aglio') || lower.includes('cipolla')) {
+        // Condimenti: nessun step dedicato
+        continue;
       } else {
         prepSteps.push(`preparare ${foodName}`);
       }
@@ -331,17 +336,6 @@ export function MealCard({
     const hasOats = mainIngredients.some(i => i.includes('avena') || i.includes('fiocchi') || i.includes('crusca') || i.includes('muesli') || i.includes('granola'));
     const hasYogurt = mainIngredients.some(i => i.includes('yogurt'));
 
-    // Se ci sono 3+ ingredienti principali, usa fallback descrittivo per includerli tutti
-    const mainIngredientCount = [hasEggs, hasChicken, hasFish, hasPotatoes, hasRice, hasPasta, hasBread, hasLegumes, hasTofu, hasVeggies, hasFruit, hasNuts, hasChocolate, hasSeeds, hasOats, hasYogurt].filter(Boolean).length;
-    if (mainIngredientCount >= 3) {
-      const primary = mainIngredients[0];
-      const others = mainIngredients.slice(1, 3);
-      if (others.length > 0) {
-        return `${primary.charAt(0).toUpperCase() + primary.slice(1)} con ${others.join(' e ')}`;
-      }
-      return `${primary.charAt(0).toUpperCase() + primary.slice(1)}`;
-    }
-
     // Nomi creativi per COLAZIONE
     if (mealKey === 'colazione') {
       if (hasEggs && hasPotatoes && hasFruit) return 'Frittata di patate con frutta fresca';
@@ -476,6 +470,7 @@ export function MealCard({
     const hasLettuce = lowerNames.some(n => n.includes('lattuga') || n.includes('insalata'));
     const hasCarrots = lowerNames.some(n => n.includes('carot'));
     const hasBroccoli = lowerNames.some(n => n.includes('broccol') || n.includes('cavolfior'));
+    const hasCavolini = lowerNames.some(n => n.includes('cavolini'));
     const hasFennel = lowerNames.some(n => n.includes('finocch'));
     const hasBanana = lowerNames.some(n => n.includes('banana'));
     const hasOrange = lowerNames.some(n => n.includes('aranc'));
@@ -514,12 +509,11 @@ export function MealCard({
         if (compositeBreakfast.length > 0) {
           steps.push(...compositeBreakfast);
         }
-      } else if (hasEggs && hasPotatoes && (hasZucchini || hasSpinach || hasPeppers)) {
-        // Frittata di verdure con patate
-        steps.push('Pelare e tagliare le patate a cubetti piccoli; lavare e tagliare le verdure a dadini.');
-        steps.push('In una padella antiaderente, cuocere le patate con un filo d\'olio per 10 minuti finché dorate; aggiungere le verdure e cuocere 5 minuti.');
-        steps.push('Sbattere le uova con un pizzico di sale, versarle nella padella e cuocere a fuoco medio-basso per 8-10 minuti, coprendo con coperchio.');
-        steps.push('Girare la frittata aiutandosi con un piatto o coperchio e cuocere dall\'altro lato 3-4 minuti.');
+      } else if (hasEggs && hasPotatoes && hasFruit) {
+        // Frittata di patate con frutta fresca
+        steps.push('Cuocere le patate in padella con un filo d\'olio per 10-12 minuti finché tenere e dorate.');
+        steps.push('Sbattere le uova con sale e versarle sulle patate; cuocere la frittata 8-10 minuti coperta, poi girare e cuocere 3-4 minuti.');
+        steps.push('Lavare e tagliare la frutta a pezzi; servirla fresca o come spuntino.');
       } else if (hasEggs && hasPotatoes) {
         // Frittata di patate
         steps.push('Pelare e tagliare le patate a fette sottili o cubetti piccoli.');
@@ -594,7 +588,9 @@ export function MealCard({
       } else if (hasBread && hasNuts) {
         steps.push('Spalmare la crema di frutta secca sulle gallette o fette di pane.');
       } else if (hasBread && hasFruit) {
-        steps.push('Guarnire le gallette o il pane con fette di frutta fresca.');
+        steps.push('Tostare le gallette o il pane finché croccanti e guarnire con fette di frutta fresca.');
+        if (hasSeeds) steps.push('Preparare i semi e spargerli sulla frutta fresca.');
+        if (hasNuts) steps.push('Tritare la frutta secca e guarnire il pasto.');
       } else if (hasNuts) {
         steps.push('Porzionare la frutta secca in una ciotolina.');
       } else if (hasFruit) {
@@ -657,6 +653,14 @@ export function MealCard({
         steps.push('Tagliare patate e verdure a cubetti; disporre su teglia con pollo a pezzi, olio, rosmarino, sale; infornare a 200°C per 35-40 minuti.');
       } else if (hasChicken && hasPotatoes) {
         steps.push('Tagliare le patate a spicchi; disporre su teglia con il pollo, olio, rosmarino, sale; infornare a 200°C per 35-40 minuti finché dorato.');
+      } else if (hasChicken && (hasRice || hasBread || hasPasta) && (hasBroccoli || hasCavolini || hasZucchini || hasTomatoes || hasSpinach || hasPeppers || hasCarrots) && hasNuts) {
+        // Pollo + carboidrato + verdure + frutta secca (es. pollo + mais + broccoli + mandorle)
+        steps.push('Tagliare il pollo a straccetti e le verdure a pezzi; saltare in padella con olio e aglio per 8-10 minuti finché il pollo è cotto.');
+        steps.push('Aggiungere il carboidrato (riso/mais/pane) e le noci tritate; saltare 2-3 minuti per insaporire tutto insieme.');
+      } else if (hasChicken && (hasRice || hasBread || hasPasta) && (hasBroccoli || hasCavolini || hasZucchini || hasTomatoes || hasSpinach || hasPeppers || hasCarrots)) {
+        // Pollo + carboidrato + verdure
+        steps.push('Tagliare il pollo a straccetti e le verdure a pezzi; saltare in padella con olio e aglio per 8-10 minuti finché il pollo è cotto.');
+        steps.push('Aggiungere il carboidrato (riso/mais/pane) e saltare 2-3 minuti per insaporire tutto insieme.');
       } else if (hasChicken && (hasZucchini || hasTomatoes || hasSpinach || hasPeppers)) {
         steps.push('Tagliare il pollo a straccetti e le verdure a pezzi; saltare tutto in padella con olio e aglio per 12-15 minuti finché cotto.');
       } else if (hasChicken) {
@@ -675,6 +679,17 @@ export function MealCard({
         steps.push('Unire tofu e verdure al forno, guarnire con le noci tritate e servire caldo.');
       } else if (hasTofu && (hasZucchini || hasTomatoes || hasSpinach || hasPeppers || hasCarrots)) {
         steps.push('Tagliare il tofu a cubetti, passarlo in poco amido di mais e dorarlo in padella con olio per 5-7 minuti; togliere e saltare le verdure nello stesso tegame, poi riunire tutto.');
+      } else if (hasTofu && hasBread && hasNuts && (hasCavolini || hasZucchini || hasTomatoes || hasSpinach || hasPeppers)) {
+        // Tofu + pane + noci + verdure (es. tofu + pane integrale + noci + cavolini di Bruxelles)
+        steps.push('Tagliare il tofu a cubetti, passarlo in poco amido di mais e dorarlo in padella con olio per 5-7 minuti finché croccante.');
+        steps.push('Tostare il pane integrale finché croccante.');
+        steps.push('Tritare le noci e le verdure (cavolini di Bruxelles o altre) a pezzi; unire tofu, pane e noci in padella, saltare 2-3 minuti per insaporire tutto insieme.');
+      } else if (hasTofu && hasBread && hasNuts) {
+        steps.push('Tagliare il tofu a cubetti, passarlo in poco amido di mais e dorarlo in padella con olio per 5-7 minuti finché croccante.');
+        steps.push('Tostare il pane finché croccante; tritare le noci e guarnire il piatto con tofu e pane.');
+      } else if (hasTofu && hasBread) {
+        steps.push('Tagliare il tofu a cubetti, passarlo in poco amido di mais e dorarlo in padella con olio per 5-7 minuti finché croccante.');
+        steps.push('Tostare il pane finché croccante e servire con il tofu.');
       } else if (hasTofu) {
         steps.push('Tagliare il tofu a cubetti e dorarlo in padella con olio per 5-7 minuti.');
       } else if (hasLegumes && (hasZucchini || hasTomatoes || hasSpinach || hasCarrots || hasPotatoes)) {
