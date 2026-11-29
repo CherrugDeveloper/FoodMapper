@@ -470,6 +470,10 @@ const SNACK_CARB_POOL = ['2', '94', '53', '147']; // Riso bianco, riso integrale
 // Tofu e uova vengono usati in porzioni più piccole, ma devono avere un minimo significativo
 const MIN_SNAP_PROTEIN_GRAMS = 10;
 
+// Quantità minima di carboidrati negli snack (grams)
+// Ridotto da 60g a 30g per evitare snack ipercalorici (es. 60g riso = ~200 kcal)
+const SNACK_CARB_MIN_GRAMS = 30;
+
 // Soglia per quantità irrisorie (grams)
 // Quantità sotto questa soglia vengono redistribuite sugli altri macro
 const IRRELEVANT_THRESHOLD_GRAMS = 5;
@@ -958,9 +962,8 @@ export function generateDayPlan(
     // Uova
     if (lower.includes('uova')) return 'uova';
 
-    // Tofu, tempeh (proteine vegetali)
-    if (lower.includes('tofu')) return 'tofu';
-    if (lower.includes('tempeh')) return 'tempeh';
+    // Tofu, tempeh (proteine vegetali) - mappati entrambi a 'soia' per dedup giornaliero
+    if (lower.includes('tofu') || lower.includes('tempeh')) return 'soia';
 
     // Pollo, pesce, carne
     if (lower.includes('pollo')) return 'pollo';
@@ -1110,7 +1113,7 @@ export function generateDayPlan(
           mealPool,
           mealIdx + dayIndex * 3 + (isSnackMealType(mealKey) ? 2 : 0)
         );
-        const grams = role === 'veg' ? 180 : 130;
+        const grams = role === 'veg' ? 180 : (isSnack ? 100 : 130);
         const nutrition = {
          calories: Math.round(food.nutrition.kcal * grams / 100),
          protein: Math.round(food.nutrition.protein * grams / 100 * 10) / 10,
@@ -1249,12 +1252,19 @@ export function generateDayPlan(
       const effectiveCarbPool = getMealPool('carb', mealKey, { phase, conditions, phaseDay, testGroup: safePhase2TestGroup, userAllergens });
       const carbFood = pickRotating(effectiveCarbPool, mealIdx + dayIndex * 5 + (mealIdx === mealCount - 1 && mealCount >= 2 ? 3 : 0));
       const residualKcal = Math.max(mealKcal - usedKcal, 0);
+      const isSnackMeal = isSnackMealType(mealKey);
+      let minGrams = GRAMS_RANGE.carb[0];
+      if (isSnackMeal) {
+        minGrams = SNACK_CARB_MIN_GRAMS;
+      }
       const rawGrams = clampGrams(residualKcal / carbFood.nutrition.kcal * 100, 'carb');
+      const minAdjustedGrams = clampGrams(minGrams, 'carb');
+      const finalRawGrams = rawGrams < minAdjustedGrams && residualKcal > 0 ? minAdjustedGrams : rawGrams;
       // Converte in unità intere per alimenti con porzioni intere (pane, ecc.)
-            const carbWhole = snapToWholeUnits(carbFood.id, rawGrams);
+            const carbWhole = snapToWholeUnits(carbFood.id, finalRawGrams);
             // FILTRI: Eseguiamo filtri per grams = 0 o unitValue non valido
             const hasValidCarbGrams = carbWhole.grams > 0;
-            const finalCarbGrams = hasValidCarbGrams ? (carbWhole.units > 0 ? carbWhole.units * getUnitGrams(carbFood.id) : roundToPracticalGrams(rawGrams)) : 0;
+            const finalCarbGrams = hasValidCarbGrams ? (carbWhole.units > 0 ? carbWhole.units * getUnitGrams(carbFood.id) : roundToPracticalGrams(finalRawGrams)) : 0;
             // Solo aggiungi carboidrati se ci sono grammi validi E unitValue corretto (se applicabile)
             if (finalCarbGrams > 0 && (carbWhole.units === 0 || carbWhole.units > 0)) {
               portions.unshift({
@@ -1454,13 +1464,26 @@ if (phase === 'phase3' && isMainMealType(mealKey) && reintroPool.length > 0) {
     fiber: m.totalNutrition.fiber
   }), emptyNutrition());
 
+  // IBS-D: cap fibre giornaliere a 30g per evitare eccessi in fase di eliminazione
+  const IBS_FIBER_CAP = 30;
+  const cappedFiber = userData?.ibsType === 'IBS-D'
+    ? Math.min(totals.fiber, IBS_FIBER_CAP)
+    : totals.fiber;
+
+  // Cap proteine: max 1.4 g/kg in deficit per IBS-D (evita eccessi proteici)
+  const PROTEIN_CAP_G_PER_KG = 1.4;
+  const proteinCapGrams = userData?.weightKg
+    ? userData.weightKg * PROTEIN_CAP_G_PER_KG
+    : Infinity;
+  const cappedProtein = Math.min(totals.protein, proteinCapGrams);
+
   // Use provided startDate or fallback to today
   const effectiveStartDate = startDate || new Date().toISOString().split('T')[0];
 
   // Normalize protein to match daily target exactly before returning
   // Use results.proteins (the actual target) instead of hardcoded 100
-  const proteinScale = results.proteins / totals.protein;
-  const normalizedProtein = Math.round(totals.protein * proteinScale * 10) / 10;
+  const proteinScale = cappedProtein > 0 ? results.proteins / cappedProtein : 1;
+  const normalizedProtein = Math.round(cappedProtein * proteinScale * 10) / 10;
 
   // Calculate remaining calories after protein (4 kcal per gram of protein)
   const proteinCalories = normalizedProtein * 4;
@@ -1473,7 +1496,7 @@ if (phase === 'phase3' && isMainMealType(mealKey) && reintroPool.length > 0) {
 
   const normalizedCarbs = Math.round(totals.carbs * macroScale * 10) / 10;
   const normalizedFat = Math.round(totals.fat * macroScale * 10) / 10;
-  const normalizedFiber = Math.round(totals.fiber * macroScale * 10) / 10;
+  const normalizedFiber = Math.round(cappedFiber * macroScale * 10) / 10;
   const normalizedKcal = Math.round((normalizedProtein * 4 + normalizedCarbs * 4 + normalizedFat * 9) * 10) / 10;
 
   return {

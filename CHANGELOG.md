@@ -1,3 +1,14 @@
+## [2.12.185] - 2026-11-29
+
+### Fixed
+- **MealCard generateRecipeName**: Separated `hasTofu` and `hasTempeh` booleans — tempeh meals now correctly named "Tempeh saltato con verdure" instead of "Tofu saltato con verdure". Added dedicated tempeh branches for lunch and dinner.
+- **MealCard generateRecipeName**: Reordered snack naming branches — carb-based snacks (rice + fruit/seeds) now named before generic "Mix di frutta secca" branch. Added `hasRice && hasFruit` → "Spuntino: Riso con frutta fresca", `hasRice && hasSeeds` → "Spuntino: Riso e semi", `hasRice` → "Spuntino: Riso in bianco".
+- **MealCard generateInstructions**: Added `soyProtein` variable for correct protein name in instructions ("Tagliare il tempeh a cubetti" instead of "Tagliare il tofu a cubetti").
+- **MealCard ensureInstructionCoverage**: Ready-to-eat foods (olives, nuts, seeds, fruit, yogurt, chocolate) now generate explicit composition steps ("Aggiungere ... a fine preparazione, senza cottura.") instead of being silently skipped. All prep steps now start with uppercase and end with period. Steps pushed individually instead of semicolon-concatenated.
+- **mealGenerator**: Added `SNACK_CARB_MIN_GRAMS = 30` (reduced from 60g) and applied for snacks to prevent oversized snacks (444 kcal → ~174 kcal target). Reduced snack fruit from 130g to 100g.
+- **mealGenerator**: Added IBS-D daily fiber cap at 30g and protein cap at 1.4 g/kg (for 95kg user: 133g max vs 158g generated).
+- **mealGenerator pickRotating**: Mapped tofu and tempeh to shared "soia" food type for daily deduplication — prevents duplicate soy proteins (tofu lunch + tempeh dinner) in same day.
+
 ## [2.12.184] - 2026-11-29
 
 ### Fixed

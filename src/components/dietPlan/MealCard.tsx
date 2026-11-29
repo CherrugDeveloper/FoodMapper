@@ -146,50 +146,55 @@ function ensureInstructionCoverage(
     for (const foodName of missing) {
       const lower = foodName.toLowerCase();
       
-      // Salta alimenti che si consumano tal quali, senza preparazione dedicata
-      if (lower.includes('banana') || lower.includes('aranc') || lower.includes('mela') || lower.includes('pera') || lower.includes('fragol') || lower.includes('mirtill') || lower.includes('lampon') || lower.includes('kiwi') || lower.includes('pesca') || lower.includes('albicocc') || lower.includes('melone') || lower.includes('anguria') || lower.includes('uva') || lower.includes('mandar') || lower.includes('cilieg') || lower.includes('prugn')) continue;
-      if (lower.includes('mandorl') || lower.includes('noci') || lower.includes('nocciol') || lower.includes('anacard') || lower.includes('pistacch')) continue;
-      if (lower.includes('semi') || lower.includes('chia') || lower.includes('lino') || lower.includes('zucca') || lower.includes('girasol')) continue;
-      if (lower.includes('olive') || lower.includes('tahina') || lower.includes('cioccolat') || lower.includes('yogurt') || lower.includes('burro') || lower.includes('avocado')) continue;
-      // Mais dolce: si mangia tal quale, non richiede preparazione dedicata
-      if (lower.includes('mais')) continue;
+      // Alimenti pronti da mangiare: aggiungi step di composizione invece di saltare silenziosamente
+      const isReadyToEat =
+        lower.includes('banana') || lower.includes('aranc') || lower.includes('mela') || lower.includes('pera') || lower.includes('fragol') || lower.includes('mirtill') || lower.includes('lampon') || lower.includes('kiwi') || lower.includes('pesca') || lower.includes('albicocc') || lower.includes('melone') || lower.includes('anguria') || lower.includes('uva') || lower.includes('mandar') || lower.includes('cilieg') || lower.includes('prugn') ||
+        lower.includes('mandorl') || lower.includes('noci') || lower.includes('nocciol') || lower.includes('anacard') || lower.includes('pistacch') ||
+        lower.includes('semi') || lower.includes('chia') || lower.includes('lino') || lower.includes('zucca') || lower.includes('girasol') ||
+        lower.includes('olive') || lower.includes('tahina') || lower.includes('cioccolat') || lower.includes('yogurt') || lower.includes('burro') || lower.includes('avocado') ||
+        lower.includes('mais');
+
+      if (isReadyToEat) {
+        prepSteps.push(`Aggiungere ${foodName} a fine preparazione, senza cottura.`);
+        continue;
+      }
       
       if (lower.includes('zucchin') || lower.includes('melanzan') || lower.includes('peperon')) {
-        prepSteps.push(`lavare e tagliare ${foodName} a cubetti`);
+        prepSteps.push(`Lavare e tagliare ${foodName} a cubetti.`);
       } else if (lower.includes('pomodor')) {
-        prepSteps.push(`lavare e tagliare ${foodName}`);
+        prepSteps.push(`Lavare e tagliare ${foodName}.`);
       } else if (lower.includes('spinac') || lower.includes('rucola') || lower.includes('lattuga')) {
-        prepSteps.push(`lavare bene ${foodName}`);
+        prepSteps.push(`Lavare bene ${foodName}.`);
       } else if (lower.includes('carot')) {
-        prepSteps.push(`pelare e grattugiare ${foodName}`);
+        prepSteps.push(`Pelare e grattugiare ${foodName}.`);
       } else if (lower.includes('patat')) {
-        prepSteps.push(`pelare e tagliare ${foodName}`);
+        prepSteps.push(`Pelare e tagliare ${foodName}.`);
       } else if (lower.includes('broccol') || lower.includes('cavolfior') || lower.includes('cavolini')) {
-        prepSteps.push(`lavare e tagliare ${foodName} a cimette`);
+        prepSteps.push(`Lavare e tagliare ${foodName} a cimette.`);
       } else if (lower.includes('finocch')) {
-        prepSteps.push(`lavare e tagliare ${foodName} a fette`);
+        prepSteps.push(`Lavare e tagliare ${foodName} a fette.`);
       } else if (lower.includes('pisell') || lower.includes('mais')) {
-        prepSteps.push(`preparare ${foodName}`);
+        prepSteps.push(`Preparare ${foodName}.`);
       } else if (lower.includes('pane') || lower.includes('gallette') || lower.includes('cracker') || lower.includes('fette biscottate')) {
-        prepSteps.push(`tostare ${foodName}`);
+        prepSteps.push(`Tostare ${foodName}.`);
       } else if (lower.includes('uova') || lower.includes('uovo')) {
-        prepSteps.push(`preparare ${foodName}`);
+        prepSteps.push(`Preparare ${foodName}.`);
       } else if (lower.includes('pollo') || lower.includes('tacchino') || lower.includes('pesce') || lower.includes('tofu') || lower.includes('tempeh')) {
-        prepSteps.push(`preparare ${foodName}`);
+        prepSteps.push(`Preparare ${foodName}.`);
       } else if (lower.includes('ceci') || lower.includes('lenticch') || lower.includes('fagiol') || lower.includes('legumin')) {
-        prepSteps.push(`sciacquare e scaldare ${foodName}`);
+        prepSteps.push(`Sciacquare e scaldare ${foodName}.`);
       } else if (lower.includes('riso') || lower.includes('pasta')) {
-        prepSteps.push(`cuocere ${foodName}`);
+        prepSteps.push(`Cuocere ${foodName}.`);
       } else if (lower.includes('olio') || lower.includes('sale') || lower.includes('pepe') || lower.includes('aglio') || lower.includes('cipolla')) {
         // Condimenti: nessun step dedicato
         continue;
       } else {
-        prepSteps.push(`preparare ${foodName}`);
+        prepSteps.push(`Preparare ${foodName}.`);
       }
     }
     
     if (prepSteps.length > 0) {
-      steps.push(prepSteps.join('; ') + '.');
+      steps.push(...prepSteps);
     }
   }
   
@@ -328,11 +333,12 @@ export function MealCard({
     const hasPasta = mainIngredients.some(i => i.includes('pasta') || i.includes('spaghetti') || i.includes('penne') || i.includes('fusilli') || i.includes('farfalle'));
     const hasBread = mainIngredients.some(i => i.includes('pane') || i.includes('gallette') || i.includes('cracker') || i.includes('fette biscottate'));
     const hasLegumes = mainIngredients.some(i => i.includes('ceci') || i.includes('lenticch') || i.includes('fagiol') || i.includes('legumin'));
-    const hasTofu = mainIngredients.some(i => i.includes('tofu') || i.includes('tempeh'));
+    const hasTofu = mainIngredients.some(i => i.includes('tofu'));
+    const hasTempeh = mainIngredients.some(i => i.includes('tempeh'));
     const hasVeggies = mainIngredients.some(i => i.includes('zucchin') || i.includes('melanzan') || i.includes('peperon') || i.includes('pomodor') || i.includes('spinac') || i.includes('rucola') || i.includes('lattuga') || i.includes('carot') || i.includes('broccol') || i.includes('finocch'));
     const hasCarrots = mainIngredients.some(i => i.includes('carot'));
     const hasMais = mainIngredients.some(i => i.includes('mais'));
-    const hasFruit = mainIngredients.some(i => i.includes('aranc') || i.includes('mela') || i.includes('pera') || i.includes('fragol') || i.includes('mirtill') || i.includes('lampon') || i.includes('kiwi') || i.includes('pesca') || i.includes('albicocc') || i.includes('melone') || i.includes('anguria') || i.includes('uva') || i.includes('mandar'));
+    const hasFruit = mainIngredients.some(i => i.includes('aranc') || i.includes('mela') || i.includes('pera') || i.includes('fragol') || i.includes('mirtill') || i.includes('lampon') || i.includes('kiwi') || i.includes('pesca') || i.includes('albicocc') || i.includes('melone') || i.includes('anguria') || i.includes('uva') || i.includes('mandar') || i.includes('banana'));
     const hasNuts = mainIngredients.some(i => i.includes('mandorl') || i.includes('noci') || i.includes('nocciol') || i.includes('anacard') || i.includes('pistacch'));
     const hasChocolate = mainIngredients.some(i => i.includes('cioccolat') || i.includes('chocolate'));
     const hasSeeds = mainIngredients.some(i => i.includes('semi') || i.includes('chia') || i.includes('lino') || i.includes('zucca') || i.includes('girasol'));
@@ -365,13 +371,15 @@ export function MealCard({
 
     // Nomi creativi per SPUNTINI
     if (mealKey.includes('spuntino')) {
+      // Prima: rami con carboidrato come base (riso, pane, gallette)
+      if (hasRice && hasFruit) return 'Spuntino: Riso con frutta fresca';
+      if (hasRice && hasSeeds) return 'Spuntino: Riso e semi';
+      if (hasRice) return 'Spuntino: Riso in bianco';
       if (hasBread && hasChocolate && (hasNuts || hasSeeds)) return 'Spuntino: Gallette con cioccolato e frutta secca';
       if (hasBread && hasChocolate) return 'Spuntino: Gallette con cioccolato';
       if (hasFruit && (hasNuts || hasSeeds)) return 'Spuntino: Frutta fresca con frutta secca';
       if (hasFruit && hasYogurt) return 'Spuntino: Frutta con yogurt';
-      if (hasBread && hasFruit && hasSeeds) return 'Spuntino: Gallette con frutta e semi';
-      if (hasBread && hasFruit && hasNuts) return 'Spuntino: Gallette con crema di frutta secca';
-      if (hasBread && hasFruit) return 'Spuntino: Gallette con frutta';
+      // Dopodiché: ramo semi/frutta secca (solo se non c'è carboidrato base)
       if (hasNuts || hasSeeds) return 'Spuntino: Mix di frutta secca';
       if (hasFruit) return 'Spuntino: Frutta di stagione';
       if (hasYogurt) return 'Spuntino: Yogurt';
@@ -409,6 +417,8 @@ export function MealCard({
       if (hasFish && hasRice) return 'Pesce con riso';
       if (hasTofu && hasVeggies && hasRice) return 'Tofu saltato con verdure e riso';
       if (hasTofu && hasVeggies) return 'Tofu alle verdure';
+      if (hasTempeh && hasVeggies && hasRice) return 'Tempeh saltato con verdure e riso';
+      if (hasTempeh && hasVeggies) return 'Tempeh alle verdure';
       if (hasLegumes && hasVeggies && hasRice) return 'Legumi con verdure e riso';
       if (hasLegumes && hasVeggies) return 'Zuppa di legumi e verdure';
       if (hasLegumes && hasRice) return 'Riso e legumi';
@@ -424,6 +434,12 @@ export function MealCard({
       if (hasTofu && hasVeggies && hasNuts && hasBread) return 'Tofu saltato con pane, noci e verdure';
       if (hasTofu && hasVeggies && hasNuts) return 'Tofu saltato con verdure e frutta secca';
       if (hasTofu && hasVeggies) return 'Tofu saltato con verdure';
+      if (hasTempeh && hasCarrots && hasNuts && hasPotatoes) return 'Tempeh saltato con carote, noci e patate';
+      if (hasTempeh && hasCarrots && hasPotatoes) return 'Tempeh con carote e patate al forno';
+      if (hasTempeh && hasVeggies && hasNuts && hasBread) return 'Tempeh saltato con pane, noci e verdure';
+      if (hasTempeh && hasVeggies && hasNuts) return 'Tempeh saltato con verdure e frutta secca';
+      if (hasTempeh && hasVeggies) return 'Tempeh saltato con verdure';
+      if (hasTempeh && hasVeggies) return 'Tempeh saltato con verdure';
       if (hasFish && hasVeggies && hasPotatoes) return 'Pesce al forno con patate e verdure';
       if (hasFish && hasVeggies) return 'Pesce alle verdure';
       if (hasFish && hasPotatoes) return 'Pesce con patate';
@@ -466,7 +482,10 @@ export function MealCard({
     const hasPasta = lowerNames.some(n => n.includes('pasta') || n.includes('spaghetti') || n.includes('penne') || n.includes('fusilli') || n.includes('farfalle'));
     const hasBread = lowerNames.some(n => n.includes('pane') || n.includes('gallette') || n.includes('cracker') || n.includes('fette biscottate'));
     const hasLegumes = lowerNames.some(n => n.includes('ceci') || n.includes('lenticch') || n.includes('fagiol') || n.includes('legumin'));
-    const hasTofu = lowerNames.some(n => n.includes('tofu') || n.includes('tempeh'));
+    const hasTofu = lowerNames.some(n => n.includes('tofu'));
+    const hasTempeh = lowerNames.some(n => n.includes('tempeh'));
+    // Nome corretto della proteina di soia presente nel pasto (tofu o tempeh)
+    const soyProtein = hasTempeh ? 'tempeh' : 'tofu';
     const hasZucchini = lowerNames.some(n => n.includes('zucchin'));
     const hasEggplant = lowerNames.some(n => n.includes('melanzan'));
     const hasPeppers = lowerNames.some(n => n.includes('peperon'));
@@ -684,25 +703,25 @@ export function MealCard({
         steps.push('Saltare le verdure in padella con olio per 8 minuti; adagiare il pesce sopra, coprire e cuocere 8-10 minuti a fuoco medio-basso.');
       } else if (hasFish) {
         steps.push('Cuocere il pesce al vapore per 10-12 minuti o in padella con olio, limone e prezzemolo per 8-10 minuti.');
-      } else if (hasTofu && hasCarrots && hasPotatoes) {
+      } else if ((hasTofu || hasTempeh) && hasCarrots && hasPotatoes) {
         steps.push('Pelare le patate e le carote, tagliarle a cubetti e cuocerle al forno a 200°C con olio, sale e rosmarino per 25-30 minuti finché dorate.');
-        steps.push('Tagliare il tofu a cubetti, passarlo in poco amido di mais e dorarlo in padella con olio per 5-7 minuti finché croccante.');
-        steps.push('Unire tofu e verdure al forno, guarnire con le noci tritate e servire caldo.');
-      } else if (hasTofu && (hasZucchini || hasTomatoes || hasSpinach || hasPeppers || hasCarrots)) {
-        steps.push('Tagliare il tofu a cubetti, passarlo in poco amido di mais e dorarlo in padella con olio per 5-7 minuti; togliere e saltare le verdure nello stesso tegame, poi riunire tutto.');
-      } else if (hasTofu && hasBread && hasNuts && (hasCavolini || hasZucchini || hasTomatoes || hasSpinach || hasPeppers)) {
-        // Tofu + pane + noci + verdure (es. tofu + pane integrale + noci + cavolini di Bruxelles)
-        steps.push('Tagliare il tofu a cubetti, passarlo in poco amido di mais e dorarlo in padella con olio per 5-7 minuti finché croccante.');
+        steps.push(`Tagliare il ${soyProtein} a cubetti, passarlo in poco amido di mais e dorarlo in padella con olio per 5-7 minuti finché croccante.`);
+        steps.push(`Unire ${soyProtein} e verdure al forno, guarnire con le noci tritate e servire caldo.`);
+      } else if ((hasTofu || hasTempeh) && (hasZucchini || hasTomatoes || hasSpinach || hasPeppers || hasCarrots)) {
+        steps.push(`Tagliare il ${soyProtein} a cubetti, passarlo in poco amido di mais e dorarlo in padella con olio per 5-7 minuti; togliere e saltare le verdure nello stesso tegame, poi riunire tutto.`);
+      } else if ((hasTofu || hasTempeh) && hasBread && hasNuts && (hasCavolini || hasZucchini || hasTomatoes || hasSpinach || hasPeppers)) {
+        // Tofu/Tempeh + pane + noci + verdure
+        steps.push(`Tagliare il ${soyProtein} a cubetti, passarlo in poco amido di mais e dorarlo in padella con olio per 5-7 minuti finché croccante.`);
         steps.push('Tostare il pane integrale finché croccante.');
-        steps.push('Tritare le noci e le verdure (cavolini di Bruxelles o altre) a pezzi; unire tofu, pane e noci in padella, saltare 2-3 minuti per insaporire tutto insieme.');
-      } else if (hasTofu && hasBread && hasNuts) {
-        steps.push('Tagliare il tofu a cubetti, passarlo in poco amido di mais e dorarlo in padella con olio per 5-7 minuti finché croccante.');
-        steps.push('Tostare il pane finché croccante; tritare le noci e guarnire il piatto con tofu e pane.');
-      } else if (hasTofu && hasBread) {
-        steps.push('Tagliare il tofu a cubetti, passarlo in poco amido di mais e dorarlo in padella con olio per 5-7 minuti finché croccante.');
-        steps.push('Tostare il pane finché croccante e servire con il tofu.');
-      } else if (hasTofu) {
-        steps.push('Tagliare il tofu a cubetti e dorarlo in padella con olio per 5-7 minuti.');
+        steps.push(`Tritare le noci e le verdure (cavolini di Bruxelles o altre) a pezzi; unire ${soyProtein}, pane e noci in padella, saltare 2-3 minuti per insaporire tutto insieme.`);
+      } else if ((hasTofu || hasTempeh) && hasBread && hasNuts) {
+        steps.push(`Tagliare il ${soyProtein} a cubetti, passarlo in poco amido di mais e dorarlo in padella con olio per 5-7 minuti finché croccante.`);
+        steps.push(`Tostare il pane finché croccante; tritare le noci e guarnire il piatto con ${soyProtein} e pane.`);
+      } else if ((hasTofu || hasTempeh) && hasBread) {
+        steps.push(`Tagliare il ${soyProtein} a cubetti, passarlo in poco amido di mais e dorarlo in padella con olio per 5-7 minuti finché croccante.`);
+        steps.push(`Tostare il pane finché croccante e servire con il ${soyProtein}.`);
+      } else if (hasTofu || hasTempeh) {
+        steps.push(`Tagliare il ${soyProtein} a cubetti e dorarlo in padella con olio per 5-7 minuti.`);
       } else if (hasLegumes && (hasZucchini || hasTomatoes || hasSpinach || hasCarrots || hasPotatoes)) {
         steps.push('Preparare un soffritto con cipolla, carota, sedano; aggiungere le verdure a cubetti e i legumi, coprire con brodo e cuocere 20-25 minuti per una zuppa densa.');
       } else if (hasLegumes) {
