@@ -774,7 +774,9 @@ export function MealCard({
     }
 
     // Coverage check: assicura che TUTTI gli ingredienti del pasto siano menzionati nelle istruzioni
-    return ensureInstructionCoverage(steps, portions);
+    // Deduplica i passaggi per evitare ripetizioni (es. "Verdure miste al vapore" duplicato)
+    const uniqueSteps = [...new Set(steps)];
+    return ensureInstructionCoverage(uniqueSteps, portions);
   };
 
   // Find or create a recipe from meal ingredients

@@ -371,7 +371,7 @@ export const formatAllMealsForCopy = (
   // Ottieni la fase del giorno
   const phaseLabel = PHASE_LABELS_IT[currentDay.phase] || 'Fase 0 - Preparazione';
 
-  let fullText = `📋 PASTI GIORNALIARIO - ${currentDay.date}\n`;
+  let fullText = `📋 PASTI GIORNALIERI - ${currentDay.date}\n`;
   fullText += `📅 ${phaseLabel}\n\n`;
 
   currentDay.meals.forEach(meal => {

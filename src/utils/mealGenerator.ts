@@ -101,7 +101,7 @@ const MEAL_PROTEIN_SHARES: Record<number, number[]> = {
   2: [0.30, 0.70],
   3: [0.25, 0.40, 0.35],
   4: [0.20, 0.10, 0.35, 0.35],
-  5: [0.18, 0.07, 0.30, 0.05, 0.40],
+  5: [0.20, 0.08, 0.28, 0.07, 0.37],
   6: [0.15, 0.06, 0.28, 0.04, 0.30, 0.17],
   7: [0.12, 0.05, 0.25, 0.04, 0.20, 0.15, 0.19]
 };
@@ -344,6 +344,7 @@ const getMealPool = (
     phaseDay?: number;
     testGroup?: 'Fruttani' | 'Lattosio' | 'Fruttosio' | 'Galattani' | 'Polioli';
     userAllergens?: string[];
+    ibsType?: 'IBS-D' | 'IBS-C' | 'IBS-M' | 'unknown';
   }
 ): string[] => {
   let mealType: 'breakfast' | 'snack' | 'lunch_dinner' | 'any';
@@ -429,6 +430,15 @@ const getMealPool = (
   if (options && !options.conditions?.includes('celiac')) {
     effectivePool = effectivePool.filter(id => id !== '18');
   }
+
+  // IBS-D: exclude high-sodium foods from fat pool (olives 735mg/100g)
+  if (options?.ibsType === 'IBS-D' && role === 'fat') {
+    effectivePool = effectivePool.filter(id => {
+      const food = FOODS_DATABASE.find(f => f.id === id);
+      if (!food || !food.nutrition?.micronutrients?.sodium) return true;
+      return food.nutrition.micronutrients.sodium <= 400;
+    });
+  }
   
   return effectivePool;
 };
@@ -453,7 +463,7 @@ const SNACK_PROTEIN_POOL = ['39', '40']; // Semi di Chia e Semi di Zucca - prote
 //   ID 151: Crackers di riso - always available
 //   ID 147: Riso soffiato - always available
 //   ID 53: Lamponi - summer only (6-9)
-const SNACK_CARB_POOL = ['2', '94', '53', '150', '151', '147']; // Riso bianco, riso integrale, lamponi (estate), gallette di riso, crackers di riso, riso soffiato
+const SNACK_CARB_POOL = ['2', '94', '53', '147']; // Riso bianco, riso integrale, lamponi (estate), riso soffiato
 
 // Quantità minima per entrate proteiche negli snack (grams)
 // Aumentato da 20g a 25g per porzioni più soddisfacenti
@@ -823,14 +833,20 @@ export function generateDayPlan(
   // a basso carico glicemico (avena, quinoa, grano saraceno in testa al pool).
   const userAllergens = userData?.allergens ?? [];
   const proteinPool = conditions.includes('hypertension')
-    ? POOLS.protein.filter(id => id !== '12')
-    : POOLS.protein;
-  // Filter protein pool for allergens (for non-breakfast/non-snack meals)
-  const filteredProteinPool = proteinPool.filter(id => {
-    const food = FOODS_DATABASE.find(f => f.id === id);
-    if (food?.allergens && food.allergens.some(a => userAllergens.includes(a))) return false;
-    return true;
-  });
+      ? POOLS.protein.filter(id => id !== '12')
+      : POOLS.protein;
+    // Filter protein pool for allergens (for non-breakfast/non-snack meals)
+    // For IBS-D, also filter out high-sodium foods (sardines, high-sodium condiments)
+    const filteredProteinPool = proteinPool.filter(id => {
+      const food = FOODS_DATABASE.find(f => f.id === id);
+      if (food?.allergens && food.allergens.some(a => userAllergens.includes(a))) return false;
+      // IBS-D: exclude high-sodium foods (sardines 505mg/100g, olives 735mg/100g)
+      if (userData?.ibsType === 'IBS-D' && food?.nutrition?.micronutrients?.sodium) {
+        const sodiumPer100g = food.nutrition.micronutrients.sodium;
+        if (sodiumPer100g > 400) return false; // High sodium threshold for IBS-D
+      }
+      return true;
+    });
   const reintroPool = REINTRO_POOL.filter(id => {
     if (conditions.includes('celiac') && id === '1') return false;
     const food = FOODS_DATABASE.find(f => f.id === id);

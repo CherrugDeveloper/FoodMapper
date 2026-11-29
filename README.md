@@ -4,7 +4,7 @@
 
 - [Overview](#overview)
 - [Features](#features)
-- [Current Release (v2.12.175)](#current-release-v212175)
+- [Current Release (v2.12.184)](#current-release-v212184)
 - [Previous Release (v2.12.174)](#previous-release-v212174)
 - [Previous Release (v2.12.173)](#previous-release-v212173)
 - [Previous Release (v2.12.172)](#previous-release-v212172)
@@ -31,7 +31,19 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **Workout Plans**: Personalized exercise recommendations based on user data
 - **Multi-language Support**: Available in Italian, English, German, French, and Spanish
 
-### Current Release (v2.12.183)
+### Current Release (v2.12.184)
+
+- **useDietPlan**: Fixed missing 5° pasto (spuntinoPomeriggio) — changed hardcoded `mealCount: 4` to `userData?.mealCount ?? 4` in all 3 state initialization locations, with proper type cast
+- **mealGenerator**: Rebalanced MEAL_PROTEIN_SHARES[5] for better macro distribution (protein +14%, carbs -34%, fat +18%)
+- **mealGenerator**: Added IBS-D sodium filtering — excludes high-sodium foods (>400mg/100g) from protein and fat pools (sardines, olives)
+- **mealGenerator**: Removed gallette di riso (ID 150) and crackers (ID 151) from SNACK_CARB_POOL to reduce sodium in snacks
+- **MealCard**: Added deduplication of instruction steps to prevent duplicate recipe text
+- **foodsData**: Fixed typo "Spinaci fresci" → "Spinaci freschi"
+- **mealCopyFormatter**: Fixed typo "PASTI GIORNADIARIO" → "PASTI GIORNALIERI"
+- **nutritionEngine**: Added IBS-D fiber target cap at 25g
+- **mealGenerator**: Fixed TypeScript `food.micronutrients` → `food.nutrition.micronutrients` for proper nested property access
+
+### Previous Release (v2.12.183)
 
 - **mealCopyFormatter getSpecialUnitDisplay**: Fixed "Mais dolce" (FODMAP medium, ID 234b) being mislabeled as "porzioni di polenta di mais" — added exclusion for `dolce`/`fresco` variants in the mais/polenta name matching
 - **MealCard findOrCreateRecipeForMeal**: Recipe portions now apply `Math.round(p.grams)` — eliminates floating-point gram output (e.g., `185.1851851851852g`) in auto-generated recipe ingredients

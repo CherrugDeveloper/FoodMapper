@@ -1,3 +1,16 @@
+## [2.12.184] - 2026-11-29
+
+### Fixed
+- **useDietPlan**: Fixed missing 5° pasto (spuntinoPomeriggio) — changed hardcoded `mealCount: 4` to `userData?.mealCount ?? 4` in all 3 state initialization locations, with proper type cast `as 1 | 2 | 3 | 4 | 5 | 6 | 7`.
+- **mealGenerator**: Rebalanced MEAL_PROTEIN_SHARES[5] from `[0.18, 0.07, 0.30, 0.05, 0.40]` to `[0.20, 0.08, 0.28, 0.07, 0.37]` for better macro distribution (protein +14%, carbs -34%, fat +18%).
+- **mealGenerator**: Added IBS-D sodium filtering — excludes high-sodium foods (>400mg/100g) from protein pool and fat pool (sardines, olives) for IBS-D users.
+- **mealGenerator**: Removed gallette di riso (ID 150) and crackers (ID 151) from SNACK_CARB_POOL to reduce sodium in snacks.
+- **MealCard**: Added deduplication of instruction steps via `uniqueSteps` before `ensureInstructionCoverage` to prevent duplicate recipe text.
+- **foodsData**: Fixed typo "Spinaci fresci" → "Spinaci freschi".
+- **mealCopyFormatter**: Fixed typo "PASTI GIORNADIARIO" → "PASTI GIORNALIERI".
+- **nutritionEngine**: Added IBS-D fiber target cap at 25g (reduced from default 30g+).
+- **mealGenerator**: Fixed TypeScript `food.micronutrients` → `food.nutrition.micronutrients` for proper nested property access.
+
 ## [2.12.183] - 2026-11-29
 
 ### Fixed

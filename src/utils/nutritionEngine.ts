@@ -185,6 +185,8 @@ export function calculateNutritionalNeeds(data: UserData): NutritionalResults {
   if ((conditions.includes('diabetes_type1') || conditions.includes('diabetes_type2')) && targetFiberGrams < 30) targetFiberGrams = 30;
   // PCOS: stesso approccio del diabete per controllo insulina
   if (conditions.includes('pcos') && targetFiberGrams < 30) targetFiberGrams = 30;
+  // IBS-D: riduce il target fibra per evitare eccesso fermentazione (fase eliminazione)
+  if (ibsType === 'IBS-D' && targetFiberGrams > 25) targetFiberGrams = 25;
   if (targetFiberGrams > 35) targetFiberGrams = 35;
 
   // Fabbisogni giornalieri per microelementi (valori RDA medi per adulti)

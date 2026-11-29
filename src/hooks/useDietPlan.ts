@@ -245,7 +245,7 @@ export function useDietPlan(
           excludedFoods: [],
           preferredFoods: [],
           portionMultiplier: 1.0,
-          mealCount: 4,
+          mealCount: (userData?.mealCount ?? 4) as 1 | 2 | 3 | 4 | 5 | 6 | 7,
         },
       };
     }
@@ -262,7 +262,7 @@ export function useDietPlan(
             excludedFoods: [],
             preferredFoods: [],
             portionMultiplier: 1.0,
-            mealCount: 4,
+            mealCount: (userData?.mealCount ?? 4) as 1 | 2 | 3 | 4 | 5 | 6 | 7,
           },
         };
       }
@@ -293,7 +293,7 @@ export function useDietPlan(
           excludedFoods: [],
           preferredFoods: [],
           portionMultiplier: 1.0,
-          mealCount: 4,
+          mealCount: (userData?.mealCount ?? 4) as 1 | 2 | 3 | 4 | 5 | 6 | 7,
         },
       };
     }
