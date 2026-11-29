@@ -35,3 +35,7 @@
 - `MealCard.tsx` `generateRecipeName`: separate `hasChicken` and `hasTurkey` booleans — turkey meals now correctly named "Tacchino arrosto con patate e verdure" instead of "Pollo al forno"
 - `MealCard.tsx` `generateInstructions`: added `poultryProtein` variable for correct protein name in instructions ("Tagliare il tacchino a cubetti" instead of "Tagliare il pollo a cubetti")
 - `useDietPlan.ts` localStorage cache `VERSION` MUST be bumped (2→3) to force plan regeneration after IBS-D caps and snack fixes
+- `nutritionEngine.ts` `UserData.ibsType` and `mealGenerator.ts` `getMealPool` options `ibsType` now include `'none'` — users without IBS get standard diet recommendations without FODMAP filtering or IBS-specific caps (v2.12.188)
+- `nutritionEngine.ts` `ibsRecommendationKey` logic: `ibsType === 'none' ? 'ibs_rec_none' : \`ibs_rec_\${ibsType === 'unknown' ? 'unknown' : ibsType.slice(-1).toLowerCase()}\`` — must handle `'none'` case explicitly
+- `NutritionalCalculator.tsx`: IBS select now has `<option value="none">{t('calc_ibs_none')}</option>` as first option — users can explicitly select "no IBS"
+- `mealCopyFormatter.ts` `formatAllMealsForCopy`: now includes meal count info line `📊 Pasti al giorno (N pasti)` after phase label

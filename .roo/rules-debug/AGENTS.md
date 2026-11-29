@@ -12,3 +12,5 @@
 - Ready-to-eat foods silently skipped in instructions: `ensureInstructionCoverage` used `continue` for olives/nuts/seeds/fruit/yogurt/chocolate — fixed to emit explicit composition steps
 - Oversized snacks (444 kcal): `SNACK_CARB_MIN_GRAMS` was 60g and snack fruit was 130g — fixed to 30g and 100g respectively
 - Duplicate soy proteins in same day: tofu and tempeh mapped to different food types in `pickRotating` — fixed by mapping both to shared "soia" type
+- Users without IBS getting FODMAP restrictions: `ibsType` type didn't include `'none'` — fixed by adding `'none'` to `UserData.ibsType` and `getMealPool` options, and handling it in `ibsRecommendationKey` logic (v2.12.188)
+- IBS select missing "No IBS" option: `NutritionalCalculator.tsx` only had unknown/IBS-D/IBS-C/IBS-M — fixed by adding `<option value="none">{t('calc_ibs_none')}</option>` as first option

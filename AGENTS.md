@@ -15,6 +15,8 @@ This file provides guidance to agents when working with FoodMapper codebase.
 - `FoodNutrition.sugar` is declared optional (`sugar?: number`) yet `tsc` strict mode requires it on every `FOODS_DATABASE` nutrition object — always include `sugar` (grams).
 - `mealGenerator.ts` fat portion generation must use `p.nutrition` directly (no re-scaling with `scale(..., p.grams)`).
 - `nutritionCalculator.ts` must use `totals.totalFats` (plural) matching the interface.
+- `ibsType` in `UserData` and `getMealPool` options now includes `'none'` — users without IBS get standard diet recommendations without FODMAP filtering or IBS-specific caps (v2.12.188).
+- `nutritionEngine.ts` `ibsRecommendationKey` logic: `ibsType === 'none' ? 'ibs_rec_none' : \`ibs_rec_\${ibsType === 'unknown' ? 'unknown' : ibsType.slice(-1).toLowerCase()}\`` — must handle `'none'` case explicitly.
 
 ## Testing Conventions
 - Test files must be in same directory as source for vitest to work (not in separate test folder).
