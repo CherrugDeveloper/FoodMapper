@@ -326,7 +326,8 @@ export function MealCard({
 
     // Identifica categorie principali
     const hasEggs = mainIngredients.some(i => i.includes('uova') || i.includes('uovo'));
-    const hasChicken = mainIngredients.some(i => i.includes('pollo') || i.includes('petto') || i.includes('tacchino'));
+    const hasChicken = mainIngredients.some(i => i.includes('pollo') || (i.includes('petto') && !i.includes('tacchino')));
+    const hasTurkey = mainIngredients.some(i => i.includes('tacchino'));
     const hasFish = mainIngredients.some(i => i.includes('pesce') || i.includes('branzino') || i.includes('salmone') || i.includes('merluzz') || i.includes('tonno') || i.includes('sgombro'));
     const hasPotatoes = mainIngredients.some(i => i.includes('patat'));
     const hasRice = mainIngredients.some(i => i.includes('riso'));
@@ -405,6 +406,11 @@ export function MealCard({
       if (hasRice && hasChicken) return 'Riso con pollo';
       if (hasRice && hasLegumes) return 'Riso e legumi';
       if (hasRice) return 'Riso in bianco';
+      if (hasTurkey && hasPotatoes && hasVeggies) return 'Tacchino arrosto con patate e verdure';
+      if (hasTurkey && hasPotatoes) return 'Tacchino con patate al forno';
+      if (hasTurkey && hasVeggies) return 'Tacchino alle verdure';
+      if (hasTurkey && hasRice) return 'Tacchino con riso';
+      if (hasTurkey) return 'Petto di tacchino alla piastra';
       if (hasChicken && hasPotatoes && hasVeggies) return 'Pollo arrosto con patate e verdure';
       if (hasChicken && hasPotatoes) return 'Pollo con patate al forno';
       if (hasChicken && hasMais && hasVeggies) return 'Petto di pollo con mais e verdure';
@@ -439,11 +445,14 @@ export function MealCard({
       if (hasTempeh && hasVeggies && hasNuts && hasBread) return 'Tempeh saltato con pane, noci e verdure';
       if (hasTempeh && hasVeggies && hasNuts) return 'Tempeh saltato con verdure e frutta secca';
       if (hasTempeh && hasVeggies) return 'Tempeh saltato con verdure';
-      if (hasTempeh && hasVeggies) return 'Tempeh saltato con verdure';
       if (hasFish && hasVeggies && hasPotatoes) return 'Pesce al forno con patate e verdure';
       if (hasFish && hasVeggies) return 'Pesce alle verdure';
       if (hasFish && hasPotatoes) return 'Pesce con patate';
       if (hasFish) return 'Pesce al vapore con limone';
+      if (hasTurkey && hasVeggies && hasPotatoes) return 'Tacchino al forno con patate e verdure';
+      if (hasTurkey && hasVeggies) return 'Tacchino alle verdure';
+      if (hasTurkey && hasPotatoes) return 'Tacchino con patate';
+      if (hasTurkey) return 'Petto di tacchino alla piastra';
       if (hasChicken && hasVeggies && hasPotatoes) return 'Pollo al forno con patate e verdure';
       if (hasChicken && hasVeggies) return 'Pollo alle verdure';
       if (hasChicken && hasPotatoes) return 'Pollo con patate';
@@ -475,7 +484,8 @@ export function MealCard({
 
     // Identifica cosa c'è nel pasto
     const hasEggs = lowerNames.some(n => n.includes('uova') || n.includes('uovo'));
-    const hasChicken = lowerNames.some(n => n.includes('pollo') || n.includes('petto') || n.includes('tacchino'));
+    const hasChicken = lowerNames.some(n => n.includes('pollo') || (n.includes('petto') && !n.includes('tacchino')));
+    const hasTurkey = lowerNames.some(n => n.includes('tacchino'));
     const hasFish = lowerNames.some(n => n.includes('pesce') || n.includes('branzino') || n.includes('salmone') || n.includes('merluzz') || n.includes('tonno') || n.includes('sgombro'));
     const hasPotatoes = lowerNames.some(n => n.includes('patat'));
     const hasRice = lowerNames.some(n => n.includes('riso'));
@@ -486,6 +496,8 @@ export function MealCard({
     const hasTempeh = lowerNames.some(n => n.includes('tempeh'));
     // Nome corretto della proteina di soia presente nel pasto (tofu o tempeh)
     const soyProtein = hasTempeh ? 'tempeh' : 'tofu';
+    // Nome corretto della carne bianca presente nel pasto (pollo o tacchino)
+    const poultryProtein = hasTurkey ? 'tacchino' : 'pollo';
     const hasZucchini = lowerNames.some(n => n.includes('zucchin'));
     const hasEggplant = lowerNames.some(n => n.includes('melanzan'));
     const hasPeppers = lowerNames.some(n => n.includes('peperon'));
@@ -679,22 +691,22 @@ export function MealCard({
         steps.push('Cuocere riso e legumi separatamente; unire in padella con olio e rosmarino per insaporire 3 minuti.');
       } else if (hasRice) {
         steps.push('Lessare il riso in acqua salata per il tempo indicato; condire con olio EVO.');
-      } else if (hasChicken && hasPotatoes && (hasZucchini || hasTomatoes || hasPeppers || hasCarrots)) {
-        steps.push('Tagliare patate e verdure a cubetti; disporre su teglia con pollo a pezzi, olio, rosmarino, sale; infornare a 200°C per 35-40 minuti.');
-      } else if (hasChicken && hasPotatoes) {
-        steps.push('Tagliare le patate a spicchi; disporre su teglia con il pollo, olio, rosmarino, sale; infornare a 200°C per 35-40 minuti finché dorato.');
-      } else if (hasChicken && (hasRice || hasBread || hasPasta || hasMais) && (hasBroccoli || hasCavolini || hasZucchini || hasTomatoes || hasSpinach || hasPeppers || hasCarrots) && hasNuts) {
-        // Pollo + carboidrato + verdure + frutta secca (es. pollo + mais + broccoli + mandorle)
-        steps.push('Tagliare il pollo a straccetti e le verdure a pezzi; saltare in padella con olio e aglio per 8-10 minuti finché il pollo è cotto.');
+      } else if (poultryProtein && hasPotatoes && (hasZucchini || hasTomatoes || hasPeppers || hasCarrots)) {
+        steps.push(`Tagliare patate e verdure a cubetti; disporre su teglia con ${poultryProtein} a pezzi, olio, rosmarino, sale; infornare a 200°C per 35-40 minuti.`);
+      } else if (poultryProtein && hasPotatoes) {
+        steps.push(`Tagliare le patate a spicchi; disporre su teglia con il ${poultryProtein}, olio, rosmarino, sale; infornare a 200°C per 35-40 minuti finché dorato.`);
+      } else if (poultryProtein && (hasRice || hasBread || hasPasta || hasMais) && (hasBroccoli || hasCavolini || hasZucchini || hasTomatoes || hasSpinach || hasPeppers || hasCarrots) && hasNuts) {
+        // ${poultryProtein} + carboidrato + verdure + frutta secca (es. pollo + mais + broccoli + mandorle)
+        steps.push(`Tagliare il ${poultryProtein} a straccetti e le verdure a pezzi; saltare in padella con olio e aglio per 8-10 minuti finché il ${poultryProtein} è cotto.`);
         steps.push('Aggiungere il carboidrato (riso/mais/pane) e le noci tritate; saltare 2-3 minuti per insaporire tutto insieme.');
-      } else if (hasChicken && (hasRice || hasBread || hasPasta || hasMais) && (hasBroccoli || hasCavolini || hasZucchini || hasTomatoes || hasSpinach || hasPeppers || hasCarrots)) {
-        // Pollo + carboidrato + verdure
-        steps.push('Tagliare il pollo a straccetti e le verdure a pezzi; saltare in padella con olio e aglio per 8-10 minuti finché il pollo è cotto.');
+      } else if (poultryProtein && (hasRice || hasBread || hasPasta || hasMais) && (hasBroccoli || hasCavolini || hasZucchini || hasTomatoes || hasSpinach || hasPeppers || hasCarrots)) {
+        // ${poultryProtein} + carboidrato + verdure
+        steps.push(`Tagliare il ${poultryProtein} a straccetti e le verdure a pezzi; saltare in padella con olio e aglio per 8-10 minuti finché il ${poultryProtein} è cotto.`);
         steps.push('Aggiungere il carboidrato (riso/mais/pane) e saltare 2-3 minuti per insaporire tutto insieme.');
-      } else if (hasChicken && (hasZucchini || hasTomatoes || hasSpinach || hasPeppers)) {
-        steps.push('Tagliare il pollo a straccetti e le verdure a pezzi; saltare tutto in padella con olio e aglio per 12-15 minuti finché cotto.');
-      } else if (hasChicken) {
-        steps.push('Cuocere il petto di pollo in padella antiaderente con un filo d\'olio per 6-8 minuti per lato, finché ben cotto all\'interno.');
+      } else if (poultryProtein && (hasZucchini || hasTomatoes || hasSpinach || hasPeppers)) {
+        steps.push(`Tagliare il ${poultryProtein} a straccetti e le verdure a pezzi; saltare tutto in padella con olio e aglio per 12-15 minuti finché cotto.`);
+      } else if (poultryProtein) {
+        steps.push(`Cuocere il petto di ${poultryProtein} in padella antiaderente con un filo d'olio per 6-8 minuti per lato, finché ben cotto all'interno.`);
       } else if (hasFish && hasPotatoes && (hasZucchini || hasTomatoes || hasPeppers)) {
         steps.push('Disporre filetti di pesce, patate a fette e verdure su teglia; condire con olio, limone, prezzemolo, sale; infornare a 180°C per 20-25 minuti.');
       } else if (hasFish && hasPotatoes) {
@@ -776,6 +788,7 @@ export function MealCard({
 
       const cookItems = [];
       if (hasEggs) cookItems.push('cuocere le uova secondo preferenza');
+      if (hasTurkey) cookItems.push('cuocere il tacchino in padella 8-10 min per lato');
       if (hasChicken) cookItems.push('cuocere il pollo in padella 8-10 min per lato');
       if (hasFish) cookItems.push('cuocere il pesce al vapore o in padella 8-10 min');
       if (hasPotatoes) cookItems.push('lessare le patate 15-20 min');

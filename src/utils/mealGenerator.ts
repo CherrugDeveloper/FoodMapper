@@ -463,7 +463,8 @@ const SNACK_PROTEIN_POOL = ['39', '40']; // Semi di Chia e Semi di Zucca - prote
 //   ID 151: Crackers di riso - always available
 //   ID 147: Riso soffiato - always available
 //   ID 53: Lamponi - summer only (6-9)
-const SNACK_CARB_POOL = ['2', '94', '53', '147']; // Riso bianco, riso integrale, lamponi (estate), riso soffiato
+// NOTA: Riso bianco (ID 2) rimosso dagli snack - troppo ricco di amido per IBS-D
+const SNACK_CARB_POOL = ['94', '53', '147']; // Riso integrale, lamponi (estate), riso soffiato
 
 // Quantità minima per entrate proteiche negli snack (grams)
 // Aumentato da 20g a 25g per porzioni più soddisfacenti
@@ -1045,7 +1046,15 @@ export function generateDayPlan(
   const meals: GeneratedMeal[] = mealKeys.map((mealKey, mealIdx) => {
     // Track cumulative protein from previous meals
     const mealKcal = results.targetCaloriesKcal * kcalShares[mealIdx];
-    const proteinTarget = results.proteins * proteinShares[mealIdx];
+    // IBS-D: cap proteine per pasto a 1.4 g/kg in deficit (evita overshoot totali)
+    const IBS_D_PROTEIN_CAP_G_PER_KG = 1.4;
+    const IBS_D_PROTEIN_CAP_GRAMS = userData?.weightKg
+      ? userData.weightKg * IBS_D_PROTEIN_CAP_G_PER_KG
+      : Infinity;
+    const effectiveProteinCap = userData?.ibsType === 'IBS-D'
+      ? Math.min(IBS_D_PROTEIN_CAP_GRAMS, 133) // 133g max per 95kg
+      : Infinity;
+    const proteinTarget = Math.min(results.proteins * proteinShares[mealIdx], effectiveProteinCap);
     const portions: MealPortion[] = [];
     let usedKcal = 0;
     let mealFatGrams = 0;
@@ -1082,18 +1091,24 @@ export function generateDayPlan(
     // Convert protein target to food grams needed
     const proteinPer100g = proteinFood.nutrition.protein;
     const rawFoodGrams = proteinPer100g > 0 ? (proteinGrams / proteinPer100g) * 100 : 0;
-    
+
     // Converte in unità intere per alimenti con porzioni intere (uova, yogurt, ricotta)
     const proteinWholeUnits = snapToWholeUnits(proteinFood.id, rawFoodGrams);
     // Use the actual snapped amount for tracking (not capped at target)
-    const finalProteinGrams = proteinWholeUnits.grams;
-    
+    let finalProteinGrams = proteinWholeUnits.grams;
+
+    // IBS-D: limita il tofu (ID 35) a 150g (1 panetto) per evitare porzioni eccessive
+    // (2 panetti = 300g erano troppo proteici e calorici per un singolo pasto)
+    if (proteinFood.id === '35' && finalProteinGrams > 150) {
+      finalProteinGrams = 150;
+    }
+
     // FILTRI: Eseguiamo filtri per grams = 0 o unitValue non valido
     // Se units === 0 ma grams > 0, usiamo roundToPracticalGrams per porzioni non intere
     const hasValidProteinGrams = finalProteinGrams > 0;
     const hasValidProteinUnits = proteinWholeUnits.units > 0;
     const finalProteinForSlot = hasValidProteinGrams ? (hasValidProteinUnits ? finalProteinGrams : roundToPracticalGrams(finalProteinGrams, 5)) : 0;
-    
+
     // Solo aggiungi proteine se ci sono grammi validi
     if (hasValidProteinGrams) {
       const proteinNutrition = scale(proteinFood.nutrition, finalProteinGrams);
@@ -1113,7 +1128,8 @@ export function generateDayPlan(
           mealPool,
           mealIdx + dayIndex * 3 + (isSnackMealType(mealKey) ? 2 : 0)
         );
-        const grams = role === 'veg' ? 180 : (isSnack ? 100 : 130);
+        // Riduci porzioni snack: frutta 100g→80g per evitare snack ipercalorici
+        const grams = role === 'veg' ? 180 : (isSnack ? 80 : 130);
         const nutrition = {
          calories: Math.round(food.nutrition.kcal * grams / 100),
          protein: Math.round(food.nutrition.protein * grams / 100 * 10) / 10,
@@ -1464,17 +1480,13 @@ if (phase === 'phase3' && isMainMealType(mealKey) && reintroPool.length > 0) {
     fiber: m.totalNutrition.fiber
   }), emptyNutrition());
 
-  // IBS-D: cap fibre giornaliere a 30g per evitare eccessi in fase di eliminazione
-  const IBS_FIBER_CAP = 30;
-  const cappedFiber = userData?.ibsType === 'IBS-D'
-    ? Math.min(totals.fiber, IBS_FIBER_CAP)
-    : totals.fiber;
-
   // Cap proteine: max 1.4 g/kg in deficit per IBS-D (evita eccessi proteici)
+  // Applichiamo il cap a livello di pasto per evitare overshoot
   const PROTEIN_CAP_G_PER_KG = 1.4;
   const proteinCapGrams = userData?.weightKg
-    ? userData.weightKg * PROTEIN_CAP_G_PER_KG
+    ? Math.min(userData.weightKg * PROTEIN_CAP_G_PER_KG, 133) // 133g max per 95kg
     : Infinity;
+
   const cappedProtein = Math.min(totals.protein, proteinCapGrams);
 
   // Use provided startDate or fallback to today
@@ -1496,7 +1508,14 @@ if (phase === 'phase3' && isMainMealType(mealKey) && reintroPool.length > 0) {
 
   const normalizedCarbs = Math.round(totals.carbs * macroScale * 10) / 10;
   const normalizedFat = Math.round(totals.fat * macroScale * 10) / 10;
-  const normalizedFiber = Math.round(cappedFiber * macroScale * 10) / 10;
+
+  // IBS-D: cap fibre giornaliere a 30g DOPO il macro-scaling
+  // (applicare il cap prima del macroScale lo fa riespandere sopra la soglia)
+  const IBS_FIBER_CAP = 30;
+  const scaledFiber = Math.round(totals.fiber * macroScale * 10) / 10;
+  const normalizedFiber = userData?.ibsType === 'IBS-D'
+    ? Math.min(scaledFiber, IBS_FIBER_CAP)
+    : scaledFiber;
   const normalizedKcal = Math.round((normalizedProtein * 4 + normalizedCarbs * 4 + normalizedFat * 9) * 10) / 10;
 
   return {
