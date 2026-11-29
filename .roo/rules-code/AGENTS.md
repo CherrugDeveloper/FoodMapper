@@ -22,7 +22,6 @@
 - `MealCard.tsx` `findOrCreateRecipeForMeal`: MUST apply `Math.round(p.grams)` when creating recipe portions — eliminates floating-point gram output (e.g., `185.1851851851852g`) in auto-generated recipe ingredients
 - `useDietPlan.ts` localStorage cache `VERSION` MUST be bumped (1→2) to force plan regeneration after generation-time fixes (FODMAP filtering, gram rounding)
 - `mealGenerator.ts` `pickRotating`: fallback logic MUST handle exhausted pools (same food type) to prevent duplicate ingredients (e.g., gallette di riso in both snacks)
-- `mealGenerator.ts` `SNACK_CARB_POOL`: SHOULD include diverse carb options (riso bianco, riso integrale) for snack variety
 - `MealCard.tsx` `generateRecipeName`: separate `hasTofu` and `hasTempeh` booleans — tempeh meals now correctly named "Tempeh saltato con verdure" instead of "Tofu saltato con verdure"
 - `MealCard.tsx` `generateRecipeName`: reorder snack naming branches — carb-based snacks (rice + fruit/seeds) named before generic "Mix di frutta secca" fallback
 - `MealCard.tsx` `generateInstructions`: add `soyProtein` variable for correct protein name in instructions ("Tagliare il tempeh a cubetti" instead of "Tagliare il tofu a cubetti")
@@ -30,7 +29,6 @@
 - `mealGenerator.ts`: add `SNACK_CARB_MIN_GRAMS = 30` and reduce snack fruit 130g→100g to prevent oversized snacks (444 kcal → ~174 kcal target)
 - `mealGenerator.ts`: add IBS-D daily fiber cap (30g) and protein cap (1.4 g/kg)
 - `mealGenerator.ts` `pickRotating`: map tofu and tempeh to shared "soia" food type for daily deduplication — prevents duplicate soy proteins in same day
-- `mealGenerator.ts` `SNACK_CARB_POOL`: white rice (ID 2) REMOVED for IBS-D — too starchy; pool now only riso integrale (94), lamponi (53), riso soffiato (147)
 - `mealGenerator.ts`: snack fruit reduced from 100g to 80g to prevent hypercaloric snacks
 - `mealGenerator.ts`: IBS-D per-meal protein cap at 1.4 g/kg (max 133g for 95kg) — prevents daily overshoot (was 179.3g vs 133g target)
 - `mealGenerator.ts`: tofu (ID 35) limited to 150g (1 panetto) per meal — 2 panetti = 300g was too protein/calorie dense
