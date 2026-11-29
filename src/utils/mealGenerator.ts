@@ -344,7 +344,7 @@ const getMealPool = (
     phaseDay?: number;
     testGroup?: 'Fruttani' | 'Lattosio' | 'Fruttosio' | 'Galattani' | 'Polioli';
     userAllergens?: string[];
-    ibsType?: 'IBS-D' | 'IBS-C' | 'IBS-M' | 'unknown';
+    ibsType?: 'IBS-D' | 'IBS-C' | 'IBS-M' | 'unknown' | 'none';
   }
 ): string[] => {
   let mealType: 'breakfast' | 'snack' | 'lunch_dinner' | 'any';

@@ -38,6 +38,17 @@ export const changelogEntries: ChangelogEntry[] = [
       de: [
         'GitHub Pages CI/CD Workflow-Ausführung und Artefakt-Bereitstellung durch Stabilisierung der GitHub Action-Versionen und Korrektur der Deployment-Job-Bedingung in [`.github/workflows/ci.yml`](.github/workflows/ci.yml:210) behoben.',
       ],
+    },
+    fixes: {
+      en: [
+        'Fixed GitHub Pages CI/CD workflow execution and artifact deployment by stabilizing GitHub Action versions and correcting deployment job conditional in [`.github/workflows/ci.yml`](.github/workflows/ci.yml:210).',
+      ],
+      it: [
+        'Risolta l\'esecuzione del workflow CI/CD di GitHub Pages e il deployment degli artefatti stabilizzando le versioni delle GitHub Action e correggendo il condizionale del job di deploy in [`.github/workflows/ci.yml`](.github/workflows/ci.yml:210).',
+      ],
+      de: [
+        'GitHub Pages CI/CD Workflow-Ausführung und Artefakt-Bereitstellung durch Stabilisierung der GitHub Action-Versionen und Korrektur der Deployment-Job-Bedingung in [`.github/workflows/ci.yml`](.github/workflows/ci.yml:210) behoben.',
+      ],
       es: [
         'Se corrigió la ejecución del flujo de trabajo CI/CD de GitHub Pages y el despliegue de artefactos estabilizando las versiones de las GitHub Action y corrigiendo el condicional del trabajo de despliegue en [`.github/workflows/ci.yml`](.github/workflows/ci.yml:210).',
       ],
@@ -51,6 +62,31 @@ export const changelogEntries: ChangelogEntry[] = [
       de: [],
       es: [],
       fr: [],
+    },
+  },
+  {
+    version: '2.12.188',
+    date: '2026-11-29',
+    features: {
+      en: ['IBS "None" Option: Added none as a valid ibsType value allowing users to indicate they do not have IBS. This disables all FODMAP restrictions and applies standard dietary recommendations.'],
+      it: ['Opzione "Nessuna IBS": Aggiunto il valore none come ibsType valido per indicare che l\'utente non ha IBS. Disabilita tutte le restrizioni FODMAP e applica raccomandazioni dietetiche standard.'],
+      de: ['IBS "Kein IBS" Option: Fügte "none" als gültiges ibsType hinzu, damit Benutzer angeben können, dass sie kein IBS haben. Deaktiviert alle FODMAP-Einschränkungen und wendet Standard-Diät-Empfehlungen an.'],
+      es: ['Opción "Ningún IBS": Agregado el valor none como ibsType para indicar que el usuario no tiene IBS. Desactiva todas las restricciones FODMAP y aplica recomendaciones dietéticas estándar.'],
+      fr: ['Option "Pas d\'IBS": Ajouté la valeur none comme ibsType pour indiquer que l\'utilisateur n\'a pas de IBS. Désactive toutes les restrictions FODMAP et applique des recommandations diététiques standard.'],
+    },
+    fixes: {
+      en: ['IBS Flow: Users without IBS now get standard diet recommendations without FODMAP filtering or IBS-specific caps.'],
+      it: ['Flusso IBS: Gli utenti senza IBS ricevono ora raccomandazioni dietetiche standard senza filtri FODMAP o cap specifici IBS.'],
+      de: ['IBS-Fluss: Benutzer senza IBS erhalten jetzt Standard-Diät-Empfehlungen ohne FODMAP-Filter oder IBS-spezifische Caps.'],
+      es: ['Flujo IBS: Los usuarios sin IBS ahora obtienen recomendaciones dietéticas estándar sin filtros FODMAP ni caps específicos de IBS.'],
+      fr: ['Flux IBS: Les utilisateurs sans IBS obtiennent maintenant des recommandations diététiques standard sans filtre FODMAP ni de caps spécifiques IBS.'],
+    },
+    improvements: {
+      en: ['Added "none" ibsType option across all components (NutritionalCalculator, mealGenerator, nutritionEngine).', 'Added ibs_rec_none and calc_ibs_none translation keys to all 5 locales.', 'Added meal count info to formatAllMealsForCopy output.'],
+      it: ['Aggiunto l\'opzione "none" ibsType in tutti i componenti (NutritionalCalculator, mealGenerator, nutritionEngine).', 'Aggiunte le chiavi di traduzione ibs_rec_none e calc_ibs_none a tutte le 5 lingue.', 'Aggiunta l\'informazione sul numero di pasti a formatAllMealsForCopy.'],
+      de: ['"none" ibsType-Option in allen Komponenten hinzugefügt (NutritionalCalculator, mealGenerator, nutritionEngine).', 'ibs_rec_none und calc_ibs_none Übersetzungs-Schlüssel zu allen 5 Sprachen hinzugefügt.', 'Mahlzeitenanzahl-Info zu formatAllMealsForCopy hinzugefügt.'],
+      es: ['Añadida la opción "none" ibsType en todos los componentes (NutritionalCalculator, mealGenerator, nutritionEngine).', 'Añadidas las claves de traducción ibs_rec_none y calc_ibs_none a todos los 5 idiomas.', 'Añadida la información de conteo de comidas a formatAllMealsForCopy.'],
+      fr: ['Option "none" ibsType ajoutée dans tous les composants (NutritionalCalculator, mealGenerator, nutritionEngine).', 'Clés de traduction ibs_rec_none et calc_ibs_none ajoutées dans les 5 locales.', 'Informations sur le nombre de repas ajoutées à formatAllMealsForCopy.'],
     },
   },
   {

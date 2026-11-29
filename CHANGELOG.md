@@ -1,3 +1,16 @@
+## [2.12.188] - 2026-11-29
+
+### Added
+- **IBS "None" Option**: Added `none` as a valid `ibsType` value allowing users to indicate they don't have IBS. This disables all FODMAP restrictions and applies standard dietary recommendations.
+- **NutritionalCalculator**: Added "Nessuna IBS" / "No IBS" / "Kein IBS" / "Pas d'IBS" / "Sin IBS" option to IBS type selector.
+- **nutritionEngine**: Updated `UserData.ibsType` type to include `'none'` and added logic to use `ibs_rec_none` i18n key when `ibsType === 'none'`.
+- **mealGenerator**: Updated `getMealPool` options `ibsType` type to include `'none'` for consistent type handling.
+- **i18n**: Added `ibs_rec_none` and `calc_ibs_none` translation keys to all 5 locale files (it, en, de, es, fr).
+- **mealCopyFormatter**: Added meal count info to "Copia tutti" output showing number of daily meals (e.g., "Pasti al giorno (5 pasti)").
+
+### Fixed
+- **IBS Flow**: Users without IBS now get standard diet recommendations without FODMAP filtering or IBS-specific caps.
+
 ## [2.12.187] - 2026-11-29
 
 ### Fixed

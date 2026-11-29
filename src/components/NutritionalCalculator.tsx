@@ -335,6 +335,7 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
                 onChange={handleChange}
                 className="w-full min-h-11 p-3 rounded-xl border border-(--border) bg-(--code-bg) focus:outline-none focus:border-(--accent) font-semibold text-(--accent) text-base appearance-none pr-10"
               >
+                <option value="none">{t('calc_ibs_none')}</option>
                 <option value="unknown">{t('calc_ibs_unknown')}</option>
                 <option value="IBS-D">{t('calc_ibs_d')}</option>
                 <option value="IBS-C">{t('calc_ibs_c')}</option>

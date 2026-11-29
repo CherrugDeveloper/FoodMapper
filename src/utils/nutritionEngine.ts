@@ -36,7 +36,7 @@ export interface UserData {
   ageYears: number;
   biologicalSex: 'male' | 'female';
   activityLevel: 'sedentary' | 'lightly_active' | 'moderately_active' | 'very_active';
-  ibsType: 'IBS-D' | 'IBS-C' | 'IBS-M' | 'unknown';
+  ibsType: 'IBS-D' | 'IBS-C' | 'IBS-M' | 'unknown' | 'none';
   conditions: HealthCondition[];
   allergens?: AllergenKey[];
   medications?: string; // Legacy free-text field for backward compatibility
@@ -119,7 +119,7 @@ export function calculateNutritionalNeeds(data: UserData): NutritionalResults {
   let targetWaterLiters = Number(((weightKg * 35) / 1000).toFixed(2));
 
   // Chiave i18n della raccomandazione per sottotipo IBS
-  const ibsRecommendationKey = `ibs_rec_${ibsType === 'unknown' ? 'unknown' : ibsType.slice(-1).toLowerCase()}`;
+  const ibsRecommendationKey = ibsType === 'none' ? 'ibs_rec_none' : `ibs_rec_${ibsType === 'unknown' ? 'unknown' : ibsType.slice(-1).toLowerCase()}`;
 
   // Fabbisogni giornalieri per microelementi (valori RDA medi per adulti)
   // Adattamenti basati su sesso, età e condizioni

@@ -374,6 +374,11 @@ export const formatAllMealsForCopy = (
   let fullText = `📋 PASTI GIORNALIERI - ${currentDay.date}\n`;
   fullText += `📅 ${phaseLabel}\n\n`;
 
+  // Aggiungi informazioni sui pasti al giorno
+  const mealCount = currentDay.meals?.length ?? 0;
+  const mealCountText = mealCount > 0 ? ` (${mealCount} pasti)` : '';
+  fullText += `📊 Pasti al giorno${mealCountText}\n`;
+
   currentDay.meals.forEach(meal => {
     const mealDisplayName = dayNameMap[meal.key] || meal.key;
     fullText += `${mealDisplayName}:\n`;
