@@ -68,13 +68,13 @@ const WHOLE_UNIT_WEIGHTS: Record<FoodUnit, number> = {
   patate: 180,
   banane: 120,
   lamponi: 20,
-  tofu: 125,
+  tofu: 150, // panetto intero ~150g (allineato a FOODS_DATABASE ID 35)
   tempeh: 100, // panetto medio
 };
 
 // Pesi specifici per alimenti con unità particolari
 const FOOD_SPECIFIC_WEIGHTS = {
-  mandorle: 5,      // 5g per mandorla
+  mandorle: 1,      // 1g per mandorla (allineato a FOODS_DATABASE ID 38 unitWeight)
   zucchine: 150,    // 150g per zucchina media
   polenta: 100,     // 100g porzione standard
   pane: 40,         // 40g fetta media
@@ -160,9 +160,9 @@ const getSpecialUnitDisplay = (portion: MealPortion): string | null => {
     return count > 0 ? (count === 1 ? '1 patata' : `${count} patate`) : null;
   }
 
-  // Tofu: 125g per panetto
+  // Tofu: 150g per panetto (allineato a FOODS_DATABASE ID 35 unitWeight)
   if (foodName.includes('tofu')) {
-    const count = Math.round(portion.grams / 125);
+    const count = Math.round(portion.grams / 150);
     return count > 0 ? (count === 1 ? '1 panetto' : `${count} panetti`) : null;
   }
 
@@ -199,7 +199,7 @@ const getSpecialUnitDisplay = (portion: MealPortion): string | null => {
   // Mais/Polenta: 100g porzione standard
   if (foodName.includes('mais') || foodName.includes('polenta')) {
     const count = Math.round(portion.grams / FOOD_SPECIFIC_WEIGHTS.polenta);
-    return count > 0 ? (count === 1 ? '1 polenta di mais' : `${count} polenti di mais`) : null;
+    return count > 0 ? (count === 1 ? '1 porzione di polenta di mais' : `${count} porzioni di polenta di mais`) : null;
   }
 
   // Lamponi: 20g each
@@ -309,7 +309,7 @@ export const formatPortionDisplay = (
   }
   // Tempeh/Tofu: (da ~Xg) alla fine della quantità
   else if (lower.includes('tempeh') || lower.includes('tofu')) {
-    const weight = lower.includes('tempeh') ? 100 : 125;
+    const weight = lower.includes('tempeh') ? 100 : 150; // Allineato a FOODS_DATABASE ID 35 unitWeight
     amountStr = `${amountStr} (da ~${weight}g)`;
   }
   // Banane: "banana verde" con peso atteso

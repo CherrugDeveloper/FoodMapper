@@ -204,13 +204,18 @@ const isFoodFodmapCompatible = (
     return false;
   }
   
-  // Fase 0: tutti gli alimenti permessi
+  // Fase 0: tutti gli alimenti permessi, eccetto FODMAP medio/alto
   if (phase === 'phase0' || phase === 'phase0-pre-start') {
     if (food.allergens && food.allergens.some(a => userAllergens.includes(a))) {
       return false;
     }
     // L'intollerante al lattosio non vede latte/formaggi freschi
     if (conditions.includes('lactose_intolerant') && food.allergens?.includes('milk')) {
+      return false;
+    }
+    // In fase 0, escludi FODMAP medio/alto (es. mais dolce, cavolini di Bruxelles)
+    // Questi vengono reintrodotti nelle fasi successive
+    if (food.fodmapLevel === 'medium' || food.fodmapLevel === 'high') {
       return false;
     }
     return true;
@@ -605,7 +610,10 @@ const snapToWholeUnits = (foodId: string, grams: number): { units: number; grams
   
   const entry = unitMap[foodId];
   if (!entry) {
-    return { units: Math.round(grams), grams };
+    // Alimento senza unità intere definite (es. petto di pollo, pesce):
+    // units: 0 fa sì che i chiamanti applichino roundToPracticalGrams,
+    // evitando che i grammi grezzi (es. 185.1851851851852) finiscano nell'output.
+    return { units: 0, grams: Math.round(grams) };
   }
   
   const rawUnits = grams / entry.unitGrams;

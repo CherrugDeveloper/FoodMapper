@@ -1058,7 +1058,7 @@ export function MealCard({
       )}
       
       {/* Nutritional Summary Footer */}
-      <div className="p-3.5 rounded-xl bg-(--bg) border border-(--border) grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs mb-4">
+      <div className="p-3.5 rounded-xl bg-(--bg) border border-(--border) grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs mb-4">
         <div className="flex flex-col">
           <span className="text-(--text) opacity-70">{t('diet_target_protein')}</span>
           <span className="font-bold text-(--text-h)">{formatNum(meal.totalNutrition.protein, 1)} {t('unit_grams')}</span>
@@ -1075,13 +1075,17 @@ export function MealCard({
           <span className="text-(--text) opacity-70">{t('diet_fiber_short')}</span>
           <span className="font-bold text-(--text-h)">{formatNum(meal.totalNutrition.fiber, 1)} {t('unit_grams')}</span>
         </div>
+        <div className="flex flex-col">
+          <span className="text-(--text) opacity-70">{t('diet_sodium_short')}</span>
+          <span className="font-bold text-(--text-h)">{formatNum(meal.totalNutrition.sodium, 1)} {t('unit_milligrams')}</span>
+        </div>
         {(meal.totalNutrition.sugar > 0 || meal.totalNutrition.sodium > 0) && (
-          <div className="col-span-2 sm:col-span-4 pt-2 border-t border-(--border) flex flex-wrap gap-4 text-[11px] text-(--text)">
+          <div className="col-span-2 sm:col-span-5 pt-2 border-t border-(--border) flex flex-wrap gap-4 text-[11px] text-(--text)">
             {meal.totalNutrition.sugar > 0 && (
               <span>🍬 {t('diet_sugar_short')}: {formatNum(meal.totalNutrition.sugar, 1)} {t('unit_grams')}</span>
             )}
             {meal.totalNutrition.sodium > 0 && (
-              <span>🧂 {t('diet_sodium_short')}: {formatNum(meal.totalNutrition.sodium, 1)} {t('unit_milligrams')}</span>
+              <span>🧂 {t('diet_sodium_short')}: {formatNum(meal.totalNutrition.sodium, 1)} {t('unit_milligrams')} (target: 2000mg)</span>
             )}
           </div>
         )}

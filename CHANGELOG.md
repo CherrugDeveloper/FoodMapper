@@ -1,3 +1,14 @@
+## [2.12.182] - 2026-11-29
+
+### Fixed
+- **mealGenerator snapToWholeUnits**: For foods without whole-unit definitions (e.g., chicken breast ID 33), now returns `units: 0` instead of `units: Math.round(grams)`. This ensures callers apply `roundToPracticalGrams`, preventing raw floating-point grams (e.g., `185.1851851851852g`) from appearing in UI output.
+- **mealGenerator isFoodFodmapCompatible**: Phase 0 now excludes medium/high FODMAP foods (e.g., mais dolce ID 234b, cavolini di Bruxelles ID 232b). These are properly reintroduced in later phases.
+- **mealCopyFormatter FOOD_SPECIFIC_WEIGHTS.mandorle**: Corrected from `5g` to `1g` per almond, aligned with FOODS_DATABASE ID 38 unitWeight.
+- **mealCopyFormatter getSpecialUnitDisplay tofu**: Corrected panetto weight from `125g` to `150g` (aligned with FOODS_DATABASE ID 35 unitWeight).
+- **mealCopyFormatter getSpecialUnitDisplay mais/polenta**: Fixed typo "2 polenti di mais" → "2 porzioni di polenta di mais".
+- **mealCopyFormatter WHOLE_UNIT_WEIGHTS.tofu**: Corrected from `125` to `150` grams.
+- **MealCard sodium display**: Added dedicated sodium column with 2000mg target reference in nutritional footer (grid extended from 4 to 5 columns).
+
 ## [2.12.181] - 2026-11-29
 
 ### Fixed

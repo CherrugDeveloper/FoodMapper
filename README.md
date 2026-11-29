@@ -31,7 +31,14 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **Workout Plans**: Personalized exercise recommendations based on user data
 - **Multi-language Support**: Available in Italian, English, German, French, and Spanish
 
-### Current Release (v2.12.181)
+### Current Release (v2.12.182)
+
+- **mealGenerator snapToWholeUnits**: Fixed floating-point gram output (e.g., `185.1851851851852g`) for foods without whole-unit definitions (chicken breast) — now returns `units: 0` and applies practical rounding
+- **mealGenerator isFoodFodmapCompatible**: Phase 0 now excludes medium/high FODMAP foods (mais dolce, cavolini di Bruxelles) — properly reintroduced in later phases
+- **mealCopyFormatter**: Fixed mandorle unit weight (5g → 1g), tofu panetto weight (125g → 150g), and "polenti di mais" typo → "porzioni di polenta di mais"
+- **MealCard**: Added dedicated sodium column with 2000mg target reference in nutritional footer
+
+### Previous Release (v2.12.181)
 
 - **RecipeDetail copy button**: Added "Copia la ricetta" button using Clipboard API to copy recipe (name, ingredients, instructions) to clipboard with toast notification feedback
 - **MealCard generateRecipeName**: Enhanced with more descriptive, real recipe names:
