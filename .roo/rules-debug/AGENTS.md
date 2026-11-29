@@ -3,14 +3,12 @@
 - i18n raw strings for de/es/fr: bundles never loaded because `preload` option missing from `i18n.init()` config
 - `navigateTo()` debug `console.log` statements were removed from `src/utils/navigation.ts` — do not re-add
 - `checkTranslationsDirectly()` debug function removed from `src/main.tsx` — do not re-add
-- NaN fat values in meal generation: caused by `fats:` (plural) key in `FOODS_DATABASE` vs `fat` (singular) in `FoodNutrition` interface — fixed via `sed -i 's/fats:/fat:/g' src/utils/foodsData.ts`
-- NaN in recipe macros: `recipesData.ts` `createPortion()` used `food.nutrition.fats` (plural) — fixed to `food.nutrition.fat`
+- NaN fat values in meal generation: caused by `fats:` (plural) key in `FOODS_DATABASE` vs `fat` (singular) in `FoodNutrition` interface
+- NaN in recipe macros: `recipesData.ts` `createPortion()` used `food.nutrition.fats` (plural) — must use `food.nutrition.fat`
 - Double-scaling bug in `mealGenerator.ts`: `p.nutrition` scaled again with `scale(..., p.grams)` causing NaN when `totals.protein` became 0 — fixed by using `p.nutrition` directly
-- `nutritionCalculator.ts` used `totals.totalFat` but interface has `totalFats` (plural) — fixed to `totals.totalFats`
-- Tempeh meals mislabeled as "Tofu saltato con verdure": `generateRecipeName` used single `hasTofu` boolean for both tofu and tempeh — fixed by separating `hasTofu` and `hasTempeh` booleans
-- Snack naming wrong: generic "Mix di frutta secca" branch came before carb-based snack branches — fixed by reordering branches so rice-based snacks are named first
-- Ready-to-eat foods silently skipped in instructions: `ensureInstructionCoverage` used `continue` for olives/nuts/seeds/fruit/yogurt/chocolate — fixed to emit explicit composition steps
-- Oversized snacks (444 kcal): `SNACK_CARB_MIN_GRAMS` was 60g and snack fruit was 130g — fixed to 30g and 100g respectively
-- Duplicate soy proteins in same day: tofu and tempeh mapped to different food types in `pickRotating` — fixed by mapping both to shared "soia" type
-- Users without IBS getting FODMAP restrictions: `ibsType` type didn't include `'none'` — fixed by adding `'none'` to `UserData.ibsType` and `getMealPool` options, and handling it in `ibsRecommendationKey` logic (v2.12.188)
+- `nutritionCalculator.ts` used `totals.totalFat` but interface has `totalFats` (plural) — must use `totals.totalFats`
+- IBS-D protein cap not enforced: protein was scaled back up to `results.proteins` after capping — fixed by removing the scale-up step (v2.12.189)
+- IBS-D fiber cap mismatch: `mealGenerator.ts` used 30g but `nutritionEngine.ts` specified 25g — aligned to 25g (v2.12.189)
+- IBS-D sodium filtering incomplete: only applied to fat pool, not all meal roles — extended to all roles (v2.12.189)
+- Users without IBS getting FODMAP restrictions: `ibsType` type didn't include `'none'` — fixed by adding `'none'` to `UserData.ibsType` and `getMealPool` options (v2.12.188)
 - IBS select missing "No IBS" option: `NutritionalCalculator.tsx` only had unknown/IBS-D/IBS-C/IBS-M — fixed by adding `<option value="none">{t('calc_ibs_none')}</option>` as first option

@@ -20,22 +20,15 @@
 - `mealCopyFormatter.ts` tofu panetto weight MUST be `150g` (not `125g`) in `getSpecialUnitDisplay`, `formatPortionDisplay`, and `WHOLE_UNIT_WEIGHTS` — aligned with `FOODS_DATABASE` ID 35 `unitWeight`
 - `mealCopyFormatter.ts` `getSpecialUnitDisplay`: name matching for mais/polenta MUST exclude `dolce`/`fresco` variants — "Mais dolce" (FODMAP medium, ID 234b) must NOT be labeled as "porzioni di polenta di mais"
 - `MealCard.tsx` `findOrCreateRecipeForMeal`: MUST apply `Math.round(p.grams)` when creating recipe portions — eliminates floating-point gram output (e.g., `185.1851851851852g`) in auto-generated recipe ingredients
-- `useDietPlan.ts` localStorage cache `VERSION` MUST be bumped (1→2) to force plan regeneration after generation-time fixes (FODMAP filtering, gram rounding)
+- `useDietPlan.ts` localStorage cache `VERSION` MUST be bumped to force plan regeneration after generation-time fixes (currently at 4)
 - `mealGenerator.ts` `pickRotating`: fallback logic MUST handle exhausted pools (same food type) to prevent duplicate ingredients (e.g., gallette di riso in both snacks)
-- `MealCard.tsx` `generateRecipeName`: separate `hasTofu` and `hasTempeh` booleans — tempeh meals now correctly named "Tempeh saltato con verdure" instead of "Tofu saltato con verdure"
-- `MealCard.tsx` `generateRecipeName`: reorder snack naming branches — carb-based snacks (rice + fruit/seeds) named before generic "Mix di frutta secca" fallback
-- `MealCard.tsx` `generateInstructions`: add `soyProtein` variable for correct protein name in instructions ("Tagliare il tempeh a cubetti" instead of "Tagliare il tofu a cubetti")
-- `MealCard.tsx` `ensureInstructionCoverage`: ready-to-eat foods (olives, nuts, seeds, fruit, yogurt, chocolate) now emit explicit composition steps ("Aggiungere ... a fine preparazione, senza cottura.") instead of silently skipping; all prep steps start uppercase and end with period
-- `mealGenerator.ts`: add `SNACK_CARB_MIN_GRAMS = 30` and reduce snack fruit 130g→100g to prevent oversized snacks (444 kcal → ~174 kcal target)
-- `mealGenerator.ts`: add IBS-D daily fiber cap (30g) and protein cap (1.4 g/kg)
 - `mealGenerator.ts` `pickRotating`: map tofu and tempeh to shared "soia" food type for daily deduplication — prevents duplicate soy proteins in same day
-- `mealGenerator.ts`: snack fruit reduced from 100g to 80g to prevent hypercaloric snacks
-- `mealGenerator.ts`: IBS-D per-meal protein cap at 1.4 g/kg (max 133g for 95kg) — prevents daily overshoot (was 179.3g vs 133g target)
-- `mealGenerator.ts`: tofu (ID 35) limited to 150g (1 panetto) per meal — 2 panetti = 300g was too protein/calorie dense
-- `MealCard.tsx` `generateRecipeName`: separate `hasChicken` and `hasTurkey` booleans — turkey meals now correctly named "Tacchino arrosto con patate e verdure" instead of "Pollo al forno"
-- `MealCard.tsx` `generateInstructions`: added `poultryProtein` variable for correct protein name in instructions ("Tagliare il tacchino a cubetti" instead of "Tagliare il pollo a cubetti")
-- `useDietPlan.ts` localStorage cache `VERSION` MUST be bumped (2→3) to force plan regeneration after IBS-D caps and snack fixes
-- `nutritionEngine.ts` `UserData.ibsType` and `mealGenerator.ts` `getMealPool` options `ibsType` now include `'none'` — users without IBS get standard diet recommendations without FODMAP filtering or IBS-specific caps (v2.12.188)
+- `mealGenerator.ts`: IBS-D protein cap at 1.4 g/kg — do NOT scale capped protein back up to `results.proteins` after capping (v2.12.189)
+- `mealGenerator.ts`: IBS-D fiber cap is 25g (not 30g) — must match `nutritionEngine.ts` (v2.12.189)
+- `mealGenerator.ts`: IBS-D sodium filtering (>400mg/100g) applies to ALL meal roles, not just fat pool (v2.12.189)
+- `mealGenerator.ts`: tofu (ID 35) limited to 150g (1 panetto) per meal
+- `mealGenerator.ts`: snack fruit is 80g, `SNACK_CARB_MIN_GRAMS = 30`
+- `nutritionEngine.ts` `UserData.ibsType` and `mealGenerator.ts` `getMealPool` options `ibsType` include `'none'` — users without IBS get standard diet recommendations without FODMAP filtering or IBS-specific caps (v2.12.188)
 - `nutritionEngine.ts` `ibsRecommendationKey` logic: `ibsType === 'none' ? 'ibs_rec_none' : \`ibs_rec_\${ibsType === 'unknown' ? 'unknown' : ibsType.slice(-1).toLowerCase()}\`` — must handle `'none'` case explicitly
-- `NutritionalCalculator.tsx`: IBS select now has `<option value="none">{t('calc_ibs_none')}</option>` as first option — users can explicitly select "no IBS"
-- `mealCopyFormatter.ts` `formatAllMealsForCopy`: now includes meal count info line `📊 Pasti al giorno (N pasti)` after phase label
+- `NutritionalCalculator.tsx`: IBS select has `<option value="none">{t('calc_ibs_none')}</option>` as first option
+- `mealCopyFormatter.ts` `formatAllMealsForCopy`: includes meal count info line `📊 Pasti al giorno (N pasti)` after phase label
