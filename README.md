@@ -4,7 +4,8 @@
 
 - [Overview](#overview)
 - [Features](#features)
-- [Current Release (v2.12.192)](#current-release-v212192)
+- [Current Release (v2.12.193)](#current-release-v212193)
+- [Previous Release (v2.12.192)](#previous-release-v212192)
 - [Previous Release (v2.12.191)](#previous-release-v212191)
 - [Previous Release (v2.12.190)](#previous-release-v212190)
 - [Previous Release (v2.12.189)](#previous-release-v212189)
@@ -44,7 +45,11 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **Workout Plans**: Personalized exercise recommendations based on user data
 - **Multi-language Support**: Available in Italian, English, German, French, and Spanish
 
-### Current Release (v2.12.192)
+### Current Release (v2.12.193)
+
+- **mealGenerator fiber calculation**: Changed fiber from estimated 5% of carbs to actual values from food database. The previous estimation caused fiber to be ~12g instead of 25g target for IBS-D users, now correctly uses `totals.fiber` which sums the fiber values from each portion.
+
+### Previous Release (v2.12.192)
 
 - **mealGenerator IBS-D sodium filtering**: Added sodium >400mg/100g filtering to snack protein pool for IBS-D users, ensuring consistency with breakfast and lunch_dinner sodium filtering.
 

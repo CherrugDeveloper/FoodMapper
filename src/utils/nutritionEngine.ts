@@ -111,7 +111,7 @@ export function calculateNutritionalNeeds(data: UserData): NutritionalResults {
   }
   const targetProteinsGrams = Math.round(weightKg * proteinPerKg);
 
-  // Target grassi essenziali
+  // Target grassi essenziali: 0.9g/kg come raccomandazione generale
   const fatPerKg = 0.9;
   const targetFatsGrams = Math.round(weightKg * fatPerKg);
 

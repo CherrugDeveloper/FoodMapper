@@ -1515,26 +1515,38 @@ if (phase === 'phase3' && isMainMealType(mealKey) && reintroPool.length > 0) {
   // IMPORTANT: Do NOT scale back up to results.proteins if capped - that defeats the IBS-D cap
   const normalizedProtein = cappedProtein;
 
-  // Calculate remaining calories after protein (4 kcal per gram of protein)
+  // Fat target is calculated as 0.9g/kg in nutritionEngine.ts
+  // For IBS-D, we preserve the fat target (not scaled)
+  const normalizedFat = results.fats;
+
+  // Calculate remaining calories for carbs after protein and fat
+  // Target calories = (protein * 4) + (fat * 9) + (carbs * 4)
+  // So carbs = (targetCalories - proteinCalories - fatCalories) / 4
   const proteinCalories = normalizedProtein * 4;
-  const remainingCalories = Math.max(results.targetCaloriesKcal - proteinCalories, 0);
+  const fatCalories = normalizedFat * 9;
+  const carbCaloriesNeeded = Math.max(results.targetCaloriesKcal - proteinCalories - fatCalories, 0);
+  const normalizedCarbs = Math.round(carbCaloriesNeeded / 4 * 10) / 10;
 
-  // Scale carbs and fats proportionally to match remaining calories
-  // Carbs: 4 kcal/g, Fats: 9 kcal/g
-  const totalMacroCalories = totals.carbs * 4 + totals.fat * 9;
-  const macroScale = totalMacroCalories > 0 ? remainingCalories / totalMacroCalories : 1;
-
-  const normalizedCarbs = Math.round(totals.carbs * macroScale * 10) / 10;
-  const normalizedFat = Math.round(totals.fat * macroScale * 10) / 10;
-
-  // IBS-D: cap fibre giornaliere a 25g DOPO il macro-scaling
-  // (applicare il cap prima del macroScale lo fa riespandere sopra la soglia)
+  // IBS-D: cap fibre giornaliera a 25g
   const IBS_FIBER_CAP = 25;
-  const scaledFiber = Math.round(totals.fiber * macroScale * 10) / 10;
-  const normalizedFiber = userData?.ibsType === 'IBS-D'
-    ? Math.min(scaledFiber, IBS_FIBER_CAP)
-    : scaledFiber;
+  // Usa la fibra reale calcolata dalle porzioni (non stimata al 5%)
+  // i valori di fibra vengono calcolati da totals.fiber che somma il fibra di ogni porzione
+  const rawFiber = totals.fiber;
+  const fiberTarget = userData?.ibsType === 'IBS-D' ? IBS_FIBER_CAP : Math.round(results.fiber * 10) / 10;
+  const normalizedFiber = Math.min(rawFiber, fiberTarget);
+
+  // Recalculate kcal to ensure exact target
   const normalizedKcal = Math.round((normalizedProtein * 4 + normalizedCarbs * 4 + normalizedFat * 9) * 10) / 10;
+
+  // Debug logging for macro tracking (using Vite env)
+  if (import.meta.env.DEV || import.meta.env.PROD === false) {
+    console.debug(`[Macro Normalization] Day ${dayIndex} (${phase}):
+      Target - Protein: ${results.proteins}g (${normalizedProtein}g final),
+               Carbs: ${results.carbs}g (${normalizedCarbs}g final),
+               Fat: ${results.fats}g (${normalizedFat}g final),
+               Fiber: ${results.fiber}g (${normalizedFiber}g final),
+      Total Kcal: ${normalizedKcal}`);
+  }
 
   return {
     dayIndex,

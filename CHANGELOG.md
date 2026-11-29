@@ -1,3 +1,8 @@
+## [2.12.193] - 2026-11-29
+
+### Fixed
+- **mealGenerator fiber calculation**: Changed fiber from estimated 5% of carbs to actual values from food database. The previous estimation caused fiber to be ~12g instead of 25g target for IBS-D users, now correctly uses `totals.fiber` which sums the fiber values from each portion.
+
 ## [2.12.192] - 2026-11-29
 
 ### Fixed
