@@ -197,7 +197,9 @@ const getSpecialUnitDisplay = (portion: MealPortion): string | null => {
   }
 
   // Mais/Polenta: 100g porzione standard
-  if (foodName.includes('mais') || foodName.includes('polenta')) {
+  // NB: 'mais' non deve matchare "Mais dolce" (FODMAP medium, ID 234b) né "Mais fresco" (ID 96, tipo diverso):
+  // solo "Polenta di mais" (ID 97) va etichettata come porzione di polenta.
+  if (foodName.includes('polenta') || (foodName.includes('mais') && !foodName.includes('dolce') && !foodName.includes('fresco'))) {
     const count = Math.round(portion.grams / FOOD_SPECIFIC_WEIGHTS.polenta);
     return count > 0 ? (count === 1 ? '1 porzione di polenta di mais' : `${count} porzioni di polenta di mais`) : null;
   }

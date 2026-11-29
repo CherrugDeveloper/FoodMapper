@@ -31,7 +31,15 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **Workout Plans**: Personalized exercise recommendations based on user data
 - **Multi-language Support**: Available in Italian, English, German, French, and Spanish
 
-### Current Release (v2.12.182)
+### Current Release (v2.12.183)
+
+- **mealCopyFormatter getSpecialUnitDisplay**: Fixed "Mais dolce" (FODMAP medium, ID 234b) being mislabeled as "porzioni di polenta di mais" — added exclusion for `dolce`/`fresco` variants in the mais/polenta name matching
+- **MealCard findOrCreateRecipeForMeal**: Recipe portions now apply `Math.round(p.grams)` — eliminates floating-point gram output (e.g., `185.1851851851852g`) in auto-generated recipe ingredients
+- **useDietPlan**: Bumped localStorage cache `VERSION` from `1` to `2` — forces plan regeneration, applying Phase 0 FODMAP medium/high exclusion and corrected instruction generation
+- **mealGenerator pickRotating**: Fixed fallback logic when all foods in pool are exhausted (same food type) — prevents duplicate ingredients (e.g., gallette di riso in both snacks)
+- **mealGenerator SNACK_CARB_POOL**: Expanded from 4 to 6 items (added ID 2 Riso Bianco, ID 94 Riso Integrale) for greater variety in snack carbohydrate selection
+
+### Previous Release (v2.12.182)
 
 - **mealGenerator snapToWholeUnits**: Fixed floating-point gram output (e.g., `185.1851851851852g`) for foods without whole-unit definitions (chicken breast) — now returns `units: 0` and applies practical rounding
 - **mealGenerator isFoodFodmapCompatible**: Phase 0 now excludes medium/high FODMAP foods (mais dolce, cavolini di Bruxelles) — properly reintroduced in later phases

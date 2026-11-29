@@ -7,7 +7,8 @@ import { dietStartDateStorage } from '../utils/storage';
 
 const STORAGE_KEY = 'foodmapper_diet_plan';
 const DIARY_STORAGE_KEY = 'foodmapper_diary_v1';
-const VERSION = 1;
+// Bump a 2: forza la rigenerazione del piano da localStorage (fix FODMAP phase0, gram rounding)
+const VERSION = 2;
 const MAX_DAYS_AHEAD = 3650; // Generate up to 10 years ahead for infinite maintenance
 const DAYS_TO_GENERATE_AHEAD = 60; // Generate 60 days ahead dynamically on demand
 

@@ -446,7 +446,14 @@ const SNACK_PROTEIN_POOL = ['39', '40']; // Semi di Chia e Semi di Zucca - prote
 // più lamponi (53) in estate come alternativa fresca.
 // NOTA: l'ID '24' (Patate) ha mealSuitability 'lunch_dinner', quindi non è adatto agli snack
 // Lamponi (53) ha months: [6,7,8,9] - solo estate; gli altri sono year-round
-const SNACK_CARB_POOL = ['53', '150', '151', '147']; // Lamponi (estate), gallette di riso, crackers di riso, riso soffiato
+// IDs with mealSuitability 'snack' and year-round availability:
+//   ID 2: Riso Bianco - always available
+//   ID 94: Riso Integrale - always available
+//   ID 150: Gallette di riso - always available
+//   ID 151: Crackers di riso - always available
+//   ID 147: Riso soffiato - always available
+//   ID 53: Lamponi - summer only (6-9)
+const SNACK_CARB_POOL = ['2', '94', '53', '150', '151', '147']; // Riso bianco, riso integrale, lamponi (estate), gallette di riso, crackers di riso, riso soffiato
 
 // Quantità minima per entrate proteiche negli snack (grams)
 // Aumentato da 20g a 25g per porzioni più soddisfacenti
@@ -979,6 +986,21 @@ export function generateDayPlan(
       attempts++;
       safeIndex = ((safeIndex + 1) % sortedPool.length + sortedPool.length) % sortedPool.length;
       foodId = sortedPool[safeIndex];
+    }
+    
+    // FIX: If we exhausted all attempts without finding a food that satisfies
+    // both usedFoodIds AND usedFoodTypes constraints, fall back to selecting
+    // any food not in usedFoodIds (even if its type is already used).
+    // This prevents duplicate ingredients (e.g., gallette di riso in both snacks)
+    // when the pool contains mostly foods of the same type.
+    if (attempts >= maxAttempts) {
+      for (let i = 0; i < sortedPool.length; i++) {
+        const candidateId = sortedPool[(safeIndex + i) % sortedPool.length];
+        if (!usedFoodIds.has(candidateId)) {
+          foodId = candidateId;
+          break;
+        }
+      }
     }
     
     const food = foodById(foodId);

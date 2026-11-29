@@ -804,6 +804,7 @@ export function MealCard({
       sourceDayIndex: -1,
       portions: validPortions.map(p => ({
         ...p,
+        grams: Math.round(p.grams), // Fix: arrotonda grammi per evitare floating-point (es. 185.1851851851852g)
         recipeId: `meal-${mealKey}-${Date.now()}`
       })),
       instructions: generateInstructions(mealKey, validPortions),
