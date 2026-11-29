@@ -4,7 +4,8 @@
 
 - [Overview](#overview)
 - [Features](#features)
-- [Current Release (v2.12.188)](#current-release-v212188)
+- [Current Release (v2.12.189)](#current-release-v212189)
+- [Previous Release (v2.12.188)](#previous-release-v212188)
 - [Previous Release (v2.12.187)](#previous-release-v212187)
 - [Previous Release (v2.12.186)](#previous-release-v212186)
 - [Previous Release (v2.12.185)](#previous-release-v212185)
@@ -40,7 +41,14 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **Workout Plans**: Personalized exercise recommendations based on user data
 - **Multi-language Support**: Available in Italian, English, German, French, and Spanish
 
-### Current Release (v2.12.188)
+### Current Release (v2.12.189)
+
+- **mealGenerator protein normalization**: Fixed bug where protein was being scaled back up to `results.proteins` after the IBS-D cap was applied, defeating the 1.4 g/kg cap for IBS-D users.
+- **mealGenerator fiber cap**: Corrected IBS-D fiber cap from 30g to 25g to match the `nutritionEngine` specification.
+- **mealGenerator sodium filtering**: Extended sodium filtering (>400mg/100g) to all meal roles (not just the fat pool) for IBS-D users.
+- **useDietPlan**: Bumped localStorage cache `VERSION` from 3 to 4 to force plan regeneration after the IBS-D protein/fiber/sodium fixes.
+
+### Previous Release (v2.12.188)
 
 - **IBS "None" Option**: Added `none` as a valid `ibsType` value allowing users to indicate they don't have IBS. This disables all FODMAP restrictions and applies standard dietary recommendations.
 - **NutritionalCalculator**: Added "Nessuna IBS" / "No IBS" / "Kein IBS" / "Pas d'IBS" / "Sin IBS" option to IBS type selector.

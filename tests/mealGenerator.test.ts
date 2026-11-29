@@ -168,11 +168,12 @@ describe('mealGenerator.ts - Complete Redesign Tests', () => {
     expect(dayPlan).toBeDefined();
 
     // Verify daily totals are reasonable and coherent
-    // The normalization scales all nutrients to match protein target (100g)
-    // This means the ratio between nutrients from raw portions should be preserved
-    
-    // Protein should be close to target (the normalization target)
-    expect(dayPlan.dailyTotals.protein).toBeCloseTo(100, 0);
+    // IBS-D: protein is capped at 1.4 g/kg (70kg × 1.4 = 98g), NOT scaled up to the
+    // uncapped target (100g). The cap must be respected to avoid protein overshoot.
+    const expectedProtein = Math.min(mockResults.proteins, mockUserData.weightKg * 1.4);
+
+    // Protein should be close to the IBS-D capped target (98g for 70kg)
+    expect(dayPlan.dailyTotals.protein).toBeCloseTo(expectedProtein, 0);
     
     // Calories should be within reasonable range (1800-2700 kcal for 2000 target)
     // Aumentato per accettare alimenti grassi migliorati (noci, semi chia, olio di sesamo)
@@ -276,12 +277,14 @@ describe('mealGenerator.ts - Complete Redesign Tests', () => {
   it('should maintain fat target across different meal counts', () => {
     // With normalization, 1 meal will have very high fat (112g) due to scaling
     // This is expected behavior - normalization scales ALL nutrients to match protein target
+    // IBS-D: protein capped at 1.4 g/kg (70kg × 1.4 = 98g)
+    const expectedProtein = Math.min(mockResults.proteins, mockUserData.weightKg * 1.4);
     type MealCount = 1 | 2 | 3 | 4 | 5 | 6 | 7;
     [1, 2, 3, 4, 5, 6, 7].forEach(mealCount => {
       const dayPlan = generateDayPlan(mockResults, mockUserData, 'phase0', undefined, mealCount as MealCount);
       expect(dayPlan).toBeDefined();
       expect(dayPlan.dailyTotals.fat).toBeGreaterThan(0);
-      expect(dayPlan.dailyTotals.protein).toBeCloseTo(100, 0);
+      expect(dayPlan.dailyTotals.protein).toBeCloseTo(expectedProtein, 0);
     });
   });
 
@@ -289,9 +292,10 @@ describe('mealGenerator.ts - Complete Redesign Tests', () => {
   it('should target 20-25g proteins per meal', () => {
     const dayPlan = generateDayPlan(mockResults, mockUserData, 'phase0');
     
-    // Total protein should be 100g, distributed across 7 meals = ~14g avg
-    // But the target per meal calculation should aim for 20-25g per main meal
-    expect(dayPlan.dailyTotals.protein).toBeCloseTo(100, 0);
+    // Total protein should be capped at IBS-D limit (70kg × 1.4 = 98g), not 100g
+    // Distributed across 7 meals = ~14g avg
+    const expectedProtein = Math.min(mockResults.proteins, mockUserData.weightKg * 1.4);
+    expect(dayPlan.dailyTotals.protein).toBeCloseTo(expectedProtein, 0);
     
     // For 7 meals, average is ~14g, for 3 meals it's ~33g each
     const threeMealPlan = generateDayPlan(mockResults, mockUserData, 'phase0', undefined, 3);

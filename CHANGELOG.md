@@ -1,3 +1,11 @@
+## [2.12.189] - 2026-11-29
+
+### Fixed
+- **mealGenerator protein normalization**: Fixed bug where protein was being scaled back up to results.proteins after IBS-D cap was applied, defeating the 1.4g/kg cap for IBS-D users
+- **mealGenerator fiber cap**: Corrected IBS-D fiber cap from 30g to 25g to match nutritionEngine specification
+- **mealGenerator sodium filtering**: Extended sodium filtering (>400mg/100g) to all meal roles (not just fat pool) for IBS-D users
+- **useDietPlan**: Bumped localStorage cache VERSION from 3 to 4 to force plan regeneration after IBS-D protein/fiber/cap and sodium filtering fixes
+
 ## [2.12.188] - 2026-11-29
 
 ### Added

@@ -431,8 +431,8 @@ const getMealPool = (
     effectivePool = effectivePool.filter(id => id !== '18');
   }
 
-  // IBS-D: exclude high-sodium foods from fat pool (olives 735mg/100g)
-  if (options?.ibsType === 'IBS-D' && role === 'fat') {
+  // IBS-D: exclude high-sodium foods from all pools (olives 735mg/100g, sardines 505mg/100g)
+  if (options?.ibsType === 'IBS-D') {
     effectivePool = effectivePool.filter(id => {
       const food = FOODS_DATABASE.find(f => f.id === id);
       if (!food || !food.nutrition?.micronutrients?.sodium) return true;
@@ -1494,8 +1494,8 @@ if (phase === 'phase3' && isMainMealType(mealKey) && reintroPool.length > 0) {
 
   // Normalize protein to match daily target exactly before returning
   // Use results.proteins (the actual target) instead of hardcoded 100
-  const proteinScale = cappedProtein > 0 ? results.proteins / cappedProtein : 1;
-  const normalizedProtein = Math.round(cappedProtein * proteinScale * 10) / 10;
+  // IMPORTANT: Do NOT scale back up to results.proteins if capped - that defeats the IBS-D cap
+  const normalizedProtein = cappedProtein;
 
   // Calculate remaining calories after protein (4 kcal per gram of protein)
   const proteinCalories = normalizedProtein * 4;
@@ -1509,9 +1509,9 @@ if (phase === 'phase3' && isMainMealType(mealKey) && reintroPool.length > 0) {
   const normalizedCarbs = Math.round(totals.carbs * macroScale * 10) / 10;
   const normalizedFat = Math.round(totals.fat * macroScale * 10) / 10;
 
-  // IBS-D: cap fibre giornaliere a 30g DOPO il macro-scaling
+  // IBS-D: cap fibre giornaliere a 25g DOPO il macro-scaling
   // (applicare il cap prima del macroScale lo fa riespandere sopra la soglia)
-  const IBS_FIBER_CAP = 30;
+  const IBS_FIBER_CAP = 25;
   const scaledFiber = Math.round(totals.fiber * macroScale * 10) / 10;
   const normalizedFiber = userData?.ibsType === 'IBS-D'
     ? Math.min(scaledFiber, IBS_FIBER_CAP)
