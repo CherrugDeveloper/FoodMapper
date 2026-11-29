@@ -14,3 +14,7 @@
 - `MealCard.tsx` `ensureInstructionCoverage`: must respect `recipe ⊆ meal` constraint — not all meal foods need to be in the recipe, but all recipe ingredients must be part of the meal
 - `MealCard.tsx` `ensureInstructionCoverage` skip list: mais, fruit, nuts, seeds, olives, chocolate, yogurt should not get forced "preparare X" steps
 - `MealCard.tsx` Italian grammar: articles must match gender/number of food names (e.g., "la Arances" is wrong, use "Arances"; "i Mais dolce" is wrong, use "Mais dolce")
+- `mealGenerator.ts` `snapToWholeUnits`: foods without unitMap entries (e.g., chicken breast ID 33) MUST return `units: 0` (not `Math.round(grams)`) so callers apply `roundToPracticalGrams` — otherwise raw floating-point grams (e.g., `185.1851851851852g`) leak into UI output
+- `mealGenerator.ts` `isFoodFodmapCompatible`: Phase 0 MUST exclude `fodmapLevel === 'medium'` and `'high'` foods (e.g., mais dolce ID 234b, cavolini di Bruxelles ID 232b) — these are reintroduced in later phases
+- `mealCopyFormatter.ts` `FOOD_SPECIFIC_WEIGHTS.mandorle` MUST be `1` (not `5`) to match `FOODS_DATABASE` ID 38 `unitWeight`
+- `mealCopyFormatter.ts` tofu panetto weight MUST be `150g` (not `125g`) in `getSpecialUnitDisplay`, `formatPortionDisplay`, and `WHOLE_UNIT_WEIGHTS` — aligned with `FOODS_DATABASE` ID 35 `unitWeight`
