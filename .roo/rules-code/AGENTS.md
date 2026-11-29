@@ -10,3 +10,7 @@
 - `recipesData.ts` `createPortion()` must use `food.nutrition.fat` (singular) — never `fats`
 - `mealGenerator.ts` fat portion generation must use `p.nutrition` directly (no re-scaling with `scale(..., p.grams)`)
 - `nutritionCalculator.ts` must use `totals.totalFats` (plural) matching the interface
+- `MealCard.tsx` `generateRecipeName`: specific name branches must come BEFORE the generic `mainIngredientCount >= 3` fallback, otherwise generic names override specific ones
+- `MealCard.tsx` `ensureInstructionCoverage`: must respect `recipe ⊆ meal` constraint — not all meal foods need to be in the recipe, but all recipe ingredients must be part of the meal
+- `MealCard.tsx` `ensureInstructionCoverage` skip list: mais, fruit, nuts, seeds, olives, chocolate, yogurt should not get forced "preparare X" steps
+- `MealCard.tsx` Italian grammar: articles must match gender/number of food names (e.g., "la Arances" is wrong, use "Arances"; "i Mais dolce" is wrong, use "Mais dolce")

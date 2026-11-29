@@ -19,6 +19,10 @@ This file provides guidance to agents when working with FoodMapper codebase.
 - `mealGenerator.ts` double-scaling bug: `p.nutrition` was scaled again with `scale(..., p.grams)` causing NaN when `totals.protein` was 0. Fixed by using `p.nutrition` directly.
 - `nutritionCalculator.ts` used `totals.totalFat` but interface has `totalFats` (plural). Fixed to `totals.totalFats`.
 - Breakfast fat pool filtering: `getMealPool('fat', 'colazione', ...)` filters by `mealSuitability` including 'breakfast' — olives (72), walnuts (68), tahina (83) are valid breakfast fats.
+- `MealCard.tsx` `generateRecipeName`: specific name branches must come BEFORE the generic `mainIngredientCount >= 3` fallback, otherwise generic names override specific ones.
+- `MealCard.tsx` `ensureInstructionCoverage`: must respect `recipe ⊆ meal` constraint — not all meal foods need to be in the recipe, but all recipe ingredients must be part of the meal.
+- `MealCard.tsx` `ensureInstructionCoverage` skip list: mais, fruit, nuts, seeds, olives, chocolate, yogurt should not get forced "preparare X" steps.
+- `MealCard.tsx` Italian grammar: articles must match gender/number of food names (e.g., "la Arances" is wrong, use "Arances"; "i Mais dolce" is wrong, use "Mais dolce").
 
 ### New Food IDs Added
 - **ID 43**: Sciroppo d'acero - added to FOODS_DATABASE referenced by recipesData.ts
