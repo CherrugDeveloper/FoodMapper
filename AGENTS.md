@@ -35,6 +35,13 @@ This file provides guidance to agents when working with FoodMapper codebase.
 - `mealGenerator.ts`: add `SNACK_CARB_MIN_GRAMS = 30` and reduce snack fruit 130g→100g to prevent oversized snacks (444 kcal → ~174 kcal target)
 - `mealGenerator.ts`: add IBS-D daily fiber cap (30g) and protein cap (1.4 g/kg)
 - `mealGenerator.ts` `pickRotating`: map tofu and tempeh to shared "soia" food type for daily deduplication — prevents duplicate soy proteins in same day
+- `mealGenerator.ts` `SNACK_CARB_POOL`: white rice (ID 2) REMOVED for IBS-D — too starchy; pool now only riso integrale (94), lamponi (53), riso soffiato (147)
+- `mealGenerator.ts`: snack fruit reduced from 100g to 80g to prevent hypercaloric snacks
+- `mealGenerator.ts`: IBS-D per-meal protein cap at 1.4 g/kg (max 133g for 95kg) — prevents daily overshoot (was 179.3g vs 133g target)
+- `mealGenerator.ts`: tofu (ID 35) limited to 150g (1 panetto) per meal — 2 panetti = 300g was too protein/calorie dense
+- `MealCard.tsx` `generateRecipeName`: separate `hasChicken` and `hasTurkey` booleans — turkey meals now correctly named "Tacchino arrosto con patate e verdure" instead of "Pollo al forno"
+- `MealCard.tsx` `generateInstructions`: added `poultryProtein` variable for correct protein name in instructions ("Tagliare il tacchino a cubetti" instead of "Tagliare il pollo a cubetti")
+- `useDietPlan.ts` localStorage cache `VERSION` MUST be bumped (2→3) to force plan regeneration after IBS-D caps and snack fixes
 
 ### New Food IDs Added
 - **ID 43**: Sciroppo d'acero - added to FOODS_DATABASE referenced by recipesData.ts
