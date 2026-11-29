@@ -7,3 +7,6 @@
 - `FoodNutrition` interface uses `fat` (singular) — all nutrition objects in `FOODS_DATABASE` must use `fat:` key, not `fats:`
 - `NutritionalResults` interface uses `fats` (plural) — `nutritionCalculator.ts` must use `totals.totalFats`
 - `mealGenerator.ts` fat portion generation must use `p.nutrition` directly (no re-scaling with `scale()`)
+- `MealCard.tsx` `generateRecipeName` uses separate `hasTofu`/`hasTempeh` booleans — tempeh and tofu are distinct protein sources requiring different recipe names
+- `mealGenerator.ts` `pickRotating` maps tofu and tempeh to shared "soia" food type for daily deduplication — prevents duplicate soy proteins in same day
+- `mealGenerator.ts` IBS-D caps: daily fiber cap (30g) and protein cap (1.4 g/kg) applied before normalization to prevent macro overshoot

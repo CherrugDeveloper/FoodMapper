@@ -7,3 +7,8 @@
 - NaN in recipe macros: `recipesData.ts` `createPortion()` used `food.nutrition.fats` (plural) — fixed to `food.nutrition.fat`
 - Double-scaling bug in `mealGenerator.ts`: `p.nutrition` scaled again with `scale(..., p.grams)` causing NaN when `totals.protein` became 0 — fixed by using `p.nutrition` directly
 - `nutritionCalculator.ts` used `totals.totalFat` but interface has `totalFats` (plural) — fixed to `totals.totalFats`
+- Tempeh meals mislabeled as "Tofu saltato con verdure": `generateRecipeName` used single `hasTofu` boolean for both tofu and tempeh — fixed by separating `hasTofu` and `hasTempeh` booleans
+- Snack naming wrong: generic "Mix di frutta secca" branch came before carb-based snack branches — fixed by reordering branches so rice-based snacks are named first
+- Ready-to-eat foods silently skipped in instructions: `ensureInstructionCoverage` used `continue` for olives/nuts/seeds/fruit/yogurt/chocolate — fixed to emit explicit composition steps
+- Oversized snacks (444 kcal): `SNACK_CARB_MIN_GRAMS` was 60g and snack fruit was 130g — fixed to 30g and 100g respectively
+- Duplicate soy proteins in same day: tofu and tempeh mapped to different food types in `pickRotating` — fixed by mapping both to shared "soia" type
