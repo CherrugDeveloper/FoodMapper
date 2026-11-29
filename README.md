@@ -31,7 +31,7 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **Workout Plans**: Personalized exercise recommendations based on user data
 - **Multi-language Support**: Available in Italian, English, German, French, and Spanish
 
-### Current Release (v2.12.180)
+### Current Release (v2.12.181)
 
 - **RecipeDetail copy button**: Added "Copia la ricetta" button using Clipboard API to copy recipe (name, ingredients, instructions) to clipboard with toast notification feedback
 - **MealCard generateRecipeName**: Enhanced with more descriptive, real recipe names:
@@ -46,6 +46,12 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **MealCard recipe coherence**: Fixed coherence between recipe names and preparations — recipe names now match the actual cooking instructions
 - **MealCard generateInstructions**: Added specific instruction branches for actual generated meal combinations (pollo + mais + broccoli + mandorle, tofu + pane integrale + noci + cavolini di Bruxelles)
 - **MealCard ensureInstructionCoverage**: Fixed to respect recipe ⊆ meal constraint — no longer forces all meal ingredients into the recipe. Fixed grammar errors (removed incorrect articles)
+- **MealCard generateRecipeName**: Added `hasMais` detection and specific lunch branch `hasChicken && hasMais && hasVeggies` → "Petto di pollo con mais e verdure"
+- **MealCard generateInstructions**: Added `hasMais` detection and specific branch for pollo + carboidrato + verdure + frutta secca
+- **MealCard generateRecipeName**: Added specific snack branch `hasBread && hasFruit && hasSeeds` → "Spuntino: Gallette con frutta e semi"
+- **MealCard generateInstructions**: Added specific snack branch `hasBread && hasFruit && hasSeeds` for coherent instructions
+- **MealCard generateRecipeName**: Added specific dinner branch `hasTofu && hasVeggies && hasNuts && hasBread` → "Tofu saltato con pane, noci e verdure"
+- **MealCard ensureInstructionCoverage**: Added skip for `mais` (Mais dolce si mangia tal quale, non richiede preparazione dedicata)
 - **TypeScript**: Clean compile with all unused variable errors resolved
 
 ### Previous Release (v2.12.177)

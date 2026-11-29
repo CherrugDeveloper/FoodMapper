@@ -1,4 +1,4 @@
-## [2.12.180] - 2026-11-29
+## [2.12.181] - 2026-11-29
 
 ### Fixed
 - **MealCard recipe coherence**: Fixed coherence between recipe names and preparations — recipe names now match the actual cooking instructions
@@ -8,6 +8,14 @@
   - Cena: `hasTofu && hasBread && hasNuts && hasVeggies` — coherent recipe for tofu + pane integrale + noci + cavolini di Bruxelles
   - Added `hasCavolini` detection (cavolini di Bruxelles not previously matched by `hasBroccoli`)
 - **MealCard ensureInstructionCoverage**: Fixed to respect recipe ⊆ meal constraint — no longer forces all meal ingredients into the recipe. Ingredients eaten as-is (fruit, nuts, seeds, olives, chocolate, yogurt) are skipped. Fixed grammar errors (removed incorrect articles: "la Arance" → "Arance", "i Mais dolce" → "Mais dolce", "la Noci" → "Noci", "la Mandorle" → "Mandorle")
+- **MealCard generateRecipeName**: Added `hasMais` detection and specific lunch branch `hasChicken && hasMais && hasVeggies` → "Petto di pollo con mais e verdure"
+- **MealCard generateInstructions**: Added `hasMais` detection and specific branch for pollo + carboidrato + verdure + frutta secca
+- **MealCard generateRecipeName**: Added specific snack branch `hasBread && hasFruit && hasSeeds` → "Spuntino: Gallette con frutta e semi"
+- **MealCard generateInstructions**: Added specific snack branch `hasBread && hasFruit && hasSeeds` for coherent instructions
+- **MealCard generateRecipeName**: Added specific dinner branch `hasTofu && hasVeggies && hasNuts && hasBread` → "Tofu saltato con pane, noci e verdure"
+- **MealCard ensureInstructionCoverage**: Added skip for `mais` (Mais dolce si mangia tal quale, non richiede preparazione dedicata)
+
+## [2.12.180] - 2026-11-29
 - **MealCard ensureInstructionCoverage**: Added lenient coverage check — generic "verdure"/"contorno" mentions now cover all vegetable ingredients in the meal
 
 ## [2.12.178] - 2026-11-28

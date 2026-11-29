@@ -151,6 +151,8 @@ function ensureInstructionCoverage(
       if (lower.includes('mandorl') || lower.includes('noci') || lower.includes('nocciol') || lower.includes('anacard') || lower.includes('pistacch')) continue;
       if (lower.includes('semi') || lower.includes('chia') || lower.includes('lino') || lower.includes('zucca') || lower.includes('girasol')) continue;
       if (lower.includes('olive') || lower.includes('tahina') || lower.includes('cioccolat') || lower.includes('yogurt') || lower.includes('burro') || lower.includes('avocado')) continue;
+      // Mais dolce: si mangia tal quale, non richiede preparazione dedicata
+      if (lower.includes('mais')) continue;
       
       if (lower.includes('zucchin') || lower.includes('melanzan') || lower.includes('peperon')) {
         prepSteps.push(`lavare e tagliare ${foodName} a cubetti`);
@@ -329,6 +331,7 @@ export function MealCard({
     const hasTofu = mainIngredients.some(i => i.includes('tofu') || i.includes('tempeh'));
     const hasVeggies = mainIngredients.some(i => i.includes('zucchin') || i.includes('melanzan') || i.includes('peperon') || i.includes('pomodor') || i.includes('spinac') || i.includes('rucola') || i.includes('lattuga') || i.includes('carot') || i.includes('broccol') || i.includes('finocch'));
     const hasCarrots = mainIngredients.some(i => i.includes('carot'));
+    const hasMais = mainIngredients.some(i => i.includes('mais'));
     const hasFruit = mainIngredients.some(i => i.includes('aranc') || i.includes('mela') || i.includes('pera') || i.includes('fragol') || i.includes('mirtill') || i.includes('lampon') || i.includes('kiwi') || i.includes('pesca') || i.includes('albicocc') || i.includes('melone') || i.includes('anguria') || i.includes('uva') || i.includes('mandar'));
     const hasNuts = mainIngredients.some(i => i.includes('mandorl') || i.includes('noci') || i.includes('nocciol') || i.includes('anacard') || i.includes('pistacch'));
     const hasChocolate = mainIngredients.some(i => i.includes('cioccolat') || i.includes('chocolate'));
@@ -366,7 +369,8 @@ export function MealCard({
       if (hasBread && hasChocolate) return 'Spuntino: Gallette con cioccolato';
       if (hasFruit && (hasNuts || hasSeeds)) return 'Spuntino: Frutta fresca con frutta secca';
       if (hasFruit && hasYogurt) return 'Spuntino: Frutta con yogurt';
-      if (hasBread && hasFruit && (hasNuts || hasSeeds)) return 'Spuntino: Gallette con crema di frutta secca';
+      if (hasBread && hasFruit && hasSeeds) return 'Spuntino: Gallette con frutta e semi';
+      if (hasBread && hasFruit && hasNuts) return 'Spuntino: Gallette con crema di frutta secca';
       if (hasBread && hasFruit) return 'Spuntino: Gallette con frutta';
       if (hasNuts || hasSeeds) return 'Spuntino: Mix di frutta secca';
       if (hasFruit) return 'Spuntino: Frutta di stagione';
@@ -395,6 +399,7 @@ export function MealCard({
       if (hasRice) return 'Riso in bianco';
       if (hasChicken && hasPotatoes && hasVeggies) return 'Pollo arrosto con patate e verdure';
       if (hasChicken && hasPotatoes) return 'Pollo con patate al forno';
+      if (hasChicken && hasMais && hasVeggies) return 'Petto di pollo con mais e verdure';
       if (hasChicken && hasVeggies) return 'Pollo alle verdure';
       if (hasChicken && hasRice) return 'Pollo con riso';
       if (hasChicken) return 'Petto di pollo alla piastra';
@@ -416,6 +421,7 @@ export function MealCard({
     if (mealKey === 'cena') {
       if (hasTofu && hasCarrots && hasNuts && hasPotatoes) return 'Tofu saltato con carote, noci e patate';
       if (hasTofu && hasCarrots && hasPotatoes) return 'Tofu con carote e patate al forno';
+      if (hasTofu && hasVeggies && hasNuts && hasBread) return 'Tofu saltato con pane, noci e verdure';
       if (hasTofu && hasVeggies && hasNuts) return 'Tofu saltato con verdure e frutta secca';
       if (hasTofu && hasVeggies) return 'Tofu saltato con verdure';
       if (hasFish && hasVeggies && hasPotatoes) return 'Pesce al forno con patate e verdure';
@@ -471,6 +477,7 @@ export function MealCard({
     const hasCarrots = lowerNames.some(n => n.includes('carot'));
     const hasBroccoli = lowerNames.some(n => n.includes('broccol') || n.includes('cavolfior'));
     const hasCavolini = lowerNames.some(n => n.includes('cavolini'));
+    const hasMais = lowerNames.some(n => n.includes('mais'));
     const hasFennel = lowerNames.some(n => n.includes('finocch'));
     const hasBanana = lowerNames.some(n => n.includes('banana'));
     const hasOrange = lowerNames.some(n => n.includes('aranc'));
@@ -587,6 +594,10 @@ export function MealCard({
         steps.push('Versare lo yogurt in una ciotola e aggiungere la frutta lavata e tagliata a pezzi.');
       } else if (hasBread && hasNuts) {
         steps.push('Spalmare la crema di frutta secca sulle gallette o fette di pane.');
+      } else if (hasBread && hasFruit && hasSeeds) {
+        steps.push('Tostare le gallette o il pane finché croccanti.');
+        steps.push('Lavare e tagliare la frutta a pezzi e guarnire le gallette.');
+        steps.push('Spargere i semi sulla frutta e servire.');
       } else if (hasBread && hasFruit) {
         steps.push('Tostare le gallette o il pane finché croccanti e guarnire con fette di frutta fresca.');
         if (hasSeeds) steps.push('Preparare i semi e spargerli sulla frutta fresca.');
@@ -653,11 +664,11 @@ export function MealCard({
         steps.push('Tagliare patate e verdure a cubetti; disporre su teglia con pollo a pezzi, olio, rosmarino, sale; infornare a 200°C per 35-40 minuti.');
       } else if (hasChicken && hasPotatoes) {
         steps.push('Tagliare le patate a spicchi; disporre su teglia con il pollo, olio, rosmarino, sale; infornare a 200°C per 35-40 minuti finché dorato.');
-      } else if (hasChicken && (hasRice || hasBread || hasPasta) && (hasBroccoli || hasCavolini || hasZucchini || hasTomatoes || hasSpinach || hasPeppers || hasCarrots) && hasNuts) {
+      } else if (hasChicken && (hasRice || hasBread || hasPasta || hasMais) && (hasBroccoli || hasCavolini || hasZucchini || hasTomatoes || hasSpinach || hasPeppers || hasCarrots) && hasNuts) {
         // Pollo + carboidrato + verdure + frutta secca (es. pollo + mais + broccoli + mandorle)
         steps.push('Tagliare il pollo a straccetti e le verdure a pezzi; saltare in padella con olio e aglio per 8-10 minuti finché il pollo è cotto.');
         steps.push('Aggiungere il carboidrato (riso/mais/pane) e le noci tritate; saltare 2-3 minuti per insaporire tutto insieme.');
-      } else if (hasChicken && (hasRice || hasBread || hasPasta) && (hasBroccoli || hasCavolini || hasZucchini || hasTomatoes || hasSpinach || hasPeppers || hasCarrots)) {
+      } else if (hasChicken && (hasRice || hasBread || hasPasta || hasMais) && (hasBroccoli || hasCavolini || hasZucchini || hasTomatoes || hasSpinach || hasPeppers || hasCarrots)) {
         // Pollo + carboidrato + verdure
         steps.push('Tagliare il pollo a straccetti e le verdure a pezzi; saltare in padella con olio e aglio per 8-10 minuti finché il pollo è cotto.');
         steps.push('Aggiungere il carboidrato (riso/mais/pane) e saltare 2-3 minuti per insaporire tutto insieme.');
