@@ -38,17 +38,6 @@ export const changelogEntries: ChangelogEntry[] = [
       de: [
         'GitHub Pages CI/CD Workflow-Ausführung und Artefakt-Bereitstellung durch Stabilisierung der GitHub Action-Versionen und Korrektur der Deployment-Job-Bedingung in [`.github/workflows/ci.yml`](.github/workflows/ci.yml:210) behoben.',
       ],
-    },
-    fixes: {
-      en: [
-        'Fixed GitHub Pages CI/CD workflow execution and artifact deployment by stabilizing GitHub Action versions and correcting deployment job conditional in [`.github/workflows/ci.yml`](.github/workflows/ci.yml:210).',
-      ],
-      it: [
-        'Risolta l\'esecuzione del workflow CI/CD di GitHub Pages e il deployment degli artefatti stabilizzando le versioni delle GitHub Action e correggendo il condizionale del job di deploy in [`.github/workflows/ci.yml`](.github/workflows/ci.yml:210).',
-      ],
-      de: [
-        'GitHub Pages CI/CD Workflow-Ausführung und Artefakt-Bereitstellung durch Stabilisierung der GitHub Action-Versionen und Korrektur der Deployment-Job-Bedingung in [`.github/workflows/ci.yml`](.github/workflows/ci.yml:210) behoben.',
-      ],
       es: [
         'Se corrigió la ejecución del flujo de trabajo CI/CD de GitHub Pages y el despliegue de artefactos estabilizando las versiones de las GitHub Action y corrigiendo el condicional del trabajo de despliegue en [`.github/workflows/ci.yml`](.github/workflows/ci.yml:210).',
       ],
