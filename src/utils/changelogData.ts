@@ -54,6 +54,31 @@ export const changelogEntries: ChangelogEntry[] = [
     },
   },
   {
+    version: '2.12.190',
+    date: '2026-11-29',
+    features: {
+      en: [],
+      it: [],
+      de: [],
+      es: [],
+      fr: [],
+    },
+    fixes: {
+      en: ['mealGenerator total protein cap: Applied the IBS-D protein cap (1.4 g/kg, max 133g) to total daily protein, not just per-meal — prevents daily protein overshoot (was 161.5g vs 133g target).'],
+      it: ['mealGenerator cap proteine totale: Applicato il cap proteico IBS-D (1.4 g/kg, max 133g) al totale proteico giornaliero, non solo per pasto — previene l\'overshoot proteico giornaliero (era 161.5g vs 133g target).'],
+      de: ['mealGenerator Gesamtprotein-Cap: IBS-D Protein-Cap (1,4 g/kg, max 133g) auf die tägliche Gesamtproteinmenge angewendet, nicht nur pro Mahlzeit — verhindert täglichen Protein-Überschuss (war 161,5g vs 133g Ziel).'],
+      es: ['mealGenerator límite de proteína total: Se aplicó el límite de proteína IBS-D (1,4 g/kg, máximo 133g) a la proteína diaria total, no solo por comida — evita el exceso de proteína diario (era 161,5g vs 133g objetivo).'],
+      fr: ['mealGenerator limite de protéines totale: Le cap protéique IBS-D (1,4 g/kg, max 133g) a été appliqué à la protéine quotidienne totale, pas seulement par repas — empêche le dépassement protéique quotidien (était 161,5g vs 133g cible).'],
+    },
+    improvements: {
+      en: ['Extended ibsType propagation to all getMealPool calls (protein, veg/fruit, fat, carb) so high-sodium foods (>400mg/100g) are excluded from every meal role for IBS-D users.', 'useDietPlan dailyTotals now uses normalized values from generateDayPlan instead of re-summing raw portions, ensuring IBS-D protein/fiber/calorie caps are respected in displayed totals.', 'Bumped localStorage cache VERSION from 4 to 5 to force plan regeneration.'],
+      it: ['Estesa la propagazione di ibsType a tutte le chiamate getMealPool (proteine, verdura/frutta, grassi, carboidrati) così gli alimenti ad alto contenuto di sodio (>400mg/100g) sono esclusi da ogni ruolo di pasto per gli utenti IBS-D.', 'useDietPlan dailyTotals ora usa i valori normalizzati da generateDayPlan invece di risommare le porzioni reali, assicurando che i cap proteine/fibre/calorie IBS-D siano rispettati nei totali visualizzati.', 'Bumpato il VERSION della cache localStorage da 4 a 5 per forzare la rigenerazione del piano.'],
+      de: ['ibsType-Verbreitung auf alle getMealPool-Aufrufe ausgedehnt (Protein, Gemüse/Obst, Fett, Kohlenhydrate) damit natriumreiche Lebensmittel (>400mg/100g) von jeder Mahlzeitenrolle für IBS-D-Benutzer ausgeschlossen werden.', 'useDietPlan dailyTotals verwendet jetzt normalisierte Werte von generateDayPlan anstatt rohe Portionen neu zu summieren, sodass IBS-D Protein/Ballaststoff/Kalorien-Caps in den angezeigten Totals respektiert werden.', 'localStorage Cache VERSION von 4 auf 5 erhöht, um Plan-Regenerierung zu erzwingen.'],
+      es: ['Se extendió la propagación de ibsType a todas las llamadas getMealPool (proteína, verdura/fruta, grasa, carbohidrato) para que los alimentos con alto contenido de sodio (>400mg/100g) se excluyan de cada rol de comida para usuarios IBS-D.', 'useDietPlan dailyTotals ahora usa valores normalizados de generateDayPlan en lugar de re-sumar porciones crudas, asegurando que los límites de proteína/fibra/calorías IBS-D se respeten en los totales mostrados.', 'Se incrementó la versión de caché localStorage de 4 a 5 para forzar la regeneración del plan.'],
+      fr: ['Propagation de ibsType étendue à tous les appels getMealPool (protéines, légumes/fruits, graisses, glucides) afin que les aliments riches en sodium (>400mg/100g) soient exclus de chaque rôle de repas pour les utilisateurs IBS-D.', 'useDietPlan dailyTotals utilise maintenant les valeurs normalisées de generateDayPlan au lieu de re-sommer les portions brutes, garantissant que les caps protéines/fibres/calories IBS-D sont respectés dans les totaux affichés.', 'Version du cache localStorage passée de 4 à 5 pour forcer la régénération du plan.'],
+    },
+  },
+  {
     version: '2.12.188',
     date: '2026-11-29',
     features: {

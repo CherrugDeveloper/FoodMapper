@@ -7,8 +7,8 @@ import { dietStartDateStorage } from '../utils/storage';
 
 const STORAGE_KEY = 'foodmapper_diet_plan';
 const DIARY_STORAGE_KEY = 'foodmapper_diary_v1';
-// Bump a 4: forza la rigenerazione del piano da localStorage (fix IBS-D protein/fiber/cap, sodium, allergen filtering)
-const VERSION = 4;
+// Bump a 5: forza la rigenerazione del piano da localStorage (fix IBS-D protein/fiber/cap, sodium, allergen filtering, dailyTotals normalizzati)
+const VERSION = 5;
 const MAX_DAYS_AHEAD = 3650; // Generate up to 10 years ahead for infinite maintenance
 const DAYS_TO_GENERATE_AHEAD = 60; // Generate 60 days ahead dynamically on demand
 
@@ -136,23 +136,9 @@ const generateDayPlanForDay = (
     };
   });
 
-  const dailyTotals = meals.reduce((acc, meal) => ({
-    calories: acc.calories + meal.totalNutrition.calories,
-    protein: acc.protein + meal.totalNutrition.protein,
-    carbs: acc.carbs + meal.totalNutrition.carbs,
-    fat: acc.fat + meal.totalNutrition.fat,
-    fiber: acc.fiber + meal.totalNutrition.fiber,
-    sugar: acc.sugar + meal.totalNutrition.sugar,
-    sodium: acc.sodium + meal.totalNutrition.sodium,
-  }), {
-    calories: 0,
-    protein: 0,
-    carbs: 0,
-    fat: 0,
-    fiber: 0,
-    sugar: 0,
-    sodium: 0,
-  });
+  // Usa i dailyTotals normalizzati da generateDayPlan (rispettano cap proteine/fibre/calorie IBS-D)
+  // invece di ricalcolare dalla somma delle porzioni reali, che potrebbero superare i cap.
+  const dailyTotals = generated.dailyTotals;
 
   return {
     dayIndex,

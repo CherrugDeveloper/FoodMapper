@@ -1,3 +1,11 @@
+## [2.12.190] - 2026-11-29
+
+### Fixed
+- **mealGenerator total protein cap**: Applied IBS-D protein cap (1.4 g/kg, max 133g) to total daily protein, not just per-meal — prevents daily protein overshoot (was 161.5g vs 133g target)
+- **mealGenerator sodium filtering**: Extended `ibsType` propagation to all `getMealPool` calls (protein, veg/fruit, fat, carb) so high-sodium foods (>400mg/100g) are excluded from every meal role for IBS-D users
+- **useDietPlan dailyTotals**: `dailyTotals` now uses normalized values from `generateDayPlan` instead of re-summing raw portions, ensuring IBS-D protein/fiber/calorie caps are respected in displayed totals
+- **useDietPlan**: Bumped localStorage cache VERSION from 4 to 5 to force plan regeneration after total protein cap, sodium filtering, and dailyTotals normalization fixes
+
 ## [2.12.189] - 2026-11-29
 
 ### Fixed

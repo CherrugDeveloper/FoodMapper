@@ -97,7 +97,7 @@ describe('useDietPlan - Critical Fixes', () => {
     expect(result.current.state.currentDayIndex).toBe(0);
   });
 
-  it('loads from localStorage when available (version 4)', () => {
+  it('loads from localStorage when available (version 5)', () => {
       const storedState: DietPlanState = {
         startDate: '2024-01-01',
         currentDayIndex: 5,
@@ -108,7 +108,7 @@ describe('useDietPlan - Critical Fixes', () => {
           portionMultiplier: 1.0,
         },
       };
-      localStorageMock.getItem.mockReturnValue(JSON.stringify({ ...storedState, version: 4 }));
+      localStorageMock.getItem.mockReturnValue(JSON.stringify({ ...storedState, version: 5 }));
       
       const { result } = renderHook(() => useDietPlan(mockResults, mockUserData));
       

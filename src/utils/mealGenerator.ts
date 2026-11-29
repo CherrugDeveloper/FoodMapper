@@ -1054,7 +1054,13 @@ export function generateDayPlan(
     const effectiveProteinCap = userData?.ibsType === 'IBS-D'
       ? Math.min(IBS_D_PROTEIN_CAP_GRAMS, 133) // 133g max per 95kg
       : Infinity;
-    const proteinTarget = Math.min(results.proteins * proteinShares[mealIdx], effectiveProteinCap);
+    // IBS-D: cap del target proteico TOTALE giornaliero (non solo per-pasto),
+    // così la somma delle porzioni reali resta <= cap (es. 133g per 95kg).
+    // Senza questo, ogni pasto resta sotto il cap ma il totale lo supera.
+    const effectiveTotalProtein = userData?.ibsType === 'IBS-D'
+      ? Math.min(results.proteins, effectiveProteinCap)
+      : results.proteins;
+    const proteinTarget = Math.min(effectiveTotalProtein * proteinShares[mealIdx], effectiveProteinCap);
     const portions: MealPortion[] = [];
     let usedKcal = 0;
     let mealFatGrams = 0;
@@ -1072,9 +1078,9 @@ export function generateDayPlan(
     
     // Get effective protein pool with FODMAP filtering
     const effectiveProteinPool = isBreakfast
-      ? getMealPool('protein', mealKey, { phase, conditions, phaseDay, testGroup: safePhase2TestGroup, userAllergens })
+      ? getMealPool('protein', mealKey, { phase, conditions, phaseDay, testGroup: safePhase2TestGroup, userAllergens, ibsType: userData?.ibsType })
       : isSnack
-      ? getMealPool('protein', mealKey, { phase, conditions, phaseDay, testGroup: safePhase2TestGroup, userAllergens })
+      ? getMealPool('protein', mealKey, { phase, conditions, phaseDay, testGroup: safePhase2TestGroup, userAllergens, ibsType: userData?.ibsType })
       : filteredProteinPool;
 
     // Get slot definitions for this meal
@@ -1123,7 +1129,7 @@ export function generateDayPlan(
           slotGrams.protein = finalProteinForSlot;
         }
       } else if (role === 'veg' || role === 'fruit') {
-        const mealPool = getMealPool(role, mealKey, { phase, conditions, phaseDay, testGroup: safePhase2TestGroup, userAllergens });
+        const mealPool = getMealPool(role, mealKey, { phase, conditions, phaseDay, testGroup: safePhase2TestGroup, userAllergens, ibsType: userData?.ibsType });
         const food = pickRotating(
           mealPool,
           mealIdx + dayIndex * 3 + (isSnackMealType(mealKey) ? 2 : 0)
@@ -1154,7 +1160,7 @@ export function generateDayPlan(
           usedKcal += scale(food.nutrition, grams).kcal;
         }
       } else if (role === 'fat') {
-        const effectiveFatPool = getMealPool('fat', mealKey, { phase, conditions, phaseDay, testGroup: safePhase2TestGroup, userAllergens });
+        const effectiveFatPool = getMealPool('fat', mealKey, { phase, conditions, phaseDay, testGroup: safePhase2TestGroup, userAllergens, ibsType: userData?.ibsType });
         const food = pickRotating(effectiveFatPool, mealIdx + dayIndex * 4 + (phase === 'phase3' ? 2 : 0));
 
         // Nuova logica: obiettivo 15-25g di grassi per pasto
@@ -1265,7 +1271,7 @@ export function generateDayPlan(
     // Carboidrati: riempieno l'energia residua del pasto
     // Usa pool specifico per tipo di pasto (colazione esclude patate)
     if (slots.includes('carb')) {
-      const effectiveCarbPool = getMealPool('carb', mealKey, { phase, conditions, phaseDay, testGroup: safePhase2TestGroup, userAllergens });
+      const effectiveCarbPool = getMealPool('carb', mealKey, { phase, conditions, phaseDay, testGroup: safePhase2TestGroup, userAllergens, ibsType: userData?.ibsType });
       const carbFood = pickRotating(effectiveCarbPool, mealIdx + dayIndex * 5 + (mealIdx === mealCount - 1 && mealCount >= 2 ? 3 : 0));
       const residualKcal = Math.max(mealKcal - usedKcal, 0);
       const isSnackMeal = isSnackMealType(mealKey);
