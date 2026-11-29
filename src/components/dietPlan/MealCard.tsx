@@ -179,11 +179,17 @@ function ensureInstructionCoverage(
         prepSteps.push(`Tostare ${foodName}.`);
       } else if (lower.includes('uova') || lower.includes('uovo')) {
         prepSteps.push(`Preparare ${foodName}.`);
-      } else if (lower.includes('pollo') || lower.includes('tacchino') || lower.includes('pesce') || lower.includes('tofu') || lower.includes('tempeh')) {
+      } else if (lower.includes('pollo') || lower.includes('tacchino') || lower.includes('pesce')) {
         prepSteps.push(`Preparare ${foodName}.`);
+      } else if (lower.includes('tofu') || lower.includes('tempeh')) {
+        prepSteps.push(`Tagliare il ${lower.includes('tempeh') ? 'tempeh' : 'tofu'} a cubetti e dorarlo in padella con olio per 5-7 minuti.`);
       } else if (lower.includes('ceci') || lower.includes('lenticch') || lower.includes('fagiol') || lower.includes('legumin')) {
         prepSteps.push(`Sciacquare e scaldare ${foodName}.`);
       } else if (lower.includes('riso') || lower.includes('pasta')) {
+        // Riso soffiato (ID 147) e crackers di riso (ID 151) sono pronti: nessuna cottura
+        if (lower.includes('soffiato') || lower.includes('cracker')) {
+          continue;
+        }
         prepSteps.push(`Cuocere ${foodName}.`);
       } else if (lower.includes('olio') || lower.includes('sale') || lower.includes('pepe') || lower.includes('aglio') || lower.includes('cipolla')) {
         // Condimenti: nessun step dedicato
@@ -348,7 +354,6 @@ export function MealCard({
 
     // Nomi creativi per COLAZIONE
     if (mealKey === 'colazione') {
-      if (hasEggs && hasPotatoes && hasFruit) return 'Frittata di patate con frutta fresca';
       if (hasEggs && hasBread && hasVeggies) return 'Frittata di verdure con pane tostato';
       if (hasEggs && hasPotatoes) return 'Frittata di patate';
       if (hasEggs && hasVeggies) return 'Uova strapazzate alle verdure';
@@ -401,6 +406,11 @@ export function MealCard({
       if (hasRice && hasFish && hasVeggies) return 'Risotto di pesce con verdure';
       if (hasRice && hasChicken && hasVeggies) return 'Riso con pollo e verdure';
       if (hasRice && hasLegumes && hasVeggies) return 'Riso e legumi con verdure';
+      // Branch specifici PRIMA del generico "Risotto alle verdure" per evitare che
+      // tofu/tempeh/tacchino + riso + verdure vengano etichettati come semplice risotto
+      if (hasTofu && hasVeggies && hasRice) return 'Tofu saltato con verdure e riso';
+      if (hasTempeh && hasVeggies && hasRice) return 'Tempeh saltato con verdure e riso';
+      if (hasTurkey && hasVeggies && hasRice) return 'Tacchino con riso e verdure';
       if (hasRice && hasVeggies) return 'Risotto alle verdure';
       if (hasRice && hasFish) return 'Riso al pesce';
       if (hasRice && hasChicken) return 'Riso con pollo';
@@ -409,7 +419,6 @@ export function MealCard({
       if (hasTurkey && hasPotatoes && hasVeggies) return 'Tacchino arrosto con patate e verdure';
       if (hasTurkey && hasPotatoes) return 'Tacchino con patate al forno';
       if (hasTurkey && hasVeggies) return 'Tacchino alle verdure';
-      if (hasTurkey && hasRice) return 'Tacchino con riso';
       if (hasTurkey) return 'Petto di tacchino alla piastra';
       if (hasChicken && hasPotatoes && hasVeggies) return 'Pollo arrosto con patate e verdure';
       if (hasChicken && hasPotatoes) return 'Pollo con patate al forno';
@@ -421,9 +430,7 @@ export function MealCard({
       if (hasFish && hasPotatoes) return 'Pesce con patate';
       if (hasFish && hasVeggies) return 'Pesce alle verdure';
       if (hasFish && hasRice) return 'Pesce con riso';
-      if (hasTofu && hasVeggies && hasRice) return 'Tofu saltato con verdure e riso';
       if (hasTofu && hasVeggies) return 'Tofu alle verdure';
-      if (hasTempeh && hasVeggies && hasRice) return 'Tempeh saltato con verdure e riso';
       if (hasTempeh && hasVeggies) return 'Tempeh alle verdure';
       if (hasLegumes && hasVeggies && hasRice) return 'Legumi con verdure e riso';
       if (hasLegumes && hasVeggies) return 'Zuppa di legumi e verdure';

@@ -464,7 +464,7 @@ const SNACK_PROTEIN_POOL = ['39', '40']; // Semi di Chia e Semi di Zucca - prote
 //   ID 147: Riso soffiato - always available
 //   ID 53: Lamponi - summer only (6-9)
 // NOTA: Riso bianco (ID 2) rimosso dagli snack - troppo ricco di amido per IBS-D
-const SNACK_CARB_POOL = ['94', '53', '147']; // Riso integrale, lamponi (estate), riso soffiato
+const SNACK_CARB_POOL = ['150', '53', '147']; // Gallette di riso, lamponi (estate), riso soffiato
 
 // Quantità minima per entrate proteiche negli snack (grams)
 // Aumentato da 20g a 25g per porzioni più soddisfacenti
