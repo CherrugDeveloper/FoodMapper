@@ -383,7 +383,7 @@ const getMealPool = (
   // Per gli snack, usa pool dedicato per proteine (esclude carne/pesce)
   if (role === 'protein' && mealType === 'snack') {
     let snackPool = SNACK_PROTEIN_POOL;
-    // Apply FODMAP/allergen filtering if options provided
+    // Apply FODMAP filtering if options provided
     if (options) {
       const fodmapOptions: FodmapFilterOptions = {
         phase: options.phase ?? 'phase0',
@@ -393,6 +393,14 @@ const getMealPool = (
         userAllergens: options.userAllergens
       };
       snackPool = filterPoolByFodmap(snackPool, fodmapOptions);
+    }
+    // IBS-D: exclude high-sodium foods from snack protein pool
+    if (options?.ibsType === 'IBS-D') {
+      snackPool = snackPool.filter(id => {
+        const food = FOODS_DATABASE.find(f => f.id === id);
+        if (!food || !food.nutrition?.micronutrients?.sodium) return true;
+        return food.nutrition.micronutrients.sodium <= 400;
+      });
     }
     return snackPool;
   }
