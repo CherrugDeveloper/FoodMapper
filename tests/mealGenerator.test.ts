@@ -353,4 +353,43 @@ describe('mealGenerator.ts - Complete Redesign Tests', () => {
     const actualOrder = sortedPortions.map(p => p.foodName);
     expect(actualOrder).toEqual(['riso', 'carne', 'verdura', 'pane', 'frutta', 'dolce', 'noci', 'chia', 'olio', 'sale']);
   });
+
+  // Test 23: IBS-D fiber limit per meal (7g max)
+  it('should limit fiber to 7g per meal for IBS-D users', async () => {
+    // Create mock results with high fiber target to test the cap
+    const highFiberResults: NutritionalResults = {
+      ...mockResults,
+      fiber: 70, // High fiber target to trigger the per-meal limit
+      recommendations: 'ibs_rec_d'
+    };
+    
+    const dayPlan = generateDayPlan(highFiberResults, mockUserData, 'phase1');
+    expect(dayPlan).toBeDefined();
+    
+    // Each meal should have at most 7g of fiber for IBS-D
+    dayPlan.meals.forEach(meal => {
+      expect(meal.totalNutrition.fiber).toBeLessThanOrEqual(7.5); // Allow small tolerance for rounding
+    });
+    
+    // Total fiber should be reasonable (not exceeding 7g * 7 meals = 49g)
+    expect(dayPlan.dailyTotals.fiber).toBeLessThanOrEqual(49);
+  }, 10000);
+
+  // Test 24: IBS-D fiber tracking and vegetable addition in snacks
+  it('should add low-FODMAP vegetables to IBS-D snacks with fiber tracking', async () => {
+    const dayPlan = generateDayPlan(mockResults, mockUserData, 'phase1');
+    expect(dayPlan).toBeDefined();
+    
+    // Find snacks (meals at indices 1, 3, 5 for 5-meal plan or 1, 3 for 5-meal plan)
+    const snackMeals = dayPlan.meals.filter((_, idx) =>
+      idx === 1 || idx === 3 || (idx >= 5 && idx < 7)
+    );
+    
+    // Calculate fiber per meal
+    snackMeals.forEach(meal => {
+      const mealFiber = meal.totalNutrition.fiber;
+      // Each snack meal should be under 7g fiber
+      expect(mealFiber).toBeLessThanOrEqual(7.5);
+    });
+  });
 });

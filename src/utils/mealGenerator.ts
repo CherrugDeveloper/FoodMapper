@@ -162,6 +162,13 @@ export const FAT_TARGET_MAX = 25;  // g per pasto
 export const FAT_TARGET_MEDIAN = 20; // g per pasto
 
 /**
+ * IBS-D: Limite fibra per-pasto
+ * Per evitare distensione e sintomi, limitare a 7g per pasto
+ * Corrisponde a ~1g di fibra per 100g di verdura medie
+ */
+export const IBS_D_FIBER_PER_MEAL_MAX = 7.5;
+
+/**
  * Pool di alimenti per ruolo: solo low-FODMAP nella base; gli high-FODMAP
  * compaiono solo in fase 2/3 come reintroduzione testata.
  *
@@ -1074,6 +1081,8 @@ export function generateDayPlan(
     const portions: MealPortion[] = [];
     let usedKcal = 0;
     let mealFatGrams = 0;
+    // IBS-D: track fiber per meal to enforce 7g per-meal limit
+    let mealFiberGrams = 0;
     const slotGrams: Record<SlotRole, number> = {
       fruit: 0,
       protein: 0,
@@ -1147,15 +1156,17 @@ export function generateDayPlan(
         // Riduci porzioni snack: frutta 100g→80g per evitare snack ipercalorici
         const grams = role === 'veg' ? 180 : (isSnack ? 80 : 130);
         const nutrition = {
-         calories: Math.round(food.nutrition.kcal * grams / 100),
-         protein: Math.round(food.nutrition.protein * grams / 100 * 10) / 10,
-         carbs: Math.round(food.nutrition.carbs * grams / 100 * 10) / 10,
-         fat: Math.round(food.nutrition.fat * grams / 100 * 10) / 10,
-         fiber: Math.round(food.nutrition.fiber * grams / 100 * 10) / 10,
-         sugar: 0,
-         sodium: food.nutrition.micronutrients?.sodium ? Math.round(food.nutrition.micronutrients.sodium * grams / 100) : 0
-       };
+          calories: Math.round(food.nutrition.kcal * grams / 100),
+          protein: Math.round(food.nutrition.protein * grams / 100 * 10) / 10,
+          carbs: Math.round(food.nutrition.carbs * grams / 100 * 10) / 10,
+          fat: Math.round(food.nutrition.fat * grams / 100 * 10) / 10,
+          fiber: Math.round(food.nutrition.fiber * grams / 100 * 10) / 10,
+          sugar: 0,
+          sodium: food.nutrition.micronutrients?.sodium ? Math.round(food.nutrition.micronutrients.sodium * grams / 100) : 0
+        };
         mealFatGrams += nutrition.fat;
+        // Track fiber for IBS-D per-meal limit
+        mealFiberGrams += nutrition.fiber;
         
         // Solo aggiungi verdura/frutta se ci sono grammi validi
         if (grams > 0) {
@@ -1300,24 +1311,26 @@ export function generateDayPlan(
             // Solo aggiungi carboidrati se ci sono grammi validi E unitValue corretto (se applicabile)
             if (finalCarbGrams > 0 && (carbWhole.units === 0 || carbWhole.units > 0)) {
               portions.unshift({
-                foodId: carbFood.id,
-                foodName: cleanFoodName(carbFood.name),
-                grams: finalCarbGrams,
-                nutrition: {
-                  calories: Math.round(carbFood.nutrition.kcal * finalCarbGrams / 100),
-                  protein: Math.round(carbFood.nutrition.protein * finalCarbGrams / 100 * 10) / 10,
-                  carbs: Math.round(carbFood.nutrition.carbs * finalCarbGrams / 100 * 10) / 10,
-                  fat: Math.round(carbFood.nutrition.fat * finalCarbGrams / 100 * 10) / 10,
-                  fiber: Math.round(carbFood.nutrition.fiber * finalCarbGrams / 100 * 10) / 10,
-                  sugar: 0,
-                  sodium: carbFood.nutrition.micronutrients?.sodium ? Math.round(carbFood.nutrition.micronutrients.sodium * finalCarbGrams / 100) : 0
-                },
-                isConfirmed: false,
-                isModified: false,
-                // Mostra unità per carboidrati (fette di pane, ecc.) con unitValue valido
-                unit: carbWhole.units > 0 ? getUnitType(carbFood.id) : undefined,
-                unitValue: carbWhole.units > 0 ? carbWhole.units : undefined
-              }); // i carboidrati aprono il pasto
+               foodId: carbFood.id,
+               foodName: cleanFoodName(carbFood.name),
+               grams: finalCarbGrams,
+               nutrition: {
+                 calories: Math.round(carbFood.nutrition.kcal * finalCarbGrams / 100),
+                 protein: Math.round(carbFood.nutrition.protein * finalCarbGrams / 100 * 10) / 10,
+                 carbs: Math.round(carbFood.nutrition.carbs * finalCarbGrams / 100 * 10) / 10,
+                 fat: Math.round(carbFood.nutrition.fat * finalCarbGrams / 100 * 10) / 10,
+                 fiber: Math.round(carbFood.nutrition.fiber * finalCarbGrams / 100 * 10) / 10,
+                 sugar: 0,
+                 sodium: carbFood.nutrition.micronutrients?.sodium ? Math.round(carbFood.nutrition.micronutrients.sodium * finalCarbGrams / 100) : 0
+               },
+               isConfirmed: false,
+               isModified: false,
+               // Mostra unità per carboidrati (fette di pane, ecc.) con unitValue valido
+               unit: carbWhole.units > 0 ? getUnitType(carbFood.id) : undefined,
+               unitValue: carbWhole.units > 0 ? carbWhole.units : undefined
+             }); // i carboidrati aprono il pasto
+             // Track fiber for IBS-D per-meal limit
+             mealFiberGrams += Math.round(carbFood.nutrition.fiber * finalCarbGrams / 100 * 10) / 10;
       
         // Aggiungi acqua per il porridge alla colazione
         if (carbFood.id === '3') {
@@ -1464,18 +1477,134 @@ if (phase === 'phase3' && isMainMealType(mealKey) && reintroPool.length > 0) {
     fiber: p.nutrition.fiber
   }), emptyNutrition());
 
+  // IBS-D: Aggressive fiber per-meal limit to 7.5g max
+  // Uses iterative proportional reduction on veg/fruit/carb portions
+  let adjustedPortions = orderedPortions;
+  let adjustedTotals = totals;
+  const MAX_FIBER_PER_MEAL = 7.5;
+
+  if (userData?.ibsType === 'IBS-D' && adjustedTotals.fiber > MAX_FIBER_PER_MEAL) {
+    // Iteratively reduce fiber until under the limit
+    let iteration = 0;
+    const maxIterations = 20;
+
+    while (adjustedTotals.fiber > MAX_FIBER_PER_MEAL && iteration < maxIterations) {
+      const excessFiber = adjustedTotals.fiber - MAX_FIBER_PER_MEAL;
+
+      // Find portions that contribute to fiber
+      // Include: vegetable/fruit, carb foods, and high-fiber seeds/nuts (even with low carbs)
+      const reduceablePortions = adjustedPortions.filter(p => {
+        const food = foodById(p.foodId);
+        if (!food || !food.nutrition) return false;
+        // Reduce if has fiber > 0 and is not primarily protein/fat
+        // Exclude: eggs, meat, fish, oils, cheese (high protein/fat, low fiber)
+        const isProteinFat = p.nutrition.protein > 3 || p.nutrition.fat > 5;
+        const hasFiber = p.nutrition.fiber > 0;
+        return hasFiber && !isProteinFat;
+      });
+
+      if (reduceablePortions.length === 0) break;
+
+      // Calculate total fiber from reduceable portions
+      const totalReduceableFiber = reduceablePortions.reduce((sum, p) =>
+        sum + p.nutrition.fiber, 0
+      );
+
+      if (totalReduceableFiber <= 0) break;
+
+      // Distribute reduction proportionally across reduceable portions
+      adjustedPortions = adjustedPortions.map(p => {
+        const isReduceable = reduceablePortions.some(rp => rp.grams === p.grams && rp.nutrition.fiber === p.nutrition.fiber);
+
+        if (!isReduceable) return p;
+
+        // Proportional reduction based on fiber contribution
+        const fiberContribution = p.nutrition.fiber / totalReduceableFiber;
+        const reductionAmount = excessFiber * fiberContribution;
+        const maxReduction = p.grams * 0.9; // Allow up to 90% reduction for aggressive limiting
+        const actualReduction = Math.min(reductionAmount, maxReduction);
+
+        const newGrams = Math.max(p.grams - actualReduction, 0);
+        if (newGrams <= 0.1) return null; // Remove portions that go to nearly zero
+
+        const factor = newGrams / p.grams;
+        return {
+          ...p,
+          grams: Math.round(newGrams * 100) / 100, // Round to 2 decimals
+          nutrition: {
+            ...p.nutrition,
+            kcal: Math.round(p.nutrition.kcal * factor),
+            protein: Math.round(p.nutrition.protein * factor * 10) / 10,
+            carbs: Math.round(p.nutrition.carbs * factor * 10) / 10,
+            fat: Math.round(p.nutrition.fat * factor * 10) / 10,
+            fiber: Math.round(p.nutrition.fiber * factor * 10) / 10,
+            sodium: p.nutrition.sodium ? Math.round(p.nutrition.sodium * factor) : 0
+          }
+        };
+      });
+
+      // Remove null portions (those reduced to nearly zero)
+      adjustedPortions = adjustedPortions.filter(p => p !== null);
+
+      // Recalculate totals
+      adjustedTotals = adjustedPortions.reduce((acc, p) => add(acc, {
+        kcal: p.nutrition.calories,
+        protein: p.nutrition.protein,
+        carbs: p.nutrition.carbs,
+        fat: p.nutrition.fat,
+        fiber: p.nutrition.fiber
+      }), emptyNutrition());
+
+      iteration++;
+    }
+
+    // If still over limit after iterations, apply final hard reduction
+    if (adjustedTotals.fiber > MAX_FIBER_PER_MEAL && adjustedPortions.length > 0) {
+      const finalReduction = adjustedTotals.fiber - MAX_FIBER_PER_MEAL;
+      adjustedPortions = adjustedPortions.map(p => {
+        // Only reduce portions with significant fiber
+        if (p.nutrition.fiber <= 0.5) return p;
+        const reductionRatio = Math.min(finalReduction * 0.6 / p.nutrition.fiber, 0.8);
+        const newGrams = p.grams * (1 - reductionRatio);
+        if (newGrams <= 0.1) return null;
+        return {
+          ...p,
+          grams: Math.round(newGrams * 100) / 100,
+          nutrition: {
+            ...p.nutrition,
+            kcal: Math.round(p.nutrition.kcal * (newGrams / p.grams)),
+            protein: Math.round(p.nutrition.protein * (newGrams / p.grams) * 10) / 10,
+            carbs: Math.round(p.nutrition.carbs * (newGrams / p.grams) * 10) / 10,
+            fat: Math.round(p.nutrition.fat * (newGrams / p.grams) * 10) / 10,
+            fiber: Math.round(p.nutrition.fiber * (newGrams / p.grams) * 10) / 10,
+            sodium: p.nutrition.sodium ? Math.round(p.nutrition.sodium * (newGrams / p.grams)) : 0
+          }
+        };
+      }).filter(p => p !== null);
+
+      // Recalculate after final reduction
+      adjustedTotals = adjustedPortions.reduce((acc, p) => add(acc, {
+        kcal: p.nutrition.calories,
+        protein: p.nutrition.protein,
+        carbs: p.nutrition.carbs,
+        fat: p.nutrition.fat,
+        fiber: p.nutrition.fiber
+      }), emptyNutrition());
+    }
+  }
+
   return {
     name: getMealName(mealKey).charAt(0).toUpperCase() + getMealName(mealKey).slice(1),
     key: mealKey,
-    portions: orderedPortions,
+    portions: adjustedPortions,
     totalNutrition: {
-      calories: totals.kcal,
-      protein: totals.protein,
-      carbs: totals.carbs,
-      fat: totals.fat,
-      fiber: totals.fiber,
+      calories: adjustedTotals.kcal,
+      protein: adjustedTotals.protein,
+      carbs: adjustedTotals.carbs,
+      fat: adjustedTotals.fat,
+      fiber: adjustedTotals.fiber,
       sugar: 0,
-      sodium: orderedPortions.reduce((sum, p) => sum + p.nutrition.sodium, 0)
+      sodium: adjustedPortions.reduce((sum, p) => sum + p.nutrition.sodium, 0)
     },
     isConfirmed: false
   };
