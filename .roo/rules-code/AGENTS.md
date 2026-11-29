@@ -18,3 +18,8 @@
 - `mealGenerator.ts` `isFoodFodmapCompatible`: Phase 0 MUST exclude `fodmapLevel === 'medium'` and `'high'` foods (e.g., mais dolce ID 234b, cavolini di Bruxelles ID 232b) — these are reintroduced in later phases
 - `mealCopyFormatter.ts` `FOOD_SPECIFIC_WEIGHTS.mandorle` MUST be `1` (not `5`) to match `FOODS_DATABASE` ID 38 `unitWeight`
 - `mealCopyFormatter.ts` tofu panetto weight MUST be `150g` (not `125g`) in `getSpecialUnitDisplay`, `formatPortionDisplay`, and `WHOLE_UNIT_WEIGHTS` — aligned with `FOODS_DATABASE` ID 35 `unitWeight`
+- `mealCopyFormatter.ts` `getSpecialUnitDisplay`: name matching for mais/polenta MUST exclude `dolce`/`fresco` variants — "Mais dolce" (FODMAP medium, ID 234b) must NOT be labeled as "porzioni di polenta di mais"
+- `MealCard.tsx` `findOrCreateRecipeForMeal`: MUST apply `Math.round(p.grams)` when creating recipe portions — eliminates floating-point gram output (e.g., `185.1851851851852g`) in auto-generated recipe ingredients
+- `useDietPlan.ts` localStorage cache `VERSION` MUST be bumped (1→2) to force plan regeneration after generation-time fixes (FODMAP filtering, gram rounding)
+- `mealGenerator.ts` `pickRotating`: fallback logic MUST handle exhausted pools (same food type) to prevent duplicate ingredients (e.g., gallette di riso in both snacks)
+- `mealGenerator.ts` `SNACK_CARB_POOL`: SHOULD include diverse carb options (riso bianco, riso integrale) for snack variety
