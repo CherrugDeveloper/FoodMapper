@@ -1329,10 +1329,8 @@ export function generateDayPlan(
                unit: carbWhole.units > 0 ? getUnitType(carbFood.id) : undefined,
                unitValue: carbWhole.units > 0 ? carbWhole.units : undefined
              }); // i carboidrati aprono il pasto
-             // Track fiber for IBS-D per-meal limit
-             mealFiberGrams += Math.round(carbFood.nutrition.fiber * finalCarbGrams / 100 * 10) / 10;
       
-        // Aggiungi acqua per il porridge alla colazione
+       // Aggiungi acqua per il porridge alla colazione
         if (carbFood.id === '3') {
           portions.push({
             foodId: '65',

@@ -90,7 +90,6 @@ describe('Fiber per-meal reduction debug', () => {
       console.log('  Fruit portions fiber:', fruitPortions.reduce((sum, p) => sum + p.nutrition.fiber, 0).toFixed(2), 'g');
       
       meal.portions.forEach(p => {
-        const food = FOODS_DATABASE.find(f => f.id === p.foodId);
         console.log(`  - ${p.foodName}: ${p.grams}g, fiber=${p.nutrition.fiber.toFixed(2)}g`);
       });
     });
