@@ -1081,8 +1081,6 @@ export function generateDayPlan(
     const portions: MealPortion[] = [];
     let usedKcal = 0;
     let mealFatGrams = 0;
-    // IBS-D: track fiber per meal to enforce 7g per-meal limit
-    let mealFiberGrams = 0;
     const slotGrams: Record<SlotRole, number> = {
       fruit: 0,
       protein: 0,
@@ -1165,8 +1163,6 @@ export function generateDayPlan(
           sodium: food.nutrition.micronutrients?.sodium ? Math.round(food.nutrition.micronutrients.sodium * grams / 100) : 0
         };
         mealFatGrams += nutrition.fat;
-        // Track fiber for IBS-D per-meal limit
-        mealFiberGrams += nutrition.fiber;
         
         // Solo aggiungi verdura/frutta se ci sono grammi validi
         if (grams > 0) {
