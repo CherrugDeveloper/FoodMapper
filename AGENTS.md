@@ -9,7 +9,7 @@ This file provides guidance to agents when working with FoodMapper codebase.
 - `TRANSLATION_VERSION` ('2') in `src/i18n.ts` cache-busts translation bundles; increment when translation files change.
 - Tailwind v4: use logical properties (`margin-block-*`) for vertical spacing instead of `margin-top/bottom`.
 - `DayNavigator.tsx`: match days using `d.dayIndex === currentDayIndex`, never date string comparison.
-- `useDietPlan()` in `src/context/AppContext.tsx` MUST be wrapped in `useMemo(() => useDietPlan(...), [calcResults, userData, dietStartDate])` — un-memoized calls cause infinite re-render via `regenerateDays()` → `setState` → new `dietPlan` identity.
+- `useDietPlan()` in `src/hooks/useDietPlan.ts` localStorage cache `VERSION` MUST be bumped after generation-time fixes to force plan regeneration (currently at 7).
 - `navigateTo()` in `src/utils/navigation.ts` dispatches `app-navigation` CustomEvent as fallback when `navigateRef` is null (React Router v7 compatibility).
 - `FoodNutrition` interface uses `fat` (singular); all `FOODS_DATABASE` nutrition objects must use `fat:` key (never `fats:`).
 - `FoodNutrition.sugar` is declared optional (`sugar?: number`) yet `tsc` strict mode requires it on every `FOODS_DATABASE` nutrition object — always include `sugar` (grams).
