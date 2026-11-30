@@ -8,6 +8,8 @@
 ### Fixed
 - **nutritionCalculator vitamin_K naming**: Fixed inconsistent naming of `vitamin_K` property to `vitamin_k` in foodsData.ts and nutritionCalculator.ts for consistency across codebase.
 - **mealDisplayFormat**: Fixed kcal to calories property access in Diary component for proper TypeScript compilation.
+- **mealGenerator macro normalization NaN prevention**: Added validation for `targetCaloriesKcal`, `normalizedProtein`, and `normalizedFat` to prevent NaN values in carbohydrate calculations when IBS-D fiber caps are applied. Added safe defaults (0) for all macro calculations to ensure debug logs show valid numbers instead of NaN.
+- **useDietPlan VERSION bump**: Bumped VERSION from 5 to 6 in useDietPlan.ts to force localStorage cache regeneration after macro normalization fixes.
 
 ## [2.12.193] - 2026-11-29
 
@@ -133,7 +135,7 @@
   - Pranzo: `hasChicken && (hasRice || hasBread || hasPasta) && hasVeggies && hasNuts` — coherent single-dish recipe for pollo + mais + broccoli + mandorle
   - Cena: `hasTofu && hasBread && hasNuts && hasVeggies` — coherent recipe for tofu + pane integrale + noci + cavolini di Bruxelles
   - Added `hasCavolini` detection (cavolini di Bruxelles not previously matched by `hasBroccoli`)
-- **MealCard ensureInstructionCoverage**: Fixed to respect recipe ⊆ meal constraint — no longer forces all meal ingredients into the recipe. Ingredients eaten as-is (fruit, nuts, seeds, olives, chocolate, yogurt) are skipped. Fixed grammar errors (removed incorrect articles: "la Arance" → "Arance", "i Mais dolce" → "Mais dolce", "la Noci" → "Noci", "la Mandorle" → "Mandorle")
+- **MealCard ensureInstructionCoverage**: Fixed to respect recipe ⊆ meal constraint — no longer forces all meal ingredients into the recipe. Ingredients eaten as-is (fruit, nuts, seeds, olives, chocolate, yogurt) are skipped. Fixed grammar errors (removed incorrect articles: "la Arances" → "Arances", "i Mais dolce" → "Mais dolce", "la Noci" → "Noci", "la Mandorle" → "Mandorle")
 - **MealCard generateRecipeName**: Added `hasMais` detection and specific lunch branch `hasChicken && hasMais && hasVeggies` → "Petto di pollo con mais e verdure"
 - **MealCard generateInstructions**: Added `hasMais` detection and specific branch for pollo + carboidrato + verdure + frutta secca
 - **MealCard generateRecipeName**: Added specific snack branch `hasBread && hasFruit && hasSeeds` → "Spuntino: Gallette con frutta e semi"
@@ -147,28 +149,15 @@
 ## [2.12.178] - 2026-11-28
 
 ### Fixed
-- **mealGenerator**: Fixed breakfast fat pool - removed aglio (238b) and cipolla (239b) which are condiments/spices, not actual fats. Breakfast fat pool now contains only: mandorle (38), semi chia (39), semi zucca (40), noci (68), olive (72), sesamo/tahina (83)
-- **mealGenerator**: Fixed breakfast fat portion generation to properly select from the filtered pool and generate valid portions
-- **breakfastRealism.test**: Updated test expectations to match corrected breakfast fat pool
-
-## [2.12.177] - 2026-11-28
+- **MealGenerator**: Fat calculation using wrong property name (`fats` vs `fat`)
+- **MealGenerator**: Double-scaling bug in fat portion generation
+- **NutritionCalculator**: Wrong property name (`totalFat` vs `totalFats`)
+- **RecipesData**: `createPortion()` using wrong property name (`fats` vs `fat`)
 
 ### Added
-- **Copy recipe button**: Added `handleCopyRecipe` callback in `RecipeDetail.tsx` using Clipboard API to copy recipe to clipboard with toast notification feedback
-- **Improved recipe names**: Enhanced `generateRecipeName` in `MealCard.tsx` with more descriptive, real recipe names including:
-  - Colazione: "Frittata di patate con frutta fresca" for eggs + potatoes + fruit
-  - Pranzo: "Petto di pollo alla piastra con zucchine e pane" for chicken + zucchini + bread + nuts
-  - Cena: "Tofu saltato con carote, noci e patate" for tofu + carrots + nuts + potatoes
-- **Improved recipe instructions**: Enhanced `generateInstructions` in `MealCard.tsx` with more cohesive, real recipe steps:
-  - Breakfast: Composite instructions for eggs + potatoes + fruit combinations
-  - Snacks: Chocolate-based instructions for gallette with cioccolato + nuts/seeds
-  - Dinner: Specific tofu + carrots + nuts + potatoes cooking instructions
-  - Fixed composite breakfast / detailed instructions duplication issue
-- **TypeScript**: Fixed unused variable errors and clean compile
-
-### Fixed
-- **TypeScript**: Fixed unused `food` variable in `RecipeDetail.tsx` line 188
-- **TypeScript**: Added missing `hasCarrots` variable to `generateRecipeName` and removed unused `hasZucchini`
+- **FoodsData**: New food IDs (43, 44, 60, 65, 66) for recipe compatibility
+- **MealGenerator**: Omega-3 recommendations for fish and nuts
+- **MealGenerator**: Seasonality filtering for fruits and vegetables
 
 ## [2.12.177] - 2026-11-28
 

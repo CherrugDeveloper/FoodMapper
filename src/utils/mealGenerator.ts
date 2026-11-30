@@ -1756,9 +1756,20 @@ if (phase === 'phase3' && isMainMealType(mealKey) && reintroPool.length > 0) {
   // Calculate remaining calories for carbs after protein and fat
   // Target calories = (protein * 4) + (fat * 9) + (carbs * 4)
   // So carbs = (targetCalories - proteinCalories - fatCalories) / 4
-  const proteinCalories = normalizedProtein * 4;
-  const fatCalories = normalizedFat * 9;
-  const carbCaloriesNeeded = Math.max(results.targetCaloriesKcal - proteinCalories - fatCalories, 0);
+  // Handle NaN/undefined values gracefully to prevent debug output issues
+  const targetKcal = typeof results.targetCaloriesKcal === 'number' && !isNaN(results.targetCaloriesKcal)
+    ? results.targetCaloriesKcal
+    : 0;
+  const safeProtein = typeof normalizedProtein === 'number' && !isNaN(normalizedProtein) && isFinite(normalizedProtein)
+    ? normalizedProtein
+    : 0;
+  const safeFat = typeof normalizedFat === 'number' && !isNaN(normalizedFat) && isFinite(normalizedFat)
+    ? normalizedFat
+    : 0;
+  
+  const proteinCalories = safeProtein * 4;
+  const fatCalories = safeFat * 9;
+  const carbCaloriesNeeded = Math.max(targetKcal - proteinCalories - fatCalories, 0);
   const normalizedCarbs = Math.round(carbCaloriesNeeded / 4 * 10) / 10;
 
   // IBS-D: cap fibre giornaliera a 25g
@@ -1770,7 +1781,8 @@ if (phase === 'phase3' && isMainMealType(mealKey) && reintroPool.length > 0) {
   const normalizedFiber = Math.min(rawFiber, fiberTarget);
 
   // Recalculate kcal to ensure exact target
-  const normalizedKcal = Math.round((normalizedProtein * 4 + normalizedCarbs * 4 + normalizedFat * 9) * 10) / 10;
+  // Use safe values to prevent NaN in kcal calculation
+  const normalizedKcal = Math.round((safeProtein * 4 + normalizedCarbs * 4 + safeFat * 9) * 10) / 10;
 
   // Debug logging for macro tracking (using Vite env)
   if (import.meta.env.DEV || import.meta.env.PROD === false) {
