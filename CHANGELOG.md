@@ -1,3 +1,14 @@
+## [2.12.194] - 2026-11-30
+
+### Added
+- **IBS-D Fiber Per-Meal Limit**: Added meal-level fiber tracking for IBS-D users with maximum 7.5g fiber per meal. Portion reduction algorithm automatically reduces fiber-rich foods (vegetables, fruits, cereals, seeds) while maintaining minimum 5g portion sizes.
+- **Fiber Reduction Algorithm**: Implemented iterative portion reduction that prioritizes low-FODMAP vegetables and distributes fiber across meals to stay within 25g daily target.
+- **Portion Validation**: Added safety checks to prevent micro-portions (< 5g) during fiber reduction calculations.
+
+### Fixed
+- **nutritionCalculator vitamin_K naming**: Fixed inconsistent naming of `vitamin_K` property to `vitamin_k` in foodsData.ts and nutritionCalculator.ts for consistency across codebase.
+- **mealDisplayFormat**: Fixed kcal to calories property access in Diary component for proper TypeScript compilation.
+
 ## [2.12.193] - 2026-11-29
 
 ### Fixed
