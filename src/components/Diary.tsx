@@ -431,15 +431,15 @@ export default function Diary({ waterTargetLiters, nutritionalResults, onGoToCal
           {/* Quando è selezionato un solo pasto, mostra solo quello: niente card vuote sotto */}
           <div className={activeMealSection === null ? 'grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3' : ''}>
             {MEAL_FIELDS.filter(field => activeMealSection === null || activeMealSection === field).map(field => {
-              const mealKcal = entry.foodEntries[field].reduce(
-                (sum, fe) => sum + fe.food.nutrition.kcal * (fe.grams / 100), 0
+              const mealCalories = entry.foodEntries[field].reduce(
+                (sum, fe) => sum + fe.food.nutrition.calories * (fe.grams / 100), 0
               );
               return (
                 <div key={field}>
                   <div className="flex items-center justify-between mb-1">
                     <label className="block text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-(--text)">
                       {t(`diary_meal_${field}`)}
-                      {mealKcal > 0 && <span className="ml-1.5 font-normal normal-case text-(--text)">· {Math.round(mealKcal)} kcal</span>}
+                      {mealCalories > 0 && <span className="ml-1.5 font-normal normal-case text-(--text)">· {Math.round(mealCalories)} kcal</span>}
                     </label>
                     <button
                       onClick={() => setConfirmResetMeal(field)}
@@ -489,7 +489,7 @@ export default function Diary({ waterTargetLiters, nutritionalResults, onGoToCal
                     {/* Lista alimenti aggiunti: una riga compatta, dettagli dietro "+" */}
                     {entry.foodEntries[field].map((foodEntry, idx) => {
                       const multiplier = foodEntry.grams / 100;
-                      const kcal = Math.round(foodEntry.food.nutrition.kcal * multiplier);
+                      const kcal = Math.round(foodEntry.food.nutrition.calories * multiplier);
                       const protein = (foodEntry.food.nutrition.protein * multiplier).toFixed(1);
                       const carbs = (foodEntry.food.nutrition.carbs * multiplier).toFixed(1);
                       const fats = (foodEntry.food.nutrition.fat * multiplier).toFixed(1);

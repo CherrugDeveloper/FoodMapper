@@ -672,8 +672,8 @@ function FoodDetailModal({
           {/* Basic Info */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3 bg-(--code-bg) rounded-lg">
             <div className="text-center">
-              <div className="text-2xl font-bold text-(--accent)">{food.nutrition.kcal}</div>
-              <div className="text-xs text-(--text)">{t('foods.kcal_per_100g', { defaultValue: 'kcal/100g' })}</div>
+              <div className="text-2xl font-bold text-(--accent)">{food.nutrition.calories}</div>
+              <div className="text-xs text-(--text)">{t('foods.calories_per_100g', { defaultValue: 'kcal/100g' })}</div>
             </div>
             <div className="text-center">
               <div className="text-2xl font-bold text-blue-500">{food.nutrition.protein}g</div>

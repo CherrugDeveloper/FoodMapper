@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect, useRef } from 'react';
+import { useState, useCallback, useEffect, useRef, useMemo } from 'react';
 import type { ReactNode } from 'react';
 import type { TabId } from './AppContextTypes';
 import type { NutritionalResults, UserData } from '../utils/nutritionEngine';
@@ -58,11 +58,10 @@ export function AppProvider({ children, setActiveTab, currentLanguage }: AppProv
     prevLanguageRef.current = currentLanguage;
   }, [currentLanguage]);
 
-  // Call useDietPlan as a top-level hook per React Rules of Hooks.
-  // useDietPlan already returns a memoized object, so no additional useMemo is needed.
-  // Using useMemo here would prevent the dietPlan from updating when regenerateDays
-  // modifies the internal state (since calcResults/userData/dietStartDate don't change).
-  const dietPlan = useDietPlan(calcResults, userData, dietStartDate);
+  // useDietPlan() MUST be wrapped in useMemo to prevent infinite re-render loops.
+  // Calling it directly during render causes infinite re-render via regenerateDays() -> setState -> new dietPlan identity.
+  const dietPlan = useMemo(() => useDietPlan(calcResults, userData, dietStartDate), 
+    [calcResults, userData, dietStartDate]);
 
   // Trigger diet plan generation whenever calculator results become available.
   // We depend on stable dietPlan.regenerateDays to avoid infinite re-render loops.
@@ -115,7 +114,7 @@ export function AppProvider({ children, setActiveTab, currentLanguage }: AppProv
     if (import.meta.env.MODE !== 'production') {
       console.error(
         `[AppContext] setActiveTab("${tab}") called without a router-aware prop. ` +
-        `Wrap AppProvider inside BrowserRouter and pass setActiveTab={(tab) => navigate(\`/\${tab}\`)} as a prop.`
+        `Wrap AppProvider inside BrowserRouter and pass setActiveTab={(tab) => navigate(/${tab})} as a prop.`
       );
     }
   }, []);

@@ -81,7 +81,7 @@ export const calculateTotalNutrition = (foodEntries: Array<{ food: FoodItem; gra
     const food = entry.food;
     const multiplier = entry.grams / 100;
 
-    totals.totalKcal += food.nutrition.kcal * multiplier;
+    totals.totalKcal += food.nutrition.calories * multiplier;
     totals.totalProtein += food.nutrition.protein * multiplier;
     totals.totalCarbs += food.nutrition.carbs * multiplier;
     totals.totalFats += food.nutrition.fat * multiplier;

@@ -353,8 +353,8 @@ export default function FodmapDetails({ foodId, isOpen, onClose }: FodmapDetails
             </h3>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-center">
               <div className="p-2 rounded bg-(--bg) border border-(--border)">
-                <p className="text-xs text-(--text)">{t('macro_kcal', { defaultValue: 'kcal' })}</p>
-                <p className="font-bold text-(--text-h)">{Math.round(food.nutrition.kcal * content.standardPortion.amount / 100)}</p>
+                <p className="text-xs text-(--text)">{t('macro_calories', { defaultValue: 'kcal' })}</p>
+                <p className="font-bold text-(--text-h)">{Math.round(food.nutrition.calories * content.standardPortion.amount / 100)}</p>
               </div>
               <div className="p-2 rounded bg-(--bg) border border-(--border)">
                 <p className="text-xs text-(--text)">{t('macro_p', { defaultValue: 'Proteine' })}</p>

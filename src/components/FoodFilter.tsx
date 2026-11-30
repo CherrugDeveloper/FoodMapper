@@ -337,7 +337,7 @@ export default function FoodFilter() {
                 <div className="grid grid-cols-5 gap-1 sm:gap-2 mb-3 text-center">
                   <div className="p-1.5 sm:p-2 rounded-lg bg-(--code-bg) border border-(--border)">
                     <span className="block text-[9px] sm:text-[10px] uppercase text-(--text) mb-0.5 sm:mb-1">kcal</span>
-                    <strong className="text-xs sm:text-sm text-(--text-h)">{food.nutrition.kcal}</strong>
+                    <strong className="text-xs sm:text-sm text-(--text-h)">{food.nutrition.calories}</strong>
                   </div>
                   <div className="p-1.5 sm:p-2 rounded-lg bg-(--code-bg) border border-(--border)">
                     <span className="block text-[9px] sm:text-[10px] uppercase text-(--text) mb-0.5 sm:mb-1">{t('macro_p')}</span>

@@ -15,7 +15,7 @@ function createPortion(foodId: string, grams: number): MealPortion {
     foodName: food.name,
     grams,
     nutrition: {
-      calories: Math.round(food.nutrition.kcal * factor),
+      calories: Math.round(food.nutrition.calories * factor),
       protein: Math.round(food.nutrition.protein * factor * 10) / 10,
       carbs: Math.round(food.nutrition.carbs * factor * 10) / 10,
       fat: Math.round(food.nutrition.fat * factor * 10) / 10,
