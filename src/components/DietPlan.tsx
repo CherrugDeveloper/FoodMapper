@@ -285,7 +285,7 @@ export default function DietPlan() {
         </div>
       </div>
 
-      <PhaseProgress day={currentDay} totalDays={state.days.length} />
+      <PhaseProgress day={currentDay} totalDays={state.days?.length ?? 0} />
 
       <DayNavigator
         state={state}

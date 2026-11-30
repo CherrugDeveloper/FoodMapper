@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect, useRef, useMemo } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import type { TabId } from './AppContextTypes';
 import type { NutritionalResults, UserData } from '../utils/nutritionEngine';
@@ -58,10 +58,7 @@ export function AppProvider({ children, setActiveTab, currentLanguage }: AppProv
     prevLanguageRef.current = currentLanguage;
   }, [currentLanguage]);
 
-  // useDietPlan() MUST be wrapped in useMemo to prevent infinite re-render loops.
-  // Calling it directly during render causes infinite re-render via regenerateDays() -> setState -> new dietPlan identity.
-  const dietPlan = useMemo(() => useDietPlan(calcResults, userData, dietStartDate), 
-    [calcResults, userData, dietStartDate]);
+  const dietPlan = useDietPlan(calcResults, userData, dietStartDate);
 
   // Trigger diet plan generation whenever calculator results become available.
   // We depend on stable dietPlan.regenerateDays to avoid infinite re-render loops.

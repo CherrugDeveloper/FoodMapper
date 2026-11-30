@@ -5,7 +5,8 @@
 - [Overview](#overview)
 - [Features](#features)
 - [Current Release (v2.12.194)](#current-release-v212194)
-- [Previous Release (v2.12.193)](#previous-release-v212193)
+- [Previous Release (v2.12.195)](#previous-release-v212195)
+- [Previous Release (v2.12.194)](#previous-release-v212194)
 - [Previous Release (v2.12.192)](#previous-release-v212192)
 - [Previous Release (v2.12.191)](#previous-release-v212191)
 - [Previous Release (v2.12.190)](#previous-release-v212190)
@@ -53,7 +54,13 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **vitamin_K naming consistency**: Fixed inconsistent naming of `vitamin_K` property to `vitamin_k` in foodsData.ts and nutritionCalculator.ts.
 - **mealDisplayFormat**: Fixed kcal to calories property access in Diary component for proper TypeScript compilation.
 
-### Previous Release (v2.12.193)
+### Previous Release (v2.12.195)
+
+- **App**: Fixed React Hooks violation in AppContext.tsx by moving useDietPlan call outside useMemo to resolve React hook fiber corruption
+- **i18n**: Updated useSafeTranslation.ts to resolve ESLint @typescript-eslint/no-explicit-any errors
+- **Testing**: Updated test version from 6 to 7 in useDietPlan.test.ts
+
+### Previous Release (v2.12.194)
 
 - **mealGenerator fiber calculation**: Changed fiber from estimated 5% of carbs to actual values from food database. The previous estimation caused fiber to be ~12g instead of 25g target for IBS-D users, now correctly uses `totals.fiber` which sums the fiber values from each portion.
 

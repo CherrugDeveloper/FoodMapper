@@ -141,6 +141,8 @@ export async function waitForAppReady(page: Page): Promise<void> {
     () => document.documentElement.dataset.i18nReady === 'true',
     { timeout: 20000 }
   );
+  // Add a small delay to ensure React has finished rendering after i18n is ready
+  await page.waitForTimeout(100);
 }
 
 /**
@@ -266,6 +268,15 @@ export async function prepareApp(
   language = 'it',
   { disclaimerAccepted = true }: { disclaimerAccepted?: boolean } = {}
 ): Promise<void> {
+  // Disable service worker to avoid interference with test state
+  await page.addInitScript(() => {
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(registrations => {
+        registrations.forEach(reg => reg.unregister());
+      });
+    }
+  });
+  
   await seedLanguage(page, language);
   await page.evaluate((latch) => {
     try { sessionStorage.removeItem(latch); } catch {
@@ -314,7 +325,13 @@ export async function acceptDisclaimer(page: Page, language?: string): Promise<v
 
   await expect(disclaimerModal(page)).toHaveCount(0, { timeout: 15000 });
   await expect
-    .poll(() => page.evaluate((key) => window.localStorage.getItem(key), DISCLAIMER_STORAGE_KEY), {
+    .poll(async () => {
+      try {
+        return await page.evaluate((key) => window.localStorage.getItem(key), DISCLAIMER_STORAGE_KEY);
+      } catch {
+        return null;
+      }
+    }, {
       timeout: 15000,
     })
     .toBe('true');

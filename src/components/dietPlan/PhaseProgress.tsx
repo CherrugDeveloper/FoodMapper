@@ -4,7 +4,7 @@ import type { DietPhase, DayPlan } from '../../types/dietPlan';
 
 interface PhaseProgressProps {
   day: DayPlan | null;
-  totalDays: number;
+  totalDays?: number;
 }
 
 const PHASE_META: Record<DietPhase, { color: string; badge: string }> = {

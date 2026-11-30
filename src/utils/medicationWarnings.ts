@@ -232,10 +232,11 @@ export function formatDetectedMedication(
   t: (key: string) => string | undefined
 ): string {
   const active = t(`medications.${med.key}`) || med.key;
-  if (med.matchedBrands.length === 0) {
+  const brands = med.matchedBrands ?? [];
+  if (brands.length === 0) {
     return active;
   }
-  return `${active} (${med.matchedBrands.join(', ')})`;
+  return `${active} (${brands.join(', ')})`;
 }
 
 /**

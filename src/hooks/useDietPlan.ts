@@ -7,8 +7,8 @@ import { dietStartDateStorage } from '../utils/storage';
 
 const STORAGE_KEY = 'foodmapper_diet_plan';
 const DIARY_STORAGE_KEY = 'foodmapper_diary_v1';
-// Bump a 6: forza la rigenerazione del piano da localStorage (fix IBS-D protein/fiber/cap, sodium, allergen filtering, dailyTotals normalizzati)
-const VERSION = 6;
+// Bump a 7: force regeneration from localStorage to fix language-switching issues where useMemo dependencies weren't properly invalidated
+const VERSION = 7;
 const MAX_DAYS_AHEAD = 3650; // Generate up to 10 years ahead for infinite maintenance
 const DAYS_TO_GENERATE_AHEAD = 60; // Generate 60 days ahead dynamically on demand
 

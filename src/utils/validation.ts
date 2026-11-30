@@ -31,6 +31,8 @@ const VALID_ALLERGENS: AllergenKey[] = [
 
 const VALID_DIET_GOALS: DietGoal[] = ['maintenance', 'deficit', 'surplus'];
 
+const VALID_IBS_TYPES: UserData['ibsType'][] = ['IBS-D', 'IBS-C', 'IBS-M', 'unknown', 'none'];
+
 function isHealthCondition(value: unknown): value is HealthCondition {
   return typeof value === 'string' && VALID_CONDITIONS.includes(value as HealthCondition);
 }
@@ -41,6 +43,14 @@ function isAllergenKey(value: unknown): value is AllergenKey {
 
 function isDietGoal(value: unknown): value is DietGoal {
   return typeof value === 'string' && VALID_DIET_GOALS.includes(value as DietGoal);
+}
+
+function isIbsType(value: unknown): value is UserData['ibsType'] {
+  return typeof value === 'string' && VALID_IBS_TYPES.includes(value as UserData['ibsType']);
+}
+
+function isMealCount(value: unknown): value is 1 | 2 | 3 | 4 | 5 | 6 | 7 {
+  return typeof value === 'number' && [1, 2, 3, 4, 5, 6, 7].includes(value);
 }
 
 export function validateNutritionalResults(data: unknown): data is NutritionalResults {
@@ -88,14 +98,24 @@ export function validateUserData(data: unknown): data is UserData {
   if (obj.bioHacking !== undefined && typeof obj.bioHacking !== 'boolean') {
     return false;
   }
-
-  // Se presente, dietGoal deve essere valido
+// Se presente, dietGoal deve essere valido
   if (obj.dietGoal !== undefined && !isDietGoal(obj.dietGoal)) {
+    return false;
+  }
+
+  // Se presente, ibsType deve essere valido
+  if (obj.ibsType !== undefined && !isIbsType(obj.ibsType)) {
+    return false;
+  }
+
+  // Se presente, mealCount deve essere valido (1-7)
+  if (obj.mealCount !== undefined && !isMealCount(obj.mealCount)) {
     return false;
   }
 
   return true;
 }
+
 
 export function validateDietPlanState(data: unknown): data is DietPlanState {
   if (typeof data !== 'object' || data === null) return false;

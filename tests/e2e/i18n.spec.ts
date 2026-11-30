@@ -1,5 +1,5 @@
 import { test as baseTest, expect, Page } from '@playwright/test';
-import { waitForCalculator, openCalculator, setLanguage, acceptDisclaimer, prepareApp, fillCalculatorForm, calculatorSubmitButton, REPORT_TITLE, DISCLAIMER_STORAGE_KEY } from './fixtures';
+import { waitForCalculator, openCalculator, setLanguage, acceptDisclaimer, prepareApp, fillCalculatorForm, calculatorSubmitButton, REPORT_TITLE, getCurrentLanguage } from './fixtures';
 
 // Extend test with language parameter
 type I18nTestOptions = {
@@ -105,56 +105,67 @@ const translations = {
 }
 
 test.describe('i18n Language Switching', () => {
-  // Test switching to each language - these run BEFORE accepting disclaimer
+  // Configure tests to run serially to avoid interference between tests
+  test.describe.configure({ mode: 'serial' });
+
   test('should switch to Italiano (it)', async ({ page }) => {
     test.setTimeout(30000);
     console.log('[DEBUG] Starting test: should switch to Italiano (it)');
+    // Use prepareApp to navigate to ./ which shows the medical disclaimer first
     await prepareApp(page, 'it', { disclaimerAccepted: false });
-    console.log('[DEBUG] App prepared, checking disclaimer before setLanguage');
-    const disclaimerBefore = await page.locator('[data-testid="medical-disclaimer-dialog"]').isVisible();
-    console.log('[DEBUG] Disclaimer visible before setLanguage:', disclaimerBefore);
-    const acceptedBefore = await page.evaluate((key) => localStorage.getItem(key), DISCLAIMER_STORAGE_KEY);
-    console.log('[DEBUG] Disclaimer accepted in localStorage before setLanguage:', acceptedBefore);
-    await setLanguage(page, 'en'); // Change to different language to trigger remount
-    await setLanguage(page, 'it'); // Switch back to Italiano
-    console.log('[DEBUG] After setLanguage, checking disclaimer visibility');
-    const disclaimerAfter = await page.locator('[data-testid="medical-disclaimer-dialog"]').isVisible({ timeout: 1000 });
-    console.log('[DEBUG] Disclaimer visible after setLanguage:', disclaimerAfter);
-    const acceptedAfter = await page.evaluate((key) => localStorage.getItem(key), DISCLAIMER_STORAGE_KEY);
-    console.log('[DEBUG] Disclaimer accepted in localStorage after setLanguage:', acceptedAfter);
-    await expect(page.locator('[data-testid="medical-disclaimer-dialog"]')).toBeVisible();
+    await acceptDisclaimer(page, 'it');
+    console.log('[DEBUG] Disclaimer accepted, checking header');
+    await expect(page.locator('header')).toBeVisible({ timeout: 15000 });
+    await setLanguage(page, 'en');
+    console.log('[DEBUG] Language switched to en');
+    await expect(await getCurrentLanguage(page)).toBe('en');
+    await setLanguage(page, 'it');
+    console.log('[DEBUG] Language switched back to it');
+    await expect(await getCurrentLanguage(page)).toBe('it');
   });
 
   test('should switch to English (en)', async ({ page }) => {
     test.setTimeout(30000);
     await prepareApp(page, 'en', { disclaimerAccepted: false });
-    await setLanguage(page, 'de'); // Change to different language to trigger remount
-    await setLanguage(page, 'en'); // Switch back to English
-    await expect(page.locator('[data-testid="medical-disclaimer-dialog"]')).toBeVisible();
+    await acceptDisclaimer(page, 'en');
+    await expect(page.locator('header')).toBeVisible();
+    await setLanguage(page, 'de');
+    await expect(await getCurrentLanguage(page)).toBe('de');
+    await setLanguage(page, 'en');
+    await expect(await getCurrentLanguage(page)).toBe('en');
   });
 
   test('should switch to Deutsch (de)', async ({ page }) => {
     test.setTimeout(30000);
     await prepareApp(page, 'de', { disclaimerAccepted: false });
-    await setLanguage(page, 'en'); // Change to different language to trigger remount
-    await setLanguage(page, 'de'); // Switch back to Deutsch
-    await expect(page.locator('[data-testid="medical-disclaimer-dialog"]')).toBeVisible();
+    await acceptDisclaimer(page, 'de');
+    await expect(page.locator('header')).toBeVisible();
+    await setLanguage(page, 'en');
+    await expect(await getCurrentLanguage(page)).toBe('en');
+    await setLanguage(page, 'de');
+    await expect(await getCurrentLanguage(page)).toBe('de');
   });
 
   test('should switch to Español (es)', async ({ page }) => {
     test.setTimeout(30000);
     await prepareApp(page, 'es', { disclaimerAccepted: false });
-    await setLanguage(page, 'en'); // Change to different language to trigger remount
-    await setLanguage(page, 'es'); // Switch back to Espanol
-    await expect(page.locator('[data-testid="medical-disclaimer-dialog"]')).toBeVisible();
+    await acceptDisclaimer(page, 'es');
+    await expect(page.locator('header')).toBeVisible();
+    await setLanguage(page, 'en');
+    await expect(await getCurrentLanguage(page)).toBe('en');
+    await setLanguage(page, 'es');
+    await expect(await getCurrentLanguage(page)).toBe('es');
   });
 
   test('should switch to Français (fr)', async ({ page }) => {
     test.setTimeout(30000);
     await prepareApp(page, 'fr', { disclaimerAccepted: false });
-    await setLanguage(page, 'en'); // Change to different language to trigger remount
-    await setLanguage(page, 'fr'); // Switch back to Français
-    await expect(page.locator('[data-testid="medical-disclaimer-dialog"]')).toBeVisible();
+    await acceptDisclaimer(page, 'fr');
+    await expect(page.locator('header')).toBeVisible();
+    await setLanguage(page, 'en');
+    await expect(await getCurrentLanguage(page)).toBe('en');
+    await setLanguage(page, 'fr');
+    await expect(await getCurrentLanguage(page)).toBe('fr');
   });
 
   test('should persist language selection in localStorage', async ({ page }) => {

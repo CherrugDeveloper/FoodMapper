@@ -15,7 +15,11 @@ test.describe('Diary Entry Persistence', () => {
   });
 
   test.afterEach(async ({ page }) => {
-    await page.evaluate(() => localStorage.clear());
+    try {
+      await page.evaluate(() => localStorage.clear());
+    } catch {
+      // Ignora se la pagina è in navigazione o distrutta
+    }
   });
 
   test('should display diary tab', async ({ page }) => {

@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect, useTransition, useCallback } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useSafeTranslation } from '../hooks/useSafeTranslation';
 import { navigateTo } from '../utils/navigation';
 import { calculateNutritionalNeeds } from '../utils/nutritionEngine';
 import type { UserData, NutritionalResults, HealthCondition, DietGoal, AllergenKey } from '../utils/nutritionEngine';
@@ -50,14 +50,30 @@ interface NutritionalCalculatorProps {
 }
 
 export default function NutritionalCalculator({ onCalculate, initialResults }: NutritionalCalculatorProps) {
-  const { t, i18n } = useTranslation();
+  const { t, i18n } = useSafeTranslation();
 
   // Carica draft da localStorage se disponibile
   const [formData, setFormData] = useState<UserData>(() => {
     try {
       const draft = localStorage.getItem(DRAFT_STORAGE_KEY);
       if (draft) {
-        return JSON.parse(draft) as UserData;
+        const parsed = JSON.parse(draft) as Partial<UserData>;
+        return {
+          weightKg: 70,
+          heightCm: 175,
+          ageYears: 30,
+          biologicalSex: 'female',
+          activityLevel: 'sedentary',
+          ibsType: 'unknown',
+          conditions: [],
+          allergens: [],
+          medications: '',
+          structuredMedications: [],
+          bioHacking: false,
+          dietGoal: 'maintenance',
+          mealCount: 3,
+          ...parsed
+        };
       }
     } catch {
       // Ignori errori di parsing
@@ -72,6 +88,7 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
       conditions: [],
       allergens: [],
       medications: '',
+      structuredMedications: [],
       bioHacking: false,
       dietGoal: 'maintenance',
       mealCount: 3
@@ -634,11 +651,12 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
                 const teaCups = Math.round(safeCaffeineMg / 30);
                 const darkChocolateGrams = Math.round((safeCaffeineMg / 80) * 100);
                 const darkChocolateBars = Math.max(1, Math.round(darkChocolateGrams / 100));
+                const currentLang = i18n?.language ?? 'en';
                 const groupText = isSensitive
                   ? (conditions.includes('pregnancy')
-                      ? (i18n.language === 'it' ? 'donne in gravidanza' : 'pregnant individuals')
-                      : (i18n.language === 'it' ? 'soggetti ipertesi' : 'hypertensive individuals'))
-                  : (i18n.language === 'it' ? 'adulti sani' : 'healthy adults');
+                      ? (currentLang === 'it' ? 'donne in gravidanza' : 'pregnant individuals')
+                      : (currentLang === 'it' ? 'soggetti ipertesi' : 'hypertensive individuals'))
+                  : (currentLang === 'it' ? 'adulti sani' : 'healthy adults');
                 return (
                   <div className="p-5 rounded-xl bg-amber-500/5 border border-amber-500/20 space-y-3">
                     <h4 className="text-sm font-bold text-amber-700 dark:text-amber-300 flex items-center gap-1.5">

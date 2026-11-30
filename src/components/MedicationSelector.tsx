@@ -1,5 +1,5 @@
 import { useState, useMemo, useCallback } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useSafeTranslation } from '../hooks/useSafeTranslation';
 import type { UserData } from '../utils/nutritionEngine';
 import { MEDICATION_KEYWORDS, MEDICATION_KEYWORD_TO_BRAND, MEDICATION_ORDER, type MedicationKey, type StructuredMedication, detectMedicationsWithBrands } from '../utils/medicationWarnings';
 import InfoPopup from '../components/InfoPopup';
@@ -30,7 +30,7 @@ interface RecognizedMedication {
 }
 
 export default function MedicationSelector({ formData, onChange }: MedicationSelectorProps) {
-  const { t } = useTranslation();
+  const { t } = useSafeTranslation();
   const [therapyText, setTherapyText] = useState(formData.medications ?? '');
   const [structuredMeds, setStructuredMeds] = useState<StructuredMedication[]>(formData.structuredMedications ?? []);
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
@@ -54,6 +54,7 @@ export default function MedicationSelector({ formData, onChange }: MedicationSel
   const brandsForSelected = useMemo(() => {
     if (!selectedMedKey || selectedMedKey === 'other') return [];
     const keywords = MEDICATION_KEYWORDS[selectedMedKey as Exclude<MedicationKey, 'other'>];
+    if (!keywords) return [];
     const brands = new Set<string>();
     keywords.forEach(kw => {
       const brand = MEDICATION_KEYWORD_TO_BRAND.get(kw.toLowerCase());
