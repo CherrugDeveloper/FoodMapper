@@ -177,49 +177,33 @@ test.describe('i18n Language Switching', () => {
     expect(storedLang).toBe('it');
   });
 
-  test('should translate calculator tab', async ({ page }) => {
-    test.setTimeout(60000);
-    const run = async (lang: string, calcTitle: string) => {
+  const supportedCalculatorLangs: Array<keyof typeof translations> = ['en', 'de', 'es', 'fr'];
+  for (const lang of supportedCalculatorLangs) {
+    test(`should translate calculator tab (${lang})`, async ({ page }) => {
+      test.setTimeout(30000);
       await prepareApp(page, lang, { disclaimerAccepted: false });
       await acceptDisclaimer(page, lang);
       await page.click('button:has-text("⚙️")');
       await waitForCalculator(page);
-      await expect(page.getByRole('heading', { name: calcTitle })).toBeVisible({ timeout: 15000 });
-    };
+      await expect(page.getByRole('heading', { name: translations[lang].calc_title })).toBeVisible({ timeout: 15000 });
+    });
+  }
 
-    await run('en', translations.en.calc_title);
-    await run('de', translations.de.calc_title);
-    await run('es', translations.es.calc_title);
-    await run('fr', translations.fr.calc_title);
-  });
-
-  test('should translate diary tab', async ({ page }) => {
-    test.setTimeout(60000);
-    const run = async (lang: string, diaryTitle: string) => {
+  for (const lang of (['en', 'de'] as const)) {
+    test(`should translate diary tab to ${lang}`, async ({ page }) => {
       await prepareApp(page, lang, { disclaimerAccepted: false });
       await acceptDisclaimer(page, lang);
       await page.click('button:has-text("📔")');
-      await expect(page.getByRole('heading', { name: diaryTitle })).toBeVisible();
-    };
+      await expect(page.getByRole('heading', { name: translations[lang].diary_title })).toBeVisible({ timeout: 15000 });
+    });
 
-    await run('en', translations.en.diary_title);
-    await run('de', translations.de.diary_title);
-  });
-
-  test('should translate diet plan tab', async ({ page }) => {
-    test.setTimeout(60000);
-    const run = async (lang: string, dietTitle: string) => {
+    test(`should translate diet plan tab to ${lang}`, async ({ page }) => {
       await prepareApp(page, lang, { disclaimerAccepted: false });
       await acceptDisclaimer(page, lang);
-      await page.waitForLoadState('networkidle');
       await page.click('button:has-text("🍽️")');
-      await page.waitForLoadState('networkidle');
-      await expect(page.getByRole('heading', { name: dietTitle })).toBeVisible();
-    };
-
-    await run('en', translations.en.diet_title);
-    await run('de', translations.de.diet_title);
-  });
+      await expect(page.getByRole('heading', { name: translations[lang].diet_title })).toBeVisible({ timeout: 15000 });
+    });
+  }
 
   test('should translate medical disclaimer in Italian (default)', async ({ page }) => {
     test.setTimeout(30000);

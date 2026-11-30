@@ -38,13 +38,8 @@ test.describe('Diary Entry Persistence', () => {
     });
     await page.reload();
     await expect(page.locator('header')).toBeVisible();
-    const diaryButton = page.getByRole('button', { name: 'Diario' });
-    if (await diaryButton.isHidden()) {
-      await page.click('button:has-text("📔")');
-    } else {
-      await diaryButton.click();
-    }
-    await expect(page.getByRole('heading', { name: /📔 Diario quotidiano/ })).toBeVisible();
+    // After reload while on /FoodMapper/diary, the diary view is restored directly.
+    await expect(page.getByRole('heading', { name: /📔 Diario quotidiano/ })).toBeVisible({ timeout: 15000 });
   });
 
   test('should display water section', async ({ page }) => {

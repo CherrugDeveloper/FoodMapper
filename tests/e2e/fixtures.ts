@@ -109,6 +109,9 @@ export async function seedLanguage(page: Page, language: string): Promise<void> 
  * Playwright `BrowserContext`, so each test still starts from a clean latch.
  */
 export async function seedDisclaimer(page: Page, accepted = true): Promise<void> {
+  // Use evaluate if the page is already loaded to avoid addInitScript accumulation
+  // which causes issues in tests that navigate multiple times within the same test.
+  // We try both addInitScript (for future navigations) and evaluate (for current state).
   await page.addInitScript(
     ({ key, value, latch }) => {
       if (window.sessionStorage.getItem(latch)) return;
@@ -121,6 +124,18 @@ export async function seedDisclaimer(page: Page, accepted = true): Promise<void>
     },
     { key: DISCLAIMER_STORAGE_KEY, value: accepted, latch: DISCLAIMER_SEED_LATCH }
   );
+
+  try {
+    await page.evaluate(({ key, value }) => {
+      if (value) {
+        window.localStorage.setItem(key, 'true');
+      } else {
+        window.localStorage.removeItem(key);
+      }
+    }, { key: DISCLAIMER_STORAGE_KEY, value: accepted });
+  } catch {
+    // Page might not be loaded yet, which is fine as addInitScript will handle it
+  }
 }
 
 /* -------------------------------------------------------------------------- */
@@ -268,23 +283,31 @@ export async function prepareApp(
   language = 'it',
   { disclaimerAccepted = true }: { disclaimerAccepted?: boolean } = {}
 ): Promise<void> {
-  // Disable service worker to avoid interference with test state
-  await page.addInitScript(() => {
+  // Clear any previous init scripts by using a fresh context if possible,
+  // but since we are given a page, we just ensure we don't stack them indefinitely.
+  // Playwright doesn't have a "clearInitScripts", so we rely on sessionStorage latch
+  // and explicit cleanup.
+
+  await seedLanguage(page, language);
+  
+  // Important: remove latch so seedDisclaimer can run again if called with different value
+  await page.evaluate((latch) => {
+    try { window.sessionStorage.removeItem(latch); } catch { /* ignore */ }
+  }, DISCLAIMER_SEED_LATCH);
+
+  await seedDisclaimer(page, disclaimerAccepted);
+  
+  await page.goto('./');
+
+  // Disable service worker after goto to ensure it's unregistered in the current origin
+  await page.evaluate(() => {
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(registrations => {
         registrations.forEach(reg => reg.unregister());
       });
     }
   });
-  
-  await seedLanguage(page, language);
-  await page.evaluate((latch) => {
-    try { sessionStorage.removeItem(latch); } catch {
-      // ignore
-    }
-  }, DISCLAIMER_SEED_LATCH);
-  await seedDisclaimer(page, disclaimerAccepted);
-  await page.goto('./');
+
   await waitForAppReady(page);
 
   if (disclaimerAccepted) {

@@ -1,15 +1,7 @@
-## [2.12.195] - 2026-11-30
-
-### Added
-- Fixed React Hooks violation in AppContext.tsx by moving useDietPlan call outside useMemo
-- Updated useSafeTranslation.ts to resolve ESLint @typescript-eslint/no-explicit-any errors
-- Updated test version from 6 to 7 in useDietPlan.test.ts
+## [2.12.196] - 2026-11-30
 
 ### Fixed
-- Resolved React hook fiber corruption issue that caused "Cannot read properties of undefined (reading 'length')" errors
-- Cleaned up diagnostic page.on() listeners in auth.spec.ts
-- Fixed localStorage handling in test fixtures for safe access
+- WebKit E2E compatibility: resolved element detachment and navigation timing issues in tests/e2e/diet-plan.spec.ts, tests/e2e/diary.spec.ts, tests/e2e/i18n.spec.ts, and tests/e2e/fixtures.ts
 
 ### Changed
-- Bumped version in package.json from 2.12.194 to 2.12.195
-- Updated build and test verification scripts to ensure all checks pass
+- Bumped version in package.json from 2.12.195 to 2.12.196

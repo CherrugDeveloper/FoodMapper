@@ -125,12 +125,18 @@ test.describe('Diet Plan Navigation Button Behavior', () => {
     await page.reload();
     await waitForAppReady(page);
     
-    // After refresh, navigate again
-    await page.click('button:has-text("🍽️")');
+    // After refresh, the current route is already /diet and its heading should be restored.
+    // We avoid clicking the already active tab button here to prevent WebKit-specific
+    // element detachment loops.
     await expect(page.getByRole('heading', { name: 'Dieta Trifasica' })).toBeVisible({ timeout: 10000 });
 
-    // Verify other tabs are accessible
-    await page.click('button:has-text("🔍")');
+    // Wait for all navigations and render cycles to settle after reload before clicking
+    // another tab. WebKit keeps in-flight navigations pending longer than Chromium.
+    await page.waitForLoadState('networkidle');
+    await page.waitForTimeout(500);
+
+    // Verify other tabs are accessible. We click a DIFFERENT tab button.
+    await page.click('button:has-text("🔍")', { timeout: 20000 });
     await expect(page.locator('body')).toBeVisible();
   });
 

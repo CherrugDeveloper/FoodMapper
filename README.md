@@ -4,7 +4,7 @@
 
 - [Overview](#overview)
 - [Features](#features)
-- [Current Release (v2.12.194)](#current-release-v212194)
+- [Current Release (v2.12.196)](#current-release-v212196)
 - [Previous Release (v2.12.195)](#previous-release-v212195)
 - [Previous Release (v2.12.194)](#previous-release-v212194)
 - [Previous Release (v2.12.192)](#previous-release-v212192)
@@ -47,12 +47,9 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **Workout Plans**: Personalized exercise recommendations based on user data
 - **Multi-language Support**: Available in Italian, English, German, French, and Spanish
 
-### Current Release (v2.12.194)
+### Current Release (v2.12.196)
 
-- **IBS-D Fiber Per-Meal Limit**: Added meal-level fiber tracking for IBS-D users with maximum 7.5g fiber per meal. Portion reduction algorithm automatically reduces fiber-rich foods while maintaining minimum 5g portion sizes.
-- **Fiber Reduction Algorithm**: Implemented iterative portion reduction that prioritizes low-FODMAP vegetables and distributes fiber across meals to stay within 25g daily target.
-- **vitamin_K naming consistency**: Fixed inconsistent naming of `vitamin_K` property to `vitamin_k` in foodsData.ts and nutritionCalculator.ts.
-- **mealDisplayFormat**: Fixed kcal to calories property access in Diary component for proper TypeScript compilation.
+- **Testing**: Resolved WebKit E2E stability issues in `diary.spec.ts`, `diet-plan.spec.ts`, `fixtures.ts`, and `i18n.spec.ts`.
 
 ### Previous Release (v2.12.195)
 
