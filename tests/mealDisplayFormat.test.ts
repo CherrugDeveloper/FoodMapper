@@ -63,6 +63,20 @@ describe('Meal display formatting fixes', () => {
       const text = formatMealForCopy(meal, 'Colazione');
       expect(text).toContain('1 arancia (da ~150g)');
     });
+
+    it('mostra 1 arancia anche con quantità < 150g (es. 22.3g)', () => {
+      const meal = makeMeal([makePortion({ foodName: 'Arance', grams: 22.3 })]);
+      const text = formatMealForCopy(meal, 'Colazione');
+      // Verifica che venga mostrata l'unità "1 arancia" anziché il fallback "22.3g"
+      // Il peso in parentesi "(da ~22.3g)" è il peso atteso reale, va bene
+      expect(text).toContain('1 arancia (da ~22.3g)');
+    });
+
+    it('mostra 2 arance per 300g', () => {
+      const meal = makeMeal([makePortion({ foodName: 'Arance', grams: 300 })]);
+      const text = formatMealForCopy(meal, 'Colazione');
+      expect(text).toContain('2 arance (da ~300g)');
+    });
   });
 
   describe('Peperoni: numero intero + peso atteso', () => {
@@ -134,6 +148,40 @@ describe('Meal display formatting fixes', () => {
       ]);
       const text = formatMealForCopy(meal, 'Colazione');
       expect(text).not.toContain('Semi di Chia');
+    });
+  });
+
+  describe('Tonno in lattine: conversione da grammi a lattine', () => {
+    it('mostra 1 lattina per 165g (standard USDA)', () => {
+      const portion = makePortion({ foodName: 'Tonno in scatola', grams: 165 });
+      expect(getUnitDisplay(portion)).toBe('1 lattina');
+    });
+
+    it('mostra 1 lattina anche con quantità < 165g (es. 40g)', () => {
+      const portion = makePortion({ foodName: 'Tonno in scatola', grams: 40 });
+      expect(getUnitDisplay(portion)).toBe('1 lattina');
+    });
+
+    it('mostra 2 lattine per 330g', () => {
+      const portion = makePortion({ foodName: 'Tonno in scatola', grams: 330 });
+      expect(getUnitDisplay(portion)).toBe('2 lattine');
+    });
+
+    it('esclude il salmone dal formatting lattine', () => {
+      const portion = makePortion({ foodName: 'Tonno salmone', grams: 165 });
+      expect(getUnitDisplay(portion)).toBe('165g');
+    });
+  });
+
+  describe('Tofu: peso del panetto', () => {
+    it('mostra 1 panetto per 150g', () => {
+      const portion = makePortion({ foodName: 'Tofu', grams: 150 });
+      expect(getUnitDisplay(portion)).toBe('1 panetto');
+    });
+
+    it('mostra 1 panetto anche con quantità < 150g', () => {
+      const portion = makePortion({ foodName: 'Tofu', grams: 100 });
+      expect(getUnitDisplay(portion)).toBe('1 panetto');
     });
   });
 

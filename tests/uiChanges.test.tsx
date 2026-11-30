@@ -226,18 +226,17 @@ describe('DayNavigator component', () => {
   });
 
   it('triggers onNavigateToDate with correct date string when day cell is clicked', async () => {
-    // Use a state where startDate matches today to prevent mount effect from triggering navigation
-    const today = new Date();
-    const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+    // Use a fixed date to ensure predictability with the calendar view
+    const startDateStr = '2026-11-01';
     
     const testState: DietPlanState = {
       ...mockState,
-      startDate: todayStr,
+      startDate: startDateStr,
       currentDayIndex: 0,
       days: [
         {
           dayIndex: 0,
-          date: todayStr,
+          date: '2026-11-01',
           phase: 'phase0',
           isCompleted: false,
           meals: [],
@@ -245,7 +244,55 @@ describe('DayNavigator component', () => {
         },
         {
           dayIndex: 1,
-          date: '2026-11-08',
+          date: '2026-11-02', // Tuesday
+          phase: 'phase0',
+          isCompleted: false,
+          meals: [],
+          dailyTotals: { calories: 2000, protein: 120, carbs: 200, fat: 70, fiber: 30, sugar: 0, sodium: 0 },
+        },
+        {
+          dayIndex: 2,
+          date: '2026-11-03',
+          phase: 'phase0',
+          isCompleted: false,
+          meals: [],
+          dailyTotals: { calories: 2000, protein: 120, carbs: 200, fat: 70, fiber: 30, sugar: 0, sodium: 0 },
+        },
+        {
+          dayIndex: 3,
+          date: '2026-11-04',
+          phase: 'phase0',
+          isCompleted: false,
+          meals: [],
+          dailyTotals: { calories: 2000, protein: 120, carbs: 200, fat: 70, fiber: 30, sugar: 0, sodium: 0 },
+        },
+        {
+          dayIndex: 4,
+          date: '2026-11-05',
+          phase: 'phase0',
+          isCompleted: false,
+          meals: [],
+          dailyTotals: { calories: 2000, protein: 120, carbs: 200, fat: 70, fiber: 30, sugar: 0, sodium: 0 },
+        },
+        {
+          dayIndex: 5,
+          date: '2026-11-06',
+          phase: 'phase0',
+          isCompleted: false,
+          meals: [],
+          dailyTotals: { calories: 2000, protein: 120, carbs: 200, fat: 70, fiber: 30, sugar: 0, sodium: 0 },
+        },
+        {
+          dayIndex: 6,
+          date: '2026-11-07', // Saturday
+          phase: 'phase0',
+          isCompleted: false,
+          meals: [],
+          dailyTotals: { calories: 2000, protein: 120, carbs: 200, fat: 70, fiber: 30, sugar: 0, sodium: 0 },
+        },
+        {
+          dayIndex: 7,
+          date: '2026-11-08', // Sunday
           phase: 'phase0',
           isCompleted: false,
           meals: [],
@@ -266,16 +313,11 @@ describe('DayNavigator component', () => {
     // Use a day that's not selected (2026-11-08 is Sunday, not selected)
     const targetDayCell = screen.getByLabelText(/2026-11-08/);
     
-    // Check there's only one element with this label
-    const allDayCells = screen.getAllByLabelText(/2026-11-08/);
-    console.log('Number of day cells found:', allDayCells.length);
-    
     // Use userEvent which better simulates real user interactions
     const user = userEvent.setup();
     await user.click(targetDayCell);
     
     // Should be called once (not twice)
-    console.log('Final call count:', onNavigateToDate.mock.calls.length);
     expect(onNavigateToDate).toHaveBeenCalledTimes(1);
     expect(onNavigateToDate).toHaveBeenCalledWith('2026-11-08');
   });
@@ -353,15 +395,81 @@ describe('DayNavigator component', () => {
   });
 
   it('double-clicking a day cell calls onUpdateStartDate with the date string', () => {
-    const today = new Date();
-    const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+    // Use a fixed date to ensure predictability with the calendar view
+    const startDateStr = '2026-11-01';
     const onNavigateToDate = vi.fn();
     const onUpdateStartDate = vi.fn();
     render(
       <DayNavigator
         state={{
           ...mockState,
-          startDate: todayStr,
+          startDate: startDateStr,
+          days: [
+            {
+              dayIndex: 0,
+              date: '2026-11-01',
+              phase: 'phase0',
+              isCompleted: false,
+              meals: [],
+              dailyTotals: { calories: 2000, protein: 120, carbs: 200, fat: 70, fiber: 30, sugar: 0, sodium: 0 },
+            },
+            {
+              dayIndex: 1,
+              date: '2026-11-02', // Tuesday
+              phase: 'phase0',
+              isCompleted: false,
+              meals: [],
+              dailyTotals: { calories: 2000, protein: 120, carbs: 200, fat: 70, fiber: 30, sugar: 0, sodium: 0 },
+            },
+            {
+              dayIndex: 2,
+              date: '2026-11-03',
+              phase: 'phase0',
+              isCompleted: false,
+              meals: [],
+              dailyTotals: { calories: 2000, protein: 120, carbs: 200, fat: 70, fiber: 30, sugar: 0, sodium: 0 },
+            },
+            {
+              dayIndex: 3,
+              date: '2026-11-04',
+              phase: 'phase0',
+              isCompleted: false,
+              meals: [],
+              dailyTotals: { calories: 2000, protein: 120, carbs: 200, fat: 70, fiber: 30, sugar: 0, sodium: 0 },
+            },
+            {
+              dayIndex: 4,
+              date: '2026-11-05',
+              phase: 'phase0',
+              isCompleted: false,
+              meals: [],
+              dailyTotals: { calories: 2000, protein: 120, carbs: 200, fat: 70, fiber: 30, sugar: 0, sodium: 0 },
+            },
+            {
+              dayIndex: 5,
+              date: '2026-11-06',
+              phase: 'phase0',
+              isCompleted: false,
+              meals: [],
+              dailyTotals: { calories: 2000, protein: 120, carbs: 200, fat: 70, fiber: 30, sugar: 0, sodium: 0 },
+            },
+            {
+              dayIndex: 6,
+              date: '2026-11-07', // Saturday
+              phase: 'phase0',
+              isCompleted: false,
+              meals: [],
+              dailyTotals: { calories: 2000, protein: 120, carbs: 200, fat: 70, fiber: 30, sugar: 0, sodium: 0 },
+            },
+            {
+              dayIndex: 7,
+              date: '2026-11-08', // Sunday
+              phase: 'phase0',
+              isCompleted: false,
+              meals: [],
+              dailyTotals: { calories: 2000, protein: 120, carbs: 200, fat: 70, fiber: 30, sugar: 0, sodium: 0 },
+            },
+          ],
         }}
         currentDayIndex={0}
         onNavigateToDate={onNavigateToDate}

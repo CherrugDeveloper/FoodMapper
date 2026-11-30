@@ -1,3 +1,13 @@
+## [2.12.199] - 2026-11-30
+
+### Fixed
+- Fixed unit-to-gram conversion for portion editing - when editing "1" for foods like arance (150g) or lattina di tonno (165g), the system now correctly converts to grams instead of treating as 1g
+- Fixed Effect A in `DayNavigator.tsx` to sync `viewDate` from `state.startDate` instead of `currentDay?.date`, resolving calendar synchronization issues
+- Fixed double-clicking day cells test failures in `uiChanges.test.tsx` by using fixed dates instead of dynamic `todayStr`
+
+### Added
+- Added `src/utils/portionConversion.ts` module with `WHOLE_UNITS`, `WHOLE_UNIT_WEIGHTS`, `FOOD_SPECIFIC_WEIGHTS` constants and `convertUnitsToGrams()` and `getUnitNameForFood()` helper functions
+
 ## [2.12.198] - 2026-11-30
 
 ### Fixed

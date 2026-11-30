@@ -127,13 +127,13 @@ export default function DayNavigator({
       console.log('[DayNavigator] Effect A: BLOCKED by startDateChangeRef.current=true (double-click in progress)');
       return;
     }
-    if (currentDay?.date) {
-      const parts = currentDay.date.split('-').map(Number);
+    if (state.startDate) {
+      const parts = state.startDate.split('-').map(Number);
       if (parts.length === 3 && !parts.some(isNaN)) {
         const [y, m, d] = parts;
         const dateObj = new Date(y, m - 1, d);
         if (!isNaN(dateObj.getTime())) {
-          console.log('[DayNavigator] Effect A: syncing viewDate from currentDay', currentDay?.date);
+          console.log('[DayNavigator] Effect A: syncing viewDate from startDate', state.startDate);
           setViewDate(prev => {
             if (prev.getFullYear() === y && prev.getMonth() === (m - 1)) {
               return prev;
@@ -143,7 +143,7 @@ export default function DayNavigator({
         }
       }
     }
-  }, [currentDay?.date]);
+  }, [state.startDate]);
 
   // When the diet start date changes (e.g. via double-click on a day cell),
   // navigate the calendar view to the new start date so phase colors update

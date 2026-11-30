@@ -14,7 +14,7 @@ const CATEGORIES = [
   'Condimenti/Altro',
 ];
 
-const UNITS: FoodUnit[] = ['g', 'uova', 'vasetti', 'quadrati', 'cucchiai', 'cucchiaini', 'fette', 'pz', 'noci', 'patate', 'banane', 'lamponi', 'tofu', 'tempeh'];
+const UNITS: FoodUnit[] = ['g', 'uova', 'vasetti', 'quadrati', 'cucchiai', 'cucchiaini', 'fette', 'pz', 'noci', 'patate', 'banane', 'lamponi', 'tofu', 'tempeh', 'lattine'];
 
 // Mapping unità a etichette italiane (allineato con mealCopyFormatter.ts)
 const unitLabels: Record<FoodUnit, string> = {
@@ -34,6 +34,7 @@ const unitLabels: Record<FoodUnit, string> = {
   lamponi: 'lamponi',
   tofu: 'tofu',
   tempeh: 'tempeh',
+  lattine: 'lattine',
 };
 
 interface FormData {

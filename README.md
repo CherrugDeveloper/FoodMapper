@@ -5,7 +5,8 @@
 - [Overview](#overview)
 - [Features](#features)
 - [Current Release (v2.12.198)](#current-release-v212198)
-- [Previous Release (v2.12.197)](#previous-release-v212197)
+- [Current Release (v2.12.199)](#current-release-v212199)
+- [Previous Release (v2.12.198)](#previous-release-v212198)
 - [Previous Release (v2.12.196)](#previous-release-v212196)
 - [Previous Release (v2.12.195)](#previous-release-v212195)
 - [Previous Release (v2.12.194)](#previous-release-v212194)
@@ -50,6 +51,19 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **Multi-language Support**: Available in Italian, English, German, French, and Spanish
 
 ### Current Release (v2.12.198)
+
+- **mealGenerator**: Added `isZeroPortion()` helper function to consistently filter zero-value portions across meal generator, copy formatter, and MealCard components
+- **mealGenerator snapToWholeUnits**: Fixed logic to round grams instead of returning `units: 0` for foods below minimum threshold, preventing display of "0 cucchiai", "0 fette", "0 uova" in meal plan interface
+- **Fixed zero portion display**: Removed portions with grams < 5 (IRRELEVANT_THRESHOLD) from meal plan display
+
+### Current Release (v2.12.199)
+
+- **Portion Conversion**: Added `portionConversion.ts` module with unit-to-gram conversion for portion editing (arance 150g, lattina di tonno 165g)
+- **MealCard**: Integrated `convertUnitsToGrams()` in `handlePortionChange` for correct portion editing
+- **DayNavigator**: Fixed calendar synchronization by using `state.startDate` instead of `currentDay?.date` in Effect A
+- **Tests**: Fixed double-click navigation tests using fixed dates instead of dynamic `todayStr`
+
+### Previous Release (v2.12.198)
 
 - **mealGenerator**: Added `isZeroPortion()` helper function to consistently filter zero-value portions across meal generator, copy formatter, and MealCard components
 - **mealGenerator snapToWholeUnits**: Fixed logic to round grams instead of returning `units: 0` for foods below minimum threshold, preventing display of "0 cucchiai", "0 fette", "0 uova" in meal plan interface

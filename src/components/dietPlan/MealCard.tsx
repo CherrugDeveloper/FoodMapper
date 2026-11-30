@@ -4,6 +4,7 @@ import { useToast } from '../../hooks/useToast';
 import { navigateTo } from '../../utils/navigation';
 import { RECIPES_DATABASE } from '../../utils/recipesData';
 import { formatMealForCopy, formatNum, getUnitDisplay, cleanFoodName, formatPortionDisplay, isZeroPortion } from '../../utils/mealCopyFormatter';
+import { convertUnitsToGrams } from '../../utils/portionConversion';
 import type { MealPortion, GeneratedMeal, MealKey, DietPhase, Recipe } from '../../types/dietPlan';
 
 /**
@@ -942,10 +943,23 @@ export function MealCard({
       if (!newPortions[index]) {
         newPortions[index] = {} as Partial<MealPortion>;
       }
-      newPortions[index].grams = value;
+      
+      // Convert unità in grammi se l'alimento ha una conversione definita
+      const portion = meal.portions[index];
+      if (portion && value > 0) {
+        const gramsFromUnits = convertUnitsToGrams(value, portion.foodName);
+        if (gramsFromUnits > 0) {
+          newPortions[index].grams = gramsFromUnits;
+        } else {
+          // Per alimenti senza conversione unità→grammi, il valore è già in grammi
+          newPortions[index].grams = value;
+        }
+      } else {
+        newPortions[index].grams = value;
+      }
       return newPortions;
     });
-  }, []);
+  }, [meal.portions]);
 
   const handleSaveEdits = useCallback(() => {
     onModify(editedPortions);

@@ -2,6 +2,14 @@ import type { MealPortion, GeneratedMeal, DayPlan, DietPhase } from '../types/di
 import type { FoodUnit } from '../types/dietPlan';
 import type { MealPortion as MealPortionType } from '../types/dietPlan';
 
+// Importa le costanti di conversione da portionConversion.ts
+import {
+  WHOLE_UNITS,
+  WHOLE_UNIT_WEIGHTS,
+  FOOD_SPECIFIC_WEIGHTS,
+  unitLabels
+} from './portionConversion';
+
 /**
  * Helper function to detect portions with visually zero values.
  * A portion is considered "zero" and should be filtered out if:
@@ -47,56 +55,7 @@ export const formatNum = (n: number, d = 0): string => {
 };
 
 /** Mapping unità a etichette italiane */
-export const unitLabels: Record<FoodUnit, string> = {
-  g: 'g',
-  kg: 'kg',
-  ml: 'ml',
-  uova: 'uova',
-  vasetti: 'vasetti',
-  quadrati: 'quadrati',
-  cucchiai: 'cucchiai',
-  cucchiaini: 'cucchiaini',
-  fette: 'fette',
-  pz: 'pz',
-  noci: 'noci',
-  patate: 'patate',
-  banane: 'banane',
-  lamponi: 'lamponi',
-  tofu: 'tofu',
-  tempeh: 'tempeh',
-};
-
-/** Unità intere che mostrano valore arrotondato */
-const WHOLE_UNITS: FoodUnit[] = ['uova', 'noci', 'patate', 'banane', 'lamponi', 'tofu', 'tempeh'];
-
-/** Pesi riferimento per unità whole (grammi per unità) */
-const WHOLE_UNIT_WEIGHTS: Record<FoodUnit, number> = {
-  g: 0,
-  kg: 0,
-  ml: 0,
-  uova: 50,
-  vasetti: 0,
-  quadrati: 0,
-  cucchiai: 0,
-  cucchiaini: 0,
-  fette: 0,
-  pz: 0,
-  noci: 5,
-  patate: 180,
-  banane: 120,
-  lamponi: 20,
-  tofu: 150, // panetto intero ~150g (allineato a FOODS_DATABASE ID 35)
-  tempeh: 100, // panetto medio
-};
-
-// Pesi specifici per alimenti con unità particolari
-const FOOD_SPECIFIC_WEIGHTS = {
-  mandorle: 1,      // 1g per mandorla (allineato a FOODS_DATABASE ID 38 unitWeight)
-  zucchine: 150,    // 150g per zucchina media
-  polenta: 100,     // 100g porzione standard
-  pane: 40,         // 40g fetta media
-  pasta: 75,        // 75g peso crudo
-};
+export { unitLabels } from './portionConversion';
 
 /** Formattazione porzione per copia (es: "3 uova", "7 pz") */
 export const formatAmount = (p: { grams: number; unit?: FoodUnit; unitValue?: number }): string => {
@@ -153,9 +112,10 @@ const getSpecialUnitDisplay = (portion: MealPortion): string | null => {
   const foodName = portion.foodName.toLowerCase();
 
   // Arance: 150g each
+  // Arrotonda a 1 aranca anche con quantità < 150g per evitare visualizzazione "22.3g"
   if (foodName.includes('aranc')) {
-    const count = Math.round(portion.grams / 150);
-    return count > 0 ? (count === 1 ? '1 arancia' : `${count} arance`) : null;
+    const count = Math.max(1, Math.round(portion.grams / 150));
+    return count === 1 ? '1 arancia' : `${count} arance`;
   }
 
   // Semi di chia: 12g each
@@ -187,6 +147,12 @@ const getSpecialUnitDisplay = (portion: MealPortion): string | null => {
   if (foodName.includes('tempeh')) {
     const count = Math.round(portion.grams / 100);
     return count > 0 ? (count === 1 ? '1 panetto' : `${count} panetti`) : null;
+  }
+
+  // Tonno in scatola: 165g per lattina (standard USDA)
+  if (foodName.includes('tonno') && !foodName.includes('salmone')) {
+    const count = Math.max(1, Math.round(portion.grams / 165));
+    return count === 1 ? '1 lattina' : `${count} lattine`;
   }
 
   // Walnuts (noci): 5g each
@@ -272,7 +238,7 @@ export const getUnitDisplay = (portion: MealPortion): string => {
 };
 
 /**
- * Formatta nome + quantità di una porzione per la visualizzazione nel diario.
+ * Formattazione nome + quantità di una porzione per la visualizzazione nel diario.
  * Gestisce i casi speciali richiesti dall'utente:
  * - Patate/arance/melanzane/peperoni: numero intero + peso atteso reale (da ~Xg)
  * - Cioccolato: quadretti invece di grammi
@@ -291,7 +257,7 @@ export const formatPortionDisplay = (
   let displayName = cleanName;
   let amountStr = fmtAmount(p);
 
-  // Patata: numero intero + peso atteso reale (da ~Xg dove X = grammi porzione)
+  // Patata: numero intero + peso atteso reale (da ~Xg)
   // NB: 'patat' (senza vocale finale) per matchare sia "patata" che "patate"
   if (lower.includes('patat')) {
     const count = Math.max(1, Math.round(p.grams / 180));
@@ -331,6 +297,11 @@ export const formatPortionDisplay = (
     const weight = lower.includes('tempeh') ? 100 : 150; // Allineato a FOODS_DATABASE ID 35 unitWeight
     amountStr = `${amountStr} (da ~${weight}g)`;
   }
+  // Tonno in scatola: 165g per lattina
+  else if (lower.includes('tonno') && !lower.includes('salmone')) {
+    const count = Math.max(1, Math.round(p.grams / 165));
+    amountStr = `${count === 1 ? '1 lattina' : `${count} lattine`}`;
+  }
   // Banane: "banana verde" con peso atteso
   else if (lower.includes('banan')) {
     const bananaCount = Math.max(1, Math.round(p.grams / 120));
@@ -353,7 +324,7 @@ export const formatPortionDisplay = (
     } else if (hasVerde) {
       displayName = `${cleanName} (verdi)`;
     } else if (hasNera) {
-      displayName = `${cleanName} (nere)`;
+      displayName = `${cleanName} (nera)`;
     }
   }
   // Olio di sesamo / Tahina: separa

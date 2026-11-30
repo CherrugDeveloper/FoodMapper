@@ -1,0 +1,115 @@
+{
+  "date": "2024-01-15",
+  "phase": "phase1",
+  "meals": [
+    {
+      "key": "colazione",
+      "name": "Colazione",
+      "portions": [
+        {
+          "foodId": "123",
+          "foodName": "Yogurt greco 0%",
+          "grams": 150,
+          "nutrition": { "calories": 75, "protein": 15, "carbs": 5, "fat": 0.5, "fiber": 0, "sugar": 3, "sodium": 50 }
+        },
+        {
+          "foodId": "456",
+          "foodName": "Fiocchi di avena",
+          "grams": 40,
+          "nutrition": { "calories": 150, "protein": 5, "carbs": 27, "fat": 2.5, "fiber": 3, "sugar": 0, "sodium": 5 }
+        },
+        {
+          "foodId": "789",
+          "foodName": "Arance",
+          "grams": 22.3,
+          "nutrition": { "calories": 11, "protein": 0.3, "carbs": 3, "fat": 0.1, "fiber": 1, "sugar": 2, "sodium": 1 }
+        }
+      ],
+      "totalNutrition": { "calories": 236, "protein": 20.3, "carbs": 35, "fat": 3.1, "fiber": 4, "sodium": 56 }
+    },
+    {
+      "key": "spuntino_mattina",
+      "name": "Spuntino Mattina",
+      "portions": [
+        {
+          "foodId": "101",
+          "foodName": "Mandorle",
+          "grams": 15,
+          "nutrition": { "calories": 85, "protein": 3, "carbs": 3, "fat": 7.5, "fiber": 1.5, "sugar": 1, "sodium": 1 }
+        }
+      ],
+      "totalNutrition": { "calories": 85, "protein": 3, "carbs": 3, "fat": 7.5, "fiber": 1.5, "sodium": 1 }
+    },
+    {
+      "key": "pranzo",
+      "name": "Pranzo",
+      "portions": [
+        {
+          "foodId": "201",
+          "foodName": "Petto di pollo alla griglia",
+          "grams": 120,
+          "nutrition": { "calories": 132, "protein": 25, "carbs": 0, "fat": 3, "fiber": 0, "sugar": 0, "sodium": 60 }
+        },
+        {
+          "foodId": "202",
+          "foodName": "Insalata mista",
+          "grams": 100,
+          "nutrition": { "calories": 15, "protein": 1, "carbs": 3, "fiber": 1, "sugar": 2, "sodium": 50 }
+        },
+        {
+          "foodId": "203",
+          "foodName": "Quinoa cotta",
+          "grams": 80,
+          "nutrition": { "calories": 110, "protein": 4, "carbs": 20, "fat": 2, "fiber": 3, "sugar": 0, "sodium": 15 }
+        }
+      ],
+      "totalNutrition": { "calories": 257, "protein": 30, "carbs": 23, "fat": 5, "fiber": 4, "sodium": 125 }
+    },
+    {
+      "key": "spuntino_pomeriggio",
+      "name": "Spuntino Pomeriggio",
+      "portions": [
+        {
+          "foodId": "301",
+          "foodName": "Tonno in scatola",
+          "grams": 40,
+          "nutrition": { "calories": 85, "protein": 18, "carbs": 0, "fat": 1.5, "fiber": 0, "sugar": 0, "sodium": 250 }
+        }
+      ],
+      "totalNutrition": { "calories": 85, "protein": 18, "carbs": 0, "fat": 1.5, "fiber": 0, "sodium": 250 }
+    },
+    {
+      "key": "cena",
+      "name": "Cena",
+      "portions": [
+        {
+          "foodId": "401",
+          "foodName": "Salmone alla griglia",
+          "grams": 150,
+          "nutrition": { "calories": 280, "protein": 30, "carbs": 0, "fat": 18, "fiber": 0, "sugar": 0, "sodium": 80 }
+        },
+        {
+          "foodId": "402",
+          "foodName": "Patate bollite",
+          "grams": 150,
+          "nutrition": { "calories": 110, "protein": 2, "carbs": 26, "fat": 0.2, "fiber": 2, "sugar": 2, "sodium": 10 }
+        },
+        {
+          "foodId": "403",
+          "foodName": "Broccoli al vapore",
+          "grams": 100,
+          "nutrition": { "calories": 34, "protein": 2.8, "carbs": 7, "fat": 0.4, "fiber": 2.5, "sugar": 1.5, "sodium": 30 }
+        }
+      ],
+      "totalNutrition": { "calories": 424, "protein": 34.8, "carbs": 33, "fat": 18.6, "fiber": 4.5, "sodium": 120 }
+    }
+  ],
+  "dailyTotals": {
+    "calories": 1087,
+    "protein": 106.1,
+    "carbs": 94,
+    "fat": 35.7,
+    "fiber": 14,
+    "sodium": 552
+  }
+}
