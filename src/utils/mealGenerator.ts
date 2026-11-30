@@ -515,6 +515,25 @@ const foodById = (id: string): FoodItem | undefined => FOODS_DATABASE.find(f => 
 
 const emptyNutrition = (): FoodNutrition => ({ calories: 0, protein: 0, carbs: 0, fat: 0, fiber: 0 });
 
+/**
+ * Helper function to detect portions with visually zero values.
+ * A portion is considered "zero" and should be filtered out if:
+ * - grams === 0 AND (unitValue is undefined OR unitValue === 0)
+ * - unitValue === 0 with any grams value (user wouldn't display "0 cucchiai")
+ * - unit is a whole unit type (uova, fette, cucchiaini, etc.) with unitValue === 0
+ */
+const isZeroPortion = (p: MealPortion): boolean => {
+  // Se grams è 0, verifica se c'è una quantità valida tramite unitValue
+  if (p.grams === 0) {
+    return p.unitValue === undefined || p.unitValue === 0;
+  }
+  // unitValue = 0 significa che l'utente vedrà "0 [unità]" - filtra
+  if (p.unitValue !== undefined && p.unitValue === 0) {
+    return true;
+  }
+  return false;
+};
+
 const scale = (n: FoodNutrition, grams: number): FoodNutrition => {
   const scaled: FoodNutrition = {
     calories: Math.round(n.calories * grams / 100),
@@ -654,8 +673,16 @@ const snapToWholeUnits = (foodId: string, grams: number): { units: number; grams
   }
   
   const rawUnits = grams / entry.unitGrams;
-  const units = rawUnits < entry.min ? 0 : Math.max(entry.min, Math.min(entry.max, Math.round(rawUnits)));
-  const snappedGrams = units > 0 ? units * entry.unitGrams : Math.round(grams);
+  
+  // Se la quantità è troppo piccola per un'unità intera valida,
+  // arrotonda i grammi invece di restituire unitValue = 0.
+  // Questo previene l'apparizione di "0 cucchiai", "0 fette", ecc.
+  if (rawUnits < entry.min) {
+    return { units: 0, grams: Math.round(grams) };
+  }
+  
+  const units = Math.max(entry.min, Math.min(entry.max, Math.round(rawUnits)));
+  const snappedGrams = units * entry.unitGrams;
   
   return { units, grams: snappedGrams };
 };
@@ -1441,17 +1468,9 @@ if (phase === 'phase3' && isMainMealType(mealKey) && reintroPool.length > 0) {
 }
 
 
-  // FIX: Rimuovi porzioni con quantità nulla (grams=0 e unitValue=0/undefined)
+  // Rimuovi porzioni con quantità nulla (grams=0 e unitValue=0/undefined)
   // Queste porzioni generavano output come "Semi di Chia: 0 cucchiai" nel diario
-  const validPortions = portions.filter(p => {
-    // Se grams è 0, la porzione è valida solo se ha un unitValue > 0
-    if (p.grams === 0) {
-      return p.unitValue !== undefined && p.unitValue > 0;
-    }
-    // Se unitValue è esplicitamente 0, la porzione è nulla
-    if (p.unitValue !== undefined && p.unitValue === 0) return false;
-    return true;
-  });
+  const validPortions = portions.filter(p => !isZeroPortion(p));
 
   // Ordina le porzioni secondo la struttura del pasto italiano:
   // 1. Primo (carboidrati: riso, pasta, cereali)

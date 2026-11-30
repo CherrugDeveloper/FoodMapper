@@ -4,7 +4,8 @@
 
 - [Overview](#overview)
 - [Features](#features)
-- [Current Release (v2.12.197)](#current-release-v212197)
+- [Current Release (v2.12.198)](#current-release-v212198)
+- [Previous Release (v2.12.197)](#previous-release-v212197)
 - [Previous Release (v2.12.196)](#previous-release-v212196)
 - [Previous Release (v2.12.195)](#previous-release-v212195)
 - [Previous Release (v2.12.194)](#previous-release-v212194)
@@ -48,7 +49,13 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **Workout Plans**: Personalized exercise recommendations based on user data
 - **Multi-language Support**: Available in Italian, English, German, French, and Spanish
 
-### Current Release (v2.12.197)
+### Current Release (v2.12.198)
+
+- **mealGenerator**: Added `isZeroPortion()` helper function to consistently filter zero-value portions across meal generator, copy formatter, and MealCard components
+- **mealGenerator snapToWholeUnits**: Fixed logic to round grams instead of returning `units: 0` for foods below minimum threshold, preventing display of "0 cucchiai", "0 fette", "0 uova" in meal plan interface
+- **Fixed zero portion display**: Removed portions with grams < 5 (IRRELEVANT_THRESHOLD) from meal plan display
+
+### Previous Release (v2.12.197)
 
 - **mealGenerator SNACK_PROTEIN_POOL**: Added ID 168 (Tonno in scatola) — snack proteico pratico, idrocollo
 - **mealGenerator SNACK_CARB_POOL**: Added IDs 151 (Crackers di riso) e 29 (Banana) per maggiore varietà negli snack

@@ -1,5 +1,22 @@
 import type { MealPortion, GeneratedMeal, DayPlan, DietPhase } from '../types/dietPlan';
 import type { FoodUnit } from '../types/dietPlan';
+import type { MealPortion as MealPortionType } from '../types/dietPlan';
+
+/**
+ * Helper function to detect portions with visually zero values.
+ * A portion is considered "zero" and should be filtered out if:
+ * - grams === 0 AND (unitValue is undefined OR unitValue === 0)
+ * - unitValue === 0 with any grams value (user wouldn't display "0 cucchiai")
+ */
+export const isZeroPortion = (p: MealPortionType): boolean => {
+  if (p.grams === 0) {
+    return p.unitValue === undefined || p.unitValue === 0;
+  }
+  if (p.unitValue !== undefined && p.unitValue === 0) {
+    return true;
+  }
+  return false;
+};
 
 export interface CopyNutrition {
   calories: number;
@@ -383,21 +400,9 @@ export const formatAllMealsForCopy = (
     const mealDisplayName = dayNameMap[meal.key] || meal.key;
     fullText += `${mealDisplayName}:\n`;
 
-    // Filtra porzioni con quantità zero
-    // Escludi porzioni dove la quantità reale è 0 (grams = 0 e unitValue = 0 o undefined)
+    // Filtra porzioni con quantità zero (nessun "0 cucchiai", "0 fette", ecc.)
     meal.portions
-      .filter(p => {
-        // Se grams è 0, verifica se c'è una quantità valida
-        if (p.grams === 0) {
-          // unitValue deve essere definito e > 0 per essere valido
-          if (p.unitValue === undefined || p.unitValue === 0) return false;
-        }
-        // Per unità intere con unitValue = 0, escludi esplicitamente
-        if (p.unitValue !== undefined && p.unitValue === 0) return false;
-        // Filtro aggiuntivo: escludi cucchiai con grammi = 0
-        if (p.unit?.includes('cucchiai') && p.grams === 0) return false;
-        return true;
-      })
+      .filter(p => !isZeroPortion(p))
       .forEach(p => {
         const { displayName, amountStr } = formatPortionDisplay(p, fmtAmount);
         // Integra kcal per ingrediente (non arrotondato, valore preciso)
@@ -444,17 +449,7 @@ export const formatMealForCopy = (
   const phaseLine = phase ? `📅 ${PHASE_LABELS_IT[phase] || PHASE_LABELS_IT['phase0-pre-start']}\n` : '';
   
   const ingredientsList = meal.portions
-    .filter(p => {
-      // Escludi porzioni con grams = 0 e nessun unitValue valido
-      if (p.grams === 0) {
-        if (p.unitValue === undefined || p.unitValue === 0) return false;
-      }
-      // Per unità con unitValue = 0, escludi esplicitamente
-      if (p.unitValue !== undefined && p.unitValue === 0) return false;
-      // Escludi cucchiai con grammi = 0
-      if (p.unit?.includes('cucchiai') && p.grams === 0) return false;
-      return true;
-    })
+    .filter(p => !isZeroPortion(p))
     .map(p => {
       const { displayName, amountStr } = formatPortionDisplay(p, getUnitDisplay);
       // Integra kcal per ingrediente (non arrotondato, valore preciso)

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useToast } from '../../hooks/useToast';
 import { navigateTo } from '../../utils/navigation';
 import { RECIPES_DATABASE } from '../../utils/recipesData';
-import { formatMealForCopy, formatNum, getUnitDisplay, cleanFoodName, formatPortionDisplay } from '../../utils/mealCopyFormatter';
+import { formatMealForCopy, formatNum, getUnitDisplay, cleanFoodName, formatPortionDisplay, isZeroPortion } from '../../utils/mealCopyFormatter';
 import type { MealPortion, GeneratedMeal, MealKey, DietPhase, Recipe } from '../../types/dietPlan';
 
 /**
@@ -1004,17 +1004,7 @@ export function MealCard({
       {!isEditing ? (
         <div className="space-y-2.5 mb-5">
           {meal.portions
-            .filter(p => {
-              // Escludi porzioni con grams = 0 e nessun unitValue valido
-              if (p.grams === 0) {
-                if (p.unitValue === undefined || p.unitValue === 0) return false;
-              }
-              // Per unità con unitValue = 0, escludi esplicitamente
-              if (p.unitValue !== undefined && p.unitValue === 0) return false;
-              // Escludi cucchiai con grammi = 0
-              if (p.unit?.includes('cucchiai') && p.grams === 0) return false;
-              return true;
-            })
+              .filter(p => !isZeroPortion(p))
             .map((portion, i) => (
               <div key={i} className="p-3 rounded-xl bg-(--bg) border border-(--border) flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 shadow-2xs">
                 <span className="flex items-center gap-2 text-sm font-medium text-(--text-h)">
@@ -1052,17 +1042,7 @@ export function MealCard({
             {t('diet_edit_portions', { defaultValue: 'Modifica Porzioni (grammi)' })}
           </h4>
           {meal.portions
-            .filter(p => {
-              // Escludi porzioni con grams = 0 e nessun unitValue valido
-              if (p.grams === 0) {
-                if (p.unitValue === undefined || p.unitValue === 0) return false;
-              }
-              // Per unità con unitValue = 0, escludi esplicitamente
-              if (p.unitValue !== undefined && p.unitValue === 0) return false;
-              // Escludi cucchiai con grammi = 0
-              if (p.unit?.includes('cucchiai') && p.grams === 0) return false;
-              return true;
-            })
+            .filter(p => !isZeroPortion(p))
             .map((portion, i) => (
               <div key={i} className="flex flex-col sm:flex-row items-start sm:items-center gap-2.5 pb-2 border-b border-(--border) last:border-b-0">
                 <span className="flex-1 text-sm text-(--text-h) font-medium">
