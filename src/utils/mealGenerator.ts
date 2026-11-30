@@ -459,27 +459,26 @@ const getMealPool = (
 };
 
 // Pool per spuntini: esclude carne (33) e pesce (34) che sono insoliti per spuntini
-// Include semi proteici per porzioni proteiche - ideali per snack e privi di latte
+// Include semi proteici e alternative proteiche - ideali per snack e privi di latte
 // Semi di Chia (39) e Semi di Zucca (40) sono fonti proteiche senza allergeni latte
 // NOTA: l'ID '36' (yogurt greco) e '92' (ricotta) esclusi - hanno allergeni latte
 // l'ID '13' (Uova) ha mealSuitability 'breakfast', l'ID '12' (Parmigiano) ha 'lunch_dinner'
-// Tofu (35), tempeh (57) rimosse - non adatti a snack veloci/gustosi
-const SNACK_PROTEIN_POOL = ['39', '40']; // Semi di Chia e Semi di Zucca - proteine senza latte
+// ID 168 (Tonno) incluso - snack proteico pratico, idrocollo
+const SNACK_PROTEIN_POOL = ['39', '40', '168']; // Semi Chia, Semi Zucca, Tonno in scatola
 
 // Pool per carboidrati negli snack: esclude grano saraceno per evitare complaint texture
-// Include alimenti disponibili tutto l'anno (gallette/crackers di riso, riso soffiato)
+// Include alimenti pratici e available tutto l'anno (gallette/crackers di riso, riso soffiato)
 // più lamponi (53) in estate come alternativa fresca.
 // NOTA: l'ID '24' (Patate) ha mealSuitability 'lunch_dinner', quindi non è adatto agli snack
+// NOTA: il riso (ID 2, 94) richiede cottura, non adatto a snack veloci
 // Lamponi (53) ha months: [6,7,8,9] - solo estate; gli altri sono year-round
-// IDs with mealSuitability 'snack' and year-round availability:
-//   ID 2: Riso Bianco - always available
-//   ID 94: Riso Integrale - always available
-//   ID 150: Gallette di riso - always available
-//   ID 151: Crackers di riso - always available
-//   ID 147: Riso soffiato - always available
+// IDs with mealSuitability 'snack' and practical availability:
+//   ID 150: Gallette di riso - always available (snack pratico)
+//   ID 151: Crackers di riso - always available (snack pratico)
+//   ID 147: Riso soffiato - always available (snack pratico)
 //   ID 53: Lamponi - summer only (6-9)
-// NOTA: Riso bianco (ID 2) rimosso dagli snack - troppo ricco di amido per IBS-D
-const SNACK_CARB_POOL = ['150', '53', '147']; // Gallette di riso, lamponi (estate), riso soffiato
+//   ID 29: Banana - always available (snack dolce pratico)
+const SNACK_CARB_POOL = ['150', '53', '147', '151', '29']; // Gallette di riso, lamponi (estate), riso soffiato, crackers di riso, banana
 
 // Quantità minima per entrate proteiche negli snack (grams)
 // Aumentato da 20g a 25g per porzioni più soddisfacenti
@@ -631,18 +630,19 @@ const snapToWholeUnits = (foodId: string, grams: number): { units: number; grams
     '1': { unit: 'fette', unitGrams: 50, min: 1, max: 4 },
     '16': { unit: 'fette', unitGrams: 50, min: 1, max: 4 }, // Pane integrale: 50g fetta
     '18': { unit: 'fette', unitGrams: 50, min: 1, max: 4 },
-    '38': { unit: 'pz', unitGrams: 1, min: 5, max: 20 },
-    '68': { unit: 'pz', unitGrams: 5, min: 3, max: 8 },
-    '39': { unit: 'cucchiai', unitGrams: 12, min: 1, max: 2 },
-    '40': { unit: 'cucchiai', unitGrams: 10, min: 1, max: 2 },
-    '72': { unit: 'pz', unitGrams: 3, min: 5, max: 20 },
-    '73': { unit: 'cucchiai', unitGrams: 8, min: 1, max: 2 },
-    '22': { unit: 'pz', unitGrams: 150, min: 1, max: 3 }, // Pomodori: conteggi (150g)
-    '24': { unit: 'pz', unitGrams: 180, min: 1, max: 3 }, // Patate: conteggi (180g)
-    '53': { unit: 'pz', unitGrams: 20, min: 1, max: 3 }, // Lamponi: conteggi (circa 10-12 lamponi per 20g)
-    '15': { unit: 'pz', unitGrams: 150, min: 1, max: 3 }, // Arance: pezzo intero ~150g
-    '96': { unit: 'pz', unitGrams: 100, min: 1, max: 4 }, // Mais fresco: conteggi (100g)
-    '97': { unit: 'pz', unitGrams: 100, min: 1, max: 3 }, // Polenta di mais: porzione 100g
+    '38': { unit: 'pz', unitGrams: 1, min: 5, max: 20 }, // Mandorle: 1g each
+    '68': { unit: 'pz', unitGrams: 5, min: 3, max: 8 }, // Noci: 5g each
+    '39': { unit: 'cucchiai', unitGrams: 12, min: 1, max: 2 }, // Semi Chia: 12g cucchiaio
+    '40': { unit: 'cucchiai', unitGrams: 10, min: 1, max: 2 }, // Semi Zucca: 10g cucchiaio
+    '72': { unit: 'pz', unitGrams: 3, min: 5, max: 20 }, // Olive: 3g each
+    '73': { unit: 'cucchiai', unitGrams: 8, min: 1, max: 2 }, // Pinoli: 8g cucchiaio
+    '22': { unit: 'pz', unitGrams: 150, min: 1, max: 3 }, // Pomodori: 150g conteggio
+    '24': { unit: 'pz', unitGrams: 180, min: 1, max: 3 }, // Patate: 180g conteggio
+    '53': { unit: 'pz', unitGrams: 20, min: 1, max: 3 }, // Lamponi: ~10-12 lamponi per 20g
+    '15': { unit: 'pz', unitGrams: 150, min: 1, max: 3 }, // Quinoa: porzione intera 150g
+    '27': { unit: 'pz', unitGrams: 150, min: 1, max: 3 }, // Arance: pezzo intero 150g
+    '96': { unit: 'pz', unitGrams: 100, min: 1, max: 4 }, // Mais fresco: 100g conteggio
+    '97': { unit: 'pz', unitGrams: 100, min: 1, max: 3 }, // Polenta di mais: 100g porzione
   };
   
   const entry = unitMap[foodId];
@@ -686,7 +686,8 @@ const getUnitGrams = (foodId: string): number => {
     '73': 8,    // Pinoli: 8g cucchiaio
     '22': 150,  // Pomodori: 150g conteggio
     '24': 180,  // Patate: 180g conteggio
-    '15': 150,  // Arance: 150g pezzo
+    '15': 150,  // Quinoa: 150g porzione
+    '27': 150,  // Arance: 150g pezzo
     '96': 100,  // Mais fresco: 100g conteggio
     '97': 100,  // Polenta di mais: 100g porzione
   };
@@ -711,18 +712,19 @@ export const getUnitType = (foodId: string): FoodUnit => {
     '1': 'fette',
     '16': 'fette',
     '18': 'fette',
-    '38': 'pz',
-    '68': 'pz',
-    '39': 'cucchiai',
-    '40': 'cucchiai',
-    '72': 'pz',
-    '73': 'cucchiai',
-    '22': 'pz', // Pomodori
-    '24': 'pz', // Patate
-    '53': 'pz', // Lamponi
-    '15': 'pz', // Arance
-    '96': 'pz', // Mais fresco
-    '97': 'pz', // Polenta di mais
+    '38': 'pz',   // Mandorle
+    '68': 'pz',   // Noci
+    '39': 'cucchiai', // Semi Chia
+    '40': 'cucchiai', // Semi Zucca
+    '72': 'pz',   // Olive
+    '73': 'cucchiai', // Pinoli
+    '22': 'pz',   // Pomodori
+    '24': 'pz',   // Patate
+    '53': 'pz',   // Lamponi
+    '15': 'pz',   // Quinoa
+    '27': 'pz',   // Arance
+    '96': 'pz',   // Mais fresco
+    '97': 'pz',   // Polenta di mais
   };
   return unitMap[foodId] || 'g';
 };

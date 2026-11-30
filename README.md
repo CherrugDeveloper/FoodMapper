@@ -4,7 +4,8 @@
 
 - [Overview](#overview)
 - [Features](#features)
-- [Current Release (v2.12.196)](#current-release-v212196)
+- [Current Release (v2.12.197)](#current-release-v212197)
+- [Previous Release (v2.12.196)](#previous-release-v212196)
 - [Previous Release (v2.12.195)](#previous-release-v212195)
 - [Previous Release (v2.12.194)](#previous-release-v212194)
 - [Previous Release (v2.12.192)](#previous-release-v212192)
@@ -47,7 +48,13 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **Workout Plans**: Personalized exercise recommendations based on user data
 - **Multi-language Support**: Available in Italian, English, German, French, and Spanish
 
-### Current Release (v2.12.196)
+### Current Release (v2.12.197)
+
+- **mealGenerator SNACK_PROTEIN_POOL**: Added ID 168 (Tonno in scatola) — snack proteico pratico, idrocollo
+- **mealGenerator SNACK_CARB_POOL**: Added IDs 151 (Crackers di riso) e 29 (Banana) per maggiore varietà negli snack
+- **mealGenerator unitMap**: Updated comments with food names for clarity (e.g., ID 15 è Quinoa, non Arance)
+
+### Previous Release (v2.12.196)
 
 - **Testing**: Resolved WebKit E2E stability issues in `diary.spec.ts`, `diet-plan.spec.ts`, `fixtures.ts`, and `i18n.spec.ts`.
 
