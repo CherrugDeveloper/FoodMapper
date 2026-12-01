@@ -94,6 +94,15 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **Tests**: Removed unused `withRetry` import from `tests/e2e/diet-plan.spec.ts`
 - All 211 tests passing.
 
+### Previous Release (v2.12.203)
+
+- **CRITICAL FIX**: Bumped `useDietPlan` localStorage cache VERSION from 7 to 12 to force complete diet plan regeneration after fiber limit fix
+- **IBS-D Fiber Cap**: Corrected to 25g daily total (was 30g), now properly distributed per meals
+- **Snack Carb Pool**: Added arance (id '27') to snack carb pool for breakfast compatibility
+- **Potato Exclusion**: Excluded potatoes (patate) from breakfast pool to prevent repetition in meal generation
+- **NaN Validation**: Added NaN/undefined validation for carbs calculation when fiber exceeds IBS-D limits
+- **mealCount Sync**: Fixed `regenerateDays()` to sync `mealCount` from `newUserData?.mealCount` to `userPreferences.mealCount`
+
 ### Previous Release (v2.12.202)
 
 - **Portion Display**: Added whole-unit display for pesche (peaches), showing "1 pesca (da ~150g)" or "2 pesche (da ~300g ciascuna)" instead of raw grams.
@@ -105,20 +114,6 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **Tonno Weight**: Updated standard lattina weight from 165g to 80g.
 - **Portion Display**: Added specific formatting for zucchine, gallette di riso, and avena. Removed gram display for arance to clean up UI.
 - **Fix**: Corrected "lattite" plural typo.
-
-### Current Release (v2.12.203)
-
-- **CRITICAL FIX**: Bumped `useDietPlan` localStorage cache VERSION from 7 to 12 to force complete diet plan regeneration after fiber limit fix
-- **IBS-D Fiber Cap**: Corrected to 25g daily total (was 30g), now properly distributed per meals
-- **Snack Carb Pool**: Added arances (id '27') to snack carb pool for breakfast compatibility
-- **Potato Exclusion**: Excluded potatoes (patate) from breakfast pool to prevent repetition in meal generation
-- **NaN Validation**: Added NaN/undefined validation for carbs calculation when fiber exceeds IBS-D limits
-- **mealCount Sync**: Fixed `regenerateDays()` to sync `mealCount` from `newUserData?.mealCount` to `userPreferences.mealCount`
-
-### Previous Release (v2.12.202)
-
-- **Portion Display**: Added whole-unit display for pesche (peaches), showing "1 pesca (da ~150g)" or "2 pesche (da ~300g ciascuna)" instead of raw grams.
-- **Fix**: Pattern matching for "pesche" now correctly matches both "pesca" and "pesche" variants using `'pesch'` substring.
 
 ### Previous Release (v2.12.199)
 

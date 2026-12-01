@@ -8,12 +8,6 @@ vi.mock('react-i18next', () => ({
     i18n: { language: 'en' }
   })
 }));
-vi.mock('react-i18next', () => ({
-  useTranslation: () => ({
-    t: (key: string) => key,
-    i18n: { language: 'en' }
-  })
-}));
 import { renderHook, act } from '@testing-library/react';
 import { useDietPlan } from '../src/hooks/useDietPlan';
 import type { NutritionalResults, UserData } from '../src/utils/nutritionEngine';
@@ -97,7 +91,7 @@ describe('useDietPlan - Critical Fixes', () => {
     expect(result.current.state.currentDayIndex).toBe(0);
   });
 
-  it('loads from localStorage when available (version 12)', () => {
+  it('loads from localStorage when available (version 13)', () => {
       const storedState: DietPlanState = {
         startDate: '2024-01-01',
         currentDayIndex: 5,
@@ -108,11 +102,11 @@ describe('useDietPlan - Critical Fixes', () => {
           portionMultiplier: 1.0,
         },
       };
-      localStorageMock.getItem.mockReturnValue(JSON.stringify({ ...storedState, version: 12 }));
+      localStorageMock.getItem.mockReturnValue(JSON.stringify({ ...storedState, version: 13 }));
       
       const { result } = renderHook(() => useDietPlan(mockResults, mockUserData));
       
-      // VERSION=12 corrisponde alla versione salvata, quindi carica lo stato
+      // VERSION=13 corrisponde alla versione salvata, quindi carica lo stato
       expect(result.current.state.currentDayIndex).toBe(5);
       expect(result.current.state.startDate).toBe('2024-01-01');
     });

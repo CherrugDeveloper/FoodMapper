@@ -7,8 +7,8 @@ import { dietStartDateStorage } from '../utils/storage';
 
 const STORAGE_KEY = 'foodmapper_diet_plan';
 const DIARY_STORAGE_KEY = 'foodmapper_diary_v1';
-// Bump to 12: force regeneration after fiber limit fix (IBS-D 25g daily cap)
-const VERSION = 12;
+// Bump to 13: force regeneration after IBS-D protein/fiber cap fix (case-insensitive ibsType matching)
+const VERSION = 13;
 const MAX_DAYS_AHEAD = 3650; // Generate up to 10 years ahead for infinite maintenance
 const DAYS_TO_GENERATE_AHEAD = 60; // Generate 60 days ahead dynamically on demand
 
