@@ -26,7 +26,7 @@ export const WHOLE_UNIT_WEIGHTS: Record<FoodUnit, number> = {
   lamponi: 20,
   tofu: 150, // panetto intero ~150g (allineato a FOODS_DATABASE ID 35 unitWeight)
   tempeh: 100, // panetto medio
-  lattine: 165, // lattina di tonno ~165g (standard USDA)
+  lattine: 80, // lattina di tonno ~80g (valore medio comune)
 };
 
 /**
@@ -103,9 +103,9 @@ export function convertUnitsToGrams(unitValue: number, foodName: string): number
     return unitValue * 100;
   }
 
-  // Tonno in scatola: 165g per lattina (standard USDA)
+  // Tonno in scatola: 80g per lattina (valore medio comune)
   if (lower.includes('tonno') && !lower.includes('salmone')) {
-    return unitValue * 165;
+    return unitValue * 80;
   }
 
   // Noci: 5g each

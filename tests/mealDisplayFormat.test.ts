@@ -57,25 +57,28 @@ describe('Meal display formatting fixes', () => {
     });
   });
 
-  describe('Arancia: peso atteso reale (da ~Xg)', () => {
-    it('mostra il peso reale della porzione', () => {
+  describe('Arancia: numero intero senza grammi specifici', () => {
+    it('mostra "1 arancia" senza indicazione di peso', () => {
       const meal = makeMeal([makePortion({ foodName: 'Arance', grams: 150 })]);
       const text = formatMealForCopy(meal, 'Colazione');
-      expect(text).toContain('1 arancia (da ~150g)');
+      expect(text).toContain('1 arancia');
+      expect(text).not.toContain('(da ~');
     });
 
     it('mostra 1 arancia anche con quantità < 150g (es. 22.3g)', () => {
       const meal = makeMeal([makePortion({ foodName: 'Arance', grams: 22.3 })]);
       const text = formatMealForCopy(meal, 'Colazione');
       // Verifica che venga mostrata l'unità "1 arancia" anziché il fallback "22.3g"
-      // Il peso in parentesi "(da ~22.3g)" è il peso atteso reale, va bene
-      expect(text).toContain('1 arancia (da ~22.3g)');
+      // L'utente preferisce vedere solo il numero di arance senza grammi specifici
+      expect(text).toContain('1 arancia');
+      expect(text).not.toContain('22.3g');
     });
 
     it('mostra 2 arance per 300g', () => {
       const meal = makeMeal([makePortion({ foodName: 'Arance', grams: 300 })]);
       const text = formatMealForCopy(meal, 'Colazione');
-      expect(text).toContain('2 arance (da ~300g)');
+      expect(text).toContain('2 arance');
+      expect(text).not.toContain('(da ~');
     });
   });
 
@@ -151,25 +154,40 @@ describe('Meal display formatting fixes', () => {
     });
   });
 
-  describe('Tonno in lattine: conversione da grammi a lattine', () => {
-    it('mostra 1 lattina per 165g (standard USDA)', () => {
-      const portion = makePortion({ foodName: 'Tonno in scatola', grams: 165 });
+  describe('Tonno in lattite: conversione da grammi a lattite', () => {
+    it('mostra 1 lattina per 80g (valore medio comune)', () => {
+      const portion = makePortion({ foodName: 'Tonno in scatola', grams: 80 });
       expect(getUnitDisplay(portion)).toBe('1 lattina');
     });
 
-    it('mostra 1 lattina anche con quantità < 165g (es. 40g)', () => {
+    it('mostra 1 lattina anche con quantità < 80g (es. 40g)', () => {
       const portion = makePortion({ foodName: 'Tonno in scatola', grams: 40 });
       expect(getUnitDisplay(portion)).toBe('1 lattina');
     });
 
-    it('mostra 2 lattine per 330g', () => {
-      const portion = makePortion({ foodName: 'Tonno in scatola', grams: 330 });
-      expect(getUnitDisplay(portion)).toBe('2 lattine');
+    it('mostra 2 lattite per 160g', () => {
+      const portion = makePortion({ foodName: 'Tonno in scatola', grams: 160 });
+      expect(getUnitDisplay(portion)).toBe('2 lattite');
     });
 
-    it('esclude il salmone dal formatting lattine', () => {
-      const portion = makePortion({ foodName: 'Tonno salmone', grams: 165 });
-      expect(getUnitDisplay(portion)).toBe('165g');
+    it('esclude il salmone dal formatting lattite', () => {
+      const portion = makePortion({ foodName: 'Tonno salmone', grams: 80 });
+      expect(getUnitDisplay(portion)).toBe('80g');
+    });
+  });
+
+  describe('Tonno: visualizzazione piano con peso lattina', () => {
+    it('mostra 1 lattina con peso reale della lattina (~80g)', () => {
+      const meal = makeMeal([makePortion({ foodName: 'Tonno in scatola', grams: 80 })]);
+      const text = formatMealForCopy(meal, 'Pranzo');
+      expect(text).toContain('1 lattina (~80g)');
+    });
+
+    it('mostra 1 lattina con peso reale anche con quantità < 80g', () => {
+      const meal = makeMeal([makePortion({ foodName: 'Tonno in scatola', grams: 40 })]);
+      const text = formatMealForCopy(meal, 'Pranzo');
+      // 40g arrotonda a 1 lattina, peso totale = 80g
+      expect(text).toContain('1 lattina (~80g)');
     });
   });
 
@@ -182,6 +200,84 @@ describe('Meal display formatting fixes', () => {
     it('mostra 1 panetto anche con quantità < 150g', () => {
       const portion = makePortion({ foodName: 'Tofu', grams: 100 });
       expect(getUnitDisplay(portion)).toBe('1 panetto');
+    });
+  });
+
+  describe('Zucchina: peso atteso reale (da ~Xg)', () => {
+    it('mostra 1 zucchina con peso atteso reale', () => {
+      const meal = makeMeal([makePortion({ foodName: 'Zucchine', grams: 150 })]);
+      const text = formatMealForCopy(meal, 'Pranzo');
+      expect(text).toContain('1 zucchina (da ~150g)');
+    });
+
+    it('mostra 2 zucchine per 300g', () => {
+      const meal = makeMeal([makePortion({ foodName: 'Zucchine', grams: 300 })]);
+      const text = formatMealForCopy(meal, 'Pranzo');
+      expect(text).toContain('2 zucchine (da ~300g)');
+    });
+
+    it('mostra peso atteso reale anche con quantità < 150g', () => {
+      const meal = makeMeal([makePortion({ foodName: 'Zucchine', grams: 85 })]);
+      const text = formatMealForCopy(meal, 'Pranzo');
+      expect(text).toContain('1 zucchina (da ~150g)');
+    });
+  });
+
+  describe('Gallette di riso: peso singole gallette', () => {
+    it('mostra il numero di gallette con peso atteso', () => {
+      const meal = makeMeal([makePortion({ foodName: 'Gallette di riso', grams: 20 })]);
+      const text = formatMealForCopy(meal, 'Pranzo');
+      expect(text).toContain('2 gallette (da ~20g)');
+    });
+
+    it('mostra 1 gallette per 10g', () => {
+      const meal = makeMeal([makePortion({ foodName: 'Gallette di riso', grams: 10 })]);
+      const text = formatMealForCopy(meal, 'Pranzo');
+      expect(text).toContain('1 gallette (da ~10g)');
+    });
+
+    it('mostra peso atteso reale anche con quantità non multiplo', () => {
+      const meal = makeMeal([makePortion({ foodName: 'Gallette di riso', grams: 25 })]);
+      const text = formatMealForCopy(meal, 'Pranzo');
+      expect(text).toContain('3 gallette (da ~30g)');
+    });
+  });
+
+  describe('Avena in fiocchi: arrotondamento a multipli di 5g', () => {
+    it('arrotonda a multipli di 5g', () => {
+      const meal = makeMeal([makePortion({ foodName: 'Avena in fiocchi', grams: 43.13 })]);
+      const text = formatMealForCopy(meal, 'Colazione');
+      expect(text).toContain('45g'); // 43.13 arrotonda a 45 (multiplo di 5)
+      expect(text).not.toContain('43g');
+      expect(text).not.toContain('43.13g');
+    });
+
+    it('arrotonda correttamente 87.9g a 90g', () => {
+      const meal = makeMeal([makePortion({ foodName: 'Avena in fiocchi', grams: 87.9 })]);
+      const text = formatMealForCopy(meal, 'Colazione');
+      expect(text).toContain('90g');
+    });
+
+    it('arrotonda 40g a 40g (già multiplo di 5)', () => {
+      const meal = makeMeal([makePortion({ foodName: 'Avena in fiocchi', grams: 40 })]);
+      const text = formatMealForCopy(meal, 'Colazione');
+      expect(text).toContain('40g');
+    });
+  });
+
+  describe('Avena plain oatmeal: arrotondamento a multipli di 5g', () => {
+    it('arrotonda a multipli di 5g anche per avena plain', () => {
+      const meal = makeMeal([makePortion({ foodName: 'Avena', grams: 43.13 })]);
+      const text = formatMealForCopy(meal, 'Colazione');
+      expect(text).toContain('45g'); // 43.13 arrotonda a 45 (multiplo di 5)
+      expect(text).not.toContain('43g');
+      expect(text).not.toContain('43.13g');
+    });
+
+    it('arrotonda 37g a 35g (multiplo di 5 più vicino)', () => {
+      const meal = makeMeal([makePortion({ foodName: 'Avena', grams: 37 })]);
+      const text = formatMealForCopy(meal, 'Colazione');
+      expect(text).toContain('35g'); // 37 arrotonda a 35
     });
   });
 

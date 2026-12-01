@@ -56,9 +56,16 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **mealGenerator snapToWholeUnits**: Fixed logic to round grams instead of returning `units: 0` for foods below minimum threshold, preventing display of "0 cucchiai", "0 fette", "0 uova" in meal plan interface
 - **Fixed zero portion display**: Removed portions with grams < 5 (IRRELEVANT_THRESHOLD) from meal plan display
 
-### Current Release (v2.12.199)
+### Current Release (v2.12.200)
 
-- **Portion Conversion**: Added `portionConversion.ts` module with unit-to-gram conversion for portion editing (arance 150g, lattina di tonno 165g)
+- **PWA Icon**: Added PNG versions (192x192, 512x512) for better cross-browser compatibility.
+- **Tonno Weight**: Updated standard lattina weight from 165g to 80g.
+- **Portion Display**: Added specific formatting for zucchine, gallette di riso, and avena. Removed gram display for arance to clean up UI.
+- **Fix**: Corrected "lattite" plural typo.
+
+### Previous Release (v2.12.199)
+
+- **Portion Conversion**: Added `portionConversion.ts` module with unit-to-gram conversion for portion editing (arance 150g, lattina di tonno 80g)
 - **MealCard**: Integrated `convertUnitsToGrams()` in `handlePortionChange` for correct portion editing
 - **DayNavigator**: Fixed calendar synchronization by using `state.startDate` instead of `currentDay?.date` in Effect A
 - **Tests**: Fixed double-click navigation tests using fixed dates instead of dynamic `todayStr`

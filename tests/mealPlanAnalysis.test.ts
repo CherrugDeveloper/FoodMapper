@@ -115,16 +115,17 @@ describe('Meal Plan Analysis - GIB-D', () => {
       expect(orangePortion?.grams).toBe(22.3);
       
       const text = formatMealForCopy(breakfastMeal, 'Colazione', 'phase1');
+      // Le arance mostrano solo il numero, senza grammi specifici
       expect(text).toContain('1 arancia');
-      expect(text).toContain('22.3g');
+      expect(text).not.toContain('22.3g');
     });
   });
 
   describe('Tonno 40g', () => {
     it('mostra 1 lattina anche con 40g di tonno', () => {
       // Verifica che la logica di formattazione funzioni
-      // Con 40g di tonno, Math.round(40/165) = 0, ma Math.max(1, 0) = 1
-      const count = Math.max(1, Math.round(40 / 165));
+      // Con 40g di tonno, Math.round(40/80) = 0, ma Math.max(1, 0) = 1
+      const count = Math.max(1, Math.round(40 / 80));
       expect(count).toBe(1);
     });
   });

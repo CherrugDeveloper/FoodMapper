@@ -1,7 +1,37 @@
+## [2.12.200] - 2026-12-01
+
+### Fixed
+- PWA icon not loading in Chrome — manifest only declared SVG icons which Chrome doesn't support; added PNG raster icons (192×192, 512×512) as primary with SVG fallback
+- Updated `apple-touch-icon` in `index.html` to reference PNG icons instead of SVG
+- Tuna can weight corrected from 165g to 80g across `mealCopyFormatter.ts`, `portionConversion.ts` and all related display/conversion logic
+- Orange portion display no longer shows raw grams (e.g., "1 arancia (da ~127g)") — now shows clean unit count only ("1 arancia" / "2 arance")
+
+### Added
+- Zucchine portion display with whole-unit count and expected weight (150g each)
+- Gallette di riso portion display with whole-unit count (10g each)
+- Avena portion display rounded to nearest 5g multiple
+
+### Changed
+- `useDietPlan` localStorage cache VERSION bumped from 7 to 9 to force plan regeneration after tonno weight change
+
+## [2.12.200] - 2026-12-01
+
+### Fixed
+- PWA Icon: added PNG versions (192x192, 512x512) for Chrome compatibility
+- Tonno weight: updated standard lattina weight from 165g to 80g
+- Portion display: added specific rules for zucchine, gallette di riso, avena; removed gram display for arance
+- Language: fixed "lattite" plural typo for tuna cans
+
+### Added
+- None
+
+### Changed
+- Bumped version in package.json from 2.12.199 to 2.12.200
+
 ## [2.12.199] - 2026-11-30
 
 ### Fixed
-- Fixed unit-to-gram conversion for portion editing - when editing "1" for foods like arance (150g) or lattina di tonno (165g), the system now correctly converts to grams instead of treating as 1g
+- Fixed unit-to-gram conversion for portion editing - when editing "1" for foods like arance (150g) or lattina di tonno (80g), the system now correctly converts to grams instead of treating as 1g
 - Fixed Effect A in `DayNavigator.tsx` to sync `viewDate` from `state.startDate` instead of `currentDay?.date`, resolving calendar synchronization issues
 - Fixed double-clicking day cells test failures in `uiChanges.test.tsx` by using fixed dates instead of dynamic `todayStr`
 

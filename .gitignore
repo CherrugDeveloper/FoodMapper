@@ -37,6 +37,7 @@ progetto.txt
 
 # Plans directory
 plans/
+plan.md
 
 # Test results and Playwright reports
 # (HTML report, traces, test videos/webm, result data)

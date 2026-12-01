@@ -112,7 +112,7 @@ const getSpecialUnitDisplay = (portion: MealPortion): string | null => {
   const foodName = portion.foodName.toLowerCase();
 
   // Arance: 150g each
-  // Arrotonda a 1 aranca anche con quantità < 150g per evitare visualizzazione "22.3g"
+  // Arrotonda a 1 arancia anche con quantità < 150g per evitare visualizzazione "22.3g"
   if (foodName.includes('aranc')) {
     const count = Math.max(1, Math.round(portion.grams / 150));
     return count === 1 ? '1 arancia' : `${count} arance`;
@@ -149,10 +149,13 @@ const getSpecialUnitDisplay = (portion: MealPortion): string | null => {
     return count > 0 ? (count === 1 ? '1 panetto' : `${count} panetti`) : null;
   }
 
-  // Tonno in scatola: 165g per lattina (standard USDA)
+  // Tonno in scatola: 80g per lattina (valore medio comune)
+  // Forma ipofonica: 1 lattina, 2 lattite, 3 lattini
   if (foodName.includes('tonno') && !foodName.includes('salmone')) {
-    const count = Math.max(1, Math.round(portion.grams / 165));
-    return count === 1 ? '1 lattina' : `${count} lattine`;
+    const count = Math.max(1, Math.round(portion.grams / 80));
+    if (count === 1) return '1 lattina';
+    if (count >= 2 && count <= 9) return `${count} lattite`;
+    return `${count} lattine`;
   }
 
   // Walnuts (noci): 5g each
@@ -270,11 +273,11 @@ export const formatPortionDisplay = (
     const unitLabel = count === 1 ? '1 melanzana' : `${count} melanzane`;
     amountStr = `${unitLabel} (da ~${p.grams}g)`;
   }
-  // Arance: numero intero + peso atteso reale
+  // Arance: numero intero (es. "1 arancia" o "2 arance")
+  // NON mostrare grammi specifici come richiesto dall'utente
   else if (lower.includes('aranc')) {
     const count = Math.max(1, Math.round(p.grams / 150));
-    const unitLabel = count === 1 ? '1 arancia' : `${count} arance`;
-    amountStr = `${unitLabel} (da ~${p.grams}g)`;
+    amountStr = count === 1 ? '1 arancia' : `${count} arance`;
   }
   // Peperoni: numero intero + peso atteso reale
   // NB: 'peperon' (senza vocale finale) per matchare sia "peperone" che "peperoni"
@@ -297,10 +300,13 @@ export const formatPortionDisplay = (
     const weight = lower.includes('tempeh') ? 100 : 150; // Allineato a FOODS_DATABASE ID 35 unitWeight
     amountStr = `${amountStr} (da ~${weight}g)`;
   }
-  // Tonno in scatola: 165g per lattina
+  // Tonno in scatola: 80g per lattina, mostra peso reale della lattina
+  // Forma ipofonica italiana: 1 lattina, 2 lattite, 3 lattini
   else if (lower.includes('tonno') && !lower.includes('salmone')) {
-    const count = Math.max(1, Math.round(p.grams / 165));
-    amountStr = `${count === 1 ? '1 lattina' : `${count} lattine`}`;
+    const count = Math.max(1, Math.round(p.grams / 80));
+    const totalWeight = Math.round(count * 80);
+    const tonnoLabel = count === 1 ? '1 lattina' : count <= 9 ? `${count} lattite` : `${count} lattine`;
+    amountStr = `${tonnoLabel} (~${totalWeight}g)`;
   }
   // Banane: "banana verde" con peso atteso
   else if (lower.includes('banan')) {
@@ -314,6 +320,26 @@ export const formatPortionDisplay = (
   // Pane: aggiungi peso atteso fetta (50g)
   else if (lower.includes('pane') && !lower.includes('senza glutine')) {
     amountStr = `${amountStr} (da ~50g)`;
+  }
+  // Zucchine: numero intero + peso atteso reale (150g each)
+  else if (lower.includes('zucchin')) {
+    const count = Math.max(1, Math.round(p.grams / 150));
+    const unitLabel = count === 1 ? '1 zucchina' : `${count} zucchine`;
+    const totalWeight = Math.round(count * 150);
+    amountStr = `${unitLabel} (da ~${totalWeight}g)`;
+  }
+  // Gallette di riso: ~10g l'una singola gallette
+  else if (lower.includes('gallette') && lower.includes('riso')) {
+    const singleGalletteWeight = 10;
+    const count = Math.max(1, Math.round(p.grams / singleGalletteWeight));
+    const unitLabel = count === 1 ? '1 gallette' : `${count} gallette`;
+    const totalWeight = Math.round(count * singleGalletteWeight);
+    amountStr = `${unitLabel} (da ~${totalWeight}g)`;
+  }
+  // Avena (fiocchi, frollo o plain): arrotonda a multipli di 5g
+  else if (lower.includes('avena')) {
+    const rounded = Math.round(p.grams / 5) * 5;
+    amountStr = `${rounded}g`;
   }
   // Olive: separa verdi/nere
   else if (lower.includes('oliva')) {
