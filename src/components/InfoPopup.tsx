@@ -212,6 +212,7 @@ export default function InfoPopup({
       <button
         ref={buttonRef}
         type="button"
+        tabIndex={-1}
         onClick={handleClick}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}

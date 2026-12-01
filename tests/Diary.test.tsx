@@ -95,8 +95,8 @@ describe('Diary.tsx - Medium Priority Fixes', () => {
     const todayKey = new Date().toISOString().split('T')[0];
     const storedEntry = {
       [todayKey]: {
-        meals: { breakfast: 'Test breakfast', lunch: '', snack: '', dinner: '' },
-        foodEntries: { breakfast: [], lunch: [], snack: [], dinner: [] },
+        meals: { colazione: 'Test breakfast', pranzo: '', spuntino: '', cena: '' },
+        foodEntries: { colazione: [], pranzo: [], spuntino: [], cena: [] },
         symptoms: ['bloating'],
         symptomSeverity: 5,
         transitScore: 4,

@@ -212,6 +212,7 @@ function CalculatorRoutes() {
 }
 
 function DiaryRoutes() {
-  const { calcResults } = useAppContext();
-  return <Diary waterTargetLiters={calcResults?.waterLiters ?? null} nutritionalResults={calcResults} />;
+  const { calcResults, userData } = useAppContext();
+  const mealCount = userData?.mealCount ?? 5;
+  return <Diary waterTargetLiters={calcResults?.waterLiters ?? null} nutritionalResults={calcResults} mealCount={mealCount} />;
 }

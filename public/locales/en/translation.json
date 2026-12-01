@@ -226,7 +226,7 @@
     "peanuts": "Peanuts",
     "soy": "Soy",
     "milk": "Milk",
-    "tree_nuts": "Tree nuts",
+    "tree_nuts": "Tree nuts (nuts)",
     "celery": "Celery",
     "mustard": "Mustard",
     "sesame": "Sesame",
@@ -263,7 +263,7 @@
     "micros": "Optimize key micronutrients: magnesium, zinc, vitamin D, omega-3."
   },
   "conditions": {
-    "celiac": "Celiac Disease",
+    "celiac": "Celiac",
     "celiac_note": "The targets shown are generic: follow the specialist's plan; the gluten-free diet is mandatory.",
     "celiac_diet": "Exclude all sources of gluten (wheat, barley, rye, contaminated oats); prefer rice, quinoa and certified gluten-free options.",
     "diabetes_type1": "Type 1 Diabetes",

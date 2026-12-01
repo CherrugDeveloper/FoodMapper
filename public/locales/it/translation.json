@@ -233,7 +233,7 @@
     "peanuts": "Arachidi",
     "soy": "Soia",
     "milk": "Latte",
-    "tree_nuts": "Noci di albero",
+    "tree_nuts": "Frutta a guscio",
     "celery": "Cipolla",
     "mustard": "Senape",
     "sesame": "Sesamo",
@@ -270,7 +270,7 @@
     "micros": "Ottimizza micronutrienti chiave: magnesio, zinco, vitamina D, omega-3."
   },
   "conditions": {
-    "celiac": "Malattia celiaca",
+    "celiac": "celiachia",
     "celiac_note": "Gli obiettivi mostrati sono generici: segui il piano dello specialista; la dieta senza glutine è obbligatoria.",
     "celiac_diet": "Escludi tutte le fonti di glutine (grano, orzo, farro, avena contaminata); preferisci riso, quinoa e opzioni senza glutine certificate.",
     "diabetes_type1": "Diabete di tipo 1",

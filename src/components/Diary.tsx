@@ -1,22 +1,33 @@
-import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import { useState, useEffect, useRef, useMemo, useCallback, type FC } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { FoodItem, Micro } from '../utils/foodsData';
+import type { MealKey } from '../types/dietPlan';
 import InfoPopup from './InfoPopup';
 import type { NutritionalResults } from '../utils/nutritionEngine';
 import { calculateTotalNutrition, analyzeNutritionStatus } from '../utils/nutritionCalculator';
 import { FOODS_DATABASE } from '../utils/foodsData';
 
+// Mapping from meal count to meal keys (matching mealGenerator.ts MEAL_KEYS_BY_COUNT)
+const MEAL_KEYS_BY_COUNT: Record<number, MealKey[]> = {
+  1: ['cena'],
+  2: ['colazione', 'cena'],
+  3: ['colazione', 'pranzo', 'cena'],
+  4: ['colazione', 'spuntinoMattina', 'pranzo', 'cena'],
+  5: ['colazione', 'spuntinoMattina', 'pranzo', 'spuntinoPomeriggio', 'cena'],
+  6: ['colazione', 'spuntinoMattina', 'pranzo', 'spuntinoPomeriggio', 'spuntinoSera', 'cena'],
+  7: ['colazione', 'spuntinoMattina', 'pranzo', 'spuntinoPomeriggio', 'spuntino', 'spuntinoSera', 'cena']
+};
+
 const STORAGE_KEY = 'foodmapper_diary_v1';
 const WATER_REMINDER_MS = 75 * 60 * 1000; // 75 minuti tra un promemoria e l'altro
 const GLASS_ML = 250;
 
-const MEAL_FIELDS = ['breakfast', 'lunch', 'snack', 'dinner'] as const;
 const SYMPTOMS = ['bloating', 'abdominal_pain', 'cramps', 'nausea', 'flatulence', 'reflux', 'urgency', 'fatigue'] as const;
 const TRANSIT_SCORES = [1, 2, 3, 4, 5, 6, 7] as const;
 // I micronutrienti mostrati per primi nel riepilogo, prima del "mostra tutti"
 const HEADLINE_MICROS: Micro[] = ['iron', 'calcium', 'vitamin_d'];
 
-type MealField = typeof MEAL_FIELDS[number];
+type MealField = MealKey;
 type Symptom = typeof SYMPTOMS[number];
 type WellnessTab = 'symptoms' | 'transit' | 'water';
 
@@ -28,7 +39,7 @@ interface FoodEntry {
 
 interface DiaryEntry {
   meals: Record<MealField, string>;
-  foodEntries: Record<MealField, FoodEntry[]>; // Nuovo: alimenti specifici con quantità
+  foodEntries: Record<MealField, FoodEntry[]>;
   symptoms: Symptom[];
   symptomSeverity: number; // 1-10
   transitScore: number | null; // 1-7: 1 transito molto rallentato, 4 ottimale, 7 molto accelerato
@@ -39,9 +50,28 @@ interface DiaryEntry {
 
 type DiaryStore = Record<string, DiaryEntry>;
 
-const emptyEntry = (): DiaryEntry => ({
-  meals: { breakfast: '', lunch: '', snack: '', dinner: '' },
-  foodEntries: { breakfast: [], lunch: [], snack: [], dinner: [] },
+// Helper function to get MEAL_FIELDS dynamically based on mealCount
+const getMealFields = (mealCount: number): MealKey[] => {
+  return MEAL_KEYS_BY_COUNT[mealCount] || MEAL_KEYS_BY_COUNT[4]; // Default to 4 meals
+};
+
+// Helper function to create empty meals object for given meal fields
+const createEmptyMeals = (fields: MealKey[]): Record<MealField, string> => {
+  const meals: Record<MealField, string> = {} as Record<MealField, string>;
+  fields.forEach(field => { meals[field] = ''; });
+  return meals;
+};
+
+// Helper function to create empty food entries object for given meal fields
+const createEmptyFoodEntries = (fields: MealKey[]): Record<MealField, FoodEntry[]> => {
+  const entries: Record<MealField, FoodEntry[]> = {} as Record<MealField, FoodEntry[]>;
+  fields.forEach(field => { entries[field] = []; });
+  return entries;
+};
+
+const emptyEntry = (mealFields: MealKey[]): DiaryEntry => ({
+  meals: createEmptyMeals(mealFields),
+  foodEntries: createEmptyFoodEntries(mealFields),
   symptoms: [],
   symptomSeverity: 5,
   transitScore: null,
@@ -50,23 +80,26 @@ const emptyEntry = (): DiaryEntry => ({
   notes: ''
 });
 
-const sanitizeEntry = (raw: Partial<DiaryEntry>): DiaryEntry => ({
-  ...emptyEntry(),
-  ...raw,
-  meals: { ...emptyEntry().meals, ...(raw.meals || {}) },
-  foodEntries: {
-    breakfast: raw.foodEntries?.breakfast || [],
-    lunch: raw.foodEntries?.lunch || [],
-    snack: raw.foodEntries?.snack || [],
-    dinner: raw.foodEntries?.dinner || []
-  },
-  symptoms: raw.symptoms || [],
-  symptomSeverity: raw.symptomSeverity ?? 5,
-  transitScore: raw.transitScore ?? null,
-  bowelMovements: raw.bowelMovements ?? 0,
-  waterGlasses: raw.waterGlasses ?? 0,
-  notes: raw.notes || ''
-});
+const sanitizeEntry = (raw: Partial<DiaryEntry>, mealFields: MealKey[]): DiaryEntry => {
+  const sanitizedMeals: Record<string, string> = {};
+  const sanitizedFoodEntries: Record<string, FoodEntry[]> = {};
+  
+  mealFields.forEach(field => {
+    sanitizedMeals[field] = raw.meals?.[field] ?? '';
+    sanitizedFoodEntries[field] = raw.foodEntries?.[field] ?? [];
+  });
+  
+  return {
+    meals: sanitizedMeals as Record<MealField, string>,
+    foodEntries: sanitizedFoodEntries as Record<MealField, FoodEntry[]>,
+    symptoms: raw.symptoms || [],
+    symptomSeverity: raw.symptomSeverity ?? 5,
+    transitScore: raw.transitScore ?? null,
+    bowelMovements: raw.bowelMovements ?? 0,
+    waterGlasses: raw.waterGlasses ?? 0,
+    notes: raw.notes || ''
+  };
+};
 
 const toISODate = (d: Date) => d.toISOString().slice(0, 10);
 
@@ -77,7 +110,10 @@ const loadStore = (): DiaryStore => {
     const parsed = JSON.parse(raw) as Record<string, Partial<DiaryEntry>>;
     const sanitized: DiaryStore = {};
     for (const [k, v] of Object.entries(parsed)) {
-      sanitized[k] = sanitizeEntry(v);
+      // Try to infer meal fields from stored entry
+      const storedMealFields = (Object.keys(v.meals || {}) as MealKey[]) as MealKey[];
+      const fields = storedMealFields.length > 0 ? storedMealFields : getMealFields(4);
+      sanitized[k] = sanitizeEntry(v, fields);
     }
     return sanitized;
   } catch {
@@ -136,14 +172,19 @@ interface DiaryProps {
   waterTargetLiters: number | null;
   nutritionalResults?: NutritionalResults | null;
   onGoToCalculator?: () => void;
+  mealCount?: number;
 }
 
-export default function Diary({ waterTargetLiters, nutritionalResults, onGoToCalculator }: DiaryProps) {
+export const Diary: FC<DiaryProps> = ({ waterTargetLiters, nutritionalResults, onGoToCalculator, mealCount = 4 }) => {
   const { t, i18n } = useTranslation();
+  
+  // Generate MEAL_FIELDS dynamically based on mealCount
+  const mealFields = useMemo(() => getMealFields(mealCount), [mealCount]);
+  
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [entry, setEntry] = useState<DiaryEntry>(() => {
     const store = loadStore();
-    return sanitizeEntry(store[toISODate(new Date())] ?? {});
+    return sanitizeEntry(store[toISODate(new Date())] ?? {}, mealFields);
   });
   const [reminderEnabled, setReminderEnabled] = useState(false);
   const [reminderStatus, setReminderStatus] = useState<'off' | 'on' | 'denied' | 'unsupported'>('off');
@@ -159,22 +200,34 @@ export default function Diary({ waterTargetLiters, nutritionalResults, onGoToCal
 
   const dateKey = toISODate(selectedDate);
   const isToday = dateKey === toISODate(new Date());
-
-  // Carica la voce del giorno selezionato quando cambia dateKey
+  
   // Use a ref to track loaded key to avoid setState in effect warning
   const loadedKeyRef = useRef(dateKey);
   useEffect(() => {
     if (loadedKeyRef.current !== dateKey) {
       loadedKeyRef.current = dateKey;
       const store = loadStore();
-      setEntry(sanitizeEntry(store[dateKey] ?? {}));
+      const storedMealFields = (Object.keys(store[dateKey]?.meals || {}).length > 0)
+        ? (Object.keys(store[dateKey]!.meals) as MealKey[])
+        : mealFields;
+      setEntry(sanitizeEntry(store[dateKey] ?? {}, storedMealFields));
     }
-  }, [dateKey]);
+  }, [dateKey, mealFields]);
 
   // Persistenza automatica ad ogni modifica (salta le voci completamente vuote)
   useEffect(() => {
     const store = loadStore();
-    const isEmpty = JSON.stringify(entry) === JSON.stringify(emptyEntry());
+    
+    const isEmpty = entry.meals && entry.foodEntries && 
+      Object.values(entry.meals).every(v => v === '') &&
+      Object.values(entry.foodEntries).every(arr => arr.length === 0) &&
+      entry.symptoms.length === 0 &&
+      entry.symptomSeverity === 5 &&
+      entry.transitScore === null &&
+      entry.bowelMovements === 0 &&
+      entry.waterGlasses === 0 &&
+      entry.notes === '';
+    
     if (isEmpty && !(dateKey in store)) return;
     if (isEmpty) {
       delete store[dateKey];
@@ -213,7 +266,7 @@ export default function Diary({ waterTargetLiters, nutritionalResults, onGoToCal
   };
 
   const resetDay = () => {
-    setEntry(emptyEntry());
+    setEntry(emptyEntry(mealFields));
     setConfirmResetDay(false);
     setRecentDaysRefreshKey(k => k + 1);
     const store = loadStore();
@@ -284,12 +337,17 @@ export default function Diary({ waterTargetLiters, nutritionalResults, onGoToCal
   // Refresh triggered by reset actions (resetMeal, resetDay)
   const recentDays = useMemo(() => {
     const store = loadStore();
-    const days: { date: string; entry: DiaryEntry }[] = [];
+    const days: { date: string; entry: DiaryEntry; mealFields: MealKey[] }[] = [];
     for (let i = 0; i < 7; i++) {
       const d = new Date();
       d.setDate(d.getDate() - i);
       const key = toISODate(d);
-      if (store[key]) days.push({ date: key, entry: store[key] });
+      if (store[key]) {
+        const storedMealFields = (Object.keys(store[key]!.meals).length > 0)
+          ? (Object.keys(store[key]!.meals) as MealKey[])
+          : getMealFields(4);
+        days.push({ date: key, entry: store[key]!, mealFields: storedMealFields });
+      }
     }
     // Ordine cronologico ascendente: dal giorno più vecchio al più recente
     days.sort((a, b) => a.date.localeCompare(b.date));
@@ -413,7 +471,7 @@ export default function Diary({ waterTargetLiters, nutritionalResults, onGoToCal
             >
               {t('diary_show_all')}
             </button>
-            {MEAL_FIELDS.map(field => (
+            {mealFields.map(field => (
               <button
                 key={field}
                 onClick={() => setActiveMealSection(activeMealSection === field ? null : field)}
@@ -430,7 +488,7 @@ export default function Diary({ waterTargetLiters, nutritionalResults, onGoToCal
 
           {/* Quando è selezionato un solo pasto, mostra solo quello: niente card vuote sotto */}
           <div className={activeMealSection === null ? 'grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3' : ''}>
-            {MEAL_FIELDS.filter(field => activeMealSection === null || activeMealSection === field).map(field => {
+            {mealFields.filter(field => activeMealSection === null || activeMealSection === field).map(field => {
               const mealCalories = entry.foodEntries[field].reduce(
                 (sum, fe) => sum + fe.food.nutrition.calories * (fe.grams / 100), 0
               );
@@ -637,7 +695,7 @@ export default function Diary({ waterTargetLiters, nutritionalResults, onGoToCal
         {confirmResetDay && (
           <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 p-4">
             <div className="bg-(--bg) border border-(--border) rounded-2xl p-4 sm:p-6 max-w-sm w-full shadow-xl">
-              <h3 className="text-sm sm:text-base font-bold text-(--text-h) mb-2">{t('diary_reset_day_confirm_title')}</h3>
+              <h3 className="text-sm sm:text:base font-bold text-(--text-h) mb-2">{t('diary_reset_day_confirm_title')}</h3>
               <p className="text-xs sm:text-sm text-(--text) mb-4">{t('diary_reset_day_confirm_message')}</p>
               <div className="flex gap-2">
                 <button
@@ -957,7 +1015,7 @@ export default function Diary({ waterTargetLiters, nutritionalResults, onGoToCal
 
         {/* Note */}
         <section className="p-3 sm:p-4 rounded-2xl bg-(--bg) border border-(--border) shadow-sm">
-          <h3 className="text-sm sm:text-base font-bold text-(--text-h) mb-2">📝 {t('diary_notes_title')}</h3>
+          <h3 className="text-sm sm:text:base font-bold text-(--text-h) mb-2">📝 {t('diary_notes_title')}</h3>
           <textarea
             value={entry.notes}
             onChange={e => update({ notes: e.target.value })}
@@ -971,7 +1029,7 @@ export default function Diary({ waterTargetLiters, nutritionalResults, onGoToCal
         {recentDays.length > 0 && (
           <section className="p-4 sm:p-5 rounded-2xl bg-(--bg) border border-(--border) shadow-sm">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-sm sm:text-base font-bold text-(--text-h)">🗓️ {t('diary_recent_title')}</h3>
+              <h3 className="text-sm sm:text:base font-bold text-(--text-h)">🗓️ {t('diary_recent_title')}</h3>
               <span className="text-[10px] sm:text-xs text-(--text)">{recentDays.length} {t('diary_recent_count')}</span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
@@ -990,21 +1048,23 @@ export default function Diary({ waterTargetLiters, nutritionalResults, onGoToCal
                         <span className="block text-[11px] sm:text-xs font-bold text-(--text-h)">{new Date(`${date}T12:00:00`).toLocaleDateString(i18n.language, { day: 'numeric', month: 'short' })}</span>
                         {isToday && <span className="text-[9px] sm:text-[10px] font-semibold text-(--accent) uppercase tracking-wider">{t('diary_today')}</span>}
                       </div>
-                      <span className={`text-base sm:text-lg font-bold px-2 py-1 rounded-lg ${entry.transitScore !== null ? transitColor(entry.transitScore) : 'bg-(--code-bg) text-(--text)'}`}>{entry.transitScore ?? '—'}</span>
+                      <span className={`text-base sm:text-lg font-bold px-2 py-1 rounded-lg ${entry.transitScore !== null ? transitColor(entry.transitScore) : 'bg-(--code-bg) text-(--text)'}`}>
+                        {entry.transitScore ?? '—'}
+                      </span>
                     </div>
 
                     <div className="grid grid-cols-3 gap-2 mb-3">
                       <div className="text-center p-1.5 sm:p-2 rounded-lg bg-(--bg) border border-(--border) min-w-0">
                         <span className="block text-[9px] sm:text-[10px] text-(--text) truncate">{t('diary_symptoms_count')}</span>
-                        <span className="font-bold text-(--text-h) text-sm sm:text-base">{entry.symptoms.length}</span>
+                        <span className="font-bold text-(--text-h) text-sm sm:text:base">{entry.symptoms.length}</span>
                       </div>
                       <div className="text-center p-1.5 sm:p-2 rounded-lg bg-(--bg) border border-(--border) min-w-0">
                         <span className="block text-[9px] sm:text-[10px] text-(--text) truncate">{t('diary_water_count')}</span>
-                        <span className="font-bold text-(--text-h) text-sm sm:text-base">{entry.waterGlasses}</span>
+                        <span className="font-bold text-(--text-h) text-sm sm:text:base">{entry.waterGlasses}</span>
                       </div>
                       <div className="text-center p-1.5 sm:p-2 rounded-lg bg-(--bg) border border-(--border) min-w-0">
                         <span className="block text-[9px] sm:text-[10px] text-(--text)">🔥</span>
-                        <span className="font-bold text-(--text-h) text-sm sm:text-base">{Math.round(nutrition.totalKcal)}</span>
+                        <span className="font-bold text-(--text-h) text-sm sm:text:base">{Math.round(nutrition.totalKcal)}</span>
                       </div>
                     </div>
 
@@ -1021,4 +1081,10 @@ export default function Diary({ waterTargetLiters, nutritionalResults, onGoToCal
       </div>
     </div>
   );
-}
+};
+
+export default Diary;
+
+// Export for backward compatibility
+const DiaryWrapper: FC<DiaryProps> = Diary;
+export { DiaryWrapper };
