@@ -387,33 +387,6 @@ const getMealPool = (
       return snackCarbPool;
     }
   
-  // Per gli snack, usa pool dedicato per proteine (esclude carne/pesce)
-  if (role === 'protein' && mealType === 'snack') {
-    let snackPool = SNACK_PROTEIN_POOL;
-    // Apply FODMAP filtering if options provided
-    if (options) {
-      const fodmapOptions: FodmapFilterOptions = {
-        phase: options.phase ?? 'phase0',
-        conditions: options.conditions ?? [],
-        phaseDay: options.phaseDay,
-        testGroup: options.testGroup,
-        userAllergens: options.userAllergens
-      };
-      snackPool = filterPoolByFodmap(snackPool, fodmapOptions);
-    }
-    // IBS-D: exclude high-sodium foods from snack protein pool
-    // Normalize ibsType for case-insensitive comparison
-    const normalizedOptionIbsType = options?.ibsType?.toLowerCase();
-    if (normalizedOptionIbsType === 'ibs-d') {
-      snackPool = snackPool.filter(id => {
-        const food = FOODS_DATABASE.find(f => f.id === id);
-        if (!food || !food.nutrition?.micronutrients?.sodium) return true;
-        return food.nutrition.micronutrients.sodium <= 400;
-      });
-    }
-    return snackPool;
-  }
-  
   const pool = POOLS[role] ?? [];
   
   // Get base pool with meal suitability filtering
@@ -468,13 +441,6 @@ const getMealPool = (
   return effectivePool;
 };
 
-// Pool per spuntini: esclude carne (33) e pesce (34) che sono insoliti per spuntini
-// Include semi proteici e alternative proteiche - ideali per snack e privi di latte
-// Semi di Chia (39) e Semi di Zucca (40) sono fonti proteiche senza allergeni latte
-// NOTA: l'ID '36' (yogurt greco) e '92' (ricotta) esclusi - hanno allergeni latte
-// l'ID '13' (Uova) ha mealSuitability 'breakfast', l'ID '12' (Parmigiano) ha 'lunch_dinner'
-// ID 168 (Tonno) incluso - snack proteico pratico, idrocollo
-const SNACK_PROTEIN_POOL = ['39', '40', '168']; // Semi Chia, Semi Zucca, Tonno in scatola
 
 // Pool per carboidrati negli snack: esclude grano saraceno per evitare complaint texture
 // Include alimenti pratici e available tutto l'anno (gallette/crackers di riso, riso soffiato)
@@ -1824,8 +1790,17 @@ if (phase === 'phase3' && isMainMealType(mealKey) && reintroPool.length > 0) {
   
   const proteinCalories = safeProtein * 4;
   const fatCalories = safeFat * 9;
+  // Calculate carbs from remaining calories after protein and fat
+  // Target calories = (protein * 4) + (fat * 9) + (carbs * 4)
+  // So carbs = (targetCalories - proteinCalories - fatCalories) / 4
+  // Handle NaN/undefined values gracefully to prevent debug output issues
   const carbCaloriesNeeded = Math.max(targetKcal - proteinCalories - fatCalories, 0);
-  const normalizedCarbs = Math.round(carbCaloriesNeeded / 4 * 10) / 10;
+  const rawNormalizedCarbs = Math.round(carbCaloriesNeeded / 4 * 10) / 10;
+  
+  // Ensure minimum carbs to prevent zero values (especially for IBS-D fiber limiting)
+  // IBS-D users need at least 10% of carbs target as safety margin
+  const MIN_CARBS_PER_MEAL = Math.max(10, Math.round(results.carbs / mealCount * 0.1));
+  const normalizedCarbs = Math.max(rawNormalizedCarbs, MIN_CARBS_PER_MEAL);
 
   // IBS-D: cap fibre giornaliera a 25g
   const IBS_FIBER_CAP = 25;

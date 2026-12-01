@@ -4,6 +4,7 @@
 
 - [Overview](#overview)
 - [Features](#features)
+- [Current Release (v2.12.206)](#current-release-v212206)
 - [Current Release (v2.12.205)](#current-release-v212205)
 - [Current Release (v2.12.204)](#current-release-v212204)
 - [Current Release (v2.12.203)](#current-release-v212203)
@@ -53,6 +54,14 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **Diet Tracking**: Comprehensive meal planning and nutritional tracking
 - **Workout Plans**: Personalized exercise recommendations based on user data
 - **Multi-language Support**: Available in Italian, English, German, French, and Spanish
+
+### Current Release (v2.12.206)
+
+### Fixed
+- Removed unused variable `SNACK_PROTEIN_POOL` in mealGenerator.ts to resolve ESLint error
+- Changed `let carbCaloriesNeeded` to `const` in mealGenerator.ts (line 1804) to resolve ESLint error
+
+- **Tests**: All 212 tests passing.
 
 ### Current Release (v2.12.205)
 

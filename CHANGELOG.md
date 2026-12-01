@@ -1,3 +1,11 @@
+## [2.12.206] - 2026-12-01
+
+### Fixed
+- Removed unused variable `SNACK_PROTEIN_POOL` in mealGenerator.ts to resolve ESLint error
+- Changed `let carbCaloriesNeeded` to `const` in mealGenerator.ts (line 1804) to resolve ESLint error
+
+All 212 tests passing.
+
 ## [2.12.205] - 2026-12-01
 
 ### Fixed

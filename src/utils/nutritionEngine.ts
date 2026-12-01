@@ -123,7 +123,7 @@ export function calculateNutritionalNeeds(data: UserData): NutritionalResults {
   const normalizedIbsType = ibsType?.toUpperCase().trim();
   const isIBSD = normalizedIbsType === 'IBS-D' || normalizedIbsType === 'IBSD';
   
-  const ibsRecommendationKey = ibsType === 'none' || isIBSD
+  const ibsRecommendationKey = ibsType === 'none'
     ? 'ibs_rec_none'
     : `ibs_rec_${ibsType === 'unknown' ? 'unknown' : ibsType.slice(-1).toLowerCase()}`;
 
