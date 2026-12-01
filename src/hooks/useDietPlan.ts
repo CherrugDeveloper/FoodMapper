@@ -393,12 +393,16 @@ export function useDietPlan(
     setState(prev => {
       // Always regenerate days window when results change to ensure meal targets match current nutritional goals
       // Regenerate from day 0 so all days are recalculated (not just from currentDayIndex onward)
-      const mealCount: 1 | 2 | 3 | 4 | 5 | 6 | 7 = prev.userPreferences.mealCount || 5;
+      const mealCount: 1 | 2 | 3 | 4 | 5 | 6 | 7 = (newUserData?.mealCount ?? prev.userPreferences.mealCount ?? 5) as 1 | 2 | 3 | 4 | 5 | 6 | 7;
       const generatedDays = generateInitialDaysWindow(newResults, newUserData, prev.startDate, mealCount, 0);
       const newState = {
         ...prev,
         days: generatedDays,
         currentDayIndex: Math.min(prev.currentDayIndex, Math.max(0, generatedDays.length - 1)),
+        userPreferences: {
+          ...prev.userPreferences,
+          mealCount,
+        },
       };
       saveState(newState);
       return newState;
