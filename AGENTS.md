@@ -20,7 +20,9 @@ This file provides guidance to agents when working with FoodMapper codebase.
 - `mealGenerator.ts` IBS-D protein normalization: do NOT scale capped protein back up to `results.proteins` — that defeats the 1.4 g/kg cap (v2.12.189).
 - `mealGenerator.ts` IBS-D fiber cap is 25g (not 30g) — must match `nutritionEngine.ts` specification (v2.12.189).
 - `mealGenerator.ts` IBS-D sodium filtering (>400mg/100g) applies to ALL meal roles, not just the fat pool (v2.12.189).
-- `useDietPlan.ts` localStorage cache `VERSION` MUST be bumped after generation-time fixes to force plan regeneration (currently at 6).
+- `useDietPlan.ts` localStorage cache `VERSION` MUST be bumped after generation-time fixes to force plan regeneration (currently at 7).
+- `regenerateDays()` in `useDietPlan.ts` MUST sync `mealCount` from `newUserData?.mealCount` to `userPreferences.mealCount` — failure causes mealCount changes in `NutritionalCalculator` to not propagate to `Diary` component
+- `DiaryRoutes()` in `App.tsx` MUST read `mealCount` from `dietPlan.state.userPreferences.mealCount` (not `userData?.mealCount`) for state consistency
 - `mealGenerator.ts` carbs calculation: add NaN/undefined validation for `targetKcal`, `safeProtein`, `safeFat` with fallback to 0 to prevent debug messages with NaN values when fiber exceeds IBS-D limits.
 
 ## Testing Conventions
