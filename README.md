@@ -4,6 +4,8 @@
 
 - [Overview](#overview)
 - [Features](#features)
+- [Current Release (v2.12.205)](#current-release-v212205)
+- [Current Release (v2.12.204)](#current-release-v212204)
 - [Current Release (v2.12.203)](#current-release-v212203)
 - [Current Release (v2.12.202)](#current-release-v212202)
 - [Previous Release (v2.12.200)](#previous-release-v212200)
@@ -52,7 +54,30 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **Workout Plans**: Personalized exercise recommendations based on user data
 - **Multi-language Support**: Available in Italian, English, German, French, and Spanish
 
-### Current Release (v2.12.203)
+### Current Release (v2.12.205)
+
+### Fixed
+- Removed unused variable `isIbsNone` in mealGenerator.ts to resolve ESLint error
+- Removed unused variables `isIBSC` and `isIBSM` in nutritionEngine.ts to resolve ESLint error
+
+- **Tests**: All 212 tests passing.
+
+### Previous Release (v2.12.204)
+
+### Fixed
+- **CRITICAL FIX**: Bumped `useDietPlan` localStorage cache VERSION from 12 to 13 to force complete diet plan regeneration after IBS-D protein/fiber cap fix
+- **CRITICAL FIX**: IBS-D protein cap now correctly applied - normalized `ibsType` comparison to handle case-insensitive matching (e.g., 'IBS-D', 'ibs-d', 'Ibs-D')
+- **CRITICAL FIX**: IBS-D fiber cap (25g daily) now properly checked with normalized `ibsType` matching
+- Added NaN/undefined validation for carbs calculation in nutritionEngine.ts when fiber exceeds IBS-D limits
+- All IBS-D checks now use normalized `ibsType` for consistent behavior across mealGenerator.ts and nutritionEngine.ts
+
+### Changed
+- Updated `ibsRecommendationKey` logic in nutritionEngine.ts to handle normalized IBS type matching
+- Updated all `userData?.ibsType === 'IBS-D'` comparisons to use normalized comparison via `isIBSD` variable
+
+- All 211 tests passing.
+
+### Previous Release (v2.12.203)
 
 ### Fixed
 - **CRITICAL FIX**: Bumped `useDietPlan` localStorage cache VERSION from 7 to 12 to force complete diet plan regeneration after fiber limit fix
@@ -81,7 +106,16 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **Portion Display**: Added specific formatting for zucchine, gallette di riso, and avena. Removed gram display for arance to clean up UI.
 - **Fix**: Corrected "lattite" plural typo.
 
-### Current Release (v2.12.202)
+### Current Release (v2.12.203)
+
+- **CRITICAL FIX**: Bumped `useDietPlan` localStorage cache VERSION from 7 to 12 to force complete diet plan regeneration after fiber limit fix
+- **IBS-D Fiber Cap**: Corrected to 25g daily total (was 30g), now properly distributed per meals
+- **Snack Carb Pool**: Added arances (id '27') to snack carb pool for breakfast compatibility
+- **Potato Exclusion**: Excluded potatoes (patate) from breakfast pool to prevent repetition in meal generation
+- **NaN Validation**: Added NaN/undefined validation for carbs calculation when fiber exceeds IBS-D limits
+- **mealCount Sync**: Fixed `regenerateDays()` to sync `mealCount` from `newUserData?.mealCount` to `userPreferences.mealCount`
+
+### Previous Release (v2.12.202)
 
 - **Portion Display**: Added whole-unit display for pesche (peaches), showing "1 pesca (da ~150g)" or "2 pesche (da ~300g ciascuna)" instead of raw grams.
 - **Fix**: Pattern matching for "pesche" now correctly matches both "pesca" and "pesche" variants using `'pesch'` substring.

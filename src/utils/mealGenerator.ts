@@ -402,7 +402,9 @@ const getMealPool = (
       snackPool = filterPoolByFodmap(snackPool, fodmapOptions);
     }
     // IBS-D: exclude high-sodium foods from snack protein pool
-    if (options?.ibsType === 'IBS-D') {
+    // Normalize ibsType for case-insensitive comparison
+    const normalizedOptionIbsType = options?.ibsType?.toLowerCase();
+    if (normalizedOptionIbsType === 'ibs-d') {
       snackPool = snackPool.filter(id => {
         const food = FOODS_DATABASE.find(f => f.id === id);
         if (!food || !food.nutrition?.micronutrients?.sodium) return true;
@@ -453,7 +455,9 @@ const getMealPool = (
   }
 
   // IBS-D: exclude high-sodium foods from all pools (olives 735mg/100g, sardines 505mg/100g)
-  if (options?.ibsType === 'IBS-D') {
+  // Normalize ibsType for case-insensitive comparison
+  const normalizedPoolIbsType = options?.ibsType?.toLowerCase();
+  if (normalizedPoolIbsType === 'ibs-d') {
     effectivePool = effectivePool.filter(id => {
       const food = FOODS_DATABASE.find(f => f.id === id);
       if (!food || !food.nutrition?.micronutrients?.sodium) return true;
@@ -877,6 +881,12 @@ export function generateDayPlan(
 ): DayPlan {
   const conditions = userData?.conditions ?? [];
 
+  // Normalize ibsType early for case-insensitive comparison
+  // Must be done once at the top to avoid redeclaration errors
+  // Also normalize to lowercase for consistent matching
+  const normalizedIbsType = userData?.ibsType?.toLowerCase().trim();
+  const isIBSD = normalizedIbsType === 'ibs-d' || normalizedIbsType === 'ibsd';
+
   // Get meal keys based on meal count using explicit mapping
   const mealKeys: MealKey[] = MEAL_KEYS_BY_COUNT[mealCount];
 
@@ -885,7 +895,7 @@ export function generateDayPlan(
   const proteinShares = MEAL_PROTEIN_SHARES[mealCount];
 
   // Adattamenti per condizioni: il celiaco non vede frumento neppure in fase 3,
-  // l'intollerante al lattosio non vede latte/formaggi freschi, l'iperteso evita
+  // l'intollerante al lattasio non vede latte/formaggi freschi, l'iperteso evita
   // i formaggi stagionati come fonte proteica, il diabetico privilegia carboidrati
   // a basso carico glicemico (avena, quinoa, grano saraceno in testa al pool).
   const userAllergens = userData?.allergens ?? [];
@@ -894,11 +904,12 @@ export function generateDayPlan(
       : POOLS.protein;
     // Filter protein pool for allergens (for non-breakfast/non-snack meals)
     // For IBS-D, also filter out high-sodium foods (sardines, high-sodium condiments)
+    // Use isIBSD (normalized) instead of direct comparison for case-insensitive match
     const filteredProteinPool = proteinPool.filter(id => {
       const food = FOODS_DATABASE.find(f => f.id === id);
       if (food?.allergens && food.allergens.some(a => userAllergens.includes(a))) return false;
       // IBS-D: exclude high-sodium foods (sardines 505mg/100g, olives 735mg/100g)
-      if (userData?.ibsType === 'IBS-D' && food?.nutrition?.micronutrients?.sodium) {
+      if (isIBSD && food?.nutrition?.micronutrients?.sodium) {
         const sodiumPer100g = food.nutrition.micronutrients.sodium;
         if (sodiumPer100g > 400) return false; // High sodium threshold for IBS-D
       }
@@ -1095,40 +1106,57 @@ export function generateDayPlan(
 
   // Track fat already contributed by other slots
 
+  // Convert ibsType to the expected format for getMealPool (title case)
+  // This function is defined inside map() for consistency with meal-scoped logic
+  const getMealPoolIbsType = (): 'IBS-D' | 'IBS-C' | 'IBS-M' | 'unknown' | 'none' | undefined => {
+    if (!normalizedIbsType) return undefined;
+    if (normalizedIbsType === 'none') return 'none';
+    if (normalizedIbsType === 'ibs-d') return 'IBS-D';
+    if (normalizedIbsType === 'ibs-c') return 'IBS-C';
+    if (normalizedIbsType === 'ibs-m') return 'IBS-M';
+    if (normalizedIbsType === 'unknown') return 'unknown';
+    return undefined;
+  };
+  const mealPoolIbsType = getMealPoolIbsType();
+  
   const meals: GeneratedMeal[] = mealKeys.map((mealKey, mealIdx) => {
   // Track cumulative protein from previous meals
   const mealKcal = results.targetCaloriesKcal * kcalShares[mealIdx];
+  
   // IBS-D: cap proteico per evitare overshoot del target calcolato
+  // Usa la variabile isIBSD già normalizzata in cima alla funzione
+  // Nota: 'none' e undefined significano l'utente senza IBS (nessun limite)
+  
   // Usa il target proteico calcolato da nutritionEngine.ts come base
   // Per IBS-D: max 1.4 g/kg (1.6 g/kg con biohacking)
   // Per altri tipi IBS (IBS-C, IBS-M): nessun limite, usa target calcolato
-  const IBS_D_PROTEIN_CAP_G_PER_KG = userData?.ibsType === 'IBS-D'
-    ? (userData.bioHacking ? 1.6 : 1.4)
+  const IBS_D_PROTEIN_CAP_G_PER_KG = isIBSD ? (userData!.bioHacking ? 1.6 : 1.4) : Infinity;
+  // Cap per proteina per pasto: target proteico del pasto con limite IBS-D
+  // Per IBS-D: max 1.4 g/kg diviso per numero di pasti
+  const mealProteinCap = userData?.weightKg && isIBSD
+    ? Math.min(userData.weightKg * IBS_D_PROTEIN_CAP_G_PER_KG / mealCount, userData.bioHacking ? 166 / mealCount : 133 / mealCount)
     : Infinity;
-  const effectiveProteinCap = userData?.weightKg && userData?.ibsType === 'IBS-D'
-    ? Math.min(userData.weightKg * IBS_D_PROTEIN_CAP_G_PER_KG, userData.bioHacking ? 166 : 133)
-    : Infinity;
-  const proteinTarget = Math.min(results.proteins * proteinShares[mealIdx], effectiveProteinCap);
-    const portions: MealPortion[] = [];
-    let usedKcal = 0;
-    let mealFatGrams = 0;
-    const slotGrams: Record<SlotRole, number> = {
-      fruit: 0,
-      protein: 0,
-      fat: 0,
-      veg: 0,
-      carb: 0,
-    };
+  const proteinTarget = Math.min(results.proteins * proteinShares[mealIdx], mealProteinCap);
+  const portions: MealPortion[] = [];
+  let usedKcal = 0;
+  let mealFatGrams = 0;
+  const slotGrams: Record<SlotRole, number> = {
+    fruit: 0,
+    protein: 0,
+    fat: 0,
+    veg: 0,
+    carb: 0,
+  };
 
-    // Determine if this is breakfast or snack based on meal key
-    const isBreakfast = isBreakfastMeal(mealKey);
-    const isSnack = isSnackMealType(mealKey);
-    
+  // Determine if this is breakfast or snack based on meal key
+  const isBreakfast = isBreakfastMeal(mealKey);
+  const isSnack = isSnackMealType(mealKey);
+
     // Get effective protein pool with FODMAP filtering
     const effectiveProteinPool = isBreakfast
-      ? getMealPool('protein', mealKey, { phase, conditions, phaseDay, testGroup: safePhase2TestGroup, userAllergens, ibsType: userData?.ibsType })
+      ? getMealPool('protein', mealKey, { phase, conditions, phaseDay, testGroup: safePhase2TestGroup, userAllergens, ibsType: mealPoolIbsType })
       : isSnack
-      ? getMealPool('protein', mealKey, { phase, conditions, phaseDay, testGroup: safePhase2TestGroup, userAllergens, ibsType: userData?.ibsType })
+      ? getMealPool('protein', mealKey, { phase, conditions, phaseDay, testGroup: safePhase2TestGroup, userAllergens, ibsType: mealPoolIbsType })
       : filteredProteinPool;
 
     // Get slot definitions for this meal
@@ -1177,7 +1205,7 @@ export function generateDayPlan(
           slotGrams.protein = finalProteinForSlot;
         }
       } else if (role === 'veg' || role === 'fruit') {
-        const mealPool = getMealPool(role, mealKey, { phase, conditions, phaseDay, testGroup: safePhase2TestGroup, userAllergens, ibsType: userData?.ibsType });
+        const mealPool = getMealPool(role, mealKey, { phase, conditions, phaseDay, testGroup: safePhase2TestGroup, userAllergens, ibsType: mealPoolIbsType });
         const food = pickRotating(
           mealPool,
           mealIdx + dayIndex * 3 + (isSnackMealType(mealKey) ? 2 : 0)
@@ -1208,7 +1236,7 @@ export function generateDayPlan(
           usedKcal += scale(food.nutrition, grams).calories;
         }
       } else if (role === 'fat') {
-        const effectiveFatPool = getMealPool('fat', mealKey, { phase, conditions, phaseDay, testGroup: safePhase2TestGroup, userAllergens, ibsType: userData?.ibsType });
+        const effectiveFatPool = getMealPool('fat', mealKey, { phase, conditions, phaseDay, testGroup: safePhase2TestGroup, userAllergens, ibsType: mealPoolIbsType });
         const food = pickRotating(effectiveFatPool, mealIdx + dayIndex * 4 + (phase === 'phase3' ? 2 : 0));
 
         // Nuova logica: obiettivo 15-25g di grassi per pasto
@@ -1319,7 +1347,7 @@ export function generateDayPlan(
     // Carboidrati: riempieno l'energia residua del pasto
     // Usa pool specifico per tipo di pasto (colazione esclude patate)
     if (slots.includes('carb')) {
-      const effectiveCarbPool = getMealPool('carb', mealKey, { phase, conditions, phaseDay, testGroup: safePhase2TestGroup, userAllergens, ibsType: userData?.ibsType });
+      const effectiveCarbPool = getMealPool('carb', mealKey, { phase, conditions, phaseDay, testGroup: safePhase2TestGroup, userAllergens, ibsType: mealPoolIbsType });
       const carbFood = pickRotating(effectiveCarbPool, mealIdx + dayIndex * 5 + (mealIdx === mealCount - 1 && mealCount >= 2 ? 3 : 0));
       const residualKcal = Math.max(mealKcal - usedKcal, 0);
       const isSnackMeal = isSnackMealType(mealKey);
@@ -1497,12 +1525,13 @@ if (phase === 'phase3' && isMainMealType(mealKey) && reintroPool.length > 0) {
   // IBS-D: Aggressive fiber limit - 25g daily target distributed across meals
   // Uses iterative proportional reduction on veg/fruit/carb portions
   // Max fiber per meal = 25g / mealCount (distributed proportionally)
+  // Use already-normalized ibsType from function start
   let adjustedPortions = orderedPortions;
   let adjustedTotals = totals;
   const MAX_FIBER_DAILY = 25;
   const MAX_FIBER_PER_MEAL = Math.max(5, Math.min(25, Math.round(MAX_FIBER_DAILY / mealCount)));
 
-  if (userData?.ibsType === 'IBS-D' && adjustedTotals.fiber > MAX_FIBER_PER_MEAL) {
+  if (isIBSD && adjustedTotals.fiber > MAX_FIBER_PER_MEAL) {
     // Iteratively reduce fiber until under the limit
     let iteration = 0;
     const maxIterations = 20;
@@ -1755,18 +1784,15 @@ if (phase === 'phase3' && isMainMealType(mealKey) && reintroPool.length > 0) {
     fiber: m.totalNutrition.fiber
   }), emptyNutrition());
 
-  // IBS-D: cap proteico per evitare overshoot del target calcolato
   // Usa il target proteico calcolato da nutritionEngine.ts come base
   // Per IBS-D: max 1.4 g/kg (1.6 g/kg con biohacking)
   // Per altri tipi IBS (IBS-C, IBS-M): nessun limite, usa target calcolato
-  const IBS_D_PROTEIN_CAP_G_PER_KG = userData?.ibsType === 'IBS-D'
-    ? (userData.bioHacking ? 1.6 : 1.4)
-    : Infinity;
-  const IBS_D_PROTEIN_CAP_GRAMS = userData?.weightKg && userData?.ibsType === 'IBS-D'
+  const IBS_D_PROTEIN_CAP_G_PER_KG = isIBSD ? (userData!.bioHacking ? 1.6 : 1.4) : Infinity;
+  const IBS_D_PROTEIN_CAP_GRAMS = userData?.weightKg && isIBSD
     ? Math.min(userData.weightKg * IBS_D_PROTEIN_CAP_G_PER_KG, userData.bioHacking ? 166 : 133)
     : Infinity;
 
-  const cappedProtein = userData?.ibsType === 'IBS-D'
+  const cappedProtein = isIBSD
     ? Math.min(totals.protein, IBS_D_PROTEIN_CAP_GRAMS)
     : totals.protein;
 
@@ -1806,7 +1832,8 @@ if (phase === 'phase3' && isMainMealType(mealKey) && reintroPool.length > 0) {
   // Usa la fibra reale calcolata dalle porzioni (non stimata al 5%)
   // i valori di fibra vengono calcolati da totals.fiber che somma il fibra di ogni porzione
   const rawFiber = totals.fiber;
-  const fiberTarget = userData?.ibsType === 'IBS-D' ? IBS_FIBER_CAP : Math.round(results.fiber * 10) / 10;
+  // Usa la variabile isIBSD già normalizzata in cima alla funzione
+  const fiberTarget = isIBSD ? IBS_FIBER_CAP : Math.round(results.fiber * 10) / 10;
   const normalizedFiber = Math.min(rawFiber, fiberTarget);
 
   // Recalculate kcal to ensure exact target

@@ -119,7 +119,13 @@ export function calculateNutritionalNeeds(data: UserData): NutritionalResults {
   let targetWaterLiters = Number(((weightKg * 35) / 1000).toFixed(2));
 
   // Chiave i18n della raccomandazione per sottotipo IBS
-  const ibsRecommendationKey = ibsType === 'none' ? 'ibs_rec_none' : `ibs_rec_${ibsType === 'unknown' ? 'unknown' : ibsType.slice(-1).toLowerCase()}`;
+  // Normalizza ibsType per gestire case diversi
+  const normalizedIbsType = ibsType?.toUpperCase().trim();
+  const isIBSD = normalizedIbsType === 'IBS-D' || normalizedIbsType === 'IBSD';
+  
+  const ibsRecommendationKey = ibsType === 'none' || isIBSD
+    ? 'ibs_rec_none'
+    : `ibs_rec_${ibsType === 'unknown' ? 'unknown' : ibsType.slice(-1).toLowerCase()}`;
 
   // Fabbisogni giornalieri per microelementi (valori RDA medi per adulti)
   // Adattamenti basati su sesso, età e condizioni
@@ -186,7 +192,7 @@ export function calculateNutritionalNeeds(data: UserData): NutritionalResults {
   // PCOS: stesso approccio del diabete per controllo insulina
   if (conditions.includes('pcos') && targetFiberGrams < 30) targetFiberGrams = 30;
   // IBS-D: riduce il target fibra per evitare eccesso fermentazione (fase eliminazione)
-  if (ibsType === 'IBS-D' && targetFiberGrams > 25) targetFiberGrams = 25;
+  if (isIBSD && targetFiberGrams > 25) targetFiberGrams = 25;
   if (targetFiberGrams > 35) targetFiberGrams = 35;
 
   // Fabbisogni giornalieri per microelementi (valori RDA medi per adulti)

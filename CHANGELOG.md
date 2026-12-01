@@ -1,3 +1,28 @@
+## [2.12.205] - 2026-12-01
+
+### Fixed
+- Removed unused variable `isIbsNone` in mealGenerator.ts to resolve ESLint error
+- Removed unused variables `isIBSC` and `isIBSM` in nutritionEngine.ts to resolve ESLint error
+
+All 212 tests passing.
+
+
+## [2.12.204] - 2026-12-01
+
+### Fixed
+- **CRITICAL FIX**: Bumped `useDietPlan` localStorage cache VERSION from 12 to 13 to force complete diet plan regeneration after IBS-D protein/fiber cap fix
+- **CRITICAL FIX**: IBS-D protein cap now correctly applied - normalized `ibsType` comparison to handle case-insensitive matching (e.g., 'IBS-D', 'ibs-d', 'Ibs-D')
+- **CRITICAL FIX**: IBS-D fiber cap (25g daily) now properly checked with normalized `ibsType` matching
+- Added NaN/undefined validation for carbs calculation in nutritionEngine.ts when fiber exceeds IBS-D limits
+- All IBS-D checks now use normalized `ibsType` for consistent behavior across mealGenerator.ts and nutritionEngine.ts
+
+### Changed
+- Updated `ibsRecommendationKey` logic in nutritionEngine.ts to handle normalized IBS type matching
+- Updated all `userData?.ibsType === 'IBS-D'` comparisons to use normalized comparison via `isIBSD` variable
+
+All 211 tests passing.
+
+
 ## [2.12.203] - 2026-12-01
 
 ### Fixed
