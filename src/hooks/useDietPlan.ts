@@ -7,8 +7,8 @@ import { dietStartDateStorage } from '../utils/storage';
 
 const STORAGE_KEY = 'foodmapper_diet_plan';
 const DIARY_STORAGE_KEY = 'foodmapper_diary_v1';
-// Bump to 13: force regeneration after IBS-D protein/fiber cap fix (case-insensitive ibsType matching)
-const VERSION = 13;
+// Bump to 14: force regeneration after NON-IBS-D improvements (mealCount sync fix, nutrition warnings)
+const VERSION = 14;
 const MAX_DAYS_AHEAD = 3650; // Generate up to 10 years ahead for infinite maintenance
 const DAYS_TO_GENERATE_AHEAD = 60; // Generate 60 days ahead dynamically on demand
 
@@ -387,13 +387,13 @@ export function useDietPlan(
   }, [saveState]);
 
   const regenerateDays = useCallback((
-    newResults: NutritionalResults,
-    newUserData: UserData | null
-  ) => {
-    setState(prev => {
-      // Always regenerate days window when results change to ensure meal targets match current nutritional goals
-      // Regenerate from day 0 so all days are recalculated (not just from currentDayIndex onward)
-      const mealCount: 1 | 2 | 3 | 4 | 5 | 6 | 7 = (newUserData?.mealCount ?? prev.userPreferences.mealCount ?? 5) as 1 | 2 | 3 | 4 | 5 | 6 | 7;
+  newResults: NutritionalResults,
+  newUserData: UserData | null
+) => {
+  setState(prev => {
+    // Always regenerate days window when results change to ensure meal targets match current nutritional goals
+    // Regenerate from day 0 so all days are recalculated (not just from currentDayIndex onward)
+    const mealCount: 1 | 2 | 3 | 4 | 5 | 6 | 7 = (newUserData?.mealCount ?? prev.userPreferences.mealCount ?? 5) as 1 | 2 | 3 | 4 | 5 | 6 | 7;
       const generatedDays = generateInitialDaysWindow(newResults, newUserData, prev.startDate, mealCount, 0);
       const newState = {
         ...prev,

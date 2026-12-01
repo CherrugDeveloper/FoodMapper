@@ -1,4 +1,3 @@
-
 import { describe, it, expect, vi } from 'vitest';
 
 // Mock react-i18next
@@ -91,7 +90,7 @@ describe('useDietPlan - Critical Fixes', () => {
     expect(result.current.state.currentDayIndex).toBe(0);
   });
 
-  it('loads from localStorage when available (version 13)', () => {
+  it('loads from localStorage when available (version 14)', () => {
       const storedState: DietPlanState = {
         startDate: '2024-01-01',
         currentDayIndex: 5,
@@ -102,11 +101,11 @@ describe('useDietPlan - Critical Fixes', () => {
           portionMultiplier: 1.0,
         },
       };
-      localStorageMock.getItem.mockReturnValue(JSON.stringify({ ...storedState, version: 13 }));
+      localStorageMock.getItem.mockReturnValue(JSON.stringify({ ...storedState, version: 14 }));
       
       const { result } = renderHook(() => useDietPlan(mockResults, mockUserData));
       
-      // VERSION=13 corrisponde alla versione salvata, quindi carica lo stato
+      // VERSION=14 corrisponde alla versione salvata, quindi carica lo stato
       expect(result.current.state.currentDayIndex).toBe(5);
       expect(result.current.state.startDate).toBe('2024-01-01');
     });
@@ -304,5 +303,54 @@ describe('useDietPlan - State Management', () => {
     const { result: resultWithResults } = renderHook(() => useDietPlan(mockResults, mockUserData));
     // Initially might be loading if days are empty
     expect(resultWithResults.current.isLoading).toBeDefined();
+  });
+
+  // Test 28: mealCount sync in regenerateDays - critical for Diary component consistency
+  it('regenerateDays syncs mealCount from newUserData to userPreferences', () => {
+    const { result } = renderHook(() => useDietPlan(mockResults, mockUserData));
+    
+    // Get the regenerateDays function
+    const regenerateDays = result.current.regenerateDays;
+    expect(regenerateDays).toBeDefined();
+    
+    // Create new user data with different mealCount
+    const newUserData: UserData = {
+      ...mockUserData,
+      mealCount: 3
+    };
+    
+    // Update userPreferences with a different mealCount first
+    act(() => {
+      result.current.updatePreferences({ mealCount: 6 });
+    });
+    expect(result.current.state.userPreferences.mealCount).toBe(6);
+    
+    // Now regenerate days with newUserData having mealCount=3
+    act(() => {
+      regenerateDays(mockResults, newUserData);
+    });
+    
+    // mealCount should be synced to 3 from newUserData
+    expect(result.current.state.userPreferences.mealCount).toBe(3);
+  });
+
+  // Test 29: mealCount fallback when newUserData is null
+  it('regenerateDays falls back to prev userPreferences.mealCount when newUserData is null', () => {
+    const { result } = renderHook(() => useDietPlan(mockResults, mockUserData));
+    
+    const regenerateDays = result.current.regenerateDays;
+    
+    // Update mealCount to a specific value
+    act(() => {
+      result.current.updatePreferences({ mealCount: 4 });
+    });
+    expect(result.current.state.userPreferences.mealCount).toBe(4);
+    
+    // Regenerate with null userData - should keep mealCount=4
+    act(() => {
+      regenerateDays(mockResults, null);
+    });
+    
+    expect(result.current.state.userPreferences.mealCount).toBe(4);
   });
 });

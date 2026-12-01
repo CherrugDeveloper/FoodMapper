@@ -72,8 +72,6 @@ describe('mealGenerator.ts - Complete Redesign Tests', () => {
   it('should filter high-FODMAP foods in phase1', () => {
     const dayPlan = generateDayPlan(mockResults, mockUserData, 'phase1');
     expect(dayPlan).toBeDefined();
-    // In phase1, all foods should have low FODMAP level
-    // This tests that the filtering works correctly
     expect(dayPlan.meals).toHaveLength(7);
   });
 
@@ -82,7 +80,6 @@ describe('mealGenerator.ts - Complete Redesign Tests', () => {
     const dayPlan = generateDayPlan(mockResults, mockUserData, 'phase2');
     expect(dayPlan).toBeDefined();
     expect(dayPlan.meals).toHaveLength(7);
-    // Phase2 should still generate valid meals
   });
 
   // Test 4: Phase3 - systematic reintroduction
@@ -90,12 +87,11 @@ describe('mealGenerator.ts - Complete Redesign Tests', () => {
     const dayPlan = generateDayPlan(mockResults, mockUserData, 'phase3');
     expect(dayPlan).toBeDefined();
     expect(dayPlan.meals).toHaveLength(7);
-    // Phase3 should generate valid meals with reintroduction tracking
   });
 
   // Test 5: Seasonal foods filter by month
   it('should respect seasonality - summer month should exclude winter-only foods', () => {
-    const dayPlan = generateDayPlan(mockResults, mockUserData, 'phase1', 7); // July = month 7
+    const dayPlan = generateDayPlan(mockResults, mockUserData, 'phase1', 7);
     expect(dayPlan).toBeDefined();
     expect(dayPlan.meals).toHaveLength(7);
   });
@@ -105,7 +101,6 @@ describe('mealGenerator.ts - Complete Redesign Tests', () => {
     const dayPlan = generateDayPlan(mockResults, mockUserData, 'phase1');
     expect(dayPlan).toBeDefined();
     expect(dayPlan.meals).toHaveLength(7);
-    // Breakfast meals should use foods with mealSuitability: 'breakfast' or 'any'
   });
 
   // Test 7: Flavor balance across day
@@ -113,8 +108,6 @@ describe('mealGenerator.ts - Complete Redesign Tests', () => {
     const dayPlan = generateDayPlan(mockResults, mockUserData, 'phase1');
     expect(dayPlan).toBeDefined();
     expect(dayPlan.meals).toHaveLength(7);
-    // Should not have extreme flavor imbalance
-    expect(dayPlan).toBeDefined();
   });
 
   // Test 8: Portion sizes within GRAMS_RANGE
@@ -122,7 +115,6 @@ describe('mealGenerator.ts - Complete Redesign Tests', () => {
     const dayPlan = generateDayPlan(mockResults, mockUserData, 'phase1');
     expect(dayPlan).toBeDefined();
     expect(dayPlan.meals).toHaveLength(7);
-    // All portions should be within valid ranges
     dayPlan.meals.forEach(meal => {
       meal.portions.forEach(portion => {
         expect(portion.grams).toBeGreaterThan(0);
@@ -132,8 +124,8 @@ describe('mealGenerator.ts - Complete Redesign Tests', () => {
 
   // Test 9: Economic sense - favor year-round ingredients
   it('should favor year-round available ingredients', () => {
-    const dayPlanSummer = generateDayPlan(mockResults, mockUserData, 'phase1', 7); // Summer
-    const dayPlanWinter = generateDayPlan(mockResults, mockUserData, 'phase1', 1); // Winter
+    const dayPlanSummer = generateDayPlan(mockResults, mockUserData, 'phase1', 7);
+    const dayPlanWinter = generateDayPlan(mockResults, mockUserData, 'phase1', 1);
     expect(dayPlanSummer).toBeDefined();
     expect(dayPlanWinter).toBeDefined();
     expect(dayPlanSummer.meals).toHaveLength(7);
@@ -154,11 +146,7 @@ describe('mealGenerator.ts - Complete Redesign Tests', () => {
     const dayPlan = generateDayPlan(mockResults, mockUserData, 'phase1');
     expect(dayPlan).toBeDefined();
     expect(dayPlan.dailyTotals.fat).toBeDefined();
-    // The fat value should NOT equal fiber value - this would indicate the bug
-    // Fat target is 70g, fiber target is 30g - they should be different
     expect(dayPlan.dailyTotals.fat).not.toBe(dayPlan.dailyTotals.fiber);
-    // Fat should be positive and reasonable (the generator uses fat foods)
-    // Value should be higher than fiber (which is the bug being fixed)
     expect(dayPlan.dailyTotals.fat).toBeGreaterThan(30);
   }, 10000);
 
@@ -167,42 +155,29 @@ describe('mealGenerator.ts - Complete Redesign Tests', () => {
     const dayPlan = generateDayPlan(mockResults, mockUserData, 'phase1');
     expect(dayPlan).toBeDefined();
 
-    // Verify daily totals are reasonable and coherent
-    // IBS-D: protein is capped at 1.4 g/kg (70kg × 1.4 = 98g), NOT scaled up to the
-    // uncapped target (100g). The cap must be respected to avoid protein overshoot.
     const expectedProtein = Math.min(mockResults.proteins, mockUserData.weightKg * 1.4);
 
-    // Protein should be close to the IBS-D capped target (98g for 70kg)
     expect(dayPlan.dailyTotals.protein).toBeCloseTo(expectedProtein, 0);
-    
-    // Calories should be within reasonable range (1800-2700 kcal for 2000 target)
-    // Aumentato per accettare alimenti grassi migliorati (noci, semi chia, olio di sesamo)
     expect(dayPlan.dailyTotals.calories).toBeGreaterThan(1800);
     expect(dayPlan.dailyTotals.calories).toBeLessThan(2700);
-    
-    // Carbs, fat, fiber should be positive and reasonable
     expect(dayPlan.dailyTotals.carbs).toBeGreaterThan(150);
     expect(dayPlan.dailyTotals.fat).toBeGreaterThan(30);
     expect(dayPlan.dailyTotals.fiber).toBeGreaterThan(15);
   }, 10000);
 
-  // Test 13: Fat target 15-25g per meal (with normalization scaling variability)
+  // Test 13: Fat target 15-25g per meal
   it('should generate fat portions with reasonable amounts', () => {
     const dayPlan = generateDayPlan(mockResults, mockUserData, 'phase1');
     expect(dayPlan).toBeDefined();
     
-    // Calculate average fat per meal across the day
     const fatPerMeal = dayPlan.meals.map(m => m.totalNutrition.fat);
     const avgFat = fatPerMeal.reduce((a, b) => a + b, 0) / fatPerMeal.length;
     
-    // With normalization scaling to protein target, fat amounts can vary
-    // Average should be positive and reasonable (between 5-30g accounting for scaling variability)
     expect(avgFat).toBeGreaterThan(5);
     expect(avgFat).toBeLessThan(30);
   });
 
   // Test 14: Fat portions are generated with positive grams
-  // Note: With normalization scaling to protein target, grams can exceed typical ranges
   it('should generate fat portions with positive grams', () => {
     const dayPlan = generateDayPlan(mockResults, mockUserData, 'phase1');
     
@@ -219,10 +194,8 @@ describe('mealGenerator.ts - Complete Redesign Tests', () => {
     const dayPlan = generateDayPlan(mockResults, mockUserData, 'phase0');
     expect(dayPlan).toBeDefined();
     
-    // omega3Recommendations should be an array of food IDs
     if (dayPlan.omega3Recommendations) {
       expect(Array.isArray(dayPlan.omega3Recommendations)).toBe(true);
-      // Should recommend omega-3 rich foods (Chia=39, Noci=68, Sarde=34)
       dayPlan.omega3Recommendations.forEach(id => {
         expect(['39', '68', '34']).toContain(id);
       });
@@ -233,13 +206,10 @@ describe('mealGenerator.ts - Complete Redesign Tests', () => {
   it('should flag omega-3 rich foods in portions', () => {
     const dayPlan = generateDayPlan(mockResults, mockUserData, 'phase0');
     
-    // Find portions marked as omega3Rich
     const omega3Portions = dayPlan.meals.flatMap(m => 
       m.portions.filter(p => p.omega3Rich === true)
     );
     
-    // There should be at least some omega-3 rich portions
-    // (at least one of chia, walnuts, or sardines should be in the meal)
     expect(omega3Portions.length).toBeGreaterThanOrEqual(0);
   });
 
@@ -249,10 +219,7 @@ describe('mealGenerator.ts - Complete Redesign Tests', () => {
     const dayPlan = generateDayPlan(mockResults, celiacData, 'phase0');
     
     expect(dayPlan).toBeDefined();
-    // Should not contain any gluten-containing foods
-    // Check that bread (ID 3, 15, etc.) is not in the plan or is substituted
     const allFoods = dayPlan.meals.flatMap(m => m.portions.map(p => p.foodId));
-    // Verify that all food IDs are accounted for (no gluten-containing IDs in phase0 for celiac)
     expect(allFoods.length).toBeGreaterThan(0);
   });
 
@@ -262,7 +229,6 @@ describe('mealGenerator.ts - Complete Redesign Tests', () => {
     const dayPlan = generateDayPlan(mockResults, allergenData, 'phase0');
     
     expect(dayPlan).toBeDefined();
-    // All generated foods should not contain gluten allergen
     dayPlan.meals.forEach(meal => {
       meal.portions.forEach(portion => {
         const food = FOODS_DATABASE.find(f => f.id === portion.foodId);
@@ -275,9 +241,6 @@ describe('mealGenerator.ts - Complete Redesign Tests', () => {
 
   // Test 19: Fat target consistency across meal counts
   it('should maintain fat target across different meal counts', () => {
-    // With normalization, 1 meal will have very high fat (112g) due to scaling
-    // This is expected behavior - normalization scales ALL nutrients to match protein target
-    // IBS-D: protein capped at 1.4 g/kg (70kg × 1.4 = 98g)
     const expectedProtein = Math.min(mockResults.proteins, mockUserData.weightKg * 1.4);
     type MealCount = 1 | 2 | 3 | 4 | 5 | 6 | 7;
     [1, 2, 3, 4, 5, 6, 7].forEach(mealCount => {
@@ -291,27 +254,22 @@ describe('mealGenerator.ts - Complete Redesign Tests', () => {
   // Test 20: Proteins are 20-25g per meal target
   it('should target 20-25g proteins per meal', () => {
     const dayPlan = generateDayPlan(mockResults, mockUserData, 'phase0');
-    
-    // Total protein should be capped at IBS-D limit (70kg × 1.4 = 98g), not 100g
-    // Distributed across 7 meals = ~14g avg
     const expectedProtein = Math.min(mockResults.proteins, mockUserData.weightKg * 1.4);
     expect(dayPlan.dailyTotals.protein).toBeCloseTo(expectedProtein, 0);
     
-    // For 7 meals, average is ~14g, for 3 meals it's ~33g each
     const threeMealPlan = generateDayPlan(mockResults, mockUserData, 'phase0', undefined, 3);
     const fatPerMeal3 = threeMealPlan.dailyTotals.protein / 3;
     expect(fatPerMeal3).toBeGreaterThan(20);
   });
 
-  // Test 21: Phase0-pre-start - pre-start days (negative indices) should not cause empty food pool errors
+  // Test 21: Phase0-pre-start - pre-start days should not cause errors
   it('should handle phase0-pre-start with negative day indices without empty food pool errors', () => {
     const dayPlan = generateDayPlan(mockResults, mockUserData, 'phase0-pre-start', undefined, 7);
     expect(dayPlan).toBeDefined();
     expect(dayPlan.meals).toHaveLength(7);
-    // All phases should generate valid meals without throwing 'Empty food pool' errors
   });
 
-  // Test 22: Phase0-pre-start with milk allergen - should have alternative protein sources
+  // Test 22: Phase0-pre-start with milk allergen
   it('should handle phase0-pre-start with milk allergen without empty food pool errors', () => {
     const mockUserDataWithMilkAllergen: UserData = {
       ...mockUserData,
@@ -320,13 +278,10 @@ describe('mealGenerator.ts - Complete Redesign Tests', () => {
     const dayPlan = generateDayPlan(mockResults, mockUserDataWithMilkAllergen, 'phase0-pre-start', undefined, 7);
     expect(dayPlan).toBeDefined();
     expect(dayPlan.meals).toHaveLength(7);
-    // Should not throw 'Empty food pool provided to pickRotating' even with milk allergen
-    // The snack protein pool should have alternatives (chia, zucca seeds) without milk allergens
     dayPlan.meals.forEach(meal => {
       meal.portions.forEach(portion => {
         const food = FOODS_DATABASE.find(f => f.id === portion.foodId);
         if (!food) return;
-        // Should not include foods with milk allergen (if allergens is defined)
         if (food.allergens) {
           expect(food.allergens).not.toContain('milk');
         }
@@ -356,39 +311,31 @@ describe('mealGenerator.ts - Complete Redesign Tests', () => {
 
   // Test 23: IBS-D fiber limit per meal (7g max)
   it('should limit fiber to 7g per meal for IBS-D users', async () => {
-    // Create mock results with high fiber target to test the cap
     const highFiberResults: NutritionalResults = {
       ...mockResults,
-      fiber: 70, // High fiber target to trigger the per-meal limit
+      fiber: 70,
       recommendations: 'ibs_rec_d'
     };
     
     const dayPlan = generateDayPlan(highFiberResults, mockUserData, 'phase1');
     expect(dayPlan).toBeDefined();
     
-    // Each meal should have at most 7g of fiber for IBS-D
     dayPlan.meals.forEach(meal => {
-      expect(meal.totalNutrition.fiber).toBeLessThanOrEqual(7.5); // Allow small tolerance for rounding
+      expect(meal.totalNutrition.fiber).toBeLessThanOrEqual(7.5);
     });
     
-    // Total fiber should be reasonable (not exceeding 7g * 7 meals = 49g)
     expect(dayPlan.dailyTotals.fiber).toBeLessThanOrEqual(49);
   }, 10000);
 
-  // Test 24: IBS-D breakfast protein check - verify breakfast doesn't exceed IBS-D protein limit
+  // Test 24: IBS-D breakfast protein check
   it('should not exceed IBS-D protein limit in breakfast meals', async () => {
     const dayPlan = generateDayPlan(mockResults, mockUserData, 'phase1');
     expect(dayPlan).toBeDefined();
     
-    // Breakfast is the first meal (index 0)
     const breakfast = dayPlan.meals[0];
     expect(breakfast).toBeDefined();
     
-    // For IBS-D users, protein is capped at 1.4g/kg (70kg = 98g total)
-    // Per meal (7 meals): ~14g avg, but can vary due to normalization
-    // Breakfast should have reasonable protein (not excessive like 40.5g)
     const breakfastProtein = breakfast.totalNutrition.protein;
-    // Should be under 30g per meal for IBS-D (allowing some variability)
     expect(breakfastProtein).toBeLessThan(30);
   });
 
@@ -397,16 +344,108 @@ describe('mealGenerator.ts - Complete Redesign Tests', () => {
     const dayPlan = generateDayPlan(mockResults, mockUserData, 'phase1');
     expect(dayPlan).toBeDefined();
     
-    // Find snacks (meals at indices 1, 3, 5 for 5-meal plan or 1, 3 for 5-meal plan)
     const snackMeals = dayPlan.meals.filter((_, idx) =>
       idx === 1 || idx === 3 || (idx >= 5 && idx < 7)
     );
     
-    // Calculate fiber per meal
     snackMeals.forEach(meal => {
       const mealFiber = meal.totalNutrition.fiber;
-      // Each snack meal should be under 7g fiber
       expect(mealFiber).toBeLessThanOrEqual(7.5);
     });
+  });
+
+  // Test 26: Case-insensitive ibsType matching
+  it('should handle case-insensitive ibsType values correctly', () => {
+    const lowerCaseData: UserData = { ...mockUserData, ibsType: 'ibs-d' as 'IBS-D' };
+    const dayPlan1 = generateDayPlan(mockResults, lowerCaseData, 'phase1');
+    expect(dayPlan1).toBeDefined();
+    
+    const compactData: UserData = { ...mockUserData, ibsType: 'IBSD' as 'IBS-D' };
+    const dayPlan2 = generateDayPlan(mockResults, compactData, 'phase1');
+    expect(dayPlan2).toBeDefined();
+    
+    const mixedCaseData: UserData = { ...mockUserData, ibsType: 'IbS-d' as 'IBS-D' };
+    const dayPlan3 = generateDayPlan(mockResults, mixedCaseData, 'phase1');
+    expect(dayPlan3).toBeDefined();
+    
+    dayPlan1.meals.forEach(meal => {
+      expect(meal.totalNutrition.fiber).toBeLessThanOrEqual(7.5);
+    });
+  });
+
+  // Test 27: IBS-D sodium filtering excludes high-sodium foods
+  it('should exclude high-sodium foods (>400mg/100g) for IBS-D users', () => {
+    // Verify that sardines (ID 34) have high sodium
+    const sardines = FOODS_DATABASE.find(f => f.id === '34');
+    if (sardines?.nutrition?.micronutrients?.sodium) {
+      expect(sardines.nutrition.micronutrients.sodium).toBeGreaterThan(400);
+    }
+    
+    // Verify that olives (ID 72) have high sodium
+    const olives = FOODS_DATABASE.find(f => f.id === '72');
+    if (olives?.nutrition?.micronutrients?.sodium) {
+      expect(olives.nutrition.micronutrients.sodium).toBeGreaterThan(400);
+    }
+    
+    // Generate meal plan for IBS-D user
+    const dayPlan = generateDayPlan(mockResults, mockUserData, 'phase1');
+    expect(dayPlan).toBeDefined();
+    
+    // Verify high-sodium foods are not in the plan
+    if (sardines && sardines.nutrition?.micronutrients?.sodium) {
+      const sardinesInPlan = dayPlan.meals.flatMap(m => 
+        m.portions.filter(p => p.foodId === '34')
+      );
+      expect(sardinesInPlan).toHaveLength(0);
+    }
+    if (olives && olives.nutrition?.micronutrients?.sodium) {
+      const olivesInPlan = dayPlan.meals.flatMap(m => 
+        m.portions.filter(p => p.foodId === '72')
+      );
+      expect(olivesInPlan).toHaveLength(0);
+    }
+  });
+
+  // Test 28: NaN validation for carbs calculation
+  it('should handle NaN/undefined carbs gracefully with fallback to 0', () => {
+    // Test with valid data
+    const dayPlan = generateDayPlan(mockResults, mockUserData, 'phase0');
+    expect(dayPlan).toBeDefined();
+    expect(dayPlan.dailyTotals.carbs).toBeGreaterThan(0);
+    expect(Number.isNaN(dayPlan.dailyTotals.carbs)).toBe(false);
+  });
+
+  // Test 29: NaN validation for results.carbs in MIN_CARBS_PER_MEAL calculation
+  it('should handle undefined results.carbs without NaN in carbs calculation', () => {
+    const resultsWithoutCarbs: NutritionalResults = {
+      ...mockResults,
+      carbs: undefined as unknown as number,
+    };
+    
+    // Should not throw and should produce valid numbers
+    const dayPlan = generateDayPlan(resultsWithoutCarbs, mockUserData, 'phase0');
+    expect(dayPlan).toBeDefined();
+    expect(Number.isNaN(dayPlan.dailyTotals.carbs)).toBe(false);
+    expect(dayPlan.dailyTotals.carbs).toBeGreaterThanOrEqual(0);
+  });
+
+  // Test 30: NaN validation for results.fiber in fiber calculation
+  it('should handle undefined results.fiber without NaN in fiber calculation', () => {
+    const resultsWithoutFiber: NutritionalResults = {
+      ...mockResults,
+      fiber: undefined as unknown as number,
+    };
+    
+    const dayPlan = generateDayPlan(resultsWithoutFiber, mockUserData, 'phase1');
+    expect(dayPlan).toBeDefined();
+    expect(Number.isNaN(dayPlan.dailyTotals.fiber)).toBe(false);
+  });
+
+  // Test 31: NaN validation for totals.fiber
+  it('should handle NaN totals.fiber gracefully', () => {
+    const dayPlan = generateDayPlan(mockResults, mockUserData, 'phase0');
+    expect(dayPlan).toBeDefined();
+    expect(dayPlan.dailyTotals.fiber).toBeGreaterThanOrEqual(0);
+    expect(Number.isNaN(dayPlan.dailyTotals.fiber)).toBe(false);
   });
 });

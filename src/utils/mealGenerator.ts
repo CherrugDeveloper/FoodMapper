@@ -1799,16 +1799,24 @@ if (phase === 'phase3' && isMainMealType(mealKey) && reintroPool.length > 0) {
   
   // Ensure minimum carbs to prevent zero values (especially for IBS-D fiber limiting)
   // IBS-D users need at least 10% of carbs target as safety margin
-  const MIN_CARBS_PER_MEAL = Math.max(10, Math.round(results.carbs / mealCount * 0.1));
-  const normalizedCarbs = Math.max(rawNormalizedCarbs, MIN_CARBS_PER_MEAL);
+  const safeCarbs = typeof results.carbs === 'number' && !isNaN(results.carbs) && isFinite(results.carbs)
+    ? results.carbs
+    : 0;
+  const MIN_CARBS_PER_MEAL = Math.max(10, Math.round(safeCarbs / mealCount * 0.1));
+  const normalizedCarbs = Math.max(rawNormalizedCarbs ?? 0, MIN_CARBS_PER_MEAL);
 
   // IBS-D: cap fibre giornaliera a 25g
   const IBS_FIBER_CAP = 25;
   // Usa la fibra reale calcolata dalle porzioni (non stimata al 5%)
   // i valori di fibra vengono calcolati da totals.fiber che somma il fibra di ogni porzione
-  const rawFiber = totals.fiber;
+  const rawFiber = typeof totals.fiber === 'number' && !isNaN(totals.fiber) && isFinite(totals.fiber)
+    ? totals.fiber
+    : 0;
   // Usa la variabile isIBSD già normalizzata in cima alla funzione
-  const fiberTarget = isIBSD ? IBS_FIBER_CAP : Math.round(results.fiber * 10) / 10;
+  const safeFiberTarget = typeof results.fiber === 'number' && !isNaN(results.fiber) && isFinite(results.fiber)
+    ? results.fiber
+    : 0;
+  const fiberTarget = isIBSD ? IBS_FIBER_CAP : Math.round(safeFiberTarget * 10) / 10;
   const normalizedFiber = Math.min(rawFiber, fiberTarget);
 
   // Recalculate kcal to ensure exact target
@@ -1817,12 +1825,14 @@ if (phase === 'phase3' && isMainMealType(mealKey) && reintroPool.length > 0) {
 
   // Debug logging for macro tracking (using Vite env)
   if (import.meta.env.DEV || import.meta.env.PROD === false) {
+    const debugCarbs = typeof results.carbs === 'number' && !isNaN(results.carbs) ? results.carbs : 0;
+    const debugFiber = typeof results.fiber === 'number' && !isNaN(results.fiber) ? results.fiber : 0;
     console.debug(`[Macro Normalization] Day ${dayIndex} (${phase}):
       Target - Protein: ${results.proteins}g (${normalizedProtein}g final),
-               Carbs: ${results.carbs}g (${normalizedCarbs}g final),
+               Carbs: ${debugCarbs}g (${normalizedCarbs}g final),
                Fat: ${results.fats}g (${normalizedFat}g final),
-               Fiber: ${results.fiber}g (${normalizedFiber}g final),
-      Total Kcal: ${normalizedKcal}`);
+               Fiber: ${debugFiber}g (${normalizedFiber}g final),
+       Total Kcal: ${normalizedKcal}`);
   }
 
   return {

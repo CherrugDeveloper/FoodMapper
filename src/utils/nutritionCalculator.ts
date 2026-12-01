@@ -196,9 +196,22 @@ export function analyzeNutritionStatus(
     phosphorus: analyze(current.micronutrients.phosphorus || 0, targets.micronutrients.phosphorus || 0, 0.2),
   };
 
+  // Generate warnings for deficient nutrients
+  const warnings: string[] = [];
+  
+  if (macros.protein.status === 'deficient') warnings.push('protein_deficient');
+  if (macros.fats.status === 'deficient') warnings.push('fat_deficient');
+  if (macros.fiber.status === 'deficient') warnings.push('fiber_deficient');
+  
+  Object.entries(micros).forEach(([key, value]) => {
+    if (value.status === 'deficient') {
+      warnings.push(`${key}_deficient`);
+    }
+  });
+
   return {
     macros,
     micros,
-    warnings: [],
+    warnings,
   };
 }

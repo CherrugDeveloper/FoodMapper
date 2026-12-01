@@ -74,6 +74,7 @@ describe('nutritionCalculator.ts - High Priority Fixes', () => {
       omega3: 1.6,
       selenium: 55,
       iodine: 150,
+      sodium: 2000,
     } as Record<Micro, number>,
   };
 
@@ -101,29 +102,30 @@ describe('nutritionCalculator.ts - High Priority Fixes', () => {
 
     it('analyzeNutritionStatus accepts Record<Micro, number> for micros', () => {
       const current: DailyNutritionSummary = {
-        totalKcal: 2000,
-        totalProtein: 100,
-        totalCarbs: 250,
-        totalFats: 70,
-        totalFiber: 30,
-        micronutrients: {
-          potassium: 3500,
-          magnesium: 400,
-          calcium: 1000,
-          iron: 18,
-          zinc: 11,
-          folate: 400,
-          vitamin_a: 900,
-          vitamin_c: 90,
-          vitamin_d: 20,
-          vitamin_e: 15,
-          b12: 2.4,
-          omega3: 1.6,
-          selenium: 55,
-          iodine: 150,
-        } as Record<Micro, number>,
-        sodium: 2000,
-      };
+          totalKcal: 2000,
+          totalProtein: 100,
+          totalCarbs: 250,
+          totalFats: 70,
+          totalFiber: 30,
+          micronutrients: {
+            potassium: 3500,
+            magnesium: 400,
+            calcium: 1000,
+            iron: 18,
+            zinc: 11,
+            folate: 400,
+            vitamin_a: 900,
+            vitamin_c: 90,
+            vitamin_d: 20,
+            vitamin_e: 15,
+            b12: 2.4,
+            omega3: 1.6,
+            selenium: 55,
+            iodine: 150,
+            sodium: 2000,
+          } as Record<Micro, number>,
+          sodium: 2000,
+        };
       
       const analysis = analyzeNutritionStatus(current, mockResults);
       

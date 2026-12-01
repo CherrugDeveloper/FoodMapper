@@ -123,9 +123,15 @@ export function calculateNutritionalNeeds(data: UserData): NutritionalResults {
   const normalizedIbsType = ibsType?.toUpperCase().trim();
   const isIBSD = normalizedIbsType === 'IBS-D' || normalizedIbsType === 'IBSD';
   
+  // Genera la chiave di raccomandazione usando il valore normalizzato
+  // per garantire coerenza con il case-insensitive matching
+  // - 'none' -> 'ibs_rec_none'
+  // - 'unknown' -> 'ibs_rec_unknown'
+  // - 'IBS-D'/'IBS-C'/'IBS-M' -> 'ibs_rec_d'/'ibs_rec_c'/'ibs_rec_m'
+  // - 'IBS-D'/'IBSD' (compact) -> 'ibs_rec_d'
   const ibsRecommendationKey = ibsType === 'none'
     ? 'ibs_rec_none'
-    : `ibs_rec_${ibsType === 'unknown' ? 'unknown' : ibsType.slice(-1).toLowerCase()}`;
+    : `ibs_rec_${normalizedIbsType === 'UNKNOWN' ? 'unknown' : normalizedIbsType.slice(-1).toLowerCase()}`;
 
   // Fabbisogni giornalieri per microelementi (valori RDA medi per adulti)
   // Adattamenti basati su sesso, età e condizioni
