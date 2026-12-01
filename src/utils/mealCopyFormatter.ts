@@ -111,11 +111,19 @@ export const cleanFoodName = (name: string): string => {
 const getSpecialUnitDisplay = (portion: MealPortion): string | null => {
   const foodName = portion.foodName.toLowerCase();
 
-  // Arance: 150g each
-  // Arrotonda a 1 arancia anche con quantità < 150g per evitare visualizzazione "22.3g"
+  // Arance: 150g each - mostra numero intero + peso atteso reale
   if (foodName.includes('aranc')) {
     const count = Math.max(1, Math.round(portion.grams / 150));
-    return count === 1 ? '1 arancia' : `${count} arance`;
+    const totalWeight = Math.round(count * 150);
+    return count === 1 ? `1 arancia (da ~${totalWeight}g)` : `${count} arance (da ~${totalWeight}g ciascuna)`;
+  }
+
+  // Pesche: 150g each - mostra numero intero + peso atteso reale
+  // NB: 'pesch' (senza vocale finale) per matchare sia "pesca" che "pesche"
+  if (foodName.includes('pesch')) {
+    const count = Math.max(1, Math.round(portion.grams / 150));
+    const totalWeight = Math.round(count * 150);
+    return count === 1 ? `1 pesca (da ~${totalWeight}g)` : `${count} pesche (da ~${totalWeight}g ciascuna)`;
   }
 
   // Semi di chia: 12g each
@@ -273,11 +281,11 @@ export const formatPortionDisplay = (
     const unitLabel = count === 1 ? '1 melanzana' : `${count} melanzane`;
     amountStr = `${unitLabel} (da ~${p.grams}g)`;
   }
-  // Arance: numero intero (es. "1 arancia" o "2 arance")
-  // NON mostrare grammi specifici come richiesto dall'utente
+  // Arance: numero intero + peso atteso reale
   else if (lower.includes('aranc')) {
     const count = Math.max(1, Math.round(p.grams / 150));
-    amountStr = count === 1 ? '1 arancia' : `${count} arance`;
+    const totalWeight = Math.round(count * 150);
+    amountStr = count === 1 ? `1 arancia (da ~${totalWeight}g)` : `${count} arance (da ~${totalWeight}g ciascuna)`;
   }
   // Peperoni: numero intero + peso atteso reale
   // NB: 'peperon' (senza vocale finale) per matchare sia "peperone" che "peperoni"

@@ -715,6 +715,7 @@ const getUnitGrams = (foodId: string): number => {
     '24': 180,  // Patate: 180g conteggio
     '15': 150,  // Quinoa: 150g porzione
     '27': 150,  // Arance: 150g pezzo
+    '134': 150, // Pesche: 150g pezzo
     '96': 100,  // Mais fresco: 100g conteggio
     '97': 100,  // Polenta di mais: 100g porzione
   };
@@ -750,6 +751,7 @@ export const getUnitType = (foodId: string): FoodUnit => {
     '53': 'pz',   // Lamponi
     '15': 'pz',   // Quinoa
     '27': 'pz',   // Arance
+    '134': 'pz',  // Pesche
     '96': 'pz',   // Mais fresco
     '97': 'pz',   // Polenta di mais
   };

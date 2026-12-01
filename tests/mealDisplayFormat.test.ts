@@ -57,28 +57,59 @@ describe('Meal display formatting fixes', () => {
     });
   });
 
-  describe('Arancia: numero intero senza grammi specifici', () => {
-    it('mostra "1 arancia" senza indicazione di peso', () => {
+  describe('Arancia: numero intero con peso atteso reale (da ~Xg)', () => {
+    it('mostra "1 arancia (da ~150g)" con peso atteso reale', () => {
       const meal = makeMeal([makePortion({ foodName: 'Arance', grams: 150 })]);
       const text = formatMealForCopy(meal, 'Colazione');
-      expect(text).toContain('1 arancia');
-      expect(text).not.toContain('(da ~');
+      expect(text).toContain('1 arancia (da ~150g)');
     });
 
     it('mostra 1 arancia anche con quantità < 150g (es. 22.3g)', () => {
       const meal = makeMeal([makePortion({ foodName: 'Arance', grams: 22.3 })]);
       const text = formatMealForCopy(meal, 'Colazione');
-      // Verifica che venga mostrata l'unità "1 arancia" anziché il fallback "22.3g"
-      // L'utente preferisce vedere solo il numero di arance senza grammi specifici
-      expect(text).toContain('1 arancia');
+      // Verifica che venga mostrata l'unità "1 arancia" con peso atteso reale
+      expect(text).toContain('1 arancia (da ~150g)');
       expect(text).not.toContain('22.3g');
     });
 
-    it('mostra 2 arance per 300g', () => {
+    it('mostra 2 arance con peso totale per 300g', () => {
       const meal = makeMeal([makePortion({ foodName: 'Arance', grams: 300 })]);
       const text = formatMealForCopy(meal, 'Colazione');
-      expect(text).toContain('2 arance');
-      expect(text).not.toContain('(da ~');
+      expect(text).toContain('2 arance (da ~300g ciascuna)');
+    });
+
+    it('mostra peso atteso reale anche con quantità non multiplo', () => {
+      const meal = makeMeal([makePortion({ foodName: 'Arance', grams: 400 })]);
+      const text = formatMealForCopy(meal, 'Colazione');
+      expect(text).toContain('3 arance (da ~450g ciascuna)');
+    });
+  });
+
+  describe('Pesche: numero intero con peso atteso reale (da ~Xg)', () => {
+    it('mostra "1 pesca (da ~150g)" con peso atteso reale', () => {
+      const meal = makeMeal([makePortion({ foodName: 'Pesche', grams: 150 })]);
+      const text = formatMealForCopy(meal, 'Spuntino');
+      expect(text).toContain('1 pesca (da ~150g)');
+    });
+
+    it('mostra 1 pesca anche con quantità < 150g (es. 45g)', () => {
+      const meal = makeMeal([makePortion({ foodName: 'Pesche', grams: 45 })]);
+      const text = formatMealForCopy(meal, 'Spuntino');
+      expect(text).toContain('1 pesca (da ~150g)');
+      expect(text).not.toContain('45g');
+    });
+
+    it('mostra 2 pesche con peso totale per 300g', () => {
+      const meal = makeMeal([makePortion({ foodName: 'Pesche', grams: 300 })]);
+      const text = formatMealForCopy(meal, 'Spuntino');
+      expect(text).toContain('2 pesche (da ~300g ciascuna)');
+    });
+
+    it('mostra peso atteso reale anche con quantità non multiplo', () => {
+      const meal = makeMeal([makePortion({ foodName: 'Pesche', grams: 200 })]);
+      const text = formatMealForCopy(meal, 'Spuntino');
+      // 200g rounds to 1 pesca at 150g
+      expect(text).toContain('1 pesca (da ~150g)');
     });
   });
 

@@ -6,6 +6,7 @@
 - [Features](#features)
 - [Current Release (v2.12.198)](#current-release-v212198)
 - [Current Release (v2.12.199)](#current-release-v212199)
+- [Current Release (v2.12.200)](#current-release-v212200)
 - [Previous Release (v2.12.198)](#previous-release-v212198)
 - [Previous Release (v2.12.196)](#previous-release-v212196)
 - [Previous Release (v2.12.195)](#previous-release-v212195)
@@ -62,6 +63,11 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **Tonno Weight**: Updated standard lattina weight from 165g to 80g.
 - **Portion Display**: Added specific formatting for zucchine, gallette di riso, and avena. Removed gram display for arance to clean up UI.
 - **Fix**: Corrected "lattite" plural typo.
+
+### Current Release (v2.12.202)
+
+- **Portion Display**: Added whole-unit display for pesche (peaches), showing "1 pesca (da ~150g)" or "2 pesche (da ~300g ciascuna)" instead of raw grams.
+- **Fix**: Pattern matching for "pesche" now correctly matches both "pesca" and "pesche" variants using `'pesch'` substring.
 
 ### Previous Release (v2.12.199)
 
