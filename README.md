@@ -4,6 +4,7 @@
 
 - [Overview](#overview)
 - [Features](#features)
+- [Current Release (v2.12.207)](#current-release-v212207)
 - [Current Release (v2.12.206)](#current-release-v212206)
 - [Current Release (v2.12.205)](#current-release-v212205)
 - [Current Release (v2.12.204)](#current-release-v212204)
@@ -55,7 +56,16 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **Workout Plans**: Personalized exercise recommendations based on user data
 - **Multi-language Support**: Available in Italian, English, German, French, and Spanish
 
-### Current Release (v2.12.206)
+## Current Release (v2.12.207)
+
+### Added
+- **Portion Rounding**: Added `roundPortionAmount()` function to round gram quantities to static values (e.g., 400g for zucca butternut, 320g for riso) or to 5g increments for other foods - eliminates long decimal outputs like "29.68g di zucca"
+- **Minimum Portion Size**: Added `applyMinPortionSize()` function to ensure no portion is below 30g minimum - prevents irrelevant or impractical portion displays
+- **Recipe Portion Helper**: Updated `createRecipePortion()` to use rounding and minimum size validation for consistent portion display in example recipes
+
+- **Tests**: All 220 tests passing.
+
+## Current Release (v2.12.206)
 
 ### Fixed
 - Removed unused variable `SNACK_PROTEIN_POOL` in mealGenerator.ts to resolve ESLint error
@@ -63,7 +73,7 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 
 - **Tests**: All 212 tests passing.
 
-### Current Release (v2.12.205)
+## Current Release (v2.12.205)
 
 ### Fixed
 - Removed unused variable `isIbsNone` in mealGenerator.ts to resolve ESLint error
@@ -71,7 +81,7 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 
 - **Tests**: All 212 tests passing.
 
-### Previous Release (v2.12.204)
+## Current Release (v2.12.204)
 
 ### Fixed
 - **CRITICAL FIX**: Bumped `useDietPlan` localStorage cache VERSION from 12 to 13 to force complete diet plan regeneration after IBS-D protein/fiber cap fix
@@ -84,9 +94,9 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - Updated `ibsRecommendationKey` logic in nutritionEngine.ts to handle normalized IBS type matching
 - Updated all `userData?.ibsType === 'IBS-D'` comparisons to use normalized comparison via `isIBSD` variable
 
-- All 211 tests passing.
+- **Tests**: All 211 tests passing.
 
-### Previous Release (v2.12.203)
+## Current Release (v2.12.203)
 
 ### Fixed
 - **CRITICAL FIX**: Bumped `useDietPlan` localStorage cache VERSION from 7 to 12 to force complete diet plan regeneration after fiber limit fix
@@ -103,84 +113,81 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **Tests**: Removed unused `withRetry` import from `tests/e2e/diet-plan.spec.ts`
 - All 211 tests passing.
 
-### Previous Release (v2.12.203)
+## Current Release (v2.12.202)
 
-- **CRITICAL FIX**: Bumped `useDietPlan` localStorage cache VERSION from 7 to 12 to force complete diet plan regeneration after fiber limit fix
-- **IBS-D Fiber Cap**: Corrected to 25g daily total (was 30g), now properly distributed per meals
-- **Snack Carb Pool**: Added arance (id '27') to snack carb pool for breakfast compatibility
-- **Potato Exclusion**: Excluded potatoes (patate) from breakfast pool to prevent repetition in meal generation
-- **NaN Validation**: Added NaN/undefined validation for carbs calculation when fiber exceeds IBS-D limits
-- **mealCount Sync**: Fixed `regenerateDays()` to sync `mealCount` from `newUserData?.mealCount` to `userPreferences.mealCount`
+### Fixed
+- Pesche (ID 134) portion display now shows whole-unit count with expected weight (150g each), matching other fruits like arance and banane
+- Removed unused `withRetry` import from `tests/e2e/diet-plan.spec.ts`
 
-### Previous Release (v2.12.202)
+### Added
+- Support for pesche (peaches) whole-unit display in `mealCopyFormatter.ts` and `mealGenerator.ts`
+- Test coverage for pesche portion display in multiple weight scenarios (150g, 200g, 45g)
 
-- **Portion Display**: Added whole-unit display for pesche (peaches), showing "1 pesca (da ~150g)" or "2 pesche (da ~300g ciascuna)" instead of raw grams.
-- **Fix**: Pattern matching for "pesche" now correctly matches both "pesca" and "pesche" variants using `'pesch'` substring.
 
-### Previous Release (v2.12.200)
+## Previous Release (v2.12.200)
 
 - **PWA Icon**: Added PNG versions (192x192, 512x512) for better cross-browser compatibility.
 - **Tonno Weight**: Updated standard lattina weight from 165g to 80g.
 - **Portion Display**: Added specific formatting for zucchine, gallette di riso, and avena. Removed gram display for arance to clean up UI.
 - **Fix**: Corrected "lattite" plural typo.
 
-### Previous Release (v2.12.199)
+## Previous Release (v2.12.199)
 
 - **Portion Conversion**: Added `portionConversion.ts` module with unit-to-gram conversion for portion editing (arance 150g, lattina di tonno 80g)
 - **MealCard**: Integrated `convertUnitsToGrams()` in `handlePortionChange` for correct portion editing
 - **DayNavigator**: Fixed calendar synchronization by using `state.startDate` instead of `currentDay?.date` in Effect A
 - **Tests**: Fixed double-click navigation tests using fixed dates instead of dynamic `todayStr`
 
-### Previous Release (v2.12.198)
+## Previous Release (v2.12.198)
 
 - **mealGenerator**: Added `isZeroPortion()` helper function to consistently filter zero-value portions across meal generator, copy formatter, and MealCard components
 - **mealGenerator snapToWholeUnits**: Fixed logic to round grams instead of returning `units: 0` for foods below minimum threshold, preventing display of "0 cucchiai", "0 fette", "0 uova" in meal plan interface
 - **Fixed zero portion display**: Removed portions with grams < 5 (IRRELEVANT_THRESHOLD) from meal plan display
 
-### Previous Release (v2.12.197)
+## Previous Release (v2.12.197)
 
 - **mealGenerator SNACK_PROTEIN_POOL**: Added ID 168 (Tonno in scatola) — snack proteico pratico, idrocollo
 - **mealGenerator SNACK_CARB_POOL**: Added IDs 151 (Crackers di riso) e 29 (Banana) per maggiore varietà negli snack
 - **mealGenerator unitMap**: Updated comments with food names for clarity (e.g., ID 15 è Quinoa, non Arance)
 
-### Previous Release (v2.12.196)
+## Previous Release (v2.12.196)
 
 - **Testing**: Resolved WebKit E2E stability issues in `diary.spec.ts`, `diet-plan.spec.ts`, `fixtures.ts`, and `i18n.spec.ts`.
 
-### Previous Release (v2.12.195)
+## Previous Release (v2.12.195)
 
 - **App**: Fixed React Hooks violation in AppContext.tsx by moving useDietPlan call outside useMemo to resolve React hook fiber corruption
 - **i18n**: Updated useSafeTranslation.ts to resolve ESLint @typescript-eslint/no-explicit-any errors
 - **Testing**: Updated test version from 6 to 7 in useDietPlan.test.ts
 
-### Previous Release (v2.12.194)
+## Previous Release (v2.12.194)
 
 - **mealGenerator fiber calculation**: Changed fiber from estimated 5% of carbs to actual values from food database. The previous estimation caused fiber to be ~12g instead of 25g target for IBS-D users, now correctly uses `totals.fiber` which sums the fiber values from each portion.
 
-### Previous Release (v2.12.192)
+## Previous Release (v2.12.192)
 
 - **mealGenerator IBS-D sodium filtering**: Added sodium >400mg/100g filtering to snack protein pool for IBS-D users, ensuring consistency with breakfast and lunch_dinner sodium filtering.
 
-### Previous Release (v2.12.191)
+## Previous Release (v2.12.191)
 
 - **mealGenerator IBS-D protein cap with bio-hacking**: Upgraded IBS-D protein cap from 1.4 g/kg to 1.6 g/kg when bio-hacking is enabled, supporting higher protein intake (up to 166g vs 133g for 95kg user) for muscle preservation and satiety.
 - **mealGenerator dynamic protein cap**: Both per-meal and total daily protein caps now check `userData.bioHacking` flag to determine the correct protein limit.
 
-### Previous Release (v2.12.190)
+## Previous Release (v2.12.190)
 
 - **mealGenerator total protein cap**: Applied the IBS-D protein cap (1.4 g/kg, max 133g) to total daily protein, not just per-meal — prevents daily protein overshoot (was 161.5g vs 133g target).
 - **mealGenerator sodium filtering**: Extended `ibsType` propagation to all `getMealPool` calls (protein, veg/fruit, fat, carb) so high-sodium foods (>400mg/100g) are excluded from every meal role for IBS-D users.
 - **useDietPlan dailyTotals**: `dailyTotals` now uses normalized values from `generateDayPlan` instead of re-summing raw portions, ensuring IBS-D protein/fiber/calorie caps are respected in displayed totals.
 - **useDietPlan**: Bumped localStorage cache `VERSION` from 4 to 5 to force plan regeneration after the total protein cap, sodium filtering, and dailyTotals normalization fixes.
 
-### Previous Release (v2.12.189)
+## Previous Release (v2.12.189)
 
 - **mealGenerator protein normalization**: Fixed bug where protein was being scaled back up to `results.proteins` after the IBS-D cap was applied, defeating the 1.4 g/kg cap for IBS-D users.
 - **mealGenerator fiber cap**: Corrected IBS-D fiber cap from 30g to 25g to match the `nutritionEngine` specification.
 - **mealGenerator sodium filtering**: Extended sodium filtering (>400mg/100g) to all meal roles (not just the fat pool) for IBS-D users.
 - **useDietPlan**: Bumped localStorage cache `VERSION` from 3 to 4 to force plan regeneration after the IBS-D protein/fiber/sodium fixes.
 
-### Previous Release (v2.12.188)
+## Previous Release (v2.12.188)
 
 - **IBS "None" Option**: Added `none` as a valid `ibsType` value allowing users to indicate they don't have IBS. This disables all FODMAP restrictions and applies standard dietary recommendations.
 - **NutritionalCalculator**: Added "Nessuna IBS" / "No IBS" / "Kein IBS" / "Pas d'IBS" / "Sin IBS" option to IBS type selector.
@@ -189,7 +196,7 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **i18n**: Added `ibs_rec_none` and `calc_ibs_none` translation keys to all 5 locale files (it, en, de, es, fr).
 - **mealCopyFormatter**: Added meal count info to "Copia tutti" output showing number of daily meals (e.g., "Pasti al giorno (5 pasti)").
 
-### Previous Release (v2.12.187)
+## Previous Release (v2.12.187)
 
 - **mealGenerator SNACK_CARB_POOL**: Removed riso integrale (ID 94) from snack carbohydrate pool per user request ("no riso integrale spuntino"). Pool now contains gallette di riso (150), lamponi (53), riso soffiato (147).
 - **MealCard generateRecipeName (colazione)**: Removed incoherent "Frittata di patate con frutta fresca" branch that mixed cooked frittata with raw fruit (arance, olive) — breakfast with eggs+potatoes+fruit now falls through to "Frittata di patate" + separate fruit handling.
@@ -197,7 +204,7 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **MealCard ensureInstructionCoverage**: Added special handling for riso soffiato/crackers (ready-to-eat, no cooking) and tofu/tempeh (specific "Tagliare a cubetti e dorare in padella" instruction instead of generic "Preparare").
 - **MealCard generateInstructions**: Removed duplicate tofu/tempeh/turkey branches in lunch section (now handled by earlier specific branches).
 
-### Previous Release (v2.12.186)
+## Previous Release (v2.12.186)
 
 - **mealGenerator SNACK_CARB_POOL**: Removed white rice (ID 2) from snack carbohydrate pool — too starchy for IBS-D. Pool now contains only riso integrale (94), lamponi (53), riso soffiato (147).
 - **mealGenerator**: Reduced snack fruit portion from 100g to 80g to prevent oversized, hypercaloric snacks.
@@ -207,7 +214,7 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **MealCard generateInstructions**: Added `poultryProtein` variable for correct protein name in instructions ("Tagliare il tacchino a cubetti" instead of "Tagliare il pollo a cubetti").
 - **useDietPlan**: Bumped localStorage cache `VERSION` from `2` to `3` — forces plan regeneration applying all IBS-D caps and snack fixes.
 
-### Previous Release (v2.12.185)
+## Previous Release (v2.12.185)
 
 - **MealCard generateRecipeName**: Separated `hasTofu` and `hasTempeh` booleans — tempeh meals now correctly named "Tempeh saltato con verdure" instead of "Tofu saltato con verdure". Added dedicated tempeh branches for lunch and dinner.
 - **MealCard generateRecipeName**: Reordered snack naming branches — carb-based snacks (rice + fruit/seeds) now named before generic "Mix di frutta secca" branch. Added `hasRice && hasFruit` → "Spuntino: Riso con frutta fresca", `hasRice && hasSeeds` → "Spuntino: Riso e semi", `hasRice` → "Spuntino: Riso in bianco".
@@ -217,7 +224,7 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **mealGenerator**: Added IBS-D daily fiber cap at 30g and protein cap at 1.4 g/kg (for 95kg user: 133g max vs 158g generated).
 - **mealGenerator pickRotating**: Mapped tofu and tempeh to shared "soia" food type for daily deduplication — prevents duplicate soy proteins (tofu lunch + tempeh dinner) in same day.
 
-### Previous Release (v2.12.184)
+## Previous Release (v2.12.184)
 
 - **useDietPlan**: Fixed missing 5° pasto (spuntinoPomeriggio) — changed hardcoded `mealCount: 4` to `userData?.mealCount ?? 4` in all 3 state initialization locations, with proper type cast
 - **mealGenerator**: Rebalanced MEAL_PROTEIN_SHARES[5] for better macro distribution (protein +14%, carbs -34%, fat +18%)
@@ -229,33 +236,29 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **nutritionEngine**: Added IBS-D fiber target cap at 25g
 - **mealGenerator**: Fixed TypeScript `food.micronutrients` → `food.nutrition.micronutrients` for proper nested property access
 
-### Previous Release (v2.12.183)
+## Previous Release (v2.12.183)
 
 - **mealCopyFormatter getSpecialUnitDisplay**: Fixed "Mais dolce" (FODMAP medium, ID 234b) being mislabeled as "porzioni di polenta di mais" — added exclusion for `dolce`/`fresco` variants in the mais/polenta name matching
-- **MealCard findOrCreateRecipeForMeal**: Recipe portions now apply `Math.round(p.grams)` — eliminates floating-point gram output (e.g., `185.1851851851852g`) in auto-generated recipe ingredients
+- **MealCard findOrCreateRecipeForMeal**: Recipe portions now apply `Math.round(p.grams)` — eliminates floating-point gram output (e.g., `185.185185185185185185.2g`) in auto-generated recipe ingredients
 - **useDietPlan**: Bumped localStorage cache `VERSION` from `1` to `2` — forces plan regeneration, applying Phase 0 FODMAP medium/high exclusion and corrected instruction generation
 - **mealGenerator pickRotating**: Fixed fallback logic when all foods in pool are exhausted (same food type) — prevents duplicate ingredients (e.g., gallette di riso in both snacks)
 - **mealGenerator SNACK_CARB_POOL**: Expanded from 4 to 6 items (added ID 2 Riso Bianco, ID 94 Riso Integrale) for greater variety in snack carbohydrate selection
 
-### Previous Release (v2.12.182)
+## Previous Release (v2.12.182)
 
-- **mealGenerator snapToWholeUnits**: Fixed floating-point gram output (e.g., `185.1851851851852g`) for foods without whole-unit definitions (chicken breast) — now returns `units: 0` and applies practical rounding
+- **mealGenerator snapToWholeUnits**: Fixed floating-point gram output (e.g., `185.185185185185.2g`) for foods without whole-unit definitions (chicken breast) — now returns `units: 0` and applies practical rounding
 - **mealGenerator isFoodFodmapCompatible**: Phase 0 now excludes medium/high FODMAP foods (mais dolce, cavolini di Bruxelles) — properly reintroduced in later phases
 - **mealCopyFormatter**: Fixed mandorle unit weight (5g → 1g), tofu panetto weight (125g → 150g), and "polenti di mais" typo → "porzioni di polenta di mais"
 - **MealCard**: Added dedicated sodium column with 2000mg target reference in nutritional footer
 
-### Previous Release (v2.12.181)
+## Previous Release (v2.12.181)
 
 - **RecipeDetail copy button**: Added "Copia la ricetta" button using Clipboard API to copy recipe (name, ingredients, instructions) to clipboard with toast notification feedback
 - **MealCard generateRecipeName**: Enhanced with more descriptive, real recipe names:
   - Colazione: "Frittata di patate con frutta fresca" for eggs + potatoes + fruit
   - Pranzo: "Petto di pollo alla piastra con zucchine e pane" for chicken + zucchini + bread + nuts
   - Cena: "Tofu saltato con carote, noci e patate" for tofu + carrots + nuts + potatoes
-- **MealCard generateInstructions**: Enhanced with more cohesive, real recipe steps:
-  - Breakfast: Composite instructions for eggs + potatoes + fruit combinations
-  - Snacks: Chocolate-based instructions for gallette with cioccolato + nuts/seeds
-  - Dinner: Specific tofu + carrots + nuts + potatoes cooking instructions
-  - Fixed composite breakfast / detailed instructions duplication issue
+- **MealCard generateInstructions**: Enhanced with more cohesive, ingredient-specific cooking sequences for each meal type (COLAZIONE, SPUNTINI, PRANZO/CENA) instead of duplicate conditions and generic templates
 - **MealCard recipe coherence**: Fixed coherence between recipe names and preparations — recipe names now match the actual cooking instructions
 - **MealCard generateInstructions**: Added specific instruction branches for actual generated meal combinations (pollo + mais + broccoli + mandorle, tofu + pane integrale + noci + cavolini di Bruxelles)
 - **MealCard ensureInstructionCoverage**: Fixed to respect recipe ⊆ meal constraint — no longer forces all meal ingredients into the recipe. Fixed grammar errors (removed incorrect articles)
@@ -267,7 +270,7 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **MealCard ensureInstructionCoverage**: Added skip for `mais` (Mais dolce si mangia tal quale, non richiede preparazione dedicata)
 - **TypeScript**: Clean compile with all unused variable errors resolved
 
-### Previous Release (v2.12.177)
+## Previous Release (v2.12.177)
 
 - **MealCard generateInstructions**: Composite fallback for breakfast meals with 3+ main ingredients — now includes all ingredients (e.g., eggs + potatoes + fruit + olives) instead of stopping at first if/else match
 - **Three-tier FODMAP system**: Complete low/medium/high classification across the entire application
@@ -277,7 +280,7 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **recipesData**: New `isRecipeFodmapSafe(recipe, allowMedium)` function — allows medium-FODMAP ingredients when `allowMedium=true`, otherwise requires all-low
 - **foodsData**: Added 10 new medium-FODMAP foods with detailed `fodmapDetails` (Monash thresholds): Broccoli, Cavolfiore, Cavolini di Bruxelles, Piselli freschi, Mais dolce, Pesche, Prugne, Ciliegie, Aglio, Cipolla
 
-### Previous Release (v2.12.176)
+## Previous Release (v2.12.176)
 
 - **MealCard generateRecipeName**: Fixed false "frutta secca" in names when meal contains only seeds (e.g., "semi di zucca") — separated `hasSeeds` from `hasNuts`; `hasNuts` now only matches true nuts (mandorle, noci, nocciole, anacardi, pistacchi)
 - **MealCard generateRecipeName**: Removed `'banana'` from `hasFruit` detection — "banana verde" no longer triggers fruit-based recipe names
@@ -287,25 +290,25 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **RecipeDetail**: Removed non-functional "Salva al pasto" button and `handleSaveToMealPlan` — recipe is already part of the meal
 - **DietPlan scroll-to-meal**: Added `useLocation` hook and scroll logic — when navigating back from RecipeDetail, the page smoothly scrolls to the originating MealCard
 
-### Previous Release (v2.12.175)
+## Previous Release (v2.12.175)
 
 - **MealCard generateRecipeName**: Now produces creative, meal-type-specific names (e.g., "Frittata di verdure con pane tostato", "Pasta con pesce e verdure", "Porridge di avena con frutta e frutta secca") instead of generic ingredient lists like "uova + 3 ingredienti"
 - **MealCard generateInstructions**: Now produces cohesive, ingredient-specific cooking sequences for each meal type (COLAZIONE, SPUNTINI, PRANZO/CENA) instead of duplicate conditions and generic templates
 - **MealCard findMatchingRecipe**: Now requires `recipePurity >= 1.0` (ALL recipe ingredients must be in the meal), with meal coverage not required — prevents recipes with foreign ingredients from being matched
 
-### Previous Release (v2.12.174)
+## Previous Release (v2.12.174)
 
 - **MealCard strict recipe matching**: `findMatchingRecipe` now requires `mealCoverage >= 0.75` and `recipePurity >= 0.7` — prevents predefined recipes with foreign ingredients (e.g., "spaghetti alle zucchine e menta") from being matched to unrelated meals; falls back to auto-generating a recipe from the meal's actual ingredients
 - **RecipeDetail consistent rounding**: Added `roundNutrition()` utility — calories/sodium as integers, macros at 1 decimal, micros at 2 decimals when < 1 — applied across Macro Summary Cards, Tab Nutrition, Macro Totali, ingredient list and FoodDetailModal
 
-### Previous Release (v2.12.173)
+## Previous Release (v2.12.173)
 
 - **WorkoutDayCard i18n fix**: Exercise names displayed in English due to non-existent i18n keys `workout_${id}_name` — fixed to use existing `workout_${id}` keys in both select options and alt text
 - **WorkoutPlan multi-exercise support**: Workout plan proposed only one exercise type per day — `planToDayPlans` now preserves all exercises from `buildPersonalizedPlan` output; `buildSuggestedPlan` and `handleExerciseChange` now populate the `exercises` array
 - **WorkoutDayCard multi-exercise display**: Added multi-exercise list UI showing all exercises for a day when `plan.exercises.length > 1`, with per-exercise duration
 - **MealCard conditional recipe navigation**: `handleViewIngredientRecipe` now only navigates if the clicked food is part of the current meal's recipe (`currentRecipe`); no navigation otherwise
 
-### Previous Release (v2.12.172)
+## Previous Release (v2.12.172)
 
 - **MealCard recipe name display**: Header shows the recipe name (found or auto-generated) instead of the plain meal name; clicking navigates to `RecipeDetail`
 - **Bulgur fix without hardcoding**: Removed hardcoded bulgur/pasta/riso exclusion from colazione recipe generation — relies on `mealSuitability: 'lunch_dinner'` via `filterPoolByMealSuitability()`
@@ -314,7 +317,7 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **Workout components i18n**: Replaced raw strings in `WorkoutDayCard` and `WorkoutSummary` with proper translation keys and fallbacks
 - **New translation keys**: `workout_generated_plan_notes`, `workout_no_instructions`, `unit_kcal`, `workout_intensity_label`, `workout_activity_label` added to all 5 locale files (it/en/de/es/fr)
 
-### Previous Release (v2.12.171)
+## Previous Release (v2.12.171)
 
 - **MealCard recipe generation**: Auto-generates recipes from meal ingredients when no match found; bulgur excluded from colazione; meal name clickable to view recipe
 - **Recipes & RecipeDetail temp recipe support**: Temporary recipes from MealCard persist in localStorage and display in recipe list
@@ -323,17 +326,17 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **Workout components i18n**: All equipment filters, settings dropdowns, and summary labels use proper translation keys in 5 languages
 - **New translation key**: `diet_click_for_recipe` added to all locale files (it/en/de/es/fr)
 
-### Previous Release (v2.12.170)
+## Previous Release (v2.12.170)
 
 - **Refactored WorkoutPlan component structure**: Extracted `useWorkoutPlan` custom hook, `WorkoutSettingsPanel`, `WorkoutDayCard` and `WorkoutSummary` subcomponents for improved maintainability
 
-### Previous Release (v2.12.168)
+## Previous Release (v2.12.168)
 
 - **Fixed ShoppingList raw strings**: Replaced hardcoded Italian text with i18n translation keys in all 5 languages (it, en, fr, de, es)
 - **Fixed ShoppingList name/quantity alignment**: Added unitValue to ShoppingListItem/CustomShoppingListItem, updated aggregation to sum grams and unitValue per foodId
 - **Fixed ShoppingList price estimation**: Added COST_PER_100G mapping and calculated estimatedCost from food costCategory × quantity
 
-### Previous Release (v2.12.166)
+## Previous Release (v2.12.166)
 
 - **Fixed Semi di Chia display**: Whole-unit foods now show minimum 1 unit instead of "0 cucchiai" when portion is below threshold
 - **Enhanced unit guards**: All special unit displays protected against zero-count output

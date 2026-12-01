@@ -1887,21 +1887,77 @@ export function getDateFromDayIndex(dayIndex: number, startDate: DateKey): DateK
   const d = String(target.getDate()).padStart(2, '0');
   return `${y}-${m}-${d}`;
 }
+/**
+ * Arrotonda una quantità in grammi a valori statici/adatti per migliorare
+ * l'affidabilità e l'usabilità delle porzioni.
+ * Evita valori decimali con virgolette lunghe (es. 29.68g di zucca).
+ *
+ * @param grams - La quantità in grammi da arrotondare
+ * @param foodId - L'ID dell'alimento per mappare a valori statici
+ * @returns La quantità arrotondata in grammi
+ */
+export const roundPortionAmount = (grams: number, foodId?: string): number => {
+  // Mappa di valori statici per alimenti con porzioni note
+  // Questi valori evitano arrotondamenti decimali inutili
+  const STATIC_PORTIONS: Record<string, number> = {
+    '25': 400,  // Zucca butternut
+    '24': 400,  // Patate
+    '2': 320,   // Riso
+    '27': 80,   // Arance
+    '39': 12,   // Semi di chia (1 cucchiaio)
+    '36': 125,  // Yogurt greco
+    '68': 15,   // Noci
+    '50': 15,   // Rucola
+    '41': 25,   // Cioccolato
+    '37': 25,   // Olio EVO
+    '6': 250,   // Carote
+    '5': 180,   // Zucchine
+    '33': 500,  // Petto di pollo
+    '12': 40,   // Parmigiano
+    '22': 80,   // Pomodori
+  };
+  
+  // Se c'è un ID alimento e ha un valore statico definito, usalo
+  if (foodId && STATIC_PORTIONS[foodId] !== undefined) {
+    return STATIC_PORTIONS[foodId];
+  }
+  
+  // Altrimenti, arrotonda a incrementi di 5g (valore pratico)
+  return Math.round(grams / 5) * 5;
+};
+
+/**
+ * Applica una soglia minima alle quantità di porzione.
+ * Garantisce che nessuna porzione sia sotto una quantità minima per evitare
+ * valori irrilevanti o porzioni non pratiche.
+ *
+ * @param grams - La quantità in grammi
+ * @param minGrams - La soglia minima (default 30g)
+ * @returns La quantità almeno minGrams
+ */
+export const applyMinPortionSize = (grams: number, minGrams: number = 30): number => {
+  return Math.max(grams, minGrams);
+};
 
 /**
  * Crea una MealPortion a partire da un ID alimento e grammi.
  * Helper locale usato da createRecipesForAllMeals per costruire ricette di esempio.
+ * Applica arrotondamento e soglia minima alle porzioni.
  */
 const createRecipePortion = (foodId: string, grams: number): MealPortion => {
   const food = FOODS_DATABASE.find(f => f.id === foodId);
   if (!food) {
     throw new Error(`Food with id ${foodId} not found`);
   }
-  const factor = grams / 100;
+  // Applica arrotondamento e soglia minima
+  const roundedGrams = roundPortionAmount(grams, foodId);
+  const finalGrams = applyMinPortionSize(roundedGrams);
+  
+  const factor = finalGrams / 100;
   return {
     foodId,
     foodName: food.name,
-    grams,
+    grams: finalGrams,
     nutrition: {
       calories: Math.round(food.nutrition.calories * factor),
       protein: Math.round(food.nutrition.protein * factor * 10) / 10,
@@ -1915,6 +1971,7 @@ const createRecipePortion = (foodId: string, grams: number): MealPortion => {
     isModified: false,
   };
 };
+
 
 /**
  * Crea almeno una ricetta di esempio per ogni tipo di pasto (MealKey).

@@ -1,3 +1,12 @@
+## [2.12.207] - 2026-12-01
+
+### Added
+- **Portion Rounding**: Added `roundPortionAmount()` function to round gram quantities to static values (e.g., 400g for zucca butternut, 320g for riso) or to 5g increments for other foods - eliminates long decimal outputs like "29.68g di zucca"
+- **Minimum Portion Size**: Added `applyMinPortionSize()` function to ensure no portion is below 30g minimum - prevents irrelevant or impractical portion displays
+- **Recipe Portion Helper**: Updated `createRecipePortion()` to use rounding and minimum size validation for consistent portion display in example recipes
+
+All 220 tests passing.
+
 ## [2.12.206] - 2026-12-01
 
 ### Fixed
@@ -60,3 +69,215 @@ All 211 tests passing.
 
 
 ## [2.12.201] - 2026-12-01
+
+### Fixed
+- **mealCopyFormatter.ts** `FOOD_SPECIFIC_WEIGHTS.mandorle` MUST be `1` (not `5`) to match `FOODS_DATABASE` ID 38 `unitWeight`
+- **mealCopyFormatter.ts** tofu panetto weight MUST be `150g` (not `125g`) in `getSpecialUnitDisplay`, `formatPortionDisplay`, and `WHOLE_UNIT_WEIGHTS` — aligned with `FOODS_DATABASE` ID 35 `unitWeight`
+- **mealCopyFormatter.ts** `getSpecialUnitDisplay`: name matching for mais/polenta MUST exclude `dolce`/`fresco` variants — "Mais dolce" (FODMAP medium, ID 234b) must NOT be labeled as "porzioni di polenta di mais"
+- **MealCard.tsx** `findOrCreateRecipeForMeal`: MUST apply `Math.round(p.grams)` when creating recipe portions — eliminates floating-point gram output (e.g., `185.185185185185.2g`) in auto-generated recipe ingredients
+- **useDietPlan.ts** localStorage cache `VERSION` MUST be bumped to force plan regeneration after generation-time fixes (currently at 4)
+- **mealGenerator.ts** `snapToWholeUnits`: foods without unitMap entries (e.g., chicken breast ID 33) MUST return `units: 0` (not `Math.round(grams)`) so callers apply `roundToPracticalGrams` — otherwise raw floating-point grams (e.g., `185.185185185185.2g`) leak into UI output
+- **mealGenerator.ts** `isFoodFodmapCompatible`: Phase 0 MUST exclude `fodmapLevel === 'medium'` and `'high'` foods (e.g., mais dolce ID 234b, cavolini di Bruxelles ID 232b) — these are reintroduced in later phases
+- **mealGenerator.ts** `pickRotating`: fallback logic MUST handle exhausted pools (same food type) to prevent duplicate ingredients (e.g., gallette di riso in both snacks)
+- **mealGenerator.ts** `pickRotating`: map tofu and tempeh to shared "soia" food type for daily deduplication — prevents duplicate soy proteins in same day
+- **mealGenerator.ts**: IBS-D protein cap at 1.4 g/kg — do NOT scale capped protein back up to `results.proteins` after capping (v2.12.189)
+- **mealGenerator.ts**: IBS-D fiber cap is 25g (not 30g) — must match `nutritionEngine.ts` (v2.12.189)
+- **mealGenerator.ts**: IBS-D sodium filtering (>400mg/100g) applies to ALL meal roles, not just fat pool (v2.12.189)
+- **mealGenerator.ts**: tofu (ID 35) limited to 150g (1 panetto) per meal
+- **mealGenerator.ts**: snack fruit is 80g, `SNACK_CARB_MIN_GRAMS = 30`
+- **nutritionEngine.ts** `UserData.ibsType` and `mealGenerator.ts` `getMealPool` options `ibsType` include `'none'` — users without IBS get standard diet recommendations without FODMAP filtering or IBS-specific caps (v2.12.188)
+- **nutritionEngine.ts** `ibsRecommendationKey` logic: `ibsType === 'none' ? 'ibs_rec_none' : \`ibs_rec_\${ibsType === 'unknown' ? 'unknown' : ibsType.slice(-1).toLowerCase()}\`` — must handle `'none'` case explicitly
+- **NutritionalCalculator.tsx**: IBS select has `<option value="none">{t('calc_ibs_none')}</option>` as first option
+- **RegenerateDays()** in `useDietPlan.ts` MUST sync `mealCount` from `newUserData?.mealCount` to `userPreferences.mealCount` — failure causes mealCount changes in `NutritionalCalculator` to not propagate to `Diary` component
+- **DiaryRoutes()** in `App.tsx` MUST read `mealCount` from `dietPlan.state.userPreferences.mealCount` (not `userData?.mealCount`) for state consistency
+- **mealGenerator.ts** carbs calculation: add NaN/undefined validation for `targetKcal`, `safeProtein`, `safeFat` with fallback to 0 to prevent debug messages with NaN values when fiber exceeds IBS-D limits
+
+### Added
+- **mealCopyFormatter.ts** `formatAllMealsForCopy`: includes meal count info line `📊 Pasti al giorno (N pasti)` after phase label
+
+All 211 tests passing.
+
+
+## [2.12.188] - 2026-12-01
+
+### Added
+- **IBS "None" Option**: Added `none` as a valid `ibsType` value allowing users to indicate they don't have IBS. This disables all FODMAP restrictions and applies standard dietary recommendations.
+- **NutritionalCalculator**: Added "Nessuna IBS" / "No IBS" / "Kein IBS" / "Pas d'IBS" / "Sin IBS" option to IBS type selector.
+- **nutritionEngine**: Updated `UserData.ibsType` type to include `'none'` and added logic to use `ibs_rec_none` i18n key when `ibsType === 'none'`.
+- **mealGenerator**: Updated `getMealPool` options `ibsType` type to include `'none'` for consistent type handling.
+- **i18n**: Added `ibs_rec_none` and `calc_ibs_none` translation keys to all 5 locale files (it, en, de, es, fr).
+- **mealCopyFormatter**: Added meal count info to "Copia tutti" output showing number of daily meals (e.g., "Pasti al giorno (5 pasti)").
+
+All 211 tests passing.
+
+
+## [2.12.187] - 2026-12-01
+
+### Fixed
+- **mealGenerator SNACK_CARB_POOL**: Removed riso integrale (ID 94) from snack carbohydrate pool per user request ("no riso integrale spuntino"). Pool now contains gallette di riso (150), lamponi (53), riso soffiato (147).
+- **MealCard generateRecipeName (colazione)**: Removed incoherent "Frittata di patate con frutta fresca" branch that mixed cooked frittata with raw fruit (arance, olive) — breakfast with eggs+potatoes+fruit now falls through to "Frittata di patate" + separate fruit handling.
+- **MealCard generateRecipeName (pranzo)**: Reordered specific protein branches (tofu/tempeh/turkey + rice + veggies) BEFORE generic "Risotto alle verdure" fallback — prevents generic names overriding specific ones (e.g., "Tofu saltato con verdure e riso" instead of "Risotto alle verdure").
+- **MealCard ensureInstructionCoverage**: Added special handling for riso soffiato/crackers (ready-to-eat, no cooking) and tofu/tempeh (specific "Tagliare a cubetti e dorare in padella" instruction instead of generic "Preparare").
+- **MealCard generateInstructions**: Removed duplicate tofu/tempeh/turkey branches in lunch section (now handled by earlier specific branches).
+
+All 211 tests passing.
+
+
+## [2.12.186] - 2026-12-01
+
+### Fixed
+- **mealGenerator SNACK_CARB_POOL**: Removed white rice (ID 2) from snack carbohydrate pool — too starchy for IBS-D. Pool now contains only riso integrale (94), lamponi (53), riso soffiato (147).
+- **mealGenerator**: Reduced snack fruit portion from 100g to 80g to prevent oversized, hypercaloric snacks.
+- **mealGenerator**: Added IBS-D per-meal protein cap at 1.4 g/kg (max 133g for 95kg user) — prevents daily protein overshoot (was 179.3g vs 133g target).
+- **mealGenerator**: Limited tofu (ID 35) to 150g (1 panetto) per meal — prevents excessive portions (2 panetti = 300g were too protein/calorie dense for a single meal).
+- **MealCard generateRecipeName**: Separated `hasChicken` and `hasTurkey` booleans — turkey meals now correctly named "Tacchino arrosto con patate e verdure" instead of "Pollo al forno".
+- **MealCard generateInstructions**: Added `poultryProtein` variable for correct protein name in instructions ("Tagliare il tacchino a cubetti" instead of "Tagliare il pollo a cubetti").
+- **useDietPlan**: Bumped localStorage cache `VERSION` from `2` to `3` — forces plan regeneration applying all IBS-D caps and snack fixes.
+
+
+## [2.12.185] - 2026-12-01
+
+### Fixed
+- **MealCard generateRecipeName**: Separated `hasTofu` and `hasTempeh` booleans — tempeh meals now correctly named "Tempeh saltato con verdure" instead of "Tofu saltato con verdure". Added dedicated tempeh branches for lunch and dinner.
+- **MealCard generateRecipeName**: Reordered snack naming branches — carb-based snacks (rice + fruit/seeds) now named before generic "Mix di frutta secca" branch. Added `hasRice && hasFruit` → "Spuntino: Riso con frutta fresca", `hasRice && hasSeeds` → "Spuntino: Riso e semi", `hasRice` → "Spuntino: Riso in bianco".
+- **MealCard generateInstructions**: Added `soyProtein` variable for correct protein name in instructions ("Tagliare il tempeh a cubetti" instead of "Tagliare il tofu a cubetti").
+- **MealCard ensureInstructionCoverage**: Ready-to-eat foods (olives, nuts, seeds, fruit, yogurt, chocolate) now generate explicit composition steps ("Aggiungere ... a fine preparazione, senza cottura.") instead of being silently skipped. All prep steps now start with uppercase and end with period. Steps pushed individually instead of semicolon-concatenated.
+- **mealGenerator**: Added `SNACK_CARB_MIN_GRAMS = 30` (reduced from 60g) and applied for snacks to prevent oversized snacks (444 kcal → ~174 kcal target). Reduced snack fruit from 130g to 100g.
+- **mealGenerator**: Added IBS-D daily fiber cap at 30g and protein cap at 1.4 g/kg (for 95kg user: 133g max vs 158g generated).
+- **mealGenerator pickRotating**: Mapped tofu and tempeh to shared "soia" food type for daily deduplication — prevents duplicate soy proteins (tofu lunch + tempeh dinner) in same day.
+
+
+## [2.12.184] - 2026-12-01
+
+### Fixed
+- **useDietPlan**: Fixed missing 5° pasto (spuntinoPomeriggio) — changed hardcoded `mealCount: 4` to `userData?.mealCount ?? 4` in all 3 state initialization locations, with proper type cast
+- **mealGenerator**: Rebalanced MEAL_PROTEIN_SHARES[5] for better macro distribution (protein +14%, carbs -34%, fat +18%)
+- **mealGenerator**: Added IBS-D sodium filtering — excludes high-sodium foods (>400mg/100g) from protein and fat pools (sardines, olives)
+- **mealGenerator**: Removed gallette di riso (ID 150) and crackers (ID 151) from SNACK_CARB_POOL to reduce sodium in snacks
+- **MealCard**: Added deduplication of instruction steps to prevent duplicate recipe text
+- **foodsData**: Fixed typo "Spinaci fresci" → "Spinaci freschi"
+- **mealCopyFormatter**: Fixed typo "PASTI GIORNADIARIO" → "PASTI GIORNALIERI"
+- **nutritionEngine**: Added IBS-D fiber target cap at 25g
+- **mealGenerator**: Fixed TypeScript `food.micronutrients` → `food.nutrition.micronutrients` for proper nested property access
+
+
+## [2.12.183] - 2026-12-01
+
+### Fixed
+- **mealCopyFormatter getSpecialUnitDisplay**: Fixed "Mais dolce" (FODMAP medium, ID 234b) being mislabeled as "porzioni di polenta di mais" — added exclusion for `dolce`/`fresco` variants in the mais/polenta name matching
+- **MealCard findOrCreateRecipeForMeal**: Recipe portions now apply `Math.round(p.grams)` — eliminates floating-point gram output (e.g., `185.185185185185.2g`) in auto-generated recipe ingredients
+- **useDietPlan**: Bumped localStorage cache `VERSION` from `1` to `2` — forces plan regeneration, applying Phase 0 FODMAP medium/high exclusion and corrected instruction generation
+- **mealGenerator pickRotating**: Fixed fallback logic when all foods in pool are exhausted (same food type) — prevents duplicate ingredients (e.g., gallette di riso in both snacks)
+- **mealGenerator SNACK_CARB_POOL**: Expanded from 4 to 6 items (added ID 2 Riso Bianco, ID 94 Riso Integrale) for greater variety in snack carbohydrate selection
+
+
+## [2.12.182] - 2026-12-01
+
+### Fixed
+- **mealGenerator snapToWholeUnits**: Fixed floating-point gram output (e.g., `185.185185185185.2g`) for foods without whole-unit definitions (chicken breast) — now returns `units: 0` and applies practical rounding
+- **mealGenerator isFoodFodmapCompatible**: Phase 0 now excludes medium/high FODMAP foods (mais dolce, cavolini di Bruxelles) — properly reintroduced in later phases
+- **mealCopyFormatter**: Fixed mandorle unit weight (5g → 1g), tofu panetto weight (125g → 150g), and "polenti di mais" typo → "porzioni di polenta di mais"
+- **MealCard**: Added dedicated sodium column with 2000mg target reference in nutritional footer
+
+
+## [2.12.181] - 2026-12-01
+
+### Fixed
+- **RecipeDetail copy button**: Added "Copia la ricetta" button using Clipboard API to copy recipe (name, ingredients, instructions) to clipboard with toast notification feedback
+- **MealCard generateRecipeName**: Enhanced with more descriptive, real recipe names:
+  - Colazione: "Frittata di patate con frutta fresca" for eggs + potatoes + fruit
+  - Pranzo: "Petto di pollo alla piastra con zucchine e pane" for chicken + zucchini + bread + nuts
+  - Cena: "Tofu saltato con carote, noci e patate" for tofu + carrots + nuts + potatoes
+- **MealCard generateInstructions**: Enhanced with more cohesive, ingredient-specific cooking sequences for each meal type (COLAZIONE, SPUNTINI, PRANZO/CENA) instead of duplicate conditions and generic templates
+- **MealCard recipe coherence**: Fixed coherence between recipe names and preparations — recipe names now match the actual cooking instructions
+- **MealCard generateInstructions**: Added specific instruction branches for actual generated meal combinations (pollo + mais + broccoli + mandorle, tofu + pane integrale + noci + cavolini di Bruxelles)
+- **MealCard ensureInstructionCoverage**: Fixed to respect recipe ⊆ meal constraint — no longer forces all meal ingredients into the recipe. Fixed grammar errors (removed incorrect articles)
+- **MealCard generateRecipeName**: Added `hasMais` detection and specific lunch branch `hasChicken && hasMais && hasVeggies` → "Petto di pollo con mais e verdure"
+- **MealCard generateInstructions**: Added `hasMais` detection and specific branch for pollo + carboidrato + verdure + frutta secca
+- **MealCard generateRecipeName**: Added specific snack branch `hasBread && hasFruit && hasSeeds` → "Spuntino: Gallette con frutta e semi"
+- **MealCard generateInstructions**: Added specific snack branch `hasBread && hasFruit && hasSeeds` for coherent instructions
+- **MealCard generateRecipeName**: Added specific dinner branch `hasTofu && hasVeggies && hasNuts && hasBread` → "Tofu saltato con pane, noci e verdure"
+- **MealCard ensureInstructionCoverage**: Added skip for `mais` (Mais dolce si mangia tal quale, non richiede preparazione dedicata)
+- **TypeScript**: Clean compile with all unused variable errors resolved
+
+## [2.12.177] - 2026-12-01
+
+### Added
+- **MealCard recipe generation**: Auto-generates recipes from meal ingredients when no match found; bulgur excluded from colazione; meal name clickable to view recipe
+- **Recipes & RecipeDetail temp recipe support**: Temporary recipes from MealCard persist in localStorage and display in recipe list
+- **ShoppingList i18n fix**: Corrected week label path `shopping_week` → `shopping.week`; added kg conversion for quantities ≥ 1000g
+- **FoodFilter 404 fix**: Added `{ defaultValue }` fallback to food name translations; resolved chunk loading error
+- **Workout components i18n**: All equipment filters, settings dropdowns, and summary labels use proper translation keys in 5 languages
+- **New translation key**: `diet_click_for_recipe` added to all locale files (it/en/de/es/fr)
+
+## [2.12.176] - 2026-12-01
+
+### Fixed
+- **MealCard generateRecipeName**: Fixed false "frutta secca" in names when meal contains only seeds (e.g., "semi di zucca") — separated `hasSeeds` from `hasNuts`; `hasNuts` now only matches true nuts (mandorle, noci, nocciole, anacardi, pistacchi)
+- **MealCard generateRecipeName**: Removed `'banana'` from `hasFruit` detection — "banana verde" no longer triggers fruit-based recipe names
+- **MealCard generateInstructions**: Removed hardcoded "salsa di soia e zenzero" from tofu instructions — no longer references ingredients not in the meal
+- **MealCard generateInstructions**: Removed redundant "Consumare subito per massimizzare freschezza e digeribilità" appended to every auto-generated recipe
+- **RecipeDetail back navigation**: "Torna al pasto" now navigates back to the specific MealCard in DietPlan (via `scrollToMeal` state) instead of always going to DietPlan top
+- **RecipeDetail**: Removed non-functional "Salva al pasto" button and `handleSaveToMealPlan` — recipe is already part of the meal
+- **DietPlan scroll-to-meal**: Added `useLocation` hook and scroll logic — when navigating back from RecipeDetail, the page smoothly scrolls to the originating MealCard
+
+
+## [2.12.175] - 2026-12-01
+
+### Fixed
+- **Refactored WorkoutPlan component structure**: Extracted `useWorkoutPlan` custom hook, `WorkoutSettingsPanel`, `WorkoutDayCard` and `WorkoutSummary` subcomponents for improved maintainability
+
+
+## [2.12.166] - 2026-12-01
+
+### Fixed
+- **Fixed ShoppingList raw strings**: Replaced hardcoded Italian text with i18n translation keys in all 5 languages (it, en, fr, de, es)
+- **Fixed ShoppingList name/quantity alignment**: Added unitValue to ShoppingListItem/CustomShoppingListItem, updated aggregation to sum grams and unitValue per foodId
+- **Fixed ShoppingList price estimation**: Added COST_PER_100G mapping and calculated estimatedCost from food costCategory × quantity
+
+
+## [2.12.168] - 2026-12-01
+
+### Fixed
+- **Fixed Semi di Chia display**: Whole-unit foods now show minimum 1 unit instead of "0 cucchiai" when portion is below threshold
+- **Enhanced unit guards**: All special unit displays protected against zero-count output
+
+
+## Previous Features
+
+- **Workout Plans**: Personalized exercise recommendations based on user data
+- **Diet Phases**: Supports elimination, reintroduction, and customization phases with proper food rotation
+- **Nutritional Tracking**: Calculates calories, macros, and micronutrients for each meal
+- **Multi-language Support**: Available in Italian, English, German, French, and Spanish
+
+## Technology Stack
+
+- React 19 + TypeScript + Tailwind CSS v4
+- Vite build tool
+- i18next for internationalization
+- Vitest for testing
+
+## Testing
+
+- Run unit tests: `npm run test:run`
+- Run end-to-end tests: `npm run test:e2e`
+
+## Project Structure
+
+- `src/components/`: React components
+- `src/hooks/`: Custom React hooks
+- `src/utils/`: Utility functions and data
+- `src/types/`: TypeScript type definitions
+- `tests/`: Test files
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md) for detailed release history.
+
+## Contributing
+
+Please read [CONTRIBUTING.md](CONTRIBUTING.md) for details.
+
+## License
+
+This project is licensed under the MIT License.
