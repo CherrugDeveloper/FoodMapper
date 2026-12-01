@@ -1,3 +1,14 @@
+## [2.12.202] - 2026-12-01
+
+### Fixed
+- Pesche (ID 134) portion display now shows whole-unit count with expected weight (150g each), matching other fruits like arance and banane
+- Removed unused `withRetry` import from `tests/e2e/diet-plan.spec.ts`
+
+### Added
+- Support for pesche (peaches) whole-unit display in `mealCopyFormatter.ts` and `mealGenerator.ts`
+- Test coverage for pesche portion display in multiple weight scenarios (150g, 200g, 45g)
+
+
 ## [2.12.201] - 2026-12-01
 
 ### Fixed
@@ -15,16 +26,6 @@
 
 ### Changed
 - `useDietPlan` localStorage cache VERSION bumped from 9 to 11 to force plan regeneration after protein target fixes
-
-## [2.12.202] - 2026-12-01
-
-### Fixed
-- Pesche (ID 134) portion display now shows whole-unit count with expected weight (150g each), matching other fruits like arance and banane
-
-### Added
-- Support for pesche (peaches) whole-unit display in `mealCopyFormatter.ts` and `mealGenerator.ts`
-- Test coverage for pesche portion display in multiple weight scenarios (150g, 200g, 45g)
-
 
 ## [2.12.200] - 2026-12-01
 

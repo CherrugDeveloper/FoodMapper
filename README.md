@@ -4,9 +4,10 @@
 
 - [Overview](#overview)
 - [Features](#features)
-- [Current Release (v2.12.198)](#current-release-v212198)
-- [Current Release (v2.12.199)](#current-release-v212199)
-- [Current Release (v2.12.200)](#current-release-v212200)
+- [Current Release (v2.12.203)](#current-release-v212203)
+- [Current Release (v2.12.202)](#current-release-v212202)
+- [Previous Release (v2.12.200)](#previous-release-v212200)
+- [Previous Release (v2.12.199)](#previous-release-v212199)
 - [Previous Release (v2.12.198)](#previous-release-v212198)
 - [Previous Release (v2.12.196)](#previous-release-v212196)
 - [Previous Release (v2.12.195)](#previous-release-v212195)
@@ -51,13 +52,16 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **Workout Plans**: Personalized exercise recommendations based on user data
 - **Multi-language Support**: Available in Italian, English, German, French, and Spanish
 
-### Current Release (v2.12.198)
+### Current Release (v2.12.203)
 
-- **mealGenerator**: Added `isZeroPortion()` helper function to consistently filter zero-value portions across meal generator, copy formatter, and MealCard components
-- **mealGenerator snapToWholeUnits**: Fixed logic to round grams instead of returning `units: 0` for foods below minimum threshold, preventing display of "0 cucchiai", "0 fette", "0 uova" in meal plan interface
-- **Fixed zero portion display**: Removed portions with grams < 5 (IRRELEVANT_THRESHOLD) from meal plan display
+- **Tests**: Removed unused `withRetry` import from `tests/e2e/diet-plan.spec.ts`
 
-### Current Release (v2.12.200)
+### Previous Release (v2.12.202)
+
+- **Portion Display**: Added whole-unit display for pesche (peaches), showing "1 pesca (da ~150g)" or "2 pesche (da ~300g ciascuna)" instead of raw grams.
+- **Fix**: Pattern matching for "pesche" now correctly matches both "pesca" and "pesche" variants using `'pesch'` substring.
+
+### Previous Release (v2.12.200)
 
 - **PWA Icon**: Added PNG versions (192x192, 512x512) for better cross-browser compatibility.
 - **Tonno Weight**: Updated standard lattina weight from 165g to 80g.

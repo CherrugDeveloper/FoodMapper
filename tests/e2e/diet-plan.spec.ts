@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { prepareApp, waitForAppReady, withRetry } from './fixtures';
+import { prepareApp, waitForAppReady } from './fixtures';
 
 test.describe('Diet Plan CRUD Operations', () => {
   test.beforeEach(async ({ page }) => {
