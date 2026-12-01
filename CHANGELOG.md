@@ -1,10 +1,12 @@
-## [2.12.200] - 2026-12-01
+## [2.12.201] - 2026-12-01
 
 ### Fixed
 - PWA icon not loading in Chrome — manifest only declared SVG icons which Chrome doesn't support; added PNG raster icons (192×192, 512×512) as primary with SVG fallback
 - Updated `apple-touch-icon` in `index.html` to reference PNG icons instead of SVG
 - Tuna can weight corrected from 165g to 80g across `mealCopyFormatter.ts`, `portionConversion.ts` and all related display/conversion logic
 - Orange portion display no longer shows raw grams (e.g., "1 arancia (da ~127g)") — now shows clean unit count only ("1 arancia" / "2 arance")
+- IBS-D protein target distribution now correctly applies per-meal caps (1.4 g/kg without biohacking, 1.6 g/kg with biohacking)
+- Users without IBS (ibsType === 'none') now use calculated protein targets (1.6-2.2 g/kg) instead of being incorrectly capped at 1.4 g/kg
 
 ### Added
 - Zucchine portion display with whole-unit count and expected weight (150g each)
@@ -12,7 +14,7 @@
 - Avena portion display rounded to nearest 5g multiple
 
 ### Changed
-- `useDietPlan` localStorage cache VERSION bumped from 7 to 9 to force plan regeneration after tonno weight change
+- `useDietPlan` localStorage cache VERSION bumped from 9 to 11 to force plan regeneration after protein target fixes
 
 ## [2.12.200] - 2026-12-01
 

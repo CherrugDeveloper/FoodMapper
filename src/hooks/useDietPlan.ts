@@ -7,8 +7,8 @@ import { dietStartDateStorage } from '../utils/storage';
 
 const STORAGE_KEY = 'foodmapper_diet_plan';
 const DIARY_STORAGE_KEY = 'foodmapper_diary_v1';
-// Bump to 9: force regeneration after tonno weight change (165g -> 80g)
-const VERSION = 9;
+// Bump to 11: force regeneration after protein target fixes (IBS-D caps aligned with nutritionEngine)
+const VERSION = 11;
 const MAX_DAYS_AHEAD = 3650; // Generate up to 10 years ahead for infinite maintenance
 const DAYS_TO_GENERATE_AHEAD = 60; // Generate 60 days ahead dynamically on demand
 
