@@ -96,7 +96,7 @@ const generateDayPlanForDay = (
   results: NutritionalResults,
   userData: UserData | null,
   startDate: string,
-  mealCount: 1 | 2 | 3 | 4 | 5 | 6 | 7 = 4
+  mealCount: 1 | 2 | 3 | 4 | 5 | 6 | 7 = 5
 ): DayPlan => {
   const phase = getPhaseForDay(dayIndex);
   const phaseDay = (phase === 'phase0' || phase === 'phase0-pre-start')
@@ -158,7 +158,7 @@ const generateDaysWindow = (
   results: NutritionalResults,
   userData: UserData | null,
   startDate: string,
-  mealCount: 1 | 2 | 3 | 4 | 5 | 6 | 7 = 4
+  mealCount: 1 | 2 | 3 | 4 | 5 | 6 | 7 = 5
 ): DayPlan[] => {
   const newDays: DayPlan[] = [];
   for (let i = startIdx; i <= endIdx; i++) {
@@ -176,7 +176,7 @@ const generateInitialDaysWindow = (
   results: NutritionalResults,
   userData: UserData | null,
   startDate: string,
-  mealCount: 1 | 2 | 3 | 4 | 5 | 6 | 7 = 4,
+  mealCount: 1 | 2 | 3 | 4 | 5 | 6 | 7 = 5,
   centerDayIndex: number = 0
 ): DayPlan[] => {
   // Generate only 60 days ahead, no days in past
@@ -231,7 +231,7 @@ export function useDietPlan(
           excludedFoods: [],
           preferredFoods: [],
           portionMultiplier: 1.0,
-          mealCount: (userData?.mealCount ?? 4) as 1 | 2 | 3 | 4 | 5 | 6 | 7,
+          mealCount: (userData?.mealCount ?? 5) as 1 | 2 | 3 | 4 | 5 | 6 | 7,
         },
       };
     }
@@ -248,7 +248,7 @@ export function useDietPlan(
             excludedFoods: [],
             preferredFoods: [],
             portionMultiplier: 1.0,
-            mealCount: (userData?.mealCount ?? 4) as 1 | 2 | 3 | 4 | 5 | 6 | 7,
+            mealCount: (userData?.mealCount ?? 5) as 1 | 2 | 3 | 4 | 5 | 6 | 7,
           },
         };
       }
@@ -265,7 +265,7 @@ export function useDietPlan(
           excludedFoods: parsed.userPreferences?.excludedFoods ?? [],
           preferredFoods: parsed.userPreferences?.preferredFoods ?? [],
           portionMultiplier: parsed.userPreferences?.portionMultiplier ?? 1.0,
-          mealCount: parsed.userPreferences?.mealCount ?? 4,
+          mealCount: parsed.userPreferences?.mealCount ?? 5,
         },
       };
       return hydratedState;
@@ -279,7 +279,7 @@ export function useDietPlan(
           excludedFoods: [],
           preferredFoods: [],
           portionMultiplier: 1.0,
-          mealCount: (userData?.mealCount ?? 4) as 1 | 2 | 3 | 4 | 5 | 6 | 7,
+          mealCount: (userData?.mealCount ?? 5) as 1 | 2 | 3 | 4 | 5 | 6 | 7,
         },
       };
     }
@@ -292,7 +292,7 @@ export function useDietPlan(
     // If days are already populated from storage, nothing to do
     if (state.days.length > 0) return;
 
-    const mealCount: 1 | 2 | 3 | 4 | 5 | 6 | 7 = state.userPreferences.mealCount || 4;
+    const mealCount: 1 | 2 | 3 | 4 | 5 | 6 | 7 = state.userPreferences.mealCount || 5;
 
     // Check if we loaded state from localStorage
     // If days array is empty but we had stored state, preserve the currentDayIndex
@@ -357,7 +357,7 @@ export function useDietPlan(
       return state;
     }
 
-    const mealCount: 1 | 2 | 3 | 4 | 5 | 6 | 7 = state.userPreferences.mealCount || 4;
+    const mealCount: 1 | 2 | 3 | 4 | 5 | 6 | 7 = state.userPreferences.mealCount || 5;
     const existingMap = new Map<number, DayPlan>();
     state.days.forEach(d => existingMap.set(d.dayIndex, d));
 
@@ -393,7 +393,7 @@ export function useDietPlan(
     setState(prev => {
       // Always regenerate days window when results change to ensure meal targets match current nutritional goals
       // Regenerate from day 0 so all days are recalculated (not just from currentDayIndex onward)
-      const mealCount: 1 | 2 | 3 | 4 | 5 | 6 | 7 = prev.userPreferences.mealCount || 4;
+      const mealCount: 1 | 2 | 3 | 4 | 5 | 6 | 7 = prev.userPreferences.mealCount || 5;
       const generatedDays = generateInitialDaysWindow(newResults, newUserData, prev.startDate, mealCount, 0);
       const newState = {
         ...prev,
@@ -715,7 +715,7 @@ export function useDietPlan(
     setState(prev => {
       const currentResults = resultsRef.current;
       const currentUserData = userDataRef.current;
-      const mealCount = prev.userPreferences.mealCount || 4;
+      const mealCount = prev.userPreferences.mealCount || 5;
 
       const newDays: DayPlan[] = [];
       if (currentResults) {
