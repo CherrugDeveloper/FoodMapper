@@ -375,7 +375,24 @@ describe('mealGenerator.ts - Complete Redesign Tests', () => {
     expect(dayPlan.dailyTotals.fiber).toBeLessThanOrEqual(49);
   }, 10000);
 
-  // Test 24: IBS-D fiber tracking and vegetable addition in snacks
+  // Test 24: IBS-D breakfast protein check - verify breakfast doesn't exceed IBS-D protein limit
+  it('should not exceed IBS-D protein limit in breakfast meals', async () => {
+    const dayPlan = generateDayPlan(mockResults, mockUserData, 'phase1');
+    expect(dayPlan).toBeDefined();
+    
+    // Breakfast is the first meal (index 0)
+    const breakfast = dayPlan.meals[0];
+    expect(breakfast).toBeDefined();
+    
+    // For IBS-D users, protein is capped at 1.4g/kg (70kg = 98g total)
+    // Per meal (7 meals): ~14g avg, but can vary due to normalization
+    // Breakfast should have reasonable protein (not excessive like 40.5g)
+    const breakfastProtein = breakfast.totalNutrition.protein;
+    // Should be under 30g per meal for IBS-D (allowing some variability)
+    expect(breakfastProtein).toBeLessThan(30);
+  });
+
+  // Test 25: IBS snacks with fiber tracking
   it('should add low-FODMAP vegetables to IBS-D snacks with fiber tracking', async () => {
     const dayPlan = generateDayPlan(mockResults, mockUserData, 'phase1');
     expect(dayPlan).toBeDefined();
