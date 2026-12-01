@@ -175,7 +175,7 @@ export const IBS_D_FIBER_PER_MEAL_MAX = 7.5;
  * Per spuntini mattina/pomeriggio si usano solo carboidrati complessi (non patate).
  */
 const POOLS: Record<SlotRole, string[]> = {
-  carb: ['3', '2', '16', '24', '18', '234b'], // Rimosso grano saraceno (17) e quinoa (15) - insolito per colazione italiana. Quinoa disponibile solo per pranzo/cena
+  carb: ['3', '2', '16', '24', '18', '27', '234b'], // Aggiunta arance (27) - low FODMAP, adatte alla colazione; Rimosso grano saraceno (17) e quinoa (15) - insolito per colazione italiana. Quinoa disponibile solo per pranzo/cena
   protein: ['33', '100', '34', '13', '35', '36', '12', '57'], // Aggiunto Tacchino (100) - pollo e tacchino separati
   fat: ['37', '38', '39', '40', '41', '68', '72', '83'], // Grassi: EVO (lunch_dinner), mandorle, chia, zucca, noci, olive, sesamo/tahina
   veg: ['5', '6', '19', '20', '21', '22', '25', '26', '230b', '231b', '232b', '233b'], // Aggiunti broccoli (230b), cavolfiore (231b), cavolini di Bruxelles (232b), piselli freschi (233b) medium FODMAP
@@ -444,6 +444,12 @@ const getMealPool = (
   // Il pane GF ha senso solo per chi ha allergia/intolleranza al glutine
   if (options && !options.conditions?.includes('celiac')) {
     effectivePool = effectivePool.filter(id => id !== '18');
+  }
+  
+  // FIX: Escludi patate (ID '24') dalla colazione
+  // Le patate sono adatte solo per pranzo/cena in contesto italiano tradizionale
+  if (mealType === 'breakfast') {
+    effectivePool = effectivePool.filter(id => id !== '24');
   }
 
   // IBS-D: exclude high-sodium foods from all pools (olives 735mg/100g, sardines 505mg/100g)
@@ -1488,11 +1494,13 @@ if (phase === 'phase3' && isMainMealType(mealKey) && reintroPool.length > 0) {
     fiber: p.nutrition.fiber
   }), emptyNutrition());
 
-  // IBS-D: Aggressive fiber per-meal limit to 7.5g max
+  // IBS-D: Aggressive fiber limit - 25g daily target distributed across meals
   // Uses iterative proportional reduction on veg/fruit/carb portions
+  // Max fiber per meal = 25g / mealCount (distributed proportionally)
   let adjustedPortions = orderedPortions;
   let adjustedTotals = totals;
-  const MAX_FIBER_PER_MEAL = 7.5;
+  const MAX_FIBER_DAILY = 25;
+  const MAX_FIBER_PER_MEAL = Math.max(5, Math.min(25, Math.round(MAX_FIBER_DAILY / mealCount)));
 
   if (userData?.ibsType === 'IBS-D' && adjustedTotals.fiber > MAX_FIBER_PER_MEAL) {
     // Iteratively reduce fiber until under the limit
