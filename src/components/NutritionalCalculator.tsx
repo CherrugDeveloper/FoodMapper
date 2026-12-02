@@ -8,6 +8,7 @@ import InfoPopup from './InfoPopup';
 import MedicationSelector from './MedicationSelector';
 import { useToast } from '../hooks/useToast';
 import { Toast } from './Toast';
+import { useAppContext } from '../context/useAppContext';
 
 const DRAFT_STORAGE_KEY = 'foodmapper_calculator_draft';
 
@@ -109,6 +110,9 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
     return 'info';
   };
 
+  // Get hasCalculatedBefore from context to determine if this is a subsequent calculation
+  const { hasCalculatedBefore } = useAppContext();
+  
   // Results come from parent context via initialResults prop.
   // The parent (AppContent) manages the source of truth for calcResults.
   const computedResults = useMemo(() => initialResults, [initialResults]);
@@ -195,9 +199,12 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
       const nutritionalNeeds = calculateNutritionalNeeds(formData);
       onCalculate(nutritionalNeeds, formData);
       
-      // Mostra success banner
-      setShowSuccessBanner(true);
-      setTimeout(() => setShowSuccessBanner(false), 3000);
+      // Mostra success banner solo se l'utente ha già calcolato prima (sovrascrittura)
+      // Il primo calcolo non mostra il banner per non creare confusione
+      if (hasCalculatedBefore) {
+        setShowSuccessBanner(true);
+        setTimeout(() => setShowSuccessBanner(false), 3000);
+      }
     });
   };
 

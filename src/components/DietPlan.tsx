@@ -11,6 +11,7 @@ import { useFitnessIntegration } from '../hooks/useFitnessIntegration';
 import { useToast } from '../hooks/useToast';
 import { Toast } from './Toast';
 import { navigateTo } from '../utils/navigation';
+import { touchNavigationTime } from '../utils/navigation';
 import { formatAllMealsForCopy } from '../utils/mealCopyFormatter';
 import type { DietPhase } from '../types/dietPlan';
 
@@ -54,9 +55,12 @@ export default function DietPlan() {
   } = dietPlan;
 
   // Listen for app-navigation events to handle navigation via navigateRef fallback
+  // Touch navigation time to synchronize throttle state when handling navigation events
   useEffect(() => {
     const navigationEventListener = (event: Event) => {
       const detail = (event as CustomEvent).detail as string;
+      // Touch navigation time to sync throttle state for React Router v7 compatibility
+      touchNavigationTime();
       // Only handle date strings in format YYYY-MM-DD
       if (detail && /^\d{4}-\d{2}-\d{2}$/.test(detail) && navigateToDate) {
         navigateToDate(detail as string);

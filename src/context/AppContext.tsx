@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect, useRef } from 'react';
+import { useState, useCallback, useEffect, useRef, useMemo } from 'react';
 import type { ReactNode } from 'react';
 import type { TabId } from './AppContextTypes';
 import type { NutritionalResults, UserData } from '../utils/nutritionEngine';
@@ -33,6 +33,12 @@ export function AppProvider({ children, setActiveTab, currentLanguage }: AppProv
     return result?.accepted || false;
   });
 
+  // Track whether user has calculated before - used for overwrite warning banner
+  // Initially true if there are existing calcResults in storage (not first visit)
+  const [hasCalculatedBefore, setHasCalculatedBefore] = useState(() => {
+    return !!calcStorage.get();
+  });
+
   // Track language changes to reset disclaimer state when language changes.
   // When language-changed event is received, reset the disclaimer to force it
   // to appear for the new language.
@@ -58,7 +64,10 @@ export function AppProvider({ children, setActiveTab, currentLanguage }: AppProv
     prevLanguageRef.current = currentLanguage;
   }, [currentLanguage]);
 
-  const dietPlan = useDietPlan(calcResults, userData, dietStartDate);
+  // Wrap useDietPlan in useMemo to prevent infinite re-render loops
+  // via regenerateDays() → setState → new dietPlan identity
+  const dietPlan = useMemo(() => useDietPlan(calcResults, userData, dietStartDate), 
+    [calcResults, userData, dietStartDate]);
 
   // Trigger diet plan generation whenever calculator results become available.
   // We depend on stable dietPlan.regenerateDays to avoid infinite re-render loops.
@@ -76,6 +85,9 @@ export function AppProvider({ children, setActiveTab, currentLanguage }: AppProv
   const handleCalculate = useCallback((results: NutritionalResults, data: UserData) => {
     setCalcResults(results);
     setUserData(data);
+    
+    // Mark that user has calculated before (for overwrite warning banner)
+    setHasCalculatedBefore(true);
 
     // Set diet start date if not already set (first calculation)
     if (!dietStartDate) {
@@ -115,22 +127,22 @@ export function AppProvider({ children, setActiveTab, currentLanguage }: AppProv
       );
     }
   }, []);
-
-  return (
-    <AppContext.Provider value={{
-      calcResults,
-      userData,
-      dietPlan,
-      setCalcResults,
-      setUserData,
-      handleCalculate,
-      setActiveTab: setActiveTab ?? handleSetActiveTab,
-      dietStartDate,
-      setDietStartDate,
-      isDisclaimerAccepted,
-      onAcceptDisclaimer: handleAcceptDisclaimer,
-    }}>
-      {children}
-    </AppContext.Provider>
-  );
+ return (
+   <AppContext.Provider value={{
+     calcResults,
+     userData,
+     dietPlan,
+     setCalcResults,
+     setUserData,
+     handleCalculate,
+     setActiveTab: setActiveTab ?? handleSetActiveTab,
+     dietStartDate,
+     setDietStartDate,
+     isDisclaimerAccepted,
+     onAcceptDisclaimer: handleAcceptDisclaimer,
+     hasCalculatedBefore,
+   }}>
+     {children}
+   </AppContext.Provider>
+ );
 }

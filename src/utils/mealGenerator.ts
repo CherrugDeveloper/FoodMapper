@@ -489,7 +489,7 @@ const GRAMS_RANGE: Record<SlotRole, [number, number]> = {
 
 const foodById = (id: string): FoodItem | undefined => FOODS_DATABASE.find(f => f.id === id);
 
-const emptyNutrition = (): FoodNutrition => ({ calories: 0, protein: 0, carbs: 0, fat: 0, fiber: 0 });
+const emptyNutrition = (): FoodNutrition => ({ calories: 0, protein: 0, carbs: 0, fat: 0, fiber: 0, sugar: 0 });
 
 /**
  * Helper function to detect portions with visually zero values.
@@ -1085,7 +1085,7 @@ export function generateDayPlan(
   };
   const mealPoolIbsType = getMealPoolIbsType();
   
-  const meals: GeneratedMeal[] = mealKeys.map((mealKey, mealIdx) => {
+  let meals: GeneratedMeal[] = mealKeys.map((mealKey, mealIdx) => {
   // Track cumulative protein from previous meals
   const mealKcal = results.targetCaloriesKcal * kcalShares[mealIdx];
   
@@ -1832,8 +1832,49 @@ if (phase === 'phase3' && isMainMealType(mealKey) && reintroPool.length > 0) {
                Carbs: ${debugCarbs}g (${normalizedCarbs}g final),
                Fat: ${results.fats}g (${normalizedFat}g final),
                Fiber: ${debugFiber}g (${normalizedFiber}g final),
-       Total Kcal: ${normalizedKcal}`);
+        Total Kcal: ${normalizedKcal}`);
   }
+
+  // Sanitize portions: round to practical values and apply minimum portion size
+  // This ensures no portion has awkward decimal values (e.g., 29.68g of pumpkin)
+  // and all portions are at least 30g (minimum practical serving size)
+  meals = meals.map(meal => {
+    const sanitizedPortions = meal.portions.map(portion => {
+      const roundedGrams = roundPortionAmount(portion.grams, portion.foodId);
+      const finalGrams = applyMinPortionSize(roundedGrams);
+      
+      // Update nutrition values based on new gram amount
+      const factor = finalGrams / portion.grams;
+      const updatedNutrition = {
+        calories: Math.round(portion.nutrition.calories * factor),
+        protein: Math.round(portion.nutrition.protein * factor * 10) / 10,
+        carbs: Math.round(portion.nutrition.carbs * factor * 10) / 10,
+        fat: Math.round(portion.nutrition.fat * factor * 10) / 10,
+        fiber: Math.round(portion.nutrition.fiber * factor * 10) / 10,
+        sugar: portion.nutrition.sugar,
+        sodium: Math.round(portion.nutrition.sodium * factor)
+      };
+      
+      return {
+        ...portion,
+        grams: finalGrams,
+        nutrition: updatedNutrition
+      };
+    });
+    return {
+      ...meal,
+      portions: sanitizedPortions
+    };
+  });
+
+  // Recalculate daily totals after sanitizing all meals
+  const sanitizedTotals = meals.reduce((acc, m) => add(acc, {
+    calories: m.totalNutrition.calories,
+    protein: m.totalNutrition.protein,
+    carbs: m.totalNutrition.carbs,
+    fat: m.totalNutrition.fat,
+    fiber: m.totalNutrition.fiber
+  }), emptyNutrition());
 
   return {
     dayIndex,
@@ -1846,7 +1887,7 @@ if (phase === 'phase3' && isMainMealType(mealKey) && reintroPool.length > 0) {
       protein: normalizedProtein,
       carbs: normalizedCarbs,
       fat: normalizedFat,
-      fiber: normalizedFiber,
+      fiber: sanitizedTotals.fiber,
       sugar: 0,
       sodium: meals.reduce((sum, m) => sum + m.totalNutrition.sodium, 0)
     },

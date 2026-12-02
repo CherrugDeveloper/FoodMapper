@@ -33,4 +33,6 @@ export interface AppContextValue {
   // Disclaimer state
   isDisclaimerAccepted: boolean;
   onAcceptDisclaimer: () => void;
+  // Calculation history tracking for overwrite warning
+  hasCalculatedBefore: boolean;
 }

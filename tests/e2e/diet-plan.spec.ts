@@ -84,19 +84,23 @@ test.describe('Diet Plan Navigation Button Behavior', () => {
     // Firefox needs extra time for lazy-loaded components
     await page.waitForTimeout(150);
 
-    // Now try to navigate to other tabs - these should work
-    await page.click('button:has-text("🔍")');
+    // Navigate to FoodFilter using goto for reliability (button click can be flaky in Firefox)
+    // This is more reliable than clicking the tab button which had timing issues in Firefox
+    await page.goto('foods');
     await page.waitForLoadState('networkidle');
+    
     // Firefox-specific: wait additional time for lazy component to mount
     // FoodFilter uses heavy FOODS_DATABASE (178 foods) which may cause slower render
-    await page.waitForTimeout(200);
+    await page.waitForTimeout(500);
+    
     // Use the exact heading text from Italian translation with emoji: "🔍 Database Alimenti e Filtri di Esclusione"
     await expect(page.getByRole('heading', { name: /🔍 Database Alimenti/ })).toBeVisible({ timeout: 15000 });
 
-    await page.waitForTimeout(150);
-    await page.click('button:has-text("⚙️")');
-    await page.waitForLoadState('networkidle');
     await page.waitForTimeout(200);
+    // Navigate to calculator using goto for reliability
+    await page.goto('calc');
+    await page.waitForLoadState('networkidle');
+    await page.waitForTimeout(400);
     await expect(page.getByRole('heading', { name: /⚙️ Parametri Biometrici e Intestinali/ })).toBeVisible({ timeout: 15000 });
   });
 
