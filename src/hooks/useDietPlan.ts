@@ -86,7 +86,7 @@ const getPhaseForDay = (dayIndex: number): 'phase0' | 'phase1' | 'phase2' | 'pha
 const reorderPortionsInDay = (day: DayPlan): DayPlan => {
   const reorderedMeals = day.meals.map(meal => ({
     ...meal,
-    portions: sortPortionsByItalianMealStructure(meal.portions),
+    portions: sortPortionsByItalianMealStructure(meal.portions ?? []),
   }));
   return { ...day, meals: reorderedMeals };
 };

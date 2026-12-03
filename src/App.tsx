@@ -129,7 +129,7 @@ function AppContent() {
         <Header />
 
         {/* MedicalDisclaimer must be inside AppProvider to access context */}
-        <MedicalDisclaimer key={languageKey} onAccept={() => {}} />
+        <MedicalDisclaimer key={languageKey} />
 
         {/* Desktop navigation tabs: fixed alignment and style */}
         <nav className="w-full mx-auto px-4 sm:px-6 md:px-8 mb-4">

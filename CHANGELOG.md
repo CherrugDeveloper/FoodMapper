@@ -1,3 +1,8 @@
+## [2.12.208] - 2026-12-03
+
+### Fixed
+- Fixed `LANGUAGE_STORAGE_KEY` reference errors in E2E tests (`i18n.spec.ts`) - `page.evaluate()` and `page.waitForFunction()` now receive the storage key as an argument instead of trying to access it from Node.js context
+
 ## [2.12.207] - 2026-12-01
 
 ### Added

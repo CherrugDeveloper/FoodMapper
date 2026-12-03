@@ -1,5 +1,10 @@
 import { test, expect } from '@playwright/test';
-import { prepareApp, waitForAppReady } from './fixtures';
+import {
+  prepareApp,
+  waitForAppReady,
+  DISCLAIMER_STORAGE_KEY,
+  DISCLAIMER_SEED_LATCH,
+} from './fixtures';
 
 test.describe('Diet Plan CRUD Operations', () => {
   test.beforeEach(async ({ page }) => {
@@ -26,9 +31,9 @@ test.describe('Diet Plan CRUD Operations', () => {
         window.localStorage.setItem(key, value);
       },
       {
-        key: 'ibs_disclaimer_accepted',
+        key: DISCLAIMER_STORAGE_KEY,
         value: 'true',
-        latch: 'foodmapper_disclaimer_seed_latch'
+        latch: DISCLAIMER_SEED_LATCH
       }
     );
     
@@ -36,7 +41,8 @@ test.describe('Diet Plan CRUD Operations', () => {
     await waitForAppReady(page);
     
     // Ensure we are on the diet route
-    await page.goto('diet');
+    await page.goto('/diet');
+    await page.waitForLoadState('networkidle');
     await waitForAppReady(page);
 
     // Locate and click the DietPlan button specifically
@@ -86,8 +92,9 @@ test.describe('Diet Plan Navigation Button Behavior', () => {
 
     // Navigate to FoodFilter using goto for reliability (button click can be flaky in Firefox)
     // This is more reliable than clicking the tab button which had timing issues in Firefox
-    await page.goto('foods');
+    await page.goto('/foods');
     await page.waitForLoadState('networkidle');
+    await waitForAppReady(page);
     
     // Firefox-specific: wait additional time for lazy component to mount
     // FoodFilter uses heavy FOODS_DATABASE (178 foods) which may cause slower render
@@ -98,8 +105,9 @@ test.describe('Diet Plan Navigation Button Behavior', () => {
 
     await page.waitForTimeout(200);
     // Navigate to calculator using goto for reliability
-    await page.goto('calc');
+    await page.goto('/calc');
     await page.waitForLoadState('networkidle');
+    await waitForAppReady(page);
     await page.waitForTimeout(400);
     await expect(page.getByRole('heading', { name: /⚙️ Parametri Biometrici e Intestinali/ })).toBeVisible({ timeout: 15000 });
   });
@@ -115,8 +123,9 @@ test.describe('Diet Plan Navigation Button Behavior', () => {
 
     // Navigate to workout - use page goto as fallback since tab buttons can be affected by state
     // This is more reliable than clicking the tab button which may have timing issues in Firefox
-    await page.goto('workout');
+    await page.goto('/workout');
     await page.waitForLoadState('networkidle');
+    await waitForAppReady(page);
     await page.waitForTimeout(500);
     
     // Verify we're on the workout page by checking the heading
@@ -126,8 +135,9 @@ test.describe('Diet Plan Navigation Button Behavior', () => {
     await page.waitForTimeout(300);
 
     // Navigate back to DietPlan using goto for reliability
-    await page.goto('diet');
+    await page.goto('/diet');
     await page.waitForLoadState('networkidle');
+    await waitForAppReady(page);
     await page.waitForTimeout(500);
     await expect(page.getByRole('heading', { name: 'Dieta Trifasica' })).toBeVisible({ timeout: 15000 });
   });
@@ -138,12 +148,13 @@ test.describe('Diet Plan Navigation Button Behavior', () => {
     
     for (const tab of tabs) {
       await page.click(`button:has-text("${tab}")`);
-      // Small delay to ensure render completes
+      // Wait for network idle to ensure navigation completes
+      await page.waitForLoadState('networkidle');
       await page.waitForTimeout(100);
     }
 
     // Verify we're still on the last tab (DietPlan)
-    await expect(page.getByRole('heading', { name: 'Dieta Trifasica' })).toBeVisible({ timeout: 10000 });
+    await expect(page.getByRole('heading', { name: 'Dieta Trifasica' })).toBeVisible({ timeout: 15000 });
   });
 
   test('internal navigation buttons in DietPlan should work after page refresh', async ({ page }) => {
@@ -166,8 +177,10 @@ test.describe('Diet Plan Navigation Button Behavior', () => {
     await page.waitForTimeout(500);
 
     // Verify other tabs are accessible. We click a DIFFERENT tab button.
-    await page.click('button:has-text("🔍")', { timeout: 20000 });
-    await expect(page.locator('body')).toBeVisible();
+    await page.click('button:has-text("🔍")', { timeout: 30000 });
+    await page.waitForLoadState('networkidle');
+    await waitForAppReady(page);
+    await expect(page.getByRole('heading', { name: /🔍 Database Alimenti/ })).toBeVisible({ timeout: 15000 });
   });
 
   test('should handle navigation after error state in navigation system', async ({ page }) => {

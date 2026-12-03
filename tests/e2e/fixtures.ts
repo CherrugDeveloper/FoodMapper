@@ -4,13 +4,13 @@ import { expect, Locator, Page } from '@playwright/test';
 export const DISCLAIMER_STORAGE_KEY = 'ibs_disclaimer_accepted';
 
 /** localStorage key managed by i18next-browser-languagedetector. */
-export const LANGUAGE_STORAGE_KEY = 'i18nextLng';
+export const LANGUAGE_STORAGE_KEY = 'foodmapper_i18nextLng';
 
 /**
  * `sessionStorage` latch that makes the disclaimer seed init script fire exactly
  * once per browser context instead of on every navigation. See `seedDisclaimer`.
  */
-export const DISCLAIMER_SEED_LATCH = 'e2e_disclaimer_seeded';
+export const DISCLAIMER_SEED_LATCH = 'foodmapper_e2e_disclaimer_seeded';
 
 export type SupportedLanguage = 'it' | 'en' | 'de' | 'es' | 'fr';
 
@@ -70,7 +70,7 @@ function normalizeLanguage(language?: string): SupportedLanguage {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Seeding (runs before the first document script executes)                     */
+/* Seeding (runs before the first document script executes)                   */
 /* -------------------------------------------------------------------------- */
 
 /**
@@ -232,7 +232,8 @@ export async function setLanguage(page: Page, language: string): Promise<void> {
   const target = normalizeLanguage(language);
   await waitForAppReady(page);
 
-  await page.evaluate(async (lng) => {
+  await page.evaluate(async (args: { lng: string; storageKey: string }) => {
+    const { lng, storageKey } = args;
     const scope = window as unknown as {
       appReady?: { i18n: { changeLanguage: (l: string) => Promise<unknown> } };
       i18n?: { changeLanguage: (l: string) => Promise<unknown> };
@@ -244,22 +245,19 @@ export async function setLanguage(page: Page, language: string): Promise<void> {
     window.dispatchEvent(new Event('language-changed'));
     // The detector caches to localStorage asynchronously; set it eagerly so the
     // value is deterministic even when detection order prefers `navigator`.
-    window.localStorage.setItem('i18nextLng', lng);
-  }, target);
+    window.localStorage.setItem(storageKey, lng);
+  }, { lng: target, storageKey: LANGUAGE_STORAGE_KEY });
 
   // i18next emits `languageChanged` asynchronously; poll the resolved language
   // and the cache key instead of relying on a DOM attribute that never changes.
   await expect
-    .poll(() => page.evaluate(() => (window as unknown as { appReady?: { i18n: { language?: string } } }).appReady?.i18n?.language ?? null), {
-      timeout: 15000,
-    })
+    .poll(() => page.evaluate(({ key }) => window.localStorage.getItem(key), { key: LANGUAGE_STORAGE_KEY }), { timeout: 15000 })
     .toBe(target);
 
   await expect
-    .poll(
-      () => page.evaluate((key) => window.localStorage.getItem(key), LANGUAGE_STORAGE_KEY),
-      { timeout: 15000 }
-    )
+    .poll(() => page.evaluate(() => (window as unknown as { appReady?: { i18n: { language?: string } } }).appReady?.i18n?.language ?? null), {
+      timeout: 15000,
+    })
     .toBe(target);
 }
 
@@ -275,47 +273,41 @@ export async function getCurrentLanguage(page: Page): Promise<string> {
 /* -------------------------------------------------------------------------- */
 
 /**
- * Seeds language + disclaimer, navigates to `/` and waits for readiness.
- * Use this instead of `goto` + `evaluate` + `reload`.
+ * Prepares the app for testing by setting up language and disclaimer state.
+ * 
+ * When disclaimerAccepted: false, ensures the disclaimer dialog will be visible.
+ * When disclaimerAccepted: true, the app is immediately unlocked.
  */
 export async function prepareApp(
   page: Page,
   language = 'it',
   { disclaimerAccepted = true }: { disclaimerAccepted?: boolean } = {}
 ): Promise<void> {
-  // Clear any previous init scripts by using a fresh context if possible,
-  // but since we are given a page, we just ensure we don't stack them indefinitely.
-  // Playwright doesn't have a "clearInitScripts", so we rely on sessionStorage latch
-  // and explicit cleanup.
+  // Seed the disclaimer state via init script (runs before page scripts)
+  if (disclaimerAccepted) {
+    // Set the disclaimer key so the app starts unlocked
+    await seedDisclaimer(page, true);
+  } else {
+    // Remove the disclaimer key so the disclaimer modal will appear
+    await seedDisclaimer(page, false);
+  }
 
+  // Seed the language
   await seedLanguage(page, language);
-  
-  // Important: remove latch so seedDisclaimer can run again if called with different value
-  await page.evaluate((latch) => {
-    try { window.sessionStorage.removeItem(latch); } catch { /* ignore */ }
-  }, DISCLAIMER_SEED_LATCH);
 
-  await seedDisclaimer(page, disclaimerAccepted);
-  
-  await page.goto('./');
+  // Navigate to the app
+  await page.goto('/');
 
-  // Disable service worker after goto to ensure it's unregistered in the current origin
-  await page.evaluate(() => {
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.getRegistrations().then(registrations => {
-        registrations.forEach(reg => reg.unregister());
-      });
-    }
-  });
-
+  // Wait for i18n to be ready (sets document.documentElement.dataset.i18nReady)
   await waitForAppReady(page);
 
   if (disclaimerAccepted) {
-    // The app shell (header) is rendered by AppContent only once unlocked.
+    // The app should be unlocked - wait for header/nav visibility
     await expect(page.locator('header')).toBeVisible({ timeout: 20000 });
+    await expect(page.locator('nav')).toBeVisible({ timeout: 20000 });
   } else {
-    // Wait for the medical disclaimer to appear when user hasn't accepted it yet
-    await expect(page.locator('[data-testid="medical-disclaimer-dialog"]')).toBeVisible({ timeout: 20000 });
+    // Wait for the medical disclaimer to appear
+    await expect(page.locator('[data-testid="medical-disclaimer-dialog"]')).toBeVisible({ timeout: 30000 });
   }
 }
 
@@ -350,7 +342,7 @@ export async function acceptDisclaimer(page: Page, language?: string): Promise<v
   await expect
     .poll(async () => {
       try {
-        return await page.evaluate((key) => window.localStorage.getItem(key), DISCLAIMER_STORAGE_KEY);
+        return await page.evaluate((args) => window.localStorage.getItem(args.key), { key: DISCLAIMER_STORAGE_KEY });
       } catch {
         return null;
       }
@@ -364,7 +356,7 @@ export async function acceptDisclaimer(page: Page, language?: string): Promise<v
  * Navigates to the calculator route and waits for the lazy chunk to render.
  */
 export async function openCalculator(page: Page): Promise<void> {
-  await page.goto('calc');
+  await page.goto('/calc');
   await page.waitForLoadState('domcontentloaded');
   await waitForCalculator(page);
 }

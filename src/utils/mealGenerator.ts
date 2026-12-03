@@ -489,7 +489,7 @@ const GRAMS_RANGE: Record<SlotRole, [number, number]> = {
 
 const foodById = (id: string): FoodItem | undefined => FOODS_DATABASE.find(f => f.id === id);
 
-const emptyNutrition = (): FoodNutrition => ({ calories: 0, protein: 0, carbs: 0, fat: 0, fiber: 0, sugar: 0 });
+const emptyNutrition = (): FoodNutrition => ({ calories: 0, protein: 0, carbs: 0, fat: 0, fiber: 0, sugar: 0, sodium: 0 });
 
 /**
  * Helper function to detect portions with visually zero values.
@@ -516,7 +516,8 @@ const scale = (n: FoodNutrition, grams: number): FoodNutrition => {
     protein: Math.round(n.protein * grams / 100 * 10) / 10,
     carbs: Math.round(n.carbs * grams / 100 * 10) / 10,
     fat: Math.round(n.fat * grams / 100 * 10) / 10,
-    fiber: Math.round(n.fiber * grams / 100 * 10) / 10
+    fiber: Math.round(n.fiber * grams / 100 * 10) / 10,
+    sodium: Math.round(n.sodium * grams / 100)
   };
   return redistributeIrrelevantMacros(scaled);
 };
@@ -526,7 +527,8 @@ const add = (a: FoodNutrition, b: FoodNutrition): FoodNutrition => ({
   protein: Math.round((a.protein + b.protein) * 10) / 10,
   carbs: Math.round((a.carbs + b.carbs) * 10) / 10,
   fat: Math.round((a.fat + b.fat) * 10) / 10,
-  fiber: Math.round((a.fiber + b.fiber) * 10) / 10
+  fiber: Math.round((a.fiber + b.fiber) * 10) / 10,
+  sodium: a.sodium + b.sodium
 });
 
 const clampGrams = (grams: number, role: SlotRole): number =>
@@ -594,7 +596,8 @@ const redistributeIrrelevantMacros = (nutrition: FoodNutrition): FoodNutrition =
     protein: Math.round(protein * 10) / 10,
     carbs: Math.round(carbs * 10) / 10,
     fat: Math.round(fat * 10) / 10,
-    fiber: nutrition.fiber
+    fiber: nutrition.fiber,
+    sodium: nutrition.sodium
   };
 };
 
@@ -1485,14 +1488,15 @@ if (phase === 'phase3' && isMainMealType(mealKey) && reintroPool.length > 0) {
     protein: p.nutrition.protein,
     carbs: p.nutrition.carbs,
     fat: p.nutrition.fat,
-    fiber: p.nutrition.fiber
+    fiber: p.nutrition.fiber,
+    sodium: p.nutrition.sodium
   }), emptyNutrition());
 
   // IBS-D: Aggressive fiber limit - 25g daily target distributed across meals
   // Uses iterative proportional reduction on veg/fruit/carb portions
   // Max fiber per meal = 25g / mealCount (distributed proportionally)
   // Use already-normalized ibsType from function start
-  let adjustedPortions = orderedPortions;
+  let adjustedPortions: MealPortion[] = orderedPortions;
   let adjustedTotals = totals;
   const MAX_FIBER_DAILY = 25;
   const MAX_FIBER_PER_MEAL = Math.max(5, Math.min(25, Math.round(MAX_FIBER_DAILY / mealCount)));
@@ -1507,7 +1511,7 @@ if (phase === 'phase3' && isMainMealType(mealKey) && reintroPool.length > 0) {
 
       // Find portions that contribute to fiber
       // Include: vegetable/fruit, carb foods, and high-fiber seeds/nuts (even with low carbs)
-      const reduceablePortions = adjustedPortions.filter(p => {
+      const reduceablePortions = adjustedPortions.filter((p): p is MealPortion => {
         const food = foodById(p.foodId);
         if (!food || !food.nutrition) return false;
         // Reduce if has fiber > 0 and is not primarily protein/fat
@@ -1527,7 +1531,8 @@ if (phase === 'phase3' && isMainMealType(mealKey) && reintroPool.length > 0) {
       if (totalReduceableFiber <= 0) break;
 
       // Distribute reduction proportionally across reduceable portions
-      adjustedPortions = adjustedPortions.map(p => {
+      // Map returns MealPortion[] | null[], so we need to filter nulls immediately
+      const mappedPortions = adjustedPortions.map(p => {
         const isReduceable = reduceablePortions.some(rp => rp.grams === p.grams && rp.nutrition.fiber === p.nutrition.fiber);
 
         if (!isReduceable) return p;
@@ -1555,14 +1560,19 @@ if (phase === 'phase3' && isMainMealType(mealKey) && reintroPool.length > 0) {
             protein: Math.round(p.nutrition.protein * factor * 10) / 10,
             carbs: Math.round(p.nutrition.carbs * factor * 10) / 10,
             fat: Math.round(p.nutrition.fat * factor * 10) / 10,
-            fiber: Math.round(p.nutrition.fiber * factor * 10) / 10,
-            sodium: p.nutrition.sodium ? Math.round(p.nutrition.sodium * factor) : 0
+            fiber: Math.round(p.nutrition.fiber * factor * 10) / 10
           }
         };
       });
 
-      // Remove null portions (those reduced to nearly zero)
-      adjustedPortions = adjustedPortions.filter(p => p !== null);
+      // Remove null portions (those reduced to nearly zero) and ensure we have valid portions
+      adjustedPortions = mappedPortions.filter(p => p !== null);
+
+      // Guard against empty array - if no portions left, use empty nutrition
+      if (adjustedPortions.length === 0) {
+        adjustedTotals = emptyNutrition();
+        break;
+      }
 
       // Recalculate totals
       adjustedTotals = adjustedPortions.reduce((acc, p) => add(acc, {
@@ -1570,7 +1580,8 @@ if (phase === 'phase3' && isMainMealType(mealKey) && reintroPool.length > 0) {
         protein: p.nutrition.protein,
         carbs: p.nutrition.carbs,
         fat: p.nutrition.fat,
-        fiber: p.nutrition.fiber
+        fiber: p.nutrition.fiber,
+        sodium: p.nutrition.sodium
       }), emptyNutrition());
 
       iteration++;
@@ -1579,7 +1590,9 @@ if (phase === 'phase3' && isMainMealType(mealKey) && reintroPool.length > 0) {
     // If still over limit after iterations, apply final hard reduction
     if (adjustedTotals.fiber > MAX_FIBER_PER_MEAL && adjustedPortions.length > 0) {
       const finalReduction = adjustedTotals.fiber - MAX_FIBER_PER_MEAL;
-      adjustedPortions = adjustedPortions.map(p => {
+      
+      // Map can return null, filter immediately to maintain type safety
+      const mappedAgain = adjustedPortions.map(p => {
         // Only reduce portions with significant fiber
         if (p.nutrition.fiber <= 0.5) return p;
         const reductionRatio = Math.min(finalReduction * 0.6 / p.nutrition.fiber, 0.8);
@@ -1598,20 +1611,27 @@ if (phase === 'phase3' && isMainMealType(mealKey) && reintroPool.length > 0) {
             protein: Math.round(p.nutrition.protein * (newGrams / p.grams) * 10) / 10,
             carbs: Math.round(p.nutrition.carbs * (newGrams / p.grams) * 10) / 10,
             fat: Math.round(p.nutrition.fat * (newGrams / p.grams) * 10) / 10,
-            fiber: Math.round(p.nutrition.fiber * (newGrams / p.grams) * 10) / 10,
-            sodium: p.nutrition.sodium ? Math.round(p.nutrition.sodium * (newGrams / p.grams)) : 0
+            fiber: Math.round(p.nutrition.fiber * (newGrams / p.grams) * 10) / 10
           }
         };
-      }).filter(p => p !== null);
+      });
+      
+      adjustedPortions = mappedAgain.filter(p => p !== null);
 
-      // Recalculate after final reduction
-      adjustedTotals = adjustedPortions.reduce((acc, p) => add(acc, {
-        calories: p.nutrition.calories,
-        protein: p.nutrition.protein,
-        carbs: p.nutrition.carbs,
-        fat: p.nutrition.fat,
-        fiber: p.nutrition.fiber
-      }), emptyNutrition());
+      // Guard against empty array
+      if (adjustedPortions.length === 0) {
+        adjustedTotals = emptyNutrition();
+      } else {
+        // Recalculate after final reduction
+        adjustedTotals = adjustedPortions.reduce((acc, p) => add(acc, {
+          calories: p.nutrition.calories,
+          protein: p.nutrition.protein,
+          carbs: p.nutrition.carbs,
+          fat: p.nutrition.fat,
+          fiber: p.nutrition.fiber,
+          sodium: p.nutrition.sodium
+        }), emptyNutrition());
+      }
     }
   }
 
@@ -1620,8 +1640,11 @@ if (phase === 'phase3' && isMainMealType(mealKey) && reintroPool.length > 0) {
   const SAFETY_FIBER_LIMIT = MAX_FIBER_PER_MEAL - 0.05;
   while (adjustedTotals.fiber > SAFETY_FIBER_LIMIT && adjustedPortions.length > 0) {
     // Find the portion with most fiber to reduce further
-    const maxFiberPortion = adjustedPortions.reduce((max, p) =>
-      p.nutrition.fiber > (max?.nutrition.fiber || 0) ? p : max, null as typeof adjustedPortions[0]
+    const nonNullPortions = adjustedPortions;
+    if (nonNullPortions.length === 0) break;
+    
+    const maxFiberPortion = nonNullPortions.reduce((max, p) =>
+      p.nutrition.fiber > max.nutrition.fiber ? p : max
     );
     
     if (!maxFiberPortion || maxFiberPortion.nutrition.fiber <= 0.5) break;
@@ -1657,8 +1680,7 @@ if (phase === 'phase3' && isMainMealType(mealKey) && reintroPool.length > 0) {
           protein: Math.round(p.nutrition.protein * factor * 10) / 10,
           carbs: Math.round(p.nutrition.carbs * factor * 10) / 10,
           fat: Math.round(p.nutrition.fat * factor * 10) / 10,
-          fiber: Math.round(p.nutrition.fiber * factor * 10) / 10,
-          sodium: p.nutrition.sodium ? Math.round(p.nutrition.sodium * factor) : 0
+          fiber: Math.round(p.nutrition.fiber * factor * 10) / 10
         }
       };
     });
@@ -1668,51 +1690,57 @@ if (phase === 'phase3' && isMainMealType(mealKey) && reintroPool.length > 0) {
       protein: p.nutrition.protein,
       carbs: p.nutrition.carbs,
       fat: p.nutrition.fat,
-      fiber: p.nutrition.fiber
+      fiber: p.nutrition.fiber,
+      sodium: p.nutrition.sodium
     }), emptyNutrition());
   }
 
   // Final check: if still over, force reduce the highest fiber portion
-  if (adjustedTotals.fiber > MAX_FIBER_PER_MEAL && adjustedPortions.length > 0) {
-    const highestFiberIdx = adjustedPortions.reduce((maxIdx, p, idx) =>
-      p.nutrition.fiber > (adjustedPortions[maxIdx]?.nutrition.fiber || 0) ? idx : maxIdx, -1
+  const nonNullForFinal = adjustedPortions;
+  if (adjustedTotals.fiber > MAX_FIBER_PER_MEAL && nonNullForFinal.length > 0) {
+    const highestFiberIdx = nonNullForFinal.reduce((maxIdx, p, idx) =>
+      p.nutrition.fiber > (nonNullForFinal[maxIdx].nutrition.fiber || 0) ? idx : maxIdx, 0
     );
     
-    if (highestFiberIdx >= 0 && adjustedPortions[highestFiberIdx].nutrition.fiber > 0.5) {
+    if (highestFiberIdx >= 0 && nonNullForFinal[highestFiberIdx]?.nutrition.fiber > 0.5) {
       const excess = adjustedTotals.fiber - MAX_FIBER_PER_MEAL;
-      const p = adjustedPortions[highestFiberIdx];
-      const currentFiber = p.nutrition.fiber;
-      const maxReduction = Math.min(excess + 0.5, currentFiber * 0.9);
-      
-      if (maxReduction > 0) {
-        const targetFiber = Math.max(currentFiber - maxReduction, 0.1);
-        const factor = targetFiber / currentFiber;
-        const newGrams = Math.max(p.grams * factor, 5);
+      const p = nonNullForFinal[highestFiberIdx];
+      if (!p) {
+        // Fallback: totals already valid at this point
+      } else {
+        const currentFiber = p.nutrition.fiber;
+        const maxReduction = Math.min(excess + 0.5, currentFiber * 0.9);
         
-        adjustedPortions = adjustedPortions.map((portion, idx) => {
-          if (idx !== highestFiberIdx) return portion;
-          return {
-            ...portion,
-            grams: Math.round(newGrams * 100) / 100,
-            nutrition: {
-              ...portion.nutrition,
-              calories: Math.round(portion.nutrition.calories * factor),
-              protein: Math.round(portion.nutrition.protein * factor * 10) / 10,
-              carbs: Math.round(portion.nutrition.carbs * factor * 10) / 10,
-              fat: Math.round(portion.nutrition.fat * factor * 10) / 10,
-              fiber: Math.round(portion.nutrition.fiber * factor * 10) / 10,
-              sodium: portion.nutrition.sodium ? Math.round(portion.nutrition.sodium * factor) : 0
-            }
-          };
-        });
-        
-        adjustedTotals = adjustedPortions.reduce((acc, p) => add(acc, {
-          calories: p.nutrition.calories,
-          protein: p.nutrition.protein,
-          carbs: p.nutrition.carbs,
-          fat: p.nutrition.fat,
-          fiber: p.nutrition.fiber
-        }), emptyNutrition());
+        if (maxReduction > 0) {
+          const targetFiber = Math.max(currentFiber - maxReduction, 0.1);
+          const factor = targetFiber / currentFiber;
+          const newGrams = Math.max(p.grams * factor, 5);
+          
+          adjustedPortions = adjustedPortions.map((portion, idx) => {
+            if (idx !== highestFiberIdx) return portion;
+            return {
+              ...portion,
+              grams: Math.round(newGrams * 100) / 100,
+              nutrition: {
+                ...portion.nutrition,
+                calories: Math.round(portion.nutrition.calories * factor),
+                protein: Math.round(portion.nutrition.protein * factor * 10) / 10,
+                carbs: Math.round(portion.nutrition.carbs * factor * 10) / 10,
+                fat: Math.round(portion.nutrition.fat * factor * 10) / 10,
+                fiber: Math.round(portion.nutrition.fiber * factor * 10) / 10
+              }
+            };
+          });
+          
+          adjustedTotals = adjustedPortions.reduce((acc, p) => add(acc, {
+            calories: p.nutrition.calories,
+            protein: p.nutrition.protein,
+            carbs: p.nutrition.carbs,
+            fat: p.nutrition.fat,
+            fiber: p.nutrition.fiber,
+            sodium: p.nutrition.sodium
+          }), emptyNutrition());
+        }
       }
     }
   }
@@ -1729,7 +1757,7 @@ if (phase === 'phase3' && isMainMealType(mealKey) && reintroPool.length > 0) {
       fat: adjustedTotals.fat,
       fiber: adjustedTotals.fiber,
       sugar: 0,
-      sodium: adjustedPortions.reduce((sum, p) => sum + p.nutrition.sodium, 0)
+      sodium: adjustedTotals.sodium
     },
     isConfirmed: false
   };
@@ -1747,7 +1775,8 @@ if (phase === 'phase3' && isMainMealType(mealKey) && reintroPool.length > 0) {
     protein: m.totalNutrition.protein,
     carbs: m.totalNutrition.carbs,
     fat: m.totalNutrition.fat,
-    fiber: m.totalNutrition.fiber
+    fiber: m.totalNutrition.fiber,
+    sodium: m.totalNutrition.sodium
   }), emptyNutrition());
 
   // Usa il target proteico calcolato da nutritionEngine.ts come base
@@ -1839,7 +1868,7 @@ if (phase === 'phase3' && isMainMealType(mealKey) && reintroPool.length > 0) {
   // This ensures no portion has awkward decimal values (e.g., 29.68g of pumpkin)
   // and all portions are at least 30g (minimum practical serving size)
   meals = meals.map(meal => {
-    const sanitizedPortions = meal.portions.map(portion => {
+    const sanitizedPortions = (meal.portions ?? []).map(portion => {
       const roundedGrams = roundPortionAmount(portion.grams, portion.foodId);
       const finalGrams = applyMinPortionSize(roundedGrams);
       
@@ -1873,7 +1902,8 @@ if (phase === 'phase3' && isMainMealType(mealKey) && reintroPool.length > 0) {
     protein: m.totalNutrition.protein,
     carbs: m.totalNutrition.carbs,
     fat: m.totalNutrition.fat,
-    fiber: m.totalNutrition.fiber
+    fiber: m.totalNutrition.fiber,
+    sodium: m.totalNutrition.sodium
   }), emptyNutrition());
 
   return {

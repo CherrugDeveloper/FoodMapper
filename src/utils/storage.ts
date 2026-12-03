@@ -102,11 +102,14 @@ export const dietPlanStorage = {
   }
 };
 
-// Disclaimer storage
+// Disclaimer storage - NO PREFIX as per AGENTS.md rule:
+// "localStorage.ibs_disclaimer_accepted uses no prefix; all other localStorage keys use foodmapper_ prefix"
+const DISCLAIMER_KEY = 'ibs_disclaimer_accepted';
+
 export const disclaimerStorage = {
   get(): { accepted: boolean } | null {
     try {
-      const raw = localStorage.getItem('ibs_disclaimer_accepted');
+      const raw = localStorage.getItem(DISCLAIMER_KEY);
       if (raw === 'true') {
         return { accepted: true };
       }
@@ -118,9 +121,9 @@ export const disclaimerStorage = {
   set(accepted: boolean): boolean {
     try {
       if (accepted) {
-        localStorage.setItem('ibs_disclaimer_accepted', 'true');
+        localStorage.setItem(DISCLAIMER_KEY, 'true');
       } else {
-        localStorage.removeItem('ibs_disclaimer_accepted');
+        localStorage.removeItem(DISCLAIMER_KEY);
       }
       return true;
     } catch (error) {
@@ -130,7 +133,7 @@ export const disclaimerStorage = {
   },
   remove(): void {
     try {
-      localStorage.removeItem('ibs_disclaimer_accepted');
+      localStorage.removeItem(DISCLAIMER_KEY);
     } catch (error) {
       console.error("DEBUG: Error removing disclaimer:", error);
     }

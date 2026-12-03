@@ -3,12 +3,11 @@ import { useTranslation, Trans } from 'react-i18next';
 import { useAppContext } from '../context/useAppContext';
 
 interface MedicalDisclaimerProps {
-  onAccept: () => void;
   /** When true, forces the disclaimer to be visible even if accepted in localStorage */
   forceShow?: boolean;
 }
 
-export default function MedicalDisclaimer({ onAccept, forceShow = false }: MedicalDisclaimerProps) {
+export default function MedicalDisclaimer({ forceShow = false }: MedicalDisclaimerProps) {
   const { isDisclaimerAccepted, onAcceptDisclaimer } = useAppContext();
   const { t } = useTranslation();
   
@@ -18,19 +17,8 @@ export default function MedicalDisclaimer({ onAccept, forceShow = false }: Medic
     hasAcceptedRef.current = isDisclaimerAccepted;
   }, [isDisclaimerAccepted]);
 
-  useEffect(() => {
-    // If the disclaimer was already accepted (e.g. from a previous session),
-    // notify the parent so the app unlocks immediately. We call onAccept both
-    // on mount (when the value comes from localStorage) and on every change,
-    // guarded by the current accepted state.
-    if (isDisclaimerAccepted && !forceShow) {
-      onAccept();
-    }
-  }, [isDisclaimerAccepted, forceShow, onAccept]);
-
   const handleAccept = () => {
     onAcceptDisclaimer();
-    onAccept();
   };
 
   const isVisible = !isDisclaimerAccepted || forceShow;

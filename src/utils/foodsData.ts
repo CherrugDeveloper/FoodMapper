@@ -44,6 +44,7 @@ export interface FoodNutrition {
   fat: number;    // g
   fiber: number;   // g
   sugar?: number;   // g - zuccheri totali (opzionale)
+  sodium?: number;   // mg - sodio (opzionale perché non tutti gli alimenti lo hanno)
   // Micronutrients per 100g (estimated values)
   micronutrients?: {
     potassium?: number;       // mg
@@ -60,7 +61,7 @@ export interface FoodNutrition {
     omega3?: number;          // mg
     selenium?: number;        // µg
     iodine?: number;          // µg
-    sodium?: number;          // mg
+    sodium?: number;          // mg (in micronutrients, not nutrition.sodium)
     vitamin_k?: number;       // µg
     vitamin_b6?: number;      // mg
     manganese?: number;       // mg

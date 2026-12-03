@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect, useRef, useMemo } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import type { TabId } from './AppContextTypes';
 import type { NutritionalResults, UserData } from '../utils/nutritionEngine';
@@ -64,10 +64,9 @@ export function AppProvider({ children, setActiveTab, currentLanguage }: AppProv
     prevLanguageRef.current = currentLanguage;
   }, [currentLanguage]);
 
-  // Wrap useDietPlan in useMemo to prevent infinite re-render loops
-  // via regenerateDays() → setState → new dietPlan identity
-  const dietPlan = useMemo(() => useDietPlan(calcResults, userData, dietStartDate), 
-    [calcResults, userData, dietStartDate]);
+  // useDietPlan is already a hook that returns a memoized value internally
+  // No need to wrap in useMemo - it handles its own memoization
+  const dietPlan = useDietPlan(calcResults, userData, dietStartDate);
 
   // Trigger diet plan generation whenever calculator results become available.
   // We depend on stable dietPlan.regenerateDays to avoid infinite re-render loops.

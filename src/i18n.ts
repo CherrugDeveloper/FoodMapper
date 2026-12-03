@@ -18,7 +18,7 @@ i18n
   .use(LanguageDetector)
   .use(initReactI18next)
   .init({
-    lng: typeof window !== 'undefined' ? (localStorage.getItem('i18nextLng') || navigator.language?.split('-')[0] || 'it') : 'it',
+    lng: typeof window !== 'undefined' ? (localStorage.getItem('foodmapper_i18nextLng') || navigator.language?.split('-')[0] || 'it') : 'it',
     fallbackLng: 'it',
     supportedLngs: ['it', 'en', 'de', 'es', 'fr'],
     nonExplicitSupportedLngs: true,
@@ -27,7 +27,7 @@ i18n
     detection: {
       order: ['localStorage', 'navigator', 'htmlTag'],
       caches: ['localStorage'],
-      lookupLocalStorage: 'i18nextLng',
+      lookupLocalStorage: 'foodmapper_i18nextLng',
       convertDetectedLanguage: (lng: string) => lng.split('-')[0],
     },
     react: {

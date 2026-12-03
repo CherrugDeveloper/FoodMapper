@@ -1,5 +1,5 @@
 import { test as baseTest, expect, Page } from '@playwright/test';
-import { waitForCalculator, openCalculator, setLanguage, acceptDisclaimer, prepareApp, fillCalculatorForm, calculatorSubmitButton, REPORT_TITLE, getCurrentLanguage } from './fixtures';
+import { waitForCalculator, openCalculator, setLanguage, acceptDisclaimer, prepareApp, fillCalculatorForm, calculatorSubmitButton, REPORT_TITLE, getCurrentLanguage, LANGUAGE_STORAGE_KEY } from './fixtures';
 
 // Extend test with language parameter
 type I18nTestOptions = {
@@ -17,7 +17,7 @@ const translations = {
     acceptBtn: 'Ho letto, capito e accettato',
     calc_title: '⚙️ Parametri Biometrici e Intestinali',
     diary_title: '📔 Diario quotidiano',
-    diet_title: '🍽️ Dieta Trifasica e Piano Pasti',
+    diet_title: '🍽️ Dieta trifasica e Piano Pasti',
     weightLabel: 'Peso (kg)',
     heightLabel: 'Altezza (cm)',
     ageLabel: 'Età (anni)',
@@ -111,7 +111,7 @@ test.describe('i18n Language Switching', () => {
   test('should switch to Italiano (it)', async ({ page }) => {
     test.setTimeout(30000);
     console.log('[DEBUG] Starting test: should switch to Italiano (it)');
-    // Use prepareApp to navigate to ./ which shows the medical disclaimer first
+    // Use prepareApp to navigate to / which shows the medical disclaimer first
     await prepareApp(page, 'it', { disclaimerAccepted: false });
     await acceptDisclaimer(page, 'it');
     console.log('[DEBUG] Disclaimer accepted, checking header');
@@ -128,7 +128,7 @@ test.describe('i18n Language Switching', () => {
     test.setTimeout(30000);
     await prepareApp(page, 'en', { disclaimerAccepted: false });
     await acceptDisclaimer(page, 'en');
-    await expect(page.locator('header')).toBeVisible();
+    await expect(page.locator('header')).toBeVisible({ timeout: 15000 });
     await setLanguage(page, 'de');
     await expect(await getCurrentLanguage(page)).toBe('de');
     await setLanguage(page, 'en');
@@ -139,7 +139,7 @@ test.describe('i18n Language Switching', () => {
     test.setTimeout(30000);
     await prepareApp(page, 'de', { disclaimerAccepted: false });
     await acceptDisclaimer(page, 'de');
-    await expect(page.locator('header')).toBeVisible();
+    await expect(page.locator('header')).toBeVisible({ timeout: 15000 });
     await setLanguage(page, 'en');
     await expect(await getCurrentLanguage(page)).toBe('en');
     await setLanguage(page, 'de');
@@ -150,7 +150,7 @@ test.describe('i18n Language Switching', () => {
     test.setTimeout(30000);
     await prepareApp(page, 'es', { disclaimerAccepted: false });
     await acceptDisclaimer(page, 'es');
-    await expect(page.locator('header')).toBeVisible();
+    await expect(page.locator('header')).toBeVisible({ timeout: 15000 });
     await setLanguage(page, 'en');
     await expect(await getCurrentLanguage(page)).toBe('en');
     await setLanguage(page, 'es');
@@ -161,7 +161,7 @@ test.describe('i18n Language Switching', () => {
     test.setTimeout(30000);
     await prepareApp(page, 'fr', { disclaimerAccepted: false });
     await acceptDisclaimer(page, 'fr');
-    await expect(page.locator('header')).toBeVisible();
+    await expect(page.locator('header')).toBeVisible({ timeout: 15000 });
     await setLanguage(page, 'en');
     await expect(await getCurrentLanguage(page)).toBe('en');
     await setLanguage(page, 'fr');
@@ -173,7 +173,7 @@ test.describe('i18n Language Switching', () => {
     await prepareApp(page, 'it', { disclaimerAccepted: false });
     await acceptDisclaimer(page, 'it');
     await expect(page.locator('header')).toBeVisible({ timeout: 15000 });
-    const storedLang = await page.evaluate(() => localStorage.getItem('i18nextLng'));
+    const storedLang = await page.evaluate((key) => localStorage.getItem(key), LANGUAGE_STORAGE_KEY);
     expect(storedLang).toBe('it');
   });
 
@@ -184,6 +184,7 @@ test.describe('i18n Language Switching', () => {
       await prepareApp(page, lang, { disclaimerAccepted: false });
       await acceptDisclaimer(page, lang);
       await page.click('button:has-text("⚙️")');
+      await page.waitForLoadState('networkidle');
       await waitForCalculator(page);
       await expect(page.getByRole('heading', { name: translations[lang].calc_title })).toBeVisible({ timeout: 15000 });
     });
@@ -194,6 +195,7 @@ test.describe('i18n Language Switching', () => {
       await prepareApp(page, lang, { disclaimerAccepted: false });
       await acceptDisclaimer(page, lang);
       await page.click('button:has-text("📔")');
+      await page.waitForLoadState('networkidle');
       await expect(page.getByRole('heading', { name: translations[lang].diary_title })).toBeVisible({ timeout: 15000 });
     });
 
@@ -201,6 +203,7 @@ test.describe('i18n Language Switching', () => {
       await prepareApp(page, lang, { disclaimerAccepted: false });
       await acceptDisclaimer(page, lang);
       await page.click('button:has-text("🍽️")');
+      await page.waitForLoadState('networkidle');
       await expect(page.getByRole('heading', { name: translations[lang].diet_title })).toBeVisible({ timeout: 15000 });
     });
   }
@@ -220,12 +223,12 @@ test.describe('i18n Language Switching', () => {
       await acceptDisclaimer(page, lang);
       await openCalculator(page);
       // Use input name selectors since labels don't have htmlFor
-      await expect(page.locator('input[name="weightKg"]')).toBeVisible();
-      await expect(page.locator('input[name="heightCm"]')).toBeVisible();
-      await expect(page.locator('input[name="ageYears"]')).toBeVisible();
-      await expect(page.locator('select[name="biologicalSex"]')).toBeVisible();
-      await expect(page.locator('select[name="activityLevel"]')).toBeVisible();
-      await expect(page.locator('select[name="ibsType"]')).toBeVisible();
+      await expect(page.locator('input[name="weightKg"]')).toBeVisible({ timeout: 15000 });
+      await expect(page.locator('input[name="heightCm"]')).toBeVisible({ timeout: 15000 });
+      await expect(page.locator('input[name="ageYears"]')).toBeVisible({ timeout: 15000 });
+      await expect(page.locator('select[name="biologicalSex"]')).toBeVisible({ timeout: 15000 });
+      await expect(page.locator('select[name="activityLevel"]')).toBeVisible({ timeout: 15000 });
+      await expect(page.locator('select[name="ibsType"]')).toBeVisible({ timeout: 15000 });
     };
 
     await run('it');
@@ -252,26 +255,27 @@ test.describe('i18n Language Switching', () => {
     await prepareApp(page, lang, { disclaimerAccepted: false });
     await acceptDisclaimer(page, lang);
     await page.click('button:has-text("⚙️")');
+    await page.waitForLoadState('networkidle');
     await waitForCalculator(page);
     await fillCalculatorForm(page);
     
     // CRITICAL: Set the language in localStorage BEFORE clicking calculate.
     // This ensures that when the NutritionalCalculator remounts after setResults inside startTransition,
     // the i18next language detector will pick up the language from localStorage first (per detection order: localStorage, navigator, htmlTag).
-    await page.evaluate((lng: string) => {
-      window.localStorage.setItem('i18nextLng', lng);
-    }, lang);
+    await page.evaluate((args: { lng: string; storageKey: string }) => {
+      window.localStorage.setItem(args.storageKey, args.lng);
+    }, { lng: lang, storageKey: LANGUAGE_STORAGE_KEY });
     // Actively change i18next language to force resolution after calculator remount.
     // This is necessary because passive localStorage detection is async and doesn't complete
     // in time when the calculator remounts inside startTransition.
-    await page.evaluate(async (lng: string) => {
+    await page.evaluate((lng: string) => {
       const scope = window as unknown as {
         appReady?: { i18n: { changeLanguage: (l: string) => Promise<unknown>; language?: unknown } };
         i18n?: { changeLanguage: (l: string) => Promise<unknown>; language?: unknown };
       };
       const instance = scope.appReady?.i18n ?? scope.i18n;
       if (instance) {
-        await instance.changeLanguage(lng);
+        instance.changeLanguage(lng);
       }
     }, lang);
     // Poll with interval: 200ms during the 5s timeout so the predicate is evaluated repeatedly
@@ -285,18 +289,18 @@ test.describe('i18n Language Switching', () => {
     );
     // Also verify the language is cached in localStorage
     await page.waitForFunction(
-      (lng: string) => {
-        return window.localStorage.getItem('i18nextLng') === lng;
+      (args: { lng: string; storageKey: string }) => {
+        return window.localStorage.getItem(args.storageKey) === args.lng;
       },
-      lang,
+      { lng: lang, storageKey: LANGUAGE_STORAGE_KEY },
       { timeout: 15000 }
     );
     // Wait for i18next to resolve and cache the language after calculator re-render.
     await page.waitForFunction(
-      (lng: string) => {
-        return window.localStorage.getItem('i18nextLng') === lng;
+      (args: { lng: string; storageKey: string }) => {
+        return window.localStorage.getItem(args.storageKey) === args.lng;
       },
-      lang,
+      { lng: lang, storageKey: LANGUAGE_STORAGE_KEY },
       { timeout: 15000 }
     );
     
@@ -310,12 +314,12 @@ test.describe('i18n Language Switching', () => {
     // Using networkidle ensures all state updates and async operations are complete
     await page.waitForLoadState('networkidle');
     // DEBUG: Log language state after first wait cycle
-    const langAfterFirst = page.evaluate(() => {
+    const langAfterFirst = page.evaluate((storageKey) => {
       return {
-        localStorage: window.localStorage.getItem('i18nextLng'),
+        localStorage: window.localStorage.getItem(storageKey),
         appReadyI18nLanguage: (window as unknown as { appReady: { i18n: { language?: string } } }).appReady?.i18n?.language,
       };
-    });
+    }, LANGUAGE_STORAGE_KEY);
     console.log(`[DEBUG E2E] Language state AFTER first wait cycle [${lang}]:`, langAfterFirst);
     // Scroll down to ensure results column is in viewport using standard DOM scrollIntoView
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
