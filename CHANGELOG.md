@@ -22,6 +22,13 @@
 ### Changed
 - Updated translation files (it, en, de, es, fr) with tutorial UI strings
 
+- **Cleanups**: Removed social sections from DeveloperCard.tsx, simplifying the component to essential support links only
+  - Removed social links (GitHub, LinkedIn, Twitter/X)
+  - Removed Share Modal with WhatsApp, Telegram, X buttons
+  - Removed unused COMMUNITY_BUTTONS array
+  - Removed unused `useState` and `useToast` imports
+  - Maintained PayPal donate button, Support Links, Email Support, and Version Info
+
 - **Tests**: All 233 unit tests passing, 104 E2E tests passing.
 
 ## [2.12.209] - 2026-12-03
