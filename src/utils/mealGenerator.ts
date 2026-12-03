@@ -169,6 +169,13 @@ export const FAT_TARGET_MEDIAN = 20; // g per pasto
 export const IBS_D_FIBER_PER_MEAL_MAX = 7.5;
 
 /**
+ * Soglia giornaliera di sodio consigliata (OMS)
+ * Valuta 2000mg/giorno per adulti sani e per ogni sottotipo di IBS
+ * Corrisponde a ~5g di sale da cucina (1 cucchiaino raso)
+ */
+export const SODIUM_DAILY_TARGET = 2000; // mg/giorno - soglia OMS per adulti
+
+/**
  * Pool di alimenti per ruolo: solo low-FODMAP nella base; gli high-FODMAP
  * compaiono solo in fase 2/3 come reintroduzione testata.
  *
@@ -194,6 +201,7 @@ interface FodmapFilterOptions {
   phaseDay?: number;
   testGroup?: 'Fruttani' | 'Lattosio' | 'Fruttosio' | 'Galattani' | 'Polioli';
   userAllergens?: string[];
+  ibsType?: 'IBS-D' | 'IBS-C' | 'IBS-M' | 'unknown' | 'none';
 }
 
 /**
@@ -374,7 +382,8 @@ const getMealPool = (
           conditions: options.conditions ?? [],
           phaseDay: options.phaseDay,
           testGroup: options.testGroup,
-          userAllergens: options.userAllergens
+          userAllergens: options.userAllergens,
+          ibsType: options.ibsType
         };
         snackCarbPool = filterPoolByFodmap(snackCarbPool, fodmapOptions);
       }
@@ -404,7 +413,8 @@ const getMealPool = (
       conditions: options.conditions ?? [],
       phaseDay: options.phaseDay,
       testGroup: options.testGroup,
-      userAllergens: options.userAllergens
+      userAllergens: options.userAllergens,
+      ibsType: options.ibsType
     };
     effectivePool = filterPoolByFodmap(effectivePool, fodmapOptions);
   }
@@ -427,17 +437,6 @@ const getMealPool = (
     effectivePool = effectivePool.filter(id => id !== '24');
   }
 
-  // IBS-D: exclude high-sodium foods from all pools (olives 735mg/100g, sardines 505mg/100g)
-  // Normalize ibsType for case-insensitive comparison
-  const normalizedPoolIbsType = options?.ibsType?.toLowerCase();
-  if (normalizedPoolIbsType === 'ibs-d') {
-    effectivePool = effectivePool.filter(id => {
-      const food = FOODS_DATABASE.find(f => f.id === id);
-      if (!food || !food.nutrition?.micronutrients?.sodium) return true;
-      return food.nutrition.micronutrients.sodium <= 400;
-    });
-  }
-  
   return effectivePool;
 };
 
@@ -469,7 +468,7 @@ const SNACK_CARB_MIN_GRAMS = 30;
 // Quantità sotto questa soglia vengono redistribuite sugli altri macro
 const IRRELEVANT_THRESHOLD_GRAMS = 5;
 
-// Reintroduzioni facoltative per la fase 3 (porzione moderata, solo se tollerate)
+// Reintroduzioni facoltative per la fase 3 (porzione moderata, solo se tollerata)
 const REINTRO_POOL = ['8', '11', '14', '1', '23', '32', '42', '7', '4', '10'];
 
 // Limiti di porzione sensati per ruolo (grammi)
@@ -871,17 +870,10 @@ export function generateDayPlan(
   const proteinPool = conditions.includes('hypertension')
       ? POOLS.protein.filter(id => id !== '12')
       : POOLS.protein;
-    // Filter protein pool for allergens (for non-breakfast/non-snack meals)
-    // For IBS-D, also filter out high-sodium foods (sardines, high-sodium condiments)
-    // Use isIBSD (normalized) instead of direct comparison for case-insensitive match
+    // Filter protein pool for allergens only
     const filteredProteinPool = proteinPool.filter(id => {
       const food = FOODS_DATABASE.find(f => f.id === id);
       if (food?.allergens && food.allergens.some(a => userAllergens.includes(a))) return false;
-      // IBS-D: exclude high-sodium foods (sardines 505mg/100g, olives 735mg/100g)
-      if (isIBSD && food?.nutrition?.micronutrients?.sodium) {
-        const sodiumPer100g = food.nutrition.micronutrients.sodium;
-        if (sodiumPer100g > 400) return false; // High sodium threshold for IBS-D
-      }
       return true;
     });
   const reintroPool = REINTRO_POOL.filter(id => {
@@ -1848,6 +1840,11 @@ if (phase === 'phase3' && isMainMealType(mealKey) && reintroPool.length > 0) {
   const fiberTarget = isIBSD ? IBS_FIBER_CAP : Math.round(safeFiberTarget * 10) / 10;
   const normalizedFiber = Math.min(rawFiber, fiberTarget);
 
+  // IBS-D: cap sodio giornaliero a 2000mg
+  // Linee guida cliniche IBS-D: apporto normale (~2000mg/giorno, circa 5g di sale)
+  const rawSodium = totals.sodium;
+  const normalizedSodium = isIBSD ? Math.min(rawSodium, SODIUM_DAILY_TARGET) : rawSodium;
+
   // Recalculate kcal to ensure exact target
   // Use safe values to prevent NaN in kcal calculation
   const normalizedKcal = Math.round((safeProtein * 4 + normalizedCarbs * 4 + safeFat * 9) * 10) / 10;
@@ -1856,12 +1853,14 @@ if (phase === 'phase3' && isMainMealType(mealKey) && reintroPool.length > 0) {
   if (import.meta.env.DEV || import.meta.env.PROD === false) {
     const debugCarbs = typeof results.carbs === 'number' && !isNaN(results.carbs) ? results.carbs : 0;
     const debugFiber = typeof results.fiber === 'number' && !isNaN(results.fiber) ? results.fiber : 0;
+    const debugSodium = totals.sodium;
     console.debug(`[Macro Normalization] Day ${dayIndex} (${phase}):
       Target - Protein: ${results.proteins}g (${normalizedProtein}g final),
                Carbs: ${debugCarbs}g (${normalizedCarbs}g final),
                Fat: ${results.fats}g (${normalizedFat}g final),
                Fiber: ${debugFiber}g (${normalizedFiber}g final),
-        Total Kcal: ${normalizedKcal}`);
+               Sodium: ${debugSodium}mg (${normalizedSodium}mg final),
+      Total Kcal: ${normalizedKcal}`);
   }
 
   // Sanitize portions: round to practical values and apply minimum portion size
@@ -1919,7 +1918,7 @@ if (phase === 'phase3' && isMainMealType(mealKey) && reintroPool.length > 0) {
       fat: normalizedFat,
       fiber: sanitizedTotals.fiber,
       sugar: 0,
-      sodium: meals.reduce((sum, m) => sum + m.totalNutrition.sodium, 0)
+      sodium: normalizedSodium
     },
     omega3Recommendations: omega3Recommend.length > 0 ? omega3Recommend : undefined,
     isCompleted: false

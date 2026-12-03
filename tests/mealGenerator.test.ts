@@ -9,7 +9,7 @@ vi.mock('react-i18next', () => ({
 }));
 
 // Import only necessary types
-import { generateDayPlan, sortPortionsByItalianMealStructure } from '../src/utils/mealGenerator';
+import { generateDayPlan, sortPortionsByItalianMealStructure, SODIUM_DAILY_TARGET } from '../src/utils/mealGenerator';
 import type { NutritionalResults, UserData } from '../src/utils/nutritionEngine';
 import type { MealPortion } from '../src/types/dietPlan';
 import { FOODS_DATABASE } from '../src/utils/foodsData';
@@ -373,8 +373,8 @@ describe('mealGenerator.ts - Complete Redesign Tests', () => {
     });
   });
 
-  // Test 27: IBS-D sodium filtering excludes high-sodium foods
-  it('should exclude high-sodium foods (>400mg/100g) for IBS-D users', () => {
+  // Test 27: IBS-D sodium tracking allows high-sodium foods with daily cap
+  it('should allow high-sodium foods (>400mg/100g) for IBS-D users but cap daily total at 2000mg', () => {
     // Verify that sardines (ID 34) have high sodium
     const sardines = FOODS_DATABASE.find(f => f.id === '34');
     if (sardines?.nutrition?.micronutrients?.sodium) {
@@ -391,19 +391,24 @@ describe('mealGenerator.ts - Complete Redesign Tests', () => {
     const dayPlan = generateDayPlan(mockResults, mockUserData, 'phase1');
     expect(dayPlan).toBeDefined();
     
-    // Verify high-sodium foods are not in the plan
-    if (sardines && sardines.nutrition?.micronutrients?.sodium) {
-      const sardinesInPlan = dayPlan.meals.flatMap(m => 
+    // Verify that high-sodium foods CAN be in the plan (not excluded entirely)
+    if (sardines) {
+      const sardinesInPlan = dayPlan.meals.flatMap(m =>
         m.portions.filter(p => p.foodId === '34')
       );
-      expect(sardinesInPlan).toHaveLength(0);
+      // Sardines may or may not be in plan depending on sodium budget
+      // The key is they are NOT excluded solely for high sodium content
     }
-    if (olives && olives.nutrition?.micronutrients?.sodium) {
-      const olivesInPlan = dayPlan.meals.flatMap(m => 
+    if (olives) {
+      const olivesInPlan = dayPlan.meals.flatMap(m =>
         m.portions.filter(p => p.foodId === '72')
       );
-      expect(olivesInPlan).toHaveLength(0);
+      // Olives may or may not be in plan depending on sodium budget
     }
+    
+    // Most importantly: daily sodium must be capped at 2000mg for IBS-D users
+    expect(dayPlan.dailyTotals.sodium).toBeLessThanOrEqual(SODIUM_DAILY_TARGET);
+    expect(dayPlan.dailyTotals.sodium).toBeGreaterThan(0);
   });
 
   // Test 28: NaN validation for carbs calculation

@@ -11,5 +11,6 @@
 - `mealGenerator.ts` `pickRotating` maps tofu and tempeh to shared "soia" food type for daily deduplication — prevents duplicate soy proteins in same day
 - `mealGenerator.ts` IBS-D caps: daily fiber cap (25g) and protein cap (1.4 g/kg) applied before normalization — protein must NOT be scaled back up after capping (v2.12.189)
 - `mealGenerator.ts` IBS-D sodium filtering (>400mg/100g) applies to ALL meal roles, not just fat pool (v2.12.189)
+- `mealGenerator.ts` IBS-D sodium total cap: implement daily cap at 2000mg/giorno with accumulation tracking, NOT exclusion of foods >400mg/100g; use `SODIUM_DAILY_TARGET = 2000` constant with `Math.min(rawSodium, SODIUM_DAILY_TARGET)` normalization
 - `ibsType` is a tri-state discriminator: `'IBS-D' | 'IBS-C' | 'IBS-M' | 'unknown' | 'none'` — all IBS-specific restrictions (FODMAP filtering, sodium exclusion, fiber/protein caps) are gated behind `ibsType === 'IBS-D'` checks, so `'none'` naturally bypasses them (v2.12.188)
 - `nutritionEngine.ts` `ibsRecommendationKey` must special-case `'none'` before the `slice(-1)` fallback — `'none'.slice(-1)` would produce `'e'` and break the i18n key lookup

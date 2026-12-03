@@ -201,6 +201,11 @@ export function calculateNutritionalNeeds(data: UserData): NutritionalResults {
   if (isIBSD && targetFiberGrams > 25) targetFiberGrams = 25;
   if (targetFiberGrams > 35) targetFiberGrams = 35;
 
+  // IBS-D: lower sodium target to ~2000mg/day (normal intake ~5g salt)
+  // Per IBS-D, la linea guida clinica indica un apporto normale di sodio
+  // intorno ai 2000mg/giorno, non una restrizione severa
+  const sodiumTarget = isIBSD ? 2000 : 2300;
+
   // Fabbisogni giornalieri per microelementi (valori RDA medi per adulti)
   // Adattamenti basati su sesso, età e condizioni
   const micronutrients: Record<Micro, number> = {
@@ -218,7 +223,7 @@ export function calculateNutritionalNeeds(data: UserData): NutritionalResults {
     omega3: 1000, // mg EPA+DHA (raccomandazione minima)
     selenium: 55, // µg
     iodine: 150, // µg
-    sodium: 2300, // mg (UL / limite prudenziale)
+    sodium: sodiumTarget, // mg (UL / limite prudenziale) - IBS-D = 2000mg
     vitamin_k: isAdult ? (isFemale ? 90 : 120) : 60, // µg
     vitamin_b6: isAdult ? 1.3 : 1.0, // mg
     manganese: isAdult ? (isFemale ? 1.8 : 2.3) : 1.6, // mg

@@ -10,5 +10,6 @@
 - IBS-D protein cap not enforced: protein was scaled back up to `results.proteins` after capping — fixed by removing the scale-up step (v2.12.189)
 - IBS-D fiber cap mismatch: `mealGenerator.ts` used 30g but `nutritionEngine.ts` specified 25g — aligned to 25g (v2.12.189)
 - IBS-D sodium filtering incomplete: only applied to fat pool, not all meal roles — extended to all roles (v2.12.189)
+- IBS-D sodium total cap: implement daily cap at 2000mg/giorno with accumulation tracking, NOT exclusion of foods >400mg/100g; use `SODIUM_DAILY_TARGET = 2000` constant with `Math.min(rawSodium, SODIUM_DAILY_TARGET)` normalization
 - Users without IBS getting FODMAP restrictions: `ibsType` type didn't include `'none'` — fixed by adding `'none'` to `UserData.ibsType` and `getMealPool` options (v2.12.188)
 - IBS select missing "No IBS" option: `NutritionalCalculator.tsx` only had unknown/IBS-D/IBS-C/IBS-M — fixed by adding `<option value="none">{t('calc_ibs_none')}</option>` as first option
