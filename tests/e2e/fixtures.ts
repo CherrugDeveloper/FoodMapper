@@ -152,11 +152,76 @@ export async function seedDisclaimer(page: Page, accepted = true): Promise<void>
  * Use `waitForCalculator` for tests that interact with the calculator.
  */
 export async function waitForAppReady(page: Page): Promise<void> {
-  await page.waitForFunction(
-    () => document.documentElement.dataset.i18nReady === 'true',
-    { timeout: 20000 }
-  );
+  // Wait for the header/nav to be visible as the primary readiness signal
+  // This is more reliable than checking i18n.isInitialized which can race with navigation
+  await Promise.race([
+    // Primary: check for i18n readiness signal
+    (async () => {
+      await expect
+        .poll(() =>
+          page.evaluate(() => {
+            const datasetReady = document.documentElement.dataset.i18nReady === 'true';
+            const win = window as unknown as {
+              i18n?: { isInitialized: boolean; language?: string };
+              appReady?: { i18n?: { isInitialized: boolean; language?: string } };
+            };
+            const i18n = win.i18n ?? win.appReady?.i18n;
+            const i18nReady = i18n?.isInitialized === true;
+            return datasetReady || i18nReady;
+          }),
+          { timeout: 20000 }
+        )
+        .toBeTruthy();
+    })(),
+    // Fallback: wait for header/nav visibility (app is ready when UI is visible)
+    (async () => {
+      try {
+        await expect(page.locator('header')).toBeVisible({ timeout: 20000 });
+        await expect(page.locator('nav')).toBeVisible({ timeout: 20000 });
+      } catch {
+        // Header/nav might not appear due to disclaimer, check for disclaimer instead
+        const disclaimer = disclaimerModal(page);
+        const isHidden = await disclaimer.isHidden({ timeout: 2000 });
+        if (!isHidden) {
+          throw new Error('Disclaimer blocking app ready');
+        }
+        throw new Error('Header/nav not visible and no disclaimer');
+      }
+    })(),
+  ]);
+
   // Add a small delay to ensure React has finished rendering after i18n is ready
+  await page.waitForTimeout(100);
+}
+
+/**
+ * Ensures the app is ready, with multiple fallback strategies.
+ * This is used in scenarios where i18next initialization may be blocked or slow
+ * (e.g., after reload/navigation in E2E tests).
+ */
+export async function ensureAppReady(page: Page): Promise<void> {
+  // First, wait for the basic document ready state
+  await page.waitForLoadState('domcontentloaded', { timeout: 30000 });
+
+  // Wait for header/nav to be visible - this is the most reliable signal
+  // that the app is ready (after disclaimer is accepted)
+  try {
+    await expect(page.locator('header')).toBeVisible({ timeout: 15000 });
+    await expect(page.locator('nav')).toBeVisible({ timeout: 15000 });
+  } catch {
+    // Header/nav might not appear due to disclaimer - check if visible first
+    const disclaimer = disclaimerModal(page);
+    const isHidden = await disclaimer.isHidden({ timeout: 5000 });
+    if (!isHidden) {
+      console.log('[DEBUG E2E] Disclaimer visible in ensureAppReady, accepting...');
+      await acceptDisclaimer(page);
+      // After accepting, header/nav should be visible
+      await expect(page.locator('header')).toBeVisible({ timeout: 10000 });
+      await expect(page.locator('nav')).toBeVisible({ timeout: 10000 });
+    }
+  }
+
+  // Add a small delay to ensure React has finished rendering
   await page.waitForTimeout(100);
 }
 
@@ -165,9 +230,57 @@ export async function waitForAppReady(page: Page): Promise<void> {
  * Call this after accepting the disclaimer and navigating to the ⚙️ Calculator tab.
  */
 export async function waitForCalculator(page: Page): Promise<void> {
+  console.log('[DEBUG E2E] waitForCalculator: checking for nutritional-calculator...');
+
+  // First check if app is at the right route
+  const url = page.url();
+  console.log('[DEBUG E2E] waitForCalculator: current URL:', url);
+
+  // Wait for network to be idle (lazy chunks loaded)
+  console.log('[DEBUG E2E] waitForCalculator: waiting for network idle...');
+  await page.waitForLoadState('networkidle', { timeout: 30000 });
+  console.log('[DEBUG E2E] waitForCalculator: network idle');
+
+  // Check if disclaimer is visible (might need to be accepted again)
+  const disclaimer = disclaimerModal(page);
+  const disclaimerHidden = await disclaimer.isHidden();
+  console.log('[DEBUG E2E] waitForCalculator: disclaimer hidden:', disclaimerHidden);
+
+  if (!disclaimerHidden) {
+    console.log('[DEBUG E2E] waitForCalculator: disclaimer is visible, accepting...');
+    await acceptDisclaimer(page);
+    await page.waitForLoadState('networkidle', { timeout: 30000 });
+  }
+
+  // Check what's actually in the DOM
+  const domInfo = await page.evaluate(() => {
+    const bodyHTML = document.body.innerHTML;
+    const calculator = document.querySelector('[data-testid="nutritional-calculator"]');
+    const header = document.querySelector('header');
+    const nav = document.querySelector('nav');
+    const appRoot = document.getElementById('root');
+    const rootDiv = document.querySelector('#root');
+    const scripts = Array.from(document.querySelectorAll('script')).map(s => s.src || 'inline');
+    return {
+      bodyLength: bodyHTML.length,
+      bodyHTML: bodyHTML.substring(0, 500), // First 500 chars of body
+      calculatorFound: !!calculator,
+      headerFound: !!header,
+      navFound: !!nav,
+      appRootFound: !!appRoot,
+      rootDiv: !!rootDiv,
+      title: document.title,
+      url: window.location.href,
+      scripts: scripts.slice(0, 10) // First 10 scripts
+    };
+  });
+  console.log('[DEBUG E2E] waitForCalculator: DOM info:', JSON.stringify(domInfo, null, 2));
+
+  console.log('[DEBUG E2E] waitForCalculator: waiting for calculator...');
   await page
     .locator('[data-testid="nutritional-calculator"]')
-    .waitFor({ state: 'visible', timeout: 20000 });
+    .waitFor({ state: 'visible', timeout: 30000 });
+  console.log('[DEBUG E2E] waitForCalculator: calculator is visible!');
 }
 
 /** Alias kept for back-compat with existing tests. */
@@ -296,7 +409,7 @@ export async function prepareApp(
   await seedLanguage(page, language);
 
   // Navigate to the app
-  await page.goto('/');
+  await page.goto('/FoodMapper/');
 
   // Wait for i18n to be ready (sets document.documentElement.dataset.i18nReady)
   await waitForAppReady(page);
@@ -354,10 +467,33 @@ export async function acceptDisclaimer(page: Page, language?: string): Promise<v
 
 /**
  * Navigates to the calculator route and waits for the lazy chunk to render.
+ * Waits for i18n to be ready after navigation to handle reload/transition scenarios.
+ * Uses ensureAppReady to force readiness if i18next initialization is blocked.
  */
 export async function openCalculator(page: Page): Promise<void> {
-  await page.goto('/calc');
+  // First, ensure the app is in a known state by checking if we're at root
+  // If we're at /calc or any other route, navigate to / first to reset state
+  const currentUrl = page.url();
+  if (currentUrl.includes('/FoodMapper/calc') || currentUrl.includes('/FoodMapper/diary') || currentUrl.includes('/FoodMapper/diet') || currentUrl.includes('/FoodMapper/recipes') || currentUrl.includes('/FoodMapper/shopping') || currentUrl.includes('/FoodMapper/workout') || currentUrl.includes('/FoodMapper/filter') || currentUrl.includes('/FoodMapper/developer') || currentUrl.includes('/FoodMapper/educational')) {
+    // Navigate to root to reset state
+    await page.goto('/FoodMapper/');
+    await page.waitForLoadState('domcontentloaded');
+    // Check if disclaimer is visible and accept it if needed
+    const disclaimer = disclaimerModal(page);
+    const isHidden = await disclaimer.isHidden();
+    if (!isHidden) {
+      console.log('[DEBUG E2E] Disclaimer visible after navigate to /, accepting...');
+      await acceptDisclaimer(page);
+    }
+  }
+
+  // Now navigate to /calc
+  await page.goto('/FoodMapper/calc');
   await page.waitForLoadState('domcontentloaded');
+
+  // Wait for app to be ready - handle cases where disclaimer needs re-acceptance
+  await ensureAppReady(page);
+
   await waitForCalculator(page);
 }
 

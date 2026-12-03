@@ -41,7 +41,7 @@ test.describe('Diet Plan CRUD Operations', () => {
     await waitForAppReady(page);
     
     // Ensure we are on the diet route
-    await page.goto('/diet');
+    await page.goto('/FoodMapper/diet');
     await page.waitForLoadState('networkidle');
     await waitForAppReady(page);
 
@@ -92,7 +92,7 @@ test.describe('Diet Plan Navigation Button Behavior', () => {
 
     // Navigate to FoodFilter using goto for reliability (button click can be flaky in Firefox)
     // This is more reliable than clicking the tab button which had timing issues in Firefox
-    await page.goto('/foods');
+    await page.goto('/FoodMapper/foods');
     await page.waitForLoadState('networkidle');
     await waitForAppReady(page);
     
@@ -105,7 +105,7 @@ test.describe('Diet Plan Navigation Button Behavior', () => {
 
     await page.waitForTimeout(200);
     // Navigate to calculator using goto for reliability
-    await page.goto('/calc');
+    await page.goto('/FoodMapper/calc');
     await page.waitForLoadState('networkidle');
     await waitForAppReady(page);
     await page.waitForTimeout(400);
@@ -123,7 +123,7 @@ test.describe('Diet Plan Navigation Button Behavior', () => {
 
     // Navigate to workout - use page goto as fallback since tab buttons can be affected by state
     // This is more reliable than clicking the tab button which may have timing issues in Firefox
-    await page.goto('/workout');
+    await page.goto('/FoodMapper/workout');
     await page.waitForLoadState('networkidle');
     await waitForAppReady(page);
     await page.waitForTimeout(500);
@@ -135,7 +135,7 @@ test.describe('Diet Plan Navigation Button Behavior', () => {
     await page.waitForTimeout(300);
 
     // Navigate back to DietPlan using goto for reliability
-    await page.goto('/diet');
+    await page.goto('/FoodMapper/diet');
     await page.waitForLoadState('networkidle');
     await waitForAppReady(page);
     await page.waitForTimeout(500);
