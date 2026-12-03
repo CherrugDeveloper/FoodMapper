@@ -2,6 +2,11 @@
 
 ### Fixed
 - Fixed `LANGUAGE_STORAGE_KEY` reference errors in E2E tests (`i18n.spec.ts`) - `page.evaluate()` and `page.waitForFunction()` now receive the storage key as an argument instead of trying to access it from Node.js context
+- **E2E Routes**: Updated all `page.goto()` calls in E2E tests to include `/FoodMapper/` prefix required by Vite's `base` configuration for GitHub Pages deployment
+  - Fixed `prepareApp()` and `openCalculator()` in `fixtures.ts`
+  - Fixed direct `page.goto()` calls in `diet-plan.spec.ts` for routes: `/diet`, `/foods`, `/calc`, `/workout`
+
+All 104 E2E tests passing.
 
 ## [2.12.207] - 2026-12-01
 

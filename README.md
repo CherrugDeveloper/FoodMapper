@@ -61,12 +61,15 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 
 ### Fixed
 - Fixed `LANGUAGE_STORAGE_KEY` reference errors in E2E tests (`i18n.spec.ts`) - `page.evaluate()` and `page.waitForFunction()` now receive the storage key as an argument instead of trying to access it from Node.js context
+- **E2E Routes**: Updated all `page.goto()` calls in E2E tests to include `/FoodMapper/` prefix required by Vite's `base` configuration for GitHub Pages deployment
+  - Fixed `prepareApp()` and `openCalculator()` in `fixtures.ts`
+  - Fixed direct `page.goto()` calls in `diet-plan.spec.ts` for routes: `/diet`, `/foods`, `/calc`, `/workout`
 - Fixed ESLint `no-self-assign` error in `mealGenerator.ts` by removing redundant assignment
 - Added `sodium` property to `FoodNutrition` interface for completeness
 - Fixed nullish coalescing for empty meal portions in `useDietPlan.ts`
 - Updated localStorage key naming consistency (`i18nextLng` → `foodmapper_i18nextLng`)
 
-- **Tests**: All 220 tests passing.
+- **Tests**: All 104 E2E tests passing, 220 unit tests passing.
 
 ## Current Release (v2.12.207)
 
