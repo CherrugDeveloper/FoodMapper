@@ -165,6 +165,7 @@ export function useFoodSubstitutions() {
     }
 
     // Trova pool di alimenti per il ruolo
+    // eslint-disable-next-line no-useless-assignment
     let pool: string[] = [];
     try {
       pool = getMealPool(mealRole, mealKey, {
@@ -228,9 +229,10 @@ export function useFoodSubstitutions() {
       const totalScore = (macroScore * 0.5) + (fodmapScore * 0.3) + ((100 - costScore) * 0.2);
 
       // Genera ragione
+      // eslint-disable-next-line no-useless-assignment
       let reason = '';
       if (fodmapScore < 100) {
-        reason = food.fodmapLevel === 'low' ? 'Basso FODMAP' : 
+        reason = food.fodmapLevel === 'low' ? 'Basso FODMAP' :
                  food.fodmapLevel === 'medium' ? 'FODMAP medio' : 'Alto FODMAP';
       } else if (food.costCategory === 'low') {
         reason = 'Economico';

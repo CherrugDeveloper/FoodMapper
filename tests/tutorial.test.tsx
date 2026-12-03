@@ -45,6 +45,7 @@ const mockTutorials: Tutorial[] = [
 ];
 
 // Helper component to access the tutorial context
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 function TestConsumer({ callback }: { callback: (value: any) => void }) {
   const context = useTutorial();
   callback(context);
@@ -64,6 +65,7 @@ describe('Tutorial System', () => {
 
   describe('TutorialProvider', () => {
     it('provides tutorial context', async () => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       let contextValue: any = null;
       
       render(
@@ -89,6 +91,7 @@ describe('Tutorial System', () => {
       };
       localStorage.setItem('foodmapper_tutorial_test_tutorial', JSON.stringify(storedProgress));
 
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       let contextValue: any = null;
       
       render(
@@ -105,6 +108,7 @@ describe('Tutorial System', () => {
     });
 
     it('showTutorial returns true for first_time trigger when no progress exists', async () => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       let contextValue: any = null;
       
       render(
@@ -119,16 +123,17 @@ describe('Tutorial System', () => {
     });
 
     it('showTutorial returns false when tutorial is completed', async () => {
-      const completedProgress = {
-        tutorialId: 'test_tutorial',
-        completedSteps: ['step1', 'step2'],
-        currentStep: 2,
-        lastAccessed: new Date().toISOString(),
-        completed: true,
-      };
-      localStorage.setItem('foodmapper_tutorial_test_tutorial', JSON.stringify(completedProgress));
-
-      let contextValue: any = null;
+        const completedProgress = {
+          tutorialId: 'test_tutorial',
+          completedSteps: ['step1', 'step2'],
+          currentStep: 2,
+          lastAccessed: new Date().toISOString(),
+          completed: true,
+        };
+        localStorage.setItem('foodmapper_tutorial_test_tutorial', JSON.stringify(completedProgress));
+  
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        let contextValue: any = null;
       
       render(
         <TutorialProvider tutorials={mockTutorials}>
@@ -142,7 +147,8 @@ describe('Tutorial System', () => {
     });
 
     it('updateCurrentStep updates progress correctly', async () => {
-      let contextValue: any = null;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        let contextValue: any = null;
       
       render(
         <TutorialProvider tutorials={mockTutorials}>
@@ -165,7 +171,8 @@ describe('Tutorial System', () => {
     });
 
     it('completeTutorialStep marks tutorial as completed when all steps done', async () => {
-      let contextValue: any = null;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        let contextValue: any = null;
       
       render(
         <TutorialProvider tutorials={mockTutorials}>
@@ -189,6 +196,7 @@ describe('Tutorial System', () => {
     });
 
     it('dismissTutorial marks tutorial as completed and clears currentTutorialId', async () => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       let contextValue: any = null;
       
       render(

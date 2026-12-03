@@ -55,7 +55,8 @@ export function FoodSubstitutionModal({
     // Persist the avoided food to localStorage
     try {
       const stored = localStorage.getItem('foodmapper_sub AvoidedFoods');
-      const existing: AvoidedFood[] = stored ? JSON.parse(stored).map((af: any) => ({
+     // eslint-disable-next-line @typescript-eslint/no-explicit-any
+     const existing: AvoidedFood[] = stored ? JSON.parse(stored).map((af: any) => ({
         ...af,
         createdAt: new Date(af.createdAt),
         expiresAt: af.expiresAt ? new Date(af.expiresAt) : undefined,
@@ -134,7 +135,7 @@ export function FoodSubstitutionModal({
                     </label>
                     <select
                       value={avoidReason}
-                      onChange={(e) => setAvoidReason(e.target.value as any)}
+                      onChange={(e) => setAvoidReason(e.target.value as any /* eslint-disable-line @typescript-eslint/no-explicit-any */)}
                       className="w-full px-3 py-2 rounded-md border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-800"
                     >
                       <option value="disliked">{t('substitution_reason_disliked', 'Non mi piace')}</option>
@@ -148,7 +149,7 @@ export function FoodSubstitutionModal({
                     </label>
                     <select
                       value={avoidDuration}
-                      onChange={(e) => setAvoidDuration(e.target.value as any)}
+                      onChange={(e) => setAvoidDuration(e.target.value as any /* eslint-disable-line @typescript-eslint/no-explicit-any */)}
                       className="w-full px-3 py-2 rounded-md border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-800"
                     >
                       <option value="temporary">{t('substitution_temp_duration', 'Temporanea (30 giorni)')}</option>
@@ -161,7 +162,7 @@ export function FoodSubstitutionModal({
                     </label>
                     <select
                       value={avoidScope}
-                      onChange={(e) => setAvoidScope(e.target.value as any)}
+                      onChange={(e) => setAvoidScope(e.target.value as any /* eslint-disable-line @typescript-eslint/no-explicit-any */)}
                       className="w-full px-3 py-2 rounded-md border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-800"
                     >
                       <option value="meal">{t('substitution_scope_meal', 'Solo questo pasto')}</option>

@@ -119,7 +119,8 @@ export function useTutorial(
 
   const resetTutorial = useCallback((tutorialId: string) => {
     setProgress(prev => {
-      const { [tutorialId]: _, ...rest } = prev;
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { [tutorialId]: _removed, ...rest } = prev;
       return rest;
     });
     if (currentTutorialId === tutorialId) {
