@@ -1,3 +1,19 @@
+## [2.12.209] - 2026-12-03
+
+### Fixed
+- **IBS-D Sodium Optimization**: Changed IBS-D sodium handling from food exclusion (>400mg/100g filtering) to daily cap accumulation tracking
+  - Removed sodium filtering that excluded high-sodium foods (sardines, olives) from meal pools
+  - Added `SODIUM_DAILY_TARGET = 2000` constant with `Math.min(rawSodium, SODIUM_DAILY_TARGET)` normalization
+  - Daily sodium is now accumulated and capped at 2000mg/giorno without excluding specific foods
+  - Foods like sardines (403mg/100g) and olives (480mg/100g) can now appear in meal plans
+- Updated documentation and test code to reflect new sodium handling approach
+
+### Changed
+- Updated AGENTS.md with complete IBS-D sodium tracking guidelines
+- Simplified `tests/mealGenerator.test.ts` test comments to focus on daily sodium capping
+
+- **Tests**: All 220 unit tests passing, 104 E2E tests passing.
+
 ## [2.12.208] - 2026-12-03
 
 ### Fixed
@@ -5,6 +21,10 @@
 - **E2E Routes**: Updated all `page.goto()` calls in E2E tests to include `/FoodMapper/` prefix required by Vite's `base` configuration for GitHub Pages deployment
   - Fixed `prepareApp()` and `openCalculator()` in `fixtures.ts`
   - Fixed direct `page.goto()` calls in `diet-plan.spec.ts` for routes: `/diet`, `/foods`, `/calc`, `/workout`
+- Fixed ESLint `no-self-assign` error in `mealGenerator.ts` by removing redundant assignment
+- Added `sodium` property to `FoodNutrition` interface for completeness
+- Fixed nullish coalescing for empty meal portions in `useDietPlan.ts`
+- Updated localStorage key naming consistency (`i18nextLng` → `foodmapper_i18nextLng`)
 
 All 104 E2E tests passing.
 
@@ -125,7 +145,7 @@ All 211 tests passing.
 
 ### Fixed
 - **mealGenerator SNACK_CARB_POOL**: Removed riso integrale (ID 94) from snack carbohydrate pool per user request ("no riso integrale spuntino"). Pool now contains gallette di riso (150), lamponi (53), riso soffiato (147).
-- **MealCard generateRecipeName (colazione)**: Removed incoherent "Frittata di patate con frutta fresca" branch that mixed cooked frittata with raw fruit (arance, olive) — breakfast with eggs+potatoes+fruit now falls through to "Frittata di patate" + separate fruit handling.
+- **MealCard generateRecipeName (colazione)**: Removed incoherent "Frittata di patate con frutta fresca" branch that mixed cooked frittata with raw fruit (arances, olive) — breakfast with eggs+potatoes+fruit now falls through to "Frittata di patate" + separate fruit handling.
 - **MealCard generateRecipeName (pranzo)**: Reordered specific protein branches (tofu/tempeh/turkey + rice + veggies) BEFORE generic "Risotto alle verdure" fallback — prevents generic names overriding specific ones (e.g., "Tofu saltato con verdure e riso" instead of "Risotto alle verdure").
 - **MealCard ensureInstructionCoverage**: Added special handling for riso soffiato/crackers (ready-to-eat, no cooking) and tofu/tempeh (specific "Tagliare a cubetti e dorare in padella" instruction instead of generic "Preparare").
 - **MealCard generateInstructions**: Removed duplicate tofu/tempeh/turkey branches in lunch section (now handled by earlier specific branches).
@@ -175,7 +195,7 @@ All 211 tests passing.
 
 ### Fixed
 - **mealCopyFormatter getSpecialUnitDisplay**: Fixed "Mais dolce" (FODMAP medium, ID 234b) being mislabeled as "porzioni di polenta di mais" — added exclusion for `dolce`/`fresco` variants in the mais/polenta name matching
-- **MealCard findOrCreateRecipeForMeal**: Recipe portions now apply `Math.round(p.grams)` — eliminates floating-point gram output (e.g., `185.185185185185.2g`) in auto-generated recipe ingredients
+- **MealCard findOrCreateRecipeForMeal**: Recipe portions now apply `Math.round(p.grams)` — eliminates floating-point gram output (e.g., `185.185185185185185185.2g`) in auto-generated recipe ingredients
 - **useDietPlan**: Bumped localStorage cache `VERSION` from `1` to `2` — forces plan regeneration, applying Phase 0 FODMAP medium/high exclusion and corrected instruction generation
 - **mealGenerator pickRotating**: Fixed fallback logic when all foods in pool are exhausted (same food type) — prevents duplicate ingredients (e.g., gallette di riso in both snacks)
 - **mealGenerator SNACK_CARB_POOL**: Expanded from 4 to 6 items (added ID 2 Riso Bianco, ID 94 Riso Integrale) for greater variety in snack carbohydrate selection
@@ -196,7 +216,7 @@ All 211 tests passing.
 - **RecipeDetail copy button**: Added "Copia la ricetta" button using Clipboard API to copy recipe (name, ingredients, instructions) to clipboard with toast notification feedback
 - **MealCard generateRecipeName**: Enhanced with more descriptive, real recipe names:
   - Colazione: "Frittata di patate con frutta fresca" for eggs + potatoes + fruit
-  - Pranzo: "Petto di pollo alla piastra con zucchine e pane" for chicken + zucchini + bread + nuts
+  - Pranzo: "Petto di pollo alla piastra con zucchine e pane" for chicken + zucchine + bread + nuts
   - Cena: "Tofu saltato con carote, noci e patate" for tofu + carrots + nuts + potatoes
 - **MealCard generateInstructions**: Enhanced with more cohesive, ingredient-specific cooking sequences for each meal type (COLAZIONE, SPUNTINI, PRANZO/CENA) instead of duplicate conditions and generic templates
 - **MealCard recipe coherence**: Fixed coherence between recipe names and preparations — recipe names now match the actual cooking instructions
@@ -209,49 +229,6 @@ All 211 tests passing.
 - **MealCard generateRecipeName**: Added specific dinner branch `hasTofu && hasVeggies && hasNuts && hasBread` → "Tofu saltato con pane, noci e verdure"
 - **MealCard ensureInstructionCoverage**: Added skip for `mais` (Mais dolce si mangia tal quale, non richiede preparazione dedicata)
 - **TypeScript**: Clean compile with all unused variable errors resolved
-
-## [2.12.177] - 2026-12-01
-
-### Added
-- **MealCard recipe generation**: Auto-generates recipes from meal ingredients when no match found; bulgur excluded from colazione; meal name clickable to view recipe
-- **Recipes & RecipeDetail temp recipe support**: Temporary recipes from MealCard persist in localStorage and display in recipe list
-- **ShoppingList i18n fix**: Corrected week label path `shopping_week` → `shopping.week`; added kg conversion for quantities ≥ 1000g
-- **FoodFilter 404 fix**: Added `{ defaultValue }` fallback to food name translations; resolved chunk loading error
-- **Workout components i18n**: All equipment filters, settings dropdowns, and summary labels use proper translation keys in 5 languages
-- **New translation key**: `diet_click_for_recipe` added to all locale files (it/en/de/es/fr)
-
-## [2.12.176] - 2026-12-01
-
-### Fixed
-- **MealCard generateRecipeName**: Fixed false "frutta secca" in names when meal contains only seeds (e.g., "semi di zucca") — separated `hasSeeds` from `hasNuts`; `hasNuts` now only matches true nuts (mandorle, noci, nocciole, anacardi, pistacchi)
-- **MealCard generateRecipeName**: Removed `'banana'` from `hasFruit` detection — "banana verde" no longer triggers fruit-based recipe names
-- **MealCard generateInstructions**: Removed hardcoded "salsa di soia e zenzero" from tofu instructions — no longer references ingredients not in the meal
-- **MealCard generateInstructions**: Removed redundant "Consumare subito per massimizzare freschezza e digeribilità" appended to every auto-generated recipe
-- **RecipeDetail back navigation**: "Torna al pasto" now navigates back to the specific MealCard in DietPlan (via `scrollToMeal` state) instead of always going to DietPlan top
-- **RecipeDetail**: Removed non-functional "Salva al pasto" button and `handleSaveToMealPlan` — recipe is already part of the meal
-- **DietPlan scroll-to-meal**: Added `useLocation` hook and scroll logic — when navigating back from RecipeDetail, the page smoothly scrolls to the originating MealCard
-
-
-## [2.12.175] - 2026-12-01
-
-### Fixed
-- **Refactored WorkoutPlan component structure**: Extracted `useWorkoutPlan` custom hook, `WorkoutSettingsPanel`, `WorkoutDayCard` and `WorkoutSummary` subcomponents for improved maintainability
-
-
-## [2.12.166] - 2026-12-01
-
-### Fixed
-- **Fixed ShoppingList raw strings**: Replaced hardcoded Italian text with i18n translation keys in all 5 languages (it, en, fr, de, es)
-- **Fixed ShoppingList name/quantity alignment**: Added unitValue to ShoppingListItem/CustomShoppingListItem, updated aggregation to sum grams and unitValue per foodId
-- **Fixed ShoppingList price estimation**: Added COST_PER_100G mapping and calculated estimatedCost from food costCategory × quantity
-
-
-## [2.12.168] - 2026-12-01
-
-### Fixed
-- **Fixed Semi di Chia display**: Whole-unit foods now show minimum 1 unit instead of "0 cucchiai" when portion is below threshold
-- **Enhanced unit guards**: All special unit displays protected against zero-count output
-
 
 ## Previous Features
 

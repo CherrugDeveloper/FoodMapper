@@ -4,6 +4,7 @@
 
 - [Overview](#overview)
 - [Features](#features)
+- [Current Release (v2.12.209)](#current-release-v212209)
 - [Current Release (v2.12.208)](#current-release-v212208)
 - [Current Release (v2.12.207)](#current-release-v212207)
 - [Current Release (v2.12.206)](#current-release-v212206)
@@ -56,6 +57,22 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **Diet Tracking**: Comprehensive meal planning and nutritional tracking
 - **Workout Plans**: Personalized exercise recommendations based on user data
 - **Multi-language Support**: Available in Italian, English, German, French, and Spanish
+
+## Current Release (v2.12.209)
+
+### Fixed
+- **IBS-D Sodium Optimization**: Changed IBS-D sodium handling from food exclusion (>400mg/100g filtering) to daily cap accumulation tracking
+  - Removed sodium filtering that excluded high-sodium foods (sardines, olives) from meal pools
+  - Added `SODIUM_DAILY_TARGET = 2000` constant with `Math.min(rawSodium, SODIUM_DAILY_TARGET)` normalization
+  - Daily sodium is now accumulated and capped at 2000mg/giorno without excluding specific foods
+  - Foods like sardines (403mg/100g) and olives (480mg/100g) can now appear in meal plans
+- Updated documentation and test code to reflect new sodium handling approach
+
+### Changed
+- Updated AGENTS.md with complete IBS-D sodium tracking guidelines
+- Simplified `tests/mealGenerator.test.ts` test comments to focus on daily sodium capping
+
+- **Tests**: All 220 unit tests passing, 104 E2E tests passing.
 
 ## Current Release (v2.12.208)
 

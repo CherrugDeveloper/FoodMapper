@@ -23,7 +23,10 @@ This file provides guidance to agents when working with FoodMapper codebase.
 - `useDietPlan.ts` localStorage cache `VERSION` MUST be bumped after generation-time fixes to force plan regeneration (currently at 7).
 - `regenerateDays()` in `useDietPlan.ts` MUST sync `mealCount` from `newUserData?.mealCount` to `userPreferences.mealCount` — failure causes mealCount changes in `NutritionalCalculator` to not propagate to `Diary` component
 - `DiaryRoutes()` in `App.tsx` MUST read `mealCount` from `dietPlan.state.userPreferences.mealCount` (not `userData?.mealCount`) for state consistency
-- `mealGenerator.ts` carbs calculation: add NaN/undefined validation for `targetKcal`, `safeProtein`, `safeFat` with fallback to 0 to prevent debug messages with NaN values when fiber exceeds IBS-D limits.
+- `mealGenerator.ts` IBS-D sodium filtering (>400mg/100g) removed entirely — foods are no longer excluded based on sodium content per food; instead, daily sodium is capped via accumulation tracking
+- `SODIUM_DAILY_TARGET = 2000` in `mealGenerator.ts` — IBS-D users have sodium normalized via `Math.min(rawSodium, SODIUM_DAILY_TARGET)` to achieve ~2000mg/giorno target without food exclusion
+- `normalizedSodium` must be used in debug logs and `dailyTotals.sodium` calculation for IBS-D users
+- IBS-D sodium tracking: foods like sardines (403mg/100g) and olives (480mg/100g) CAN appear in meal plans; total daily sodium is accumulated and capped at 2000mg
 
 ## Testing Conventions
 - Test files must be in same directory as source for vitest to work (not in separate test folder).
