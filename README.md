@@ -4,6 +4,7 @@
 
 - [Overview](#overview)
 - [Features](#features)
+- [Current Release (v2.12.208)](#current-release-v212208)
 - [Current Release (v2.12.207)](#current-release-v212207)
 - [Current Release (v2.12.206)](#current-release-v212206)
 - [Current Release (v2.12.205)](#current-release-v212205)
@@ -55,6 +56,17 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **Diet Tracking**: Comprehensive meal planning and nutritional tracking
 - **Workout Plans**: Personalized exercise recommendations based on user data
 - **Multi-language Support**: Available in Italian, English, German, French, and Spanish
+
+## Current Release (v2.12.208)
+
+### Fixed
+- Fixed `LANGUAGE_STORAGE_KEY` reference errors in E2E tests (`i18n.spec.ts`) - `page.evaluate()` and `page.waitForFunction()` now receive the storage key as an argument instead of trying to access it from Node.js context
+- Fixed ESLint `no-self-assign` error in `mealGenerator.ts` by removing redundant assignment
+- Added `sodium` property to `FoodNutrition` interface for completeness
+- Fixed nullish coalescing for empty meal portions in `useDietPlan.ts`
+- Updated localStorage key naming consistency (`i18nextLng` → `foodmapper_i18nextLng`)
+
+- **Tests**: All 220 tests passing.
 
 ## Current Release (v2.12.207)
 
