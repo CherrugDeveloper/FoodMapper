@@ -1,0 +1,173 @@
+import { useState, useEffect, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useTutorial } from '../context/TutorialContext';
+
+interface TutorialModalProps {
+  tutorialId: string;
+  onClose?: () => void;
+}
+
+export default function TutorialModal({ tutorialId, onClose }: TutorialModalProps) {
+  const { t } = useTranslation();
+  const { currentTutorial, showTutorial, startTutorial, completeTutorialStep, dismissTutorial, updateCurrentStep } = useTutorial();
+  
+  const shouldShow = useMemo(() => showTutorial(tutorialId), [showTutorial, tutorialId]);
+  
+  // Start the tutorial if it should be shown
+  useEffect(() => {
+    if (shouldShow) {
+      startTutorial(tutorialId);
+    }
+  }, [shouldShow, startTutorial, tutorialId]);
+
+  const [activeTutorial, setActiveTutorial] = useState(currentTutorial);
+  const [currentStepIndex, setCurrentStepIndex] = useState(0);
+
+  useEffect(() => {
+    if (!shouldShow) {
+      setActiveTutorial(null);
+      return;
+    }
+    
+    if (currentTutorial?.id === tutorialId) {
+      setActiveTutorial(currentTutorial);
+      setCurrentStepIndex(0);
+    }
+  }, [tutorialId, shouldShow, currentTutorial]);
+
+  // Effect to sync currentTutorial when it changes
+  useEffect(() => {
+    if (!shouldShow) return;
+    if (currentTutorial?.id === tutorialId && currentTutorial !== activeTutorial) {
+      setActiveTutorial(currentTutorial);
+    }
+  }, [currentTutorial, shouldShow, tutorialId, activeTutorial]);
+
+  if (!shouldShow || !activeTutorial) {
+    return null;
+  }
+
+  const step = activeTutorial.steps[currentStepIndex];
+  const isLastStep = currentStepIndex === activeTutorial.steps.length - 1;
+  const isFirstStep = currentStepIndex === 0;
+
+  const handleNext = () => {
+    if (isLastStep) {
+      completeTutorialStep(activeTutorial.id, step.id);
+      if (onClose) onClose();
+    } else {
+      const nextStepIndex = currentStepIndex + 1;
+      setCurrentStepIndex(nextStepIndex);
+      updateCurrentStep(activeTutorial.id, nextStepIndex);
+    }
+  };
+
+  const handlePrevious = () => {
+    if (isFirstStep) return;
+    const prevStepIndex = currentStepIndex - 1;
+    setCurrentStepIndex(prevStepIndex);
+    updateCurrentStep(activeTutorial.id, prevStepIndex);
+  };
+
+  const handleSkip = () => {
+    dismissTutorial(activeTutorial.id);
+    if (onClose) onClose();
+  };
+
+  const handleComplete = () => {
+    completeTutorialStep(activeTutorial.id, step.id);
+    if (onClose) onClose();
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
+      <div className="bg-(--bg) rounded-2xl shadow-2xl max-w-2xl w-full mx-4 max-h-[90vh] flex flex-col">
+        {/* Header */}
+        <div className="flex items-center justify-between p-4 border-b border-(--border) bg-(--code-bg) rounded-t-2xl">
+          <h3 className="text-lg font-semibold text-(--text-h)">
+            {activeTutorial.title}
+          </h3>
+          <button
+            onClick={handleSkip}
+            className="text-(--text) hover:text-(--text-h) transition"
+            aria-label={t('tutorial_close')}
+          >
+            ✕
+          </button>
+        </div>
+
+        {/* Content */}
+        <div className="flex-1 overflow-y-auto p-6">
+          {step.contentType === 'text' && (
+            <div className="prose prose-sm max-w-none">
+              <p className="text-(--text) mb-4">{step.content}</p>
+            </div>
+          )}
+          
+          {step.contentType === 'video' && step.videoId && (
+            <div className="aspect-video rounded-xl overflow-hidden">
+              <iframe
+                src={`https://www.youtube.com/embed/${step.videoId}`}
+                title={step.title}
+                className="w-full h-full"
+                allowFullScreen
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              />
+            </div>
+          )}
+          
+          {step.contentType === 'image' && step.imageUrl && (
+            <img
+              src={step.imageUrl}
+              alt={step.title}
+              className="w-full rounded-xl"
+            />
+          )}
+        </div>
+
+        {/* Footer */}
+        <div className="flex items-center justify-between p-4 border-t border-(--border) bg-(--code-bg) rounded-b-2xl">
+          <div className="flex items-center gap-2">
+            {!isFirstStep && (
+              <button
+                onClick={handlePrevious}
+                className="px-3 py-1.5 rounded-lg bg-(--bg) border border-(--border) text-(--text) hover:text-(--accent) transition"
+              >
+                {t('tutorial_previous')}
+              </button>
+            )}
+            {isFirstStep && step.skipable && (
+              <button
+                onClick={handleSkip}
+                className="px-3 py-1.5 rounded-lg bg-(--bg) border border-(--border) text-(--text) hover:text-(--accent) transition text-xs"
+              >
+                {t('tutorial_skip')}
+              </button>
+            )}
+          </div>
+          
+          <div className="flex items-center gap-2">
+            <span className="text-xs text-(--text) opacity-60">
+              {currentStepIndex + 1} / {activeTutorial.steps.length}
+            </span>
+            {isLastStep ? (
+              <button
+                onClick={handleComplete}
+                className="px-4 py-1.5 rounded-lg bg-(--accent) text-white font-medium hover:bg-(--accent-hover) transition"
+              >
+                {t('tutorial_done')}
+              </button>
+            ) : (
+              <button
+                onClick={handleNext}
+                className="px-4 py-1.5 rounded-lg bg-(--accent) text-white font-medium hover:bg-(--accent-hover) transition"
+              >
+                {t('tutorial_next')}
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

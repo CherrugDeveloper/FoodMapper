@@ -23,6 +23,8 @@ export type MicroKey =
 export interface MicroNutrientData {
   /** Unità di misura per 100 g (mg, µg, g) */
   unit: string;
+  /** RDA/OMS giornaliero consigliato */
+  rda: number;
   /** Descrizione per lingua: funzione, carenza, eccesso */
   it: { function: string; deficiency: string; excess: string };
   en: { function: string; deficiency: string; excess: string };
@@ -34,6 +36,7 @@ export interface MicroNutrientData {
 export const MICRO_NUTRIENT_INFO: Record<MicroKey, MicroNutrientData> = {
   potassium: {
     unit: 'mg/100g',
+    rda: 3500,
     it: {
       function: 'Regola la pressione arteriosa, la contrattilità muscolare e l\'equilibrio acido-base.',
       deficiency: 'Affaticamento, crampi, aritmie, stipsi e aumento della pressione arteriosa.',
@@ -62,6 +65,7 @@ export const MICRO_NUTRIENT_INFO: Record<MicroKey, MicroNutrientData> = {
   },
   magnesium: {
     unit: 'mg/100g',
+    rda: 375,
     it: {
       function: 'Cofattore per >300 reazioni enzimatiche; supporta ossa, muscoli e sistema nervoso.',
       deficiency: 'Crampi, tremori, ansia, insonnia, stipsi, aritmie e affaticamento.',
@@ -90,6 +94,7 @@ export const MICRO_NUTRIENT_INFO: Record<MicroKey, MicroNutrientData> = {
   },
   calcium: {
     unit: 'mg/100g',
+    rda: 1000,
     it: {
       function: 'Essenziale per ossa, denti, coagulazione e contrazione muscolare.',
       deficiency: 'Osteopenia/osteoporosi, crampi, intorpidimento, alterazioni dentali.',
@@ -118,6 +123,7 @@ export const MICRO_NUTRIENT_INFO: Record<MicroKey, MicroNutrientData> = {
   },
   iron: {
     unit: 'mg/100g',
+    rda: 14,
     it: {
       function: 'Trasporto di ossigeno nel sangue e produzione di energia cellulare.',
       deficiency: 'Anemia ferropriva, stanchezza, pallore, calo delle prestazioni cognitive e immunitarie.',
@@ -146,6 +152,7 @@ export const MICRO_NUTRIENT_INFO: Record<MicroKey, MicroNutrientData> = {
   },
   zinc: {
     unit: 'mg/100g',
+    rda: 10,
     it: {
       function: 'Supporta immunità, crescita, guarigione delle ferite e sintesi proteica.',
       deficiency: 'Rallentamento cicatrizzazione, perdita gusto/olfatto, infezioni ricorrenti, caduta capelli.',
@@ -174,6 +181,7 @@ export const MICRO_NUTRIENT_INFO: Record<MicroKey, MicroNutrientData> = {
   },
   folate: {
     unit: 'µg/100g',
+    rda: 400,
     it: {
       function: 'Vitamina B9 per divisione cellulare, sintesi del DNA e sviluppo fetale.',
       deficiency: 'Anemia megaloblastica, stanchezza, difetti del tubo neurale in gravidanza.',
@@ -202,6 +210,7 @@ export const MICRO_NUTRIENT_INFO: Record<MicroKey, MicroNutrientData> = {
   },
   vitamin_a: {
     unit: 'µg RAE/100g',
+    rda: 800,
     it: {
       function: 'Vista, immunità, differenziazione cellulare e salute della pelle.',
       deficiency: 'Cecità notturna, xeroftalmia, maggiore suscettibilità alle infezioni.',
@@ -230,6 +239,7 @@ export const MICRO_NUTRIENT_INFO: Record<MicroKey, MicroNutrientData> = {
   },
   vitamin_c: {
     unit: 'mg/100g',
+    rda: 80,
     it: {
       function: 'Antiossidante, sintesi del collagene, assorbimento del ferro e difese immunitarie.',
       deficiency: 'Scorbuto, gengivopatie, cicatrizzazione lenta, affaticamento.',
@@ -258,6 +268,7 @@ export const MICRO_NUTRIENT_INFO: Record<MicroKey, MicroNutrientData> = {
   },
   vitamin_d: {
     unit: 'µg/100g',
+    rda: 15,
     it: {
       function: 'Assorbimento calcio, salute ossea, funzione immunitaria e regolazione dell\'umore.',
       deficiency: 'Rachitismo, osteomalacia, debolezza muscolare, maggiore rischio infezioni.',
@@ -286,6 +297,7 @@ export const MICRO_NUTRIENT_INFO: Record<MicroKey, MicroNutrientData> = {
   },
   vitamin_e: {
     unit: 'mg/100g',
+    rda: 12,
     it: {
       function: 'Antiossidante liposolubile che protegge membrane cellulari e vasi.',
       deficiency: 'Neuropatia periferica, anemia emolitica, debolezza muscolare (raro).',
@@ -314,6 +326,7 @@ export const MICRO_NUTRIENT_INFO: Record<MicroKey, MicroNutrientData> = {
   },
   b12: {
     unit: 'µg/100g',
+    rda: 2.5,
     it: {
       function: 'Funzionamento neurologico, produzione globuli rossi e sintesi del DNA.',
       deficiency: 'Anemia megaloblastica, neuropatia, affaticamento, disturbi cognitivi, glossite.',
@@ -342,6 +355,7 @@ export const MICRO_NUTRIENT_INFO: Record<MicroKey, MicroNutrientData> = {
   },
   omega3: {
     unit: 'mg/100g',
+    rda: 1000,
     it: {
       function: 'Anti-infiammatori, salute cardiovascolare, funzione cerebrale e retina.',
       deficiency: 'Pelle secca, calo cognitivo, umore basso, aumento trigliceridi.',
@@ -370,6 +384,7 @@ export const MICRO_NUTRIENT_INFO: Record<MicroKey, MicroNutrientData> = {
   },
   selenium: {
     unit: 'µg/100g',
+    rda: 55,
     it: {
       function: 'Antiossidante (glutatione perossidasi), funzione tiroidea e immunitaria.',
       deficiency: 'Cardiomiopatia, indebolimento immunitario, distiroidismo, sterilità.',
@@ -398,6 +413,7 @@ export const MICRO_NUTRIENT_INFO: Record<MicroKey, MicroNutrientData> = {
   },
   iodine: {
     unit: 'µg/100g',
+    rda: 150,
     it: {
       function: 'Sintesi ormoni tiroidei, regolazione metabolismo e sviluppo neurologico.',
       deficiency: 'Gozzo, ipotiroidismo, ritardo mentale nello sviluppo fetale-neonatale.',
@@ -426,6 +442,7 @@ export const MICRO_NUTRIENT_INFO: Record<MicroKey, MicroNutrientData> = {
   },
   sodium: {
     unit: 'mg/100g',
+    rda: 2000,
     it: {
       function: 'Equilibrio idrico, trasmissione nervosa e contrazione muscolare.',
       deficiency: 'Crampi, confusione, iponatriemia, shock (raro con dieta normale).',
@@ -454,6 +471,7 @@ export const MICRO_NUTRIENT_INFO: Record<MicroKey, MicroNutrientData> = {
   },
   vitamin_k: {
     unit: 'µg/100g',
+    rda: 75,
     it: {
       function: 'Coagulazione del sangue e salute ossea.',
       deficiency: 'Emorragie, facile comparsa di lividi; rara negli adulti.',
@@ -482,6 +500,7 @@ export const MICRO_NUTRIENT_INFO: Record<MicroKey, MicroNutrientData> = {
   },
   vitamin_b6: {
     unit: 'mg/100g',
+    rda: 1.4,
     it: {
       function: 'Metabolismo delle proteine, sintesi neurotrasmettitori e funzione immunitaria.',
       deficiency: 'Anemia microcitica, depressione, confusione, dermatite, neuropatia periferica.',
@@ -510,6 +529,7 @@ export const MICRO_NUTRIENT_INFO: Record<MicroKey, MicroNutrientData> = {
   },
   manganese: {
     unit: 'mg/100g',
+    rda: 2.0,
     it: {
       function: 'Cofattore enzimatico per ossa, metabolismo dei carboidrati e difese antiossidanti.',
       deficiency: 'Rara; possibili disturbi ossei, rash, alterazioni del glucosio.',
@@ -538,6 +558,7 @@ export const MICRO_NUTRIENT_INFO: Record<MicroKey, MicroNutrientData> = {
   },
   copper: {
     unit: 'mg/100g',
+    rda: 1.0,
     it: {
       function: 'Formazione del collagene, assorbimento del ferro, funzione immunitaria e nervosa.',
       deficiency: 'Anemia sideroblastica, neuropatia, osteopenia, depigmentazione.',
@@ -566,6 +587,7 @@ export const MICRO_NUTRIENT_INFO: Record<MicroKey, MicroNutrientData> = {
   },
   phosphorus: {
     unit: 'mg/100g',
+    rda: 700,
     it: {
       function: 'Salute ossea e dentale, produzione ATP, regolazione pH.',
       deficiency: 'Osteomalacia, anoressia, debolezza muscolare, disturbi respiratori (raro).',

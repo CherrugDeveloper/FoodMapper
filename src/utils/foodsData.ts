@@ -68,6 +68,26 @@ export interface FoodNutrition {
     copper?: number;          // mg
     phosphorus?: number;      // mg
   };
+  // Micronutrients totali per 100g (densità)
+  potassium?: number;       // mg
+  magnesium?: number;       // mg
+  calcium?: number;         // mg
+  iron?: number;            // mg
+  zinc?: number;            // mg
+  folate?: number;          // µg
+  vitamin_a?: number;       // µg RAE
+  vitamin_c?: number;       // mg
+  vitamin_d?: number;       // µg
+  vitamin_e?: number;       // mg
+  b12?: number;             // µg
+  omega3?: number;          // mg
+  selenium?: number;        // µg
+  iodine?: number;          // µg
+  vitamin_k?: number;       // µg
+  vitamin_b6?: number;      // mg
+  manganese?: number;       // mg
+  copper?: number;          // mg
+  phosphorus?: number;      // mg
 }
 
 export interface FodmapGroupDetail {

@@ -1,15 +1,8 @@
-import { useState, useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { changelogEntries } from '../utils/changelogData';
-import { useToast } from '../hooks/useToast';
 import packageJson from '../../package.json';
 import heroImage from '../assets/hero.png';
-
-interface SocialLink {
-  label: string;
-  url: string;
-  icon: string;
-}
 
 interface DonationLink {
   label: string;
@@ -24,92 +17,14 @@ interface SupportLink {
   icon: string;
 }
 
-interface ShareOption {
-  platform: 'whatsapp' | 'telegram' | 'x' | 'direct';
-  label: string;
-  url?: (text: string) => string;
-  action?: () => void;
-}
-
-interface CommunityButton {
-  label: string;
-  url: string;
-  icon: string;
-  description: string;
-}
-
 const REPO_OWNER = 'CherrugDeveloper';
 const REPO_NAME = 'FoodMapper';
 const REPO_URL = `https://github.com/${REPO_OWNER}/${REPO_NAME}`;
 
-const SHARE_OPTIONS: ShareOption[] = [
-  {
-    platform: 'whatsapp',
-    label: 'Share on WhatsApp',
-    url: (text: string) => `https://wa.me/?text=${encodeURIComponent(text + ' ' + REPO_URL)}`
-  },
-  {
-    platform: 'telegram',
-    label: 'Share on Telegram',
-    url: (text: string) => `https://t.me/share/url?url=${encodeURIComponent(REPO_URL)}&text=${encodeURIComponent(text)}`
-  },
-  {
-    platform: 'x',
-    label: 'Share on X',
-    url: (text: string) => `https://twitter.com/intent/tweet?url=${encodeURIComponent(REPO_URL)}&text=${encodeURIComponent(text)}`
-  },
-  {
-    platform: 'direct',
-    label: 'Copy link',
-    action: () => {
-      if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(window.location.href);
-      } else {
-        // Fallback for mobile or non-secure contexts
-        const textArea = document.createElement('textarea');
-        textArea.value = window.location.href;
-        textArea.style.position = 'absolute';
-        textArea.style.left = '-999999px';
-        document.body.appendChild(textArea);
-        textArea.focus();
-        textArea.select();
-        document.execCommand('copy');
-        document.body.removeChild(textArea);
-      }
-    }
-  }
-];
-
-const COMMUNITY_BUTTONS: CommunityButton[] = [
-  {
-    label: 'GitHub Discussions',
-    url: `${REPO_URL}/discussions/categories/ideas`,
-    icon: '💡',
-    description: 'Propose new features and give feedback on existing ideas'
-  },
-  {
-    label: 'Star',
-    url: REPO_URL,
-    icon: '⭐',
-    description: 'Give us a star on GitHub to support the project'
-  },
-  {
-    label: 'Share',
-    url: '#',
-    icon: '↗',
-    description: 'Spread the word about FoodMapper to friends and the community'
-  }
-];
-
 export default function DeveloperCard() {
   const { t } = useTranslation();
-  const { showToast } = useToast();
   const appVersion = changelogEntries[0]?.version || packageJson.version;
   const paypalContainerRef = useRef<HTMLDivElement>(null);
-  const [isShareModalOpen, setIsShareModalOpen] = useState(false);
-  const shareButtonRef = useRef<HTMLButtonElement>(null);
-
-  const shareText = t('developer.share_description', { defaultValue: `Check out FoodMapper, the open-source IBS/FODMAP-friendly nutrition app: ${REPO_URL}` });
 
   // Load PayPal SDK and render button
   useEffect(() => {
@@ -145,8 +60,6 @@ export default function DeveloperCard() {
     }
   }, []);
 
-  const socialLinks: SocialLink[] = [];
-
   const donationLinks: DonationLink[] = [
     {
       label: 'PayPal',
@@ -173,57 +86,15 @@ export default function DeveloperCard() {
     { label: t('developer.repo_link'), url: REPO_URL, icon: '📦' },
   ];
 
-  const openShareModal = () => {
-    setIsShareModalOpen(true);
-  };
-
-  const closeShareModal = () => {
-    setIsShareModalOpen(false);
-  };
-
-  const handleShareOptionClick = (option: ShareOption) => {
-    if (option.platform === 'direct') {
-      option.action?.();
-      showToast(t('developer.share_copied', { defaultValue: 'Link copied to clipboard' }));
-    } else if (option.url) {
-      window.open(option.url(shareText), '_blank', 'noopener,noreferrer');
-    }
-    closeShareModal();
-  };
-
-  // Close modal on Escape key
-  useEffect(() => {
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        closeShareModal();
-      }
-    };
-
-    if (isShareModalOpen) {
-      document.addEventListener('keydown', handleEscape);
-    }
-
-    return () => {
-      document.removeEventListener('keydown', handleEscape);
-    };
-  }, [isShareModalOpen]);
-
-  // Focus management for modal
-  useEffect(() => {
-    if (isShareModalOpen && shareButtonRef.current) {
-      shareButtonRef.current.focus();
-    }
-  }, [isShareModalOpen]);
-
   return (
     <section className="w-full max-w-4xl mx-auto px-4 sm:px-6 md:px-8 py-6 sm:py-8">
       <div className="bg-(--code-bg) border border-(--border) rounded-2xl p-4 sm:p-6 md:p-8">
         {/* Developer Info */}
         <div className="flex flex-col md:flex-row items-center md:items-start gap-4 sm:gap-6 mb-6 sm:mb-8">
           <div className="w-20 h-20 sm:w-24 sm:h-24 md:w-32 md:h-32 rounded-full overflow-hidden bg-(--accent) flex items-center justify-center shrink-0">
-            <img 
-              src={heroImage} 
-              alt={t('developer.name')} 
+            <img
+              src={heroImage}
+              alt={t('developer.name')}
               className="w-full h-full object-cover aspect-square"
             />
           </div>
@@ -234,52 +105,7 @@ export default function DeveloperCard() {
             <p className="text-(--text) text-base sm:text-lg mb-4 max-w-2xl mx-auto md:mx-0">
               {t('developer.bio')}
             </p>
-            <div className="flex flex-wrap justify-center md:justify-start gap-2 sm:gap-3">
-              {socialLinks.map((social) => (
-                <a
-                  key={social.label}
-                  href={social.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg bg-(--bg) border border-(--border) text-(--text) hover:border-(--accent) hover:text-(--accent) transition-all text-sm sm:text-base"
-                  aria-label={social.label}
-                >
-                  <span aria-hidden="true">{social.icon}</span>
-                  <span className="font-medium">{social.label}</span>
-                </a>
-              ))}
-            </div>
           </div>
-        </div>
-
-        {/* New Community Engagement Header Row */}
-        <div className="flex flex-wrap gap-2 sm:gap-3 mb-6 sm:mb-8">
-          {COMMUNITY_BUTTONS.map((button) => (
-            button.label === 'Share' ? (
-              <button
-                key={button.label}
-                ref={shareButtonRef}
-                onClick={openShareModal}
-                className="flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg bg-(--bg) border border-(--border) text-(--text) hover:border-(--accent) hover:text-(--accent) transition-all text-sm sm:text-base"
-                aria-label={`${button.label}: ${button.description}`}
-              >
-                <span aria-hidden="true">{button.icon}</span>
-                <span className="font-medium">{button.label}</span>
-              </button>
-            ) : (
-              <a
-                key={button.label}
-                href={button.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg bg-(--bg) border border-(--border) text-(--text) hover:border-(--accent) hover:text-(--accent) transition-all text-sm sm:text-base"
-                aria-label={`${button.label}: ${button.description}`}
-              >
-                <span aria-hidden="true">{button.icon}</span>
-                <span className="font-medium">{button.label}</span>
-              </a>
-            )
-          ))}
         </div>
 
         <div className="border-t border-(--border) pt-6 sm:pt-8">
@@ -294,8 +120,8 @@ export default function DeveloperCard() {
               {donationLinks.map((donation) => {
                 if (donation.type === 'paypal') {
                   return (
-                    <div 
-                      key={donation.label} 
+                    <div
+                      key={donation.label}
                       ref={paypalContainerRef}
                       id="paypal-container-SANC9MUHSXD9N"
                       className="flex-1 min-w-50"
@@ -312,8 +138,8 @@ export default function DeveloperCard() {
                       className="flex items-center gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg bg-(--bg) border border-(--border) text-(--text) hover:border-(--accent) hover:text-(--accent) hover:bg-(--accent)/5 transition-all text-sm sm:text-base"
                       aria-label={donation.label}
                     >
-                      <img 
-                        src="https://img.buymeacoffee.com/button-api/?text=Buy me a coffee&emoji=&slug=foodmappero&button_colour=BD5FFF&font_colour=ffffff&font_family=Inter&outline_colour=000000&coffee_colour=FFDD00" 
+                      <img
+                        src="https://img.buymeacoffee.com/button-api/?text=Buy me a coffee&emoji=&slug=foodmappero&button_colour=BD5FFF&font_colour=ffffff&font_family=Inter&outline_colour=000000&coffee_colour=FFDD00"
                         alt="Buy Me a Coffee"
                         className="h-10 w-auto"
                       />
@@ -384,50 +210,6 @@ export default function DeveloperCard() {
           </div>
         </div>
       </div>
-
-      {/* Share Modal */}
-      {isShareModalOpen && (
-        <div 
-          className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4"
-          onClick={closeShareModal}
-        >
-          <div 
-            className="bg-(--code-bg) border border-(--border) rounded-2xl p-4 sm:p-6 md:p-8 max-w-md w-full"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <h3 className="text-lg sm:text-xl font-semibold text-(--text-h) mb-4">
-              {t('developer.share_title', { defaultValue: 'Share' })}
-            </h3>
-            <p className="text-(--text) text-sm sm:text-base mb-6">
-              {t('developer.share_description', { defaultValue: 'Spread the word about FoodMapper to friends and the community' })}
-            </p>
-            <div className="grid grid-cols-2 gap-3 sm:gap-4">
-              {SHARE_OPTIONS.map((option) => (
-                <button
-                  key={option.platform}
-                  onClick={() => handleShareOptionClick(option)}
-                  className="flex flex-col items-center gap-2 p-3 sm:p-4 rounded-lg bg-(--bg) border border-(--border) text-(--text) hover:border-(--accent) hover:text-(--accent) transition-all"
-                >
-                  <span aria-hidden="true" className="text-xl sm:text-2xl">
-                    {option.platform === 'whatsapp' ? '📱' : 
-                     option.platform === 'telegram' ? '📨' : 
-                     option.platform === 'x' ? '🐦' : '📋'}
-                  </span>
-                  <span className="text-xs sm:text-sm font-medium text-center">
-                    {t(`developer.share_${option.platform}`, { defaultValue: option.label })}
-                  </span>
-                </button>
-              ))}
-            </div>
-            <button
-              onClick={closeShareModal}
-              className="w-full mt-4 px-4 py-2 rounded-lg bg-(--bg) border border-(--border) text-(--text) hover:border-(--accent) hover:text-(--accent) transition-all"
-            >
-              Cancel
-            </button>
-          </div>
-        </div>
-      )}
     </section>
   );
 }

@@ -2,6 +2,7 @@ import { FOODS_DATABASE } from './foodsData';
 import type { FoodItem, FoodNutrition, CostCategory } from './foodsData';
 import type { NutritionalResults, UserData } from './nutritionEngine';
 import type { DietPhase, MealKey, DateKey, MealPortion, GeneratedMeal, DayPlan, Recipe } from '../types/dietPlan';
+import type { AvoidedFood } from '../types/foodSubstitution';
 import { cleanFoodName } from './mealCopyFormatter';
 
 /**
@@ -115,6 +116,131 @@ type SlotRole = 'carb' | 'protein' | 'fat' | 'veg' | 'fruit';
  * Current month for seasonal prioritization
  */
 const currentMonth = new Date().getMonth() + 1; // 1-12
+
+/**
+ * Opzioni per il controllo delle sostituzioni alimenti
+ */
+export interface SubstitutionCheckOptions {
+  /** Lista di alimenti da evitare */
+  avoidedFoods?: AvoidedFood[];
+  /** Food ID già usati nel giorno */
+  usedFoodIds?: Set<string>;
+}
+
+/**
+ * Verifica se un alimento è evitato in base alla lista delle preferenze
+ * @param foodId - ID dell'alimento da verificare
+ * @param options - Opzioni di controllo (avoidedFoods, usedFoodIds)
+ * @param currentDayIndex - Giorno corrente per il filtro "day"
+ * @param currentMealKey - Chiave del pasto corrente per il filtro "meal"
+ * @returns true se l'alimento è evitato
+ */
+export const isFoodAvoided = (
+  foodId: string,
+  options?: SubstitutionCheckOptions,
+  currentDayIndex?: number,
+  currentMealKey?: MealKey
+): boolean => {
+  if (!options?.avoidedFoods || options.avoidedFoods.length === 0) {
+    return false;
+  }
+
+  const now = new Date();
+
+  return options.avoidedFoods.some(af => {
+    if (af.foodId !== foodId) return false;
+
+    // Controlla se è scaduta
+    if (af.expiresAt && af.expiresAt < now) return false;
+
+    // Controlla l'ambito
+    if (af.appliedTo === 'all') return true;
+    if (af.appliedTo === 'meal' && currentMealKey) return true;
+    if (af.appliedTo === 'day' && currentDayIndex !== undefined) return true;
+
+    return false;
+  });
+};
+
+/**
+ * Trova il miglior sostituto per un alimento evitato
+ * @param originalFoodId - ID dell'alimento originale
+ * @param role - Ruolo del pasto (carb, protein, fat, veg, fruit)
+ * @param mealKey - Chiave del pasto corrente
+ * @param options - Opzioni per il filtro FODMAP
+ * @param usedFoodIds - Food ID già usati nel giorno
+ * @param avoidedFoods - Lista di alimenti evitati
+ * @returns FoodItem del miglior sostituto o undefined
+ */
+export const findBestSubstitute = (
+  originalFoodId: string,
+  role: SlotRole,
+  mealKey: MealKey,
+  options: {
+    phase: DietPhase;
+    conditions?: string[];
+    userAllergens?: string[];
+    ibsType?: 'IBS-D' | 'IBS-C' | 'IBS-M' | 'unknown' | 'none';
+  },
+  usedFoodIds: Set<string>,
+  avoidedFoods: AvoidedFood[]
+): FoodItem | null => {
+  const originalFood = FOODS_DATABASE.find(f => f.id === originalFoodId);
+  if (!originalFood) return null;
+
+  // Trova il pool con FODMAP filtering
+  const pool = getMealPool(role, mealKey, {
+    phase: options.phase,
+    conditions: options.conditions,
+    userAllergens: options.userAllergens,
+    ibsType: options.ibsType
+  });
+
+  // Filtra alimenti non evitati e non usati
+  const availableFoods = pool.filter(foodId => {
+    if (usedFoodIds.has(foodId)) return false;
+    return !isFoodAvoided(foodId, { avoidedFoods }, undefined, mealKey);
+  });
+
+  if (availableFoods.length === 0) return null;
+
+  // Calcola lo score per ogni candidato e scegli il migliore
+  const candidates = availableFoods.map(foodId => {
+    const food = FOODS_DATABASE.find(f => f.id === foodId);
+    if (!food) return { foodId, score: 0 };
+
+    // Score basato su macro similarity
+    const proteinDiff = Math.abs((food.nutrition.protein || 0) - (originalFood.nutrition.protein || 0));
+    const carbsDiff = Math.abs((food.nutrition.carbs || 0) - (originalFood.nutrition.carbs || 0));
+    const fatDiff = Math.abs((food.nutrition.fat || 0) - (originalFood.nutrition.fat || 0));
+
+    const macroScore = 100 - Math.min(100, (proteinDiff + carbsDiff + fatDiff) / 3);
+
+    // FODMAP score
+    let fodmapScore = 100;
+    if (options.phase === 'phase1' && food.fodmapLevel !== 'low') {
+      fodmapScore = 0;
+    } else if (food.fodmapLevel === 'medium') {
+      fodmapScore = 75;
+    }
+
+    // Cost score (0 = low cost = best)
+    const costScore = food.costCategory === 'low' ? 25 :
+                      food.costCategory === 'medium' ? 50 : 100;
+
+    // Total score
+    const totalScore = (macroScore * 0.5) + (fodmapScore * 0.3) + ((100 - costScore) * 0.2);
+
+    return { foodId, food, score: totalScore };
+  });
+
+  // Ordina per score decrescente e restituisci il migliore
+  const best = candidates
+    .filter(c => c.food)
+    .sort((a, b) => b.score - a.score)[0];
+
+  return best?.food ?? null;
+};
 
 /**
  * Checks if a food is in season based on its months field
@@ -350,7 +476,7 @@ const filterPoolByMealSuitability = (pool: string[], mealType: 'breakfast' | 'sn
  * and FODMAP restrictions based on the current phase and user conditions.
  * Uses dedicated snack carb pool to avoid issues with buckwheat texture complaints.
  */
-const getMealPool = (
+export const getMealPool = (
   role: SlotRole,
   mealKey: MealKey,
   options?: {
@@ -838,6 +964,13 @@ const getOmega3Recommendations = (
  * Priorità sui costi bassi e stagionali per migliore sostenibilità.
  * @param mealCount - Numero di pasti per giorno (1-7)
  */
+export interface GenerateDayPlanOptions {
+  /** Lista di alimenti da evitare */
+  avoidedFoods?: AvoidedFood[];
+  /** Food ID già usati nel giorno */
+  usedFoodIds?: Set<string>;
+}
+
 export function generateDayPlan(
   results: NutritionalResults,
   userData: UserData | null,
@@ -845,7 +978,8 @@ export function generateDayPlan(
   dayIndex = 0,
   phaseDay = 0,
   startDate?: string,
-  mealCount: 1 | 2 | 3 | 4 | 5 | 6 | 7 = 7
+  mealCount: 1 | 2 | 3 | 4 | 5 | 6 | 7 = 7,
+  options?: GenerateDayPlanOptions
 ): DayPlan {
   const conditions = userData?.conditions ?? [];
 
@@ -854,6 +988,10 @@ export function generateDayPlan(
   // Also normalize to lowercase for consistent matching
   const normalizedIbsType = userData?.ibsType?.toLowerCase().trim();
   const isIBSD = normalizedIbsType === 'ibs-d' || normalizedIbsType === 'ibsd';
+
+  // Get avoided foods and used food IDs from options
+  const avoidedFoods = options?.avoidedFoods ?? [];
+  const usedFoodIds = options?.usedFoodIds ?? new Set<string>();
 
   // Get meal keys based on meal count using explicit mapping
   const mealKeys: MealKey[] = MEAL_KEYS_BY_COUNT[mealCount];
@@ -883,11 +1021,8 @@ export function generateDayPlan(
     return true;
   });
 
-  // Track food IDs already used in this day to prevent repetition
-  const usedFoodIds = new Set<string>();
-
-  /**
-   * Maps a food name to its category/type to prevent duplicate food types in a day.
+    /**
+     * Maps a food name to its category/type to prevent duplicate food types in a day.
    * This ensures fine-grained deduplication: different variants of the same food
    * (e.g., "Olive verdi" vs "Olive nere", "Noci giapponesi" vs "Noci comuni") are
    * considered different types, but the same variant won't appear twice.
@@ -1007,8 +1142,9 @@ export function generateDayPlan(
    * Implements cost-based prioritization for sustainability.
    * Sorts the pool by cost and seasonality before selection.
    * Also checks food type to prevent same ingredient in multiple meals.
+   * Skips foods that are in the avoided list.
    */
-  const pickRotating = (pool: string[], index: number): FoodItem => {
+  const pickRotating = (pool: string[], index: number, currentMealKey: MealKey): FoodItem => {
     if (pool.length === 0) {
       throw new Error(`Empty food pool provided to pickRotating`);
     }
@@ -1017,16 +1153,34 @@ export function generateDayPlan(
     const sortedPool = sortByCostAndSeasonal(pool);
     let safeIndex = ((index % sortedPool.length) + sortedPool.length) % sortedPool.length;
     
-    // Skip foods already used in this day (by ID) OR food types already used
+    // Skip foods already used in this day (by ID), OR food types already used, OR avoided
     let foodId = sortedPool[safeIndex];
     const maxAttempts = sortedPool.length + 1;
     let attempts = 0;
     while (attempts < maxAttempts) {
       const currentFood = foodById(foodId);
-      const foodType = currentFood ? getFoodType(currentFood.name) : '';
-      if (!usedFoodIds.has(foodId) && !usedFoodTypes.has(foodType)) {
+      if (!currentFood) {
+        attempts++;
+        safeIndex = ((safeIndex + 1) % sortedPool.length + sortedPool.length) % sortedPool.length;
+        foodId = sortedPool[safeIndex];
+        continue;
+      }
+      
+      const foodType = getFoodType(currentFood.name);
+      const isAvoided = isFoodAvoided(foodId, { avoidedFoods }, dayIndex, currentMealKey);
+      
+      if (!usedFoodIds.has(foodId) && !usedFoodTypes.has(foodType) && !isAvoided) {
         break;
       }
+      
+      // If food is avoided, try to find a substitute
+      if (isAvoided) {
+        attempts++;
+        safeIndex = ((safeIndex + 1) % sortedPool.length + sortedPool.length) % sortedPool.length;
+        foodId = sortedPool[safeIndex];
+        continue;
+      }
+      
       attempts++;
       safeIndex = ((safeIndex + 1) % sortedPool.length + sortedPool.length) % sortedPool.length;
       foodId = sortedPool[safeIndex];
@@ -1034,13 +1188,13 @@ export function generateDayPlan(
     
     // FIX: If we exhausted all attempts without finding a food that satisfies
     // both usedFoodIds AND usedFoodTypes constraints, fall back to selecting
-    // any food not in usedFoodIds (even if its type is already used).
+    // any food not in usedFoodIds or avoided (even if its type is already used).
     // This prevents duplicate ingredients (e.g., gallette di riso in both snacks)
     // when the pool contains mostly foods of the same type.
     if (attempts >= maxAttempts) {
       for (let i = 0; i < sortedPool.length; i++) {
         const candidateId = sortedPool[(safeIndex + i) % sortedPool.length];
-        if (!usedFoodIds.has(candidateId)) {
+        if (!usedFoodIds.has(candidateId) && !isFoodAvoided(candidateId, { avoidedFoods }, dayIndex, currentMealKey)) {
           foodId = candidateId;
           break;
         }
@@ -1124,8 +1278,8 @@ export function generateDayPlan(
     const slots = getMealSlots(mealKey);
 
     // Proteine: grammi ricavati dal target proteico del pasto
-    // Negli snack, forziamo una quantità minima di proteine per evitare porzioni troppo piccole
-    const proteinFood = pickRotating(effectiveProteinPool, mealIdx + dayIndex * 2 + (phase === 'phase2' ? 1 : 0));
+        // Negli snack, forziamo una quantità minima di proteine per evitare porzioni troppo piccole
+        const proteinFood = pickRotating(effectiveProteinPool, mealIdx + dayIndex * 2 + (phase === 'phase2' ? 1 : 0), mealKey);
     const rawProteinGrams = proteinTarget;
     const proteinGrams = isSnack && rawProteinGrams < MIN_SNAP_PROTEIN_GRAMS
       ? MIN_SNAP_PROTEIN_GRAMS
@@ -1166,11 +1320,12 @@ export function generateDayPlan(
           slotGrams.protein = finalProteinForSlot;
         }
       } else if (role === 'veg' || role === 'fruit') {
-        const mealPool = getMealPool(role, mealKey, { phase, conditions, phaseDay, testGroup: safePhase2TestGroup, userAllergens, ibsType: mealPoolIbsType });
-        const food = pickRotating(
-          mealPool,
-          mealIdx + dayIndex * 3 + (isSnackMealType(mealKey) ? 2 : 0)
-        );
+              const mealPool = getMealPool(role, mealKey, { phase, conditions, phaseDay, testGroup: safePhase2TestGroup, userAllergens, ibsType: mealPoolIbsType });
+              const food = pickRotating(
+                mealPool,
+                mealIdx + dayIndex * 3 + (isSnackMealType(mealKey) ? 2 : 0),
+                mealKey
+              );
         // Riduci porzioni snack: frutta 100g→80g per evitare snack ipercalorici
         const grams = role === 'veg' ? 180 : (isSnack ? 80 : 130);
         const nutrition = {
@@ -1197,8 +1352,8 @@ export function generateDayPlan(
           usedKcal += scale(food.nutrition, grams).calories;
         }
       } else if (role === 'fat') {
-        const effectiveFatPool = getMealPool('fat', mealKey, { phase, conditions, phaseDay, testGroup: safePhase2TestGroup, userAllergens, ibsType: mealPoolIbsType });
-        const food = pickRotating(effectiveFatPool, mealIdx + dayIndex * 4 + (phase === 'phase3' ? 2 : 0));
+              const effectiveFatPool = getMealPool('fat', mealKey, { phase, conditions, phaseDay, testGroup: safePhase2TestGroup, userAllergens, ibsType: mealPoolIbsType });
+              const food = pickRotating(effectiveFatPool, mealIdx + dayIndex * 4 + (phase === 'phase3' ? 2 : 0), mealKey);
 
         // Nuova logica: obiettivo 15-25g di grassi per pasto
         // Calcoliamo i grassi necessari rispetto al target giornaliero
@@ -1309,7 +1464,7 @@ export function generateDayPlan(
     // Usa pool specifico per tipo di pasto (colazione esclude patate)
     if (slots.includes('carb')) {
       const effectiveCarbPool = getMealPool('carb', mealKey, { phase, conditions, phaseDay, testGroup: safePhase2TestGroup, userAllergens, ibsType: mealPoolIbsType });
-      const carbFood = pickRotating(effectiveCarbPool, mealIdx + dayIndex * 5 + (mealIdx === mealCount - 1 && mealCount >= 2 ? 3 : 0));
+      const carbFood = pickRotating(effectiveCarbPool, mealIdx + dayIndex * 5 + (mealIdx === mealCount - 1 && mealCount >= 2 ? 3 : 0), mealKey);
       const residualKcal = Math.max(mealKcal - usedKcal, 0);
       const isSnackMeal = isSnackMealType(mealKey);
       let minGrams = GRAMS_RANGE.carb[0];
@@ -1432,7 +1587,7 @@ if (safePhase2TestGroup && testGroupIds.length > 0) {
 // Fase 3: una reintroduzione facoltativa per pranzo e cena (main meals only)
 // Usa pickRotating che gestisce già la deduplicazione tramite usedFoodIds
 if (phase === 'phase3' && isMainMealType(mealKey) && reintroPool.length > 0) {
-  const reintroFood = pickRotating(reintroPool, mealIdx + dayIndex);
+  const reintroFood = pickRotating(reintroPool, mealIdx + dayIndex, mealKey);
   if (reintroFood) {
     const reintroWhole = snapToWholeUnits(reintroFood.id, 50);
     portions.push({

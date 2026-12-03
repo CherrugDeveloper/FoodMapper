@@ -7,11 +7,37 @@ import { changelogEntries } from './utils/changelogData';
 import { AppProvider } from './context/AppContext.tsx';
 import type { TabId } from './context/AppContextTypes';
 import { useAppContext } from './context/useAppContext';
+import { useWorkoutPlan } from './hooks/useWorkoutPlan';
 import { useToast } from './hooks/useToast';
 import { Toast } from './components/Toast';
 import { getBasePath, navigateTo, navigateRef } from './utils/navigation';
 
 const SEEN_VERSION_KEY = 'foodmapper_seen_changelog_version';
+
+/**
+ * Component that syncs workout calories with the app context.
+ * Uses useWorkoutPlan internally and updates the weekly burned calories.
+ */
+function WorkoutCaloriesSync({ onCaloriesUpdate }: { onCaloriesUpdate: (calories: number) => void }) {
+  const navigate = useNavigate();
+
+  // Use workout plan to calculate burned calories
+  const workoutPlanResult = useWorkoutPlan({
+    onNavigateToDiet: () => navigate('/diet'),
+    onNavigateToCalculator: () => navigate('/calc'),
+  });
+
+  // Sync calories burned when they change
+  useEffect(() => {
+    if (workoutPlanResult.weeklyCaloriesBurned > 0) {
+      onCaloriesUpdate(workoutPlanResult.weeklyCaloriesBurned);
+    }
+  }, [workoutPlanResult.weeklyCaloriesBurned, onCaloriesUpdate]);
+
+  // Render the workout plan to trigger the calculation
+  // The component returns null visually, but triggers the hook
+  return null;
+}
 
 // Lazy-loaded route components for code-splitting
 const NutritionalCalculator = lazy(() => import('./components/NutritionalCalculator'));
@@ -62,6 +88,9 @@ function AppContent() {
   const { t } = useTranslation();
   const [hasNewChangelog, setHasNewChangelog] = useState(false);
   const { toasts, removeToast } = useToast();
+  
+  // State for weekly burned calories from workout plan (for calorie compensation)
+  const [weeklyBurnedCalories, setWeeklyBurnedCalories] = useState(0);
   
   // Use a counter-based key to force remount all components when language changes.
   // This ensures translations are properly reapplied, context state is reset,
@@ -121,18 +150,21 @@ function AppContent() {
   }, [navigate, t]);
 
   return (
-    <div className="flex flex-col p-2 sm:p-4 md:p-6 lg:p-8 max-w-full" data-testid="app-root">
-      {/* AppProvider with key based on language change counter to force remount when language changes */}
-      <AppProvider key={languageKey} setActiveTab={(tab) => {
-        navigateTo(`/${tab}`, { force: true });
-      }} currentLanguage={i18n.language} languageKey={languageKey}>
-        <Header />
-
-        {/* MedicalDisclaimer must be inside AppProvider to access context */}
-        <MedicalDisclaimer key={languageKey} />
-
-        {/* Desktop navigation tabs: fixed alignment and style */}
-        <nav className="w-full mx-auto px-4 sm:px-6 md:px-8 mb-4">
+      <div className="flex flex-col p-2 sm:p-4 md:p-6 lg:p-8 max-w-full" data-testid="app-root">
+        {/* Workout calories sync - calculates and provides weekly burned calories */}
+        <WorkoutCaloriesSync onCaloriesUpdate={setWeeklyBurnedCalories} />
+        
+        {/* AppProvider with key based on language change counter to force remount when language changes */}
+        <AppProvider key={languageKey} setActiveTab={(tab) => {
+          navigateTo(`/${tab}`, { force: true });
+        }} currentLanguage={i18n.language} languageKey={languageKey} weeklyBurnedCalories={weeklyBurnedCalories}>
+          <Header />
+  
+          {/* MedicalDisclaimer must be inside AppProvider to access context */}
+          <MedicalDisclaimer key={languageKey} />
+  
+          {/* Desktop navigation tabs: fixed alignment and style */}
+          <nav className="w-full mx-auto px-4 sm:px-6 md:px-8 mb-4">
           <div className="grid grid-cols-2 sm:grid-cols-4 lg:flex lg:flex-wrap justify-center items-center gap-2 md:gap-4 pb-4">
             {TABS.map(tab => {
               const showBadge = tab.id === 'changelog' && hasNewChangelog;

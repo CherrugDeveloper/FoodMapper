@@ -4,6 +4,7 @@
 
 - [Overview](#overview)
 - [Features](#features)
+- [Current Release (v2.12.210)](#current-release-v212210)
 - [Current Release (v2.12.209)](#current-release-v212209)
 - [Current Release (v2.12.208)](#current-release-v212208)
 - [Current Release (v2.12.207)](#current-release-v212207)
@@ -57,6 +58,32 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **Diet Tracking**: Comprehensive meal planning and nutritional tracking
 - **Workout Plans**: Personalized exercise recommendations based on user data
 - **Multi-language Support**: Available in Italian, English, German, French, and Spanish
+
+## Current Release (v2.12.210)
+
+### Added
+- **Tutorial System**: New video tutorial system to help users learn how to use the FoodMapper app
+  - `src/types/tutorial.ts` - TypeScript interfaces for tutorial types (Tutorial, TutorialStep, TutorialProgress, TutorialId)
+  - `src/utils/tutorialData.ts` - Predefined tutorials for key app features (calorie_calculator, diet_plan, workout_plan, food_substitution, fodmap_basics, micronutrients)
+  - `src/context/TutorialContext.tsx` - React Context for tutorial state management with localStorage persistence
+  - `src/components/TutorialModal.tsx` - Modal component for displaying tutorial content (text, video, image) with navigation
+  - `src/hooks/useTutorial.ts` - Hook for managing tutorial state, progress tracking, and completion
+  - Multi-language support (it, en, de, es, fr) with translated UI strings (tutorial_close, tutorial_skip, tutorial_next, tutorial_previous, tutorial_done)
+  - Video tutorials with YouTube embed support for hands-on guidance
+  - Progress tracking: remembers completed steps and prevents re-showing completed tutorials
+  - Skip/replay functionality: users can skip tutorials or replay them at any time
+  - First-time tracking: certain tutorials only show once per user
+
+### Fixed
+- Fixed `TutorialProgress.lastAccessed` type from `Date` to `string` to match localStorage serialization
+- Added `currentTutorial` and `currentTutorialId` to `TutorialContextValue` interface
+- Removed unused `showTrigger` prop from `TutorialModal`
+- Added `startTutorial` method to `UseTutorialReturn` interface
+
+### Changed
+- Updated translation files (it, en, de, es, fr) with tutorial UI strings
+
+- **Tests**: All 233 unit tests passing, 104 E2E tests passing.
 
 ## Current Release (v2.12.209)
 
@@ -389,8 +416,8 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 
 ## Testing
 
-- Run unit tests: `npm run test:run`
-- Run end-to-end tests: `npm run test:e2e`
+- Run unit tests: `npm run test:run` (233 tests)
+- Run end-to-end tests: `npm run test:e2e` (104 tests)
 
 ## Project Structure
 

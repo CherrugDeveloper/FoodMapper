@@ -2094,5 +2094,17 @@
   "workout_no_instructions": "Nessuna istruzione disponibile",
   "unit_kcal": "kcal",
   "workout_intensity_label": "Intensità",
-  "workout_activity_label": "Attività"
+  "workout_activity_label": "Attività",
+  "tutorial": {
+    "title": "Tutorial",
+    "close": "✕",
+    "skip": "Salta",
+    "next": "Successivo",
+    "previous": "Precedente",
+    "done": "Fatto",
+    "replay": "Rigira",
+    "steps_title": "Passi",
+    "video_title": "Video",
+    "step_title": "Step {{step}} di {{total}}"
+  }
 }

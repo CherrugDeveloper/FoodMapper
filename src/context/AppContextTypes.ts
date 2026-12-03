@@ -26,7 +26,7 @@ export interface AppContextValue {
   dietPlan: DietPlanHookReturn;
   setCalcResults: (results: NutritionalResults) => void;
   setUserData: (data: UserData) => void;
-  handleCalculate: (results: NutritionalResults, data: UserData) => void;
+  handleCalculate: (results: NutritionalResults, data: UserData, burnedCalories?: number) => void;
   setActiveTab: (tab: TabId) => void;
   dietStartDate: string | null;
   setDietStartDate: (date: string) => void;
@@ -35,4 +35,6 @@ export interface AppContextValue {
   onAcceptDisclaimer: () => void;
   // Calculation history tracking for overwrite warning
   hasCalculatedBefore: boolean;
+  // Weekly burned calories from workout (for calorie compensation)
+  weeklyBurnedCalories: number;
 }

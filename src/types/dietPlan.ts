@@ -1,3 +1,5 @@
+import type { Micro } from '../utils/foodsData';
+
 export type DietPhase = 'phase0' | 'phase1' | 'phase2' | 'phase3' | 'phase0-pre-start';
 
 /**
@@ -24,6 +26,26 @@ export interface MealPortion {
     fiber: number;
     sugar: number;
     sodium: number;
+    // Micronutrients per 100g
+    potassium?: number;
+    magnesium?: number;
+    calcium?: number;
+    iron?: number;
+    zinc?: number;
+    folate?: number;
+    vitamin_a?: number;
+    vitamin_c?: number;
+    vitamin_d?: number;
+    vitamin_e?: number;
+    b12?: number;
+    omega3?: number;
+    selenium?: number;
+    iodine?: number;
+    vitamin_k?: number;
+    vitamin_b6?: number;
+    manganese?: number;
+    copper?: number;
+    phosphorus?: number;
   };
   isConfirmed: boolean;
   isModified: boolean;
@@ -52,6 +74,26 @@ export interface GeneratedMeal {
     fiber: number;
     sugar: number;
     sodium: number;
+    // Micronutrients totali per il pasto
+    potassium?: number;
+    magnesium?: number;
+    calcium?: number;
+    iron?: number;
+    zinc?: number;
+    folate?: number;
+    vitamin_a?: number;
+    vitamin_c?: number;
+    vitamin_d?: number;
+    vitamin_e?: number;
+    b12?: number;
+    omega3?: number;
+    selenium?: number;
+    iodine?: number;
+    vitamin_k?: number;
+    vitamin_b6?: number;
+    manganese?: number;
+    copper?: number;
+    phosphorus?: number;
   };
   isConfirmed: boolean;
   confirmedAt?: string; // ISO date
@@ -71,7 +113,29 @@ export interface DayPlan {
     fiber: number;
     sugar: number;
     sodium: number;
+    // Micronutrients totali giornalieri
+    potassium?: number;
+    magnesium?: number;
+    calcium?: number;
+    iron?: number;
+    zinc?: number;
+    folate?: number;
+    vitamin_a?: number;
+    vitamin_c?: number;
+    vitamin_d?: number;
+    vitamin_e?: number;
+    b12?: number;
+    omega3?: number;
+    selenium?: number;
+    iodine?: number;
+    vitamin_k?: number;
+    vitamin_b6?: number;
+    manganese?: number;
+    copper?: number;
+    phosphorus?: number;
   };
+  microTargets?: Record<Micro, number>; // Target RDA per micronutrienti
+  micronutrientDeficiencies?: Partial<Record<Micro, number>>; // Deficit per micronutrienti (quanto manca a raggiungere il target)
   isCompleted: boolean;
   completedAt?: string;
   notes?: string;

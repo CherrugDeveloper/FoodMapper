@@ -1,4 +1,3 @@
-import { useMemo, useState, useEffect, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { useAppContext } from '../context/useAppContext';
@@ -13,6 +12,7 @@ import {
   buildPersonalizedPlan,
 } from '../utils/workoutData';
 import { useFitnessIntegration } from '../hooks/useFitnessIntegration';
+import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 
 const STORAGE_KEY = 'foodmapper_workout_v3';
 const PLAN_STORAGE_KEY = 'foodmapper_workout_plan_v1';

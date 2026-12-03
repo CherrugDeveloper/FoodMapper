@@ -122,6 +122,9 @@ export default function WorkoutDayCard({
               <span className="px-2 py-0.5 text-xs rounded bg-(--code-bg) border border-(--border) text-(--text)">
                 {t(`workout_intensity_${exercise.intensity}`, { defaultValue: t(`workout_intensity_${exercise.intensity}_label`, { defaultValue: exercise.intensity }) })}
               </span>
+              <span className="px-2 py-0.5 text-xs rounded bg-gradient-to-r from-green-500 to-emerald-600 text-white">
+                {t(`workout_type_${exercise.type}`, { defaultValue: exercise.type.toUpperCase() })}
+              </span>
             </div>
           )}
         </div>

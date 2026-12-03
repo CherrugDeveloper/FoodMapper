@@ -76,7 +76,7 @@ const GOAL_ADJUSTMENTS: Record<DietGoal, number> = {
   surplus: +300
 };
 
-export function calculateNutritionalNeeds(data: UserData): NutritionalResults {
+export function calculateNutritionalNeeds(data: UserData, burnedCalories: number = 0): NutritionalResults {
   const { weightKg, heightCm, ageYears, biologicalSex, activityLevel, ibsType } = data;
   const conditions = data.conditions ?? [];
   const dietGoal: DietGoal = data.dietGoal ?? 'maintenance';
@@ -169,6 +169,11 @@ export function calculateNutritionalNeeds(data: UserData): NutritionalResults {
 
   // Applica obiettivo dietetico scelto (deficit/isocalorico/surplus)
   let targetCalories = estimatedTdee + GOAL_ADJUSTMENTS[dietGoal];
+  
+  // Aggiungi calorie bruciate dal workout se specificato (compensazione)
+  if (burnedCalories > 0) {
+    targetCalories += burnedCalories;
+  }
   
   // Arrotondamento per obiettivo: deficit al ribasso, surplus al rialzo, maintenance al più vicino
   if (dietGoal === 'deficit') {

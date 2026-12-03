@@ -218,19 +218,38 @@ export default function Changelog() {
                   </p>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 lg:gap-6">
+                <div className="space-y-3 sm:space-y-4">
+                  {/* Summary tags for quick overview */}
+                  <div className="flex flex-wrap gap-2 mb-3 sm:mb-4">
+                    {entry.features[displayLang].length > 0 && (
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 text-xs font-medium">
+                        ✨ {entry.features[displayLang].length} {entry.features[displayLang].length === 1 ? 'novità' : 'novità'}
+                      </span>
+                    )}
+                    {entry.fixes[displayLang].length > 0 && (
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400 text-xs font-medium">
+                        🐛 {entry.fixes[displayLang].length} correzioni
+                      </span>
+                    )}
+                    {entry.improvements[displayLang].length > 0 && (
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400 text-xs font-medium">
+                        💡 {entry.improvements[displayLang].length} miglioramenti
+                      </span>
+                    )}
+                  </div>
+
                   {/* Features */}
                   {categoryFilter === 'all' || categoryFilter === 'features'
                   && entry.features[displayLang].length > 0 && (
-                    <div>
-                      <h3 className="text-xs sm:text-sm md:text-base font-medium text-(--accent) mb-2 sm:mb-3 lg:mb-4 flex items-center gap-2">
+                    <div className="mb-3 sm:mb-4">
+                      <h3 className="text-xs sm:text-sm font-medium text-(--accent) mb-2 sm:mb-3 flex items-center gap-2">
                         <span aria-hidden="true">✨</span>
                         {t('changelog.features')}
                       </h3>
-                      <ul className="text-(--text) text-xs sm:text-sm md:text-base space-y-1 lg:space-y-2">
+                      <ul className="text-(--text) text-xs sm:text-sm space-y-1">
                         {entry.features[displayLang].map((feature, idx) => (
-                          <li key={`${entry.version}-feature-${idx}`} className="flex items-start gap-2 lg:gap-3">
-                            <span aria-hidden="true">•</span>
+                          <li key={`${entry.version}-feature-${idx}`} className="flex items-start gap-2">
+                            <span className="text-xs text-(--text) opacity-60">•</span>
                             <span dangerouslySetInnerHTML={{ __html: feature }} />
                           </li>
                         ))}
@@ -241,15 +260,15 @@ export default function Changelog() {
                   {/* Fixes */}
                   {categoryFilter === 'all' || categoryFilter === 'fixes'
                   && entry.fixes[displayLang].length > 0 && (
-                    <div>
-                      <h3 className="text-xs sm:text-sm md:text-base font-medium text-(--accent) mb-2 sm:mb-3 lg:mb-4 flex items-center gap-2">
+                    <div className="mb-3 sm:mb-4">
+                      <h3 className="text-xs sm:text-sm font-medium text-(--accent) mb-2 sm:mb-3 flex items-center gap-2">
                         <span aria-hidden="true">🐛</span>
                         {t('changelog.fixes')}
                       </h3>
-                      <ul className="text-(--text) text-xs sm:text-sm md:text-base space-y-1 lg:space-y-2">
+                      <ul className="text-(--text) text-xs sm:text-sm space-y-1">
                         {entry.fixes[displayLang].map((fix, idx) => (
-                          <li key={`${entry.version}-fix-${idx}`} className="flex items-start gap-2 lg:gap-3">
-                            <span aria-hidden="true">•</span>
+                          <li key={`${entry.version}-fix-${idx}`} className="flex items-start gap-2">
+                            <span className="text-xs text-(--text) opacity-60">•</span>
                             <span dangerouslySetInnerHTML={{ __html: fix }} />
                           </li>
                         ))}
@@ -260,15 +279,15 @@ export default function Changelog() {
                   {/* Improvements */}
                   {categoryFilter === 'all' || categoryFilter === 'improvements'
                   && entry.improvements[displayLang].length > 0 && (
-                    <div>
-                      <h3 className="text-xs sm:text-sm md:text-base font-medium text-(--accent) mb-2 sm:mb-3 lg:mb-4 flex items-center gap-2">
+                    <div className="mb-3 sm:mb-4">
+                      <h3 className="text-xs sm:text-sm font-medium text-(--accent) mb-2 sm:mb-3 flex items-center gap-2">
                         <span aria-hidden="true">💡</span>
                         {t('changelog.improvements')}
                       </h3>
-                      <ul className="text-(--text) text-xs sm:text-sm md:text-base space-y-1 lg:space-y-2">
+                      <ul className="text-(--text) text-xs sm:text-sm space-y-1">
                         {entry.improvements[displayLang].map((imp, idx) => (
-                          <li key={`${entry.version}-improvement-${idx}`} className="flex items-start gap-2 lg:gap-3">
-                            <span aria-hidden="true">•</span>
+                          <li key={`${entry.version}-improvement-${idx}`} className="flex items-start gap-2">
+                            <span className="text-xs text-(--text) opacity-60">•</span>
                             <span dangerouslySetInnerHTML={{ __html: imp }} />
                           </li>
                         ))}

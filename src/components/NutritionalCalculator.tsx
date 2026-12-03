@@ -46,7 +46,7 @@ const FEMALE_ONLY_CONDITIONS: HealthCondition[] = ['pregnancy', 'menopause', 'pc
 const THYROID_CONDITIONS: HealthCondition[] = ['hypothyroidism', 'hyperthyroidism'];
 
 interface NutritionalCalculatorProps {
-  onCalculate: (results: NutritionalResults, userData: UserData) => void;
+  onCalculate: (results: NutritionalResults, userData: UserData, burnedCalories?: number) => void;
   initialResults: NutritionalResults | null;
 }
 
@@ -110,13 +110,16 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
     return 'info';
   };
 
-  // Get hasCalculatedBefore from context to determine if this is a subsequent calculation
-  const { hasCalculatedBefore } = useAppContext();
+  // Get hasCalculatedBefore and weeklyBurnedCalories from context
+  const { hasCalculatedBefore, weeklyBurnedCalories } = useAppContext();
   
   // Results come from parent context via initialResults prop.
   // The parent (AppContent) manages the source of truth for calcResults.
   const computedResults = useMemo(() => initialResults, [initialResults]);
   const [showSuccessBanner, setShowSuccessBanner] = useState(false);
+  
+  // Determine if we should compensate calories based on burned calories
+  const shouldCompensateCalories = weeklyBurnedCalories > 0;
 
   // Salva draft quando formData cambia
   useEffect(() => {
@@ -196,8 +199,10 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
     // Esegui calcolo all'interno di una transition per evitare che il componente lazy si smonti
     startTransition(() => {
       // Esegue il calcolo logico basato sulle metriche biometriche sottomesse
-      const nutritionalNeeds = calculateNutritionalNeeds(formData);
-      onCalculate(nutritionalNeeds, formData);
+      // Passa le calorie bruciate se la compensazione è attiva
+      const burnedCalories = shouldCompensateCalories ? weeklyBurnedCalories : 0;
+      const nutritionalNeeds = calculateNutritionalNeeds(formData, burnedCalories);
+      onCalculate(nutritionalNeeds, formData, burnedCalories);
       
       // Mostra success banner solo se l'utente ha già calcolato prima (sovrascrittura)
       // Il primo calcolo non mostra il banner per non creare confusione

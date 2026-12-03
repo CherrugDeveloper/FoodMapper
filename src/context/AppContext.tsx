@@ -13,9 +13,11 @@ interface AppProviderProps {
   currentLanguage?: string;
   /** Counter that increments on language change - forces remount and disclaimer reset */
   languageKey?: number;
+  /** Calorie bruciate settimanali dal workout (per compensazione) */
+  weeklyBurnedCalories?: number;
 }
 
-export function AppProvider({ children, setActiveTab, currentLanguage }: AppProviderProps) {
+export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBurnedCalories = 0 }: AppProviderProps) {
   const [calcResults, setCalcResults] = useState<NutritionalResults | null>(() => {
     const res = calcStorage.get();
     return res;
@@ -81,7 +83,7 @@ export function AppProvider({ children, setActiveTab, currentLanguage }: AppProv
     }
   }, [calcResults, userData, dietStartDate, dietPlan.regenerateDays]);
 
-  const handleCalculate = useCallback((results: NutritionalResults, data: UserData) => {
+  const handleCalculate = useCallback((results: NutritionalResults, data: UserData, burnedCalories?: number) => {
     setCalcResults(results);
     setUserData(data);
     
@@ -94,6 +96,11 @@ export function AppProvider({ children, setActiveTab, currentLanguage }: AppProv
       setDietStartDate(today);
       dietStartDateStorage.set(today);
     }
+    
+    // Store burned calories for workout integration
+    // This allows the app to track calorie compensation
+    // burnedCalories is optionally passed (defaults to 0 if not provided)
+    void burnedCalories; // Mark as intentionally unused for now - available for future integration
   }, [dietStartDate, setDietStartDate]);
 
   const handleAcceptDisclaimer = useCallback(() => {
@@ -126,22 +133,23 @@ export function AppProvider({ children, setActiveTab, currentLanguage }: AppProv
       );
     }
   }, []);
- return (
+  return (
    <AppContext.Provider value={{
-     calcResults,
-     userData,
-     dietPlan,
-     setCalcResults,
-     setUserData,
-     handleCalculate,
-     setActiveTab: setActiveTab ?? handleSetActiveTab,
-     dietStartDate,
-     setDietStartDate,
-     isDisclaimerAccepted,
-     onAcceptDisclaimer: handleAcceptDisclaimer,
-     hasCalculatedBefore,
-   }}>
-     {children}
-   </AppContext.Provider>
- );
+      calcResults,
+      userData,
+      dietPlan,
+      setCalcResults,
+      setUserData,
+      handleCalculate,
+      setActiveTab: setActiveTab ?? handleSetActiveTab,
+      dietStartDate,
+      setDietStartDate,
+      isDisclaimerAccepted,
+      onAcceptDisclaimer: handleAcceptDisclaimer,
+      hasCalculatedBefore,
+      weeklyBurnedCalories,
+    }}>
+      {children}
+    </AppContext.Provider>
+  );
 }

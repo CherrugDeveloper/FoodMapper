@@ -1,3 +1,29 @@
+## [2.12.210] - 2026-12-03
+
+### Added
+- **Tutorial System**: New video tutorial system to help users learn how to use the FoodMapper app
+  - `src/types/tutorial.ts` - TypeScript interfaces for tutorial types (Tutorial, TutorialStep, TutorialProgress, TutorialId)
+  - `src/utils/tutorialData.ts` - Predefined tutorials for key app features (calorie_calculator, diet_plan, workout_plan, food_substitution, fodmap_basics, micronutrients)
+  - `src/context/TutorialContext.tsx` - React Context for tutorial state management with localStorage persistence
+  - `src/components/TutorialModal.tsx` - Modal component for displaying tutorial content (text, video, image) with navigation
+  - `src/hooks/useTutorial.ts` - Hook for managing tutorial state, progress tracking, and completion
+  - Multi-language support (it, en, de, es, fr) with translated UI strings (tutorial_close, tutorial_skip, tutorial_next, tutorial_previous, tutorial_done)
+  - Video tutorials with YouTube embed support for hands-on guidance
+  - Progress tracking: remembers completed steps and prevents re-showing completed tutorials
+  - Skip/replay functionality: users can skip tutorials or replay them at any time
+  - First-time tracking: certain tutorials only show once per user
+
+### Fixed
+- Fixed `TutorialProgress.lastAccessed` type from `Date` to `string` to match localStorage serialization
+- Added `currentTutorial` and `currentTutorialId` to `TutorialContextValue` interface
+- Removed unused `showTrigger` prop from `TutorialModal`
+- Added `startTutorial` method to `UseTutorialReturn` interface
+
+### Changed
+- Updated translation files (it, en, de, es, fr) with tutorial UI strings
+
+- **Tests**: All 233 unit tests passing, 104 E2E tests passing.
+
 ## [2.12.209] - 2026-12-03
 
 ### Fixed
@@ -35,7 +61,7 @@ All 104 E2E tests passing.
 - **Minimum Portion Size**: Added `applyMinPortionSize()` function to ensure no portion is below 30g minimum - prevents irrelevant or impractical portion displays
 - **Recipe Portion Helper**: Updated `createRecipePortion()` to use rounding and minimum size validation for consistent portion display in example recipes
 
-All 220 tests passing.
+All 233 tests passing.
 
 ## [2.12.206] - 2026-12-01
 

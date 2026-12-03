@@ -138,10 +138,21 @@ export default function FoodFilter() {
 
   const monthLabel = (m: number) => t(`months.${MONTH_KEYS[m - 1]}`);
 
+  // Stagionalità: mostra mesi in un formato compatto per evitare overflow
+  // Se ci sono più di 6 mesi, mostra solo i primi 3 con "... e altri"
   const seasonalityLabel = (food: FoodItem): string => {
     if (!food.months) return `📅 ${t('seasons.all_year')}`;
     const sorted = [...food.months].sort((a, b) => a - b);
-    return `📅 ${sorted.map(monthLabel).join(' · ')}`;
+    
+    if (sorted.length <= 4) {
+      // Per 4 o meno mesi, mostra tutti
+      return `📅 ${sorted.map(monthLabel).join(' · ')}`;
+    }
+    
+    // Per più di 4 mesi, mostra i primi 3 e il totale
+    const firstMonths = sorted.slice(0, 3);
+    const remainingCount = sorted.length - 3;
+    return `📅 ${firstMonths.map(monthLabel).join(' · ')} · +${remainingCount}`;
   };
 
   const foodAllergenMatches = (food: FoodItem): AllergenKey[] => {
