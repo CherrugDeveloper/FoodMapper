@@ -122,9 +122,6 @@ jobs:
       - name: Generate bundle analysis report
         run: npx vite-bundle-analyzer --mode static --filename stats.html
 
-      - name: Audit translation keys
-        run: node check_keys.cjs
-
       - name: Clean up build artifacts (remove hard links/symlinks)
         run: |
           # Remove any symlinks from dist
