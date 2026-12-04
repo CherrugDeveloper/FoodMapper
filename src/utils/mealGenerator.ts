@@ -1684,10 +1684,8 @@ export function generateDayPlan(
       const minAdjustedGrams = clampGrams(minGrams, 'carb');
       const finalRawGrams = rawGrams < minAdjustedGrams && residualKcal > 0 ? minAdjustedGrams : rawGrams;
       // Converte in unità intere per alimenti con porzioni intere (pane, ecc.)
-            const carbWhole = snapToWholeUnits(carbFood.id, finalRawGrams);
-            // FILTRI: Eseguiamo filtri per grams = 0 o unitValue non valido
-            const hasValidCarbGrams = carbWhole.grams > 0;
-            // Calcola i grammi finali applicando i limiti di dosaggio
+      const carbWhole = snapToWholeUnits(carbFood.id, finalRawGrams);
+      // Calcola i grammi finali applicando i limiti di dosaggio
             let finalCarbGrams: number;
             if (carbWhole.units > 0) {
               const unitGrams = carbWhole.units * getUnitGrams(carbFood.id);
