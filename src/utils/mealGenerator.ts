@@ -850,7 +850,8 @@ const scale = (n: FoodNutrition, grams: number): FoodNutrition => {
     carbs: Math.round(n.carbs * grams / 100 * 10) / 10,
     fat: Math.round(n.fat * grams / 100 * 10) / 10,
     fiber: Math.round(n.fiber * grams / 100 * 10) / 10,
-    sodium: Math.round(n.sodium * grams / 100)
+    sodium: Math.round(n.sodium * grams / 100),
+    sugar: Math.round(n.sugar * grams / 100 * 10) / 10
   };
   return redistributeIrrelevantMacros(scaled);
 };
@@ -861,7 +862,8 @@ const add = (a: FoodNutrition, b: FoodNutrition): FoodNutrition => ({
   carbs: Math.round((a.carbs + b.carbs) * 10) / 10,
   fat: Math.round((a.fat + b.fat) * 10) / 10,
   fiber: Math.round((a.fiber + b.fiber) * 10) / 10,
-  sodium: a.sodium + b.sodium
+  sodium: a.sodium + b.sodium,
+  sugar: Math.round((a.sugar + b.sugar) * 10) / 10
 });
 
 const clampGrams = (grams: number, role: SlotRole): number =>
@@ -1850,7 +1852,8 @@ if (phase === 'phase3' && isMainMealType(mealKey) && reintroPool.length > 0) {
     carbs: p.nutrition.carbs,
     fat: p.nutrition.fat,
     fiber: p.nutrition.fiber,
-    sodium: p.nutrition.sodium
+    sodium: p.nutrition.sodium,
+    sugar: p.nutrition.sugar
   }), emptyNutrition());
 
   // IBS-D: Aggressive fiber limit - 25g daily target distributed across meals
@@ -1942,7 +1945,8 @@ if (phase === 'phase3' && isMainMealType(mealKey) && reintroPool.length > 0) {
         carbs: p.nutrition.carbs,
         fat: p.nutrition.fat,
         fiber: p.nutrition.fiber,
-        sodium: p.nutrition.sodium
+        sodium: p.nutrition.sodium,
+        sugar: p.nutrition.sugar
       }), emptyNutrition());
 
       iteration++;
@@ -1990,7 +1994,8 @@ if (phase === 'phase3' && isMainMealType(mealKey) && reintroPool.length > 0) {
           carbs: p.nutrition.carbs,
           fat: p.nutrition.fat,
           fiber: p.nutrition.fiber,
-          sodium: p.nutrition.sodium
+          sodium: p.nutrition.sodium,
+          sugar: p.nutrition.sugar
         }), emptyNutrition());
       }
     }
@@ -2052,7 +2057,8 @@ if (phase === 'phase3' && isMainMealType(mealKey) && reintroPool.length > 0) {
       carbs: p.nutrition.carbs,
       fat: p.nutrition.fat,
       fiber: p.nutrition.fiber,
-      sodium: p.nutrition.sodium
+      sodium: p.nutrition.sodium,
+      sugar: p.nutrition.sugar
     }), emptyNutrition());
   }
 
@@ -2099,7 +2105,8 @@ if (phase === 'phase3' && isMainMealType(mealKey) && reintroPool.length > 0) {
             carbs: p.nutrition.carbs,
             fat: p.nutrition.fat,
             fiber: p.nutrition.fiber,
-            sodium: p.nutrition.sodium
+            sodium: p.nutrition.sodium,
+            sugar: p.nutrition.sugar
           }), emptyNutrition());
         }
       }
@@ -2117,7 +2124,7 @@ if (phase === 'phase3' && isMainMealType(mealKey) && reintroPool.length > 0) {
       carbs: adjustedTotals.carbs,
       fat: adjustedTotals.fat,
       fiber: adjustedTotals.fiber,
-      sugar: 0,
+      sugar: adjustedTotals.sugar,
       sodium: adjustedTotals.sodium
     },
     isConfirmed: false
@@ -2137,7 +2144,8 @@ if (phase === 'phase3' && isMainMealType(mealKey) && reintroPool.length > 0) {
     carbs: m.totalNutrition.carbs,
     fat: m.totalNutrition.fat,
     fiber: m.totalNutrition.fiber,
-    sodium: m.totalNutrition.sodium
+    sodium: m.totalNutrition.sodium,
+    sugar: m.totalNutrition.sugar
   }), emptyNutrition());
 
   // Usa il target proteico calcolato da nutritionEngine.ts come base
@@ -2265,13 +2273,15 @@ if (phase === 'phase3' && isMainMealType(mealKey) && reintroPool.length > 0) {
   });
 
   // Recalculate daily totals after sanitizing all meals
+  // Use sanitized totals for all nutrients to ensure consistency with portion adjustments
   const sanitizedTotals = meals.reduce((acc, m) => add(acc, {
     calories: m.totalNutrition.calories,
     protein: m.totalNutrition.protein,
     carbs: m.totalNutrition.carbs,
     fat: m.totalNutrition.fat,
     fiber: m.totalNutrition.fiber,
-    sodium: m.totalNutrition.sodium
+    sodium: m.totalNutrition.sodium,
+    sugar: m.totalNutrition.sugar
   }), emptyNutrition());
 
   return {
@@ -2286,7 +2296,7 @@ if (phase === 'phase3' && isMainMealType(mealKey) && reintroPool.length > 0) {
       carbs: normalizedCarbs,
       fat: normalizedFat,
       fiber: sanitizedTotals.fiber,
-      sugar: 0,
+      sugar: sanitizedTotals.sugar,
       sodium: normalizedSodium
     },
     omega3Recommendations: omega3Recommend.length > 0 ? omega3Recommend : undefined,

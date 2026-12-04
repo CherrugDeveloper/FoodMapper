@@ -1,3 +1,43 @@
+## [2.12.214] - 2026-12-04
+
+### Added
+- **Workout Video Exercises**: Added video URL support to exercise definitions with YouTube embed integration
+  - `src/utils/workoutData.ts` - Added `videoUrl?: string` field to `ExerciseInfo` interface
+  - `src/utils/exerciseGifHelpers.ts` - Added `getVideoEmbedUrl()` function for YouTube/Vimeo URL conversion
+  - `src/components/workout/WorkoutDayCard.tsx` - Video display with fallback to GIF then SVG figure
+  - Video URLs added for pushup, squat, and yoga exercises
+
+### Changed
+- **Changelog Dynamic Loading**: Refactored `Changelog.tsx` to parse `CHANGELOG.md` dynamically instead of using hardcoded data
+  - Added `parseChangelog()` function to extract version, date, features, fixes, and improvements from markdown
+  - Removed dependency on 2192-line `changelogData.ts` file
+  - Maintains all existing functionality (search, filters, category filtering, sort order)
+- **Nutritional Calculator Warning**: Added recalculation confirmation modal before overwriting existing meal plan
+  - New state management for `showRecalculateWarning`, `pendingFormData`, `hasPreviousResults`
+  - Modal dialog with confirm/cancel actions
+  - Multi-language support (it, en, de, es, fr) with 4 new translation keys per language
+
+### Fixed
+- **Meal Generator Sugar Tracking**: Fixed calorie double-counting bug by adding sugar tracking to nutrition pipeline
+  - Added `sugar` field to `scale()` and `add()` functions in `mealGenerator.ts`
+  - Sugar now properly tracked in phase3 meal generation blocks
+  - Recipe creation now uses `adjustedTotals.sugar` instead of hardcoded `0`
+- **TypeScript Compilation**: Fixed multiple TypeScript errors in `Changelog.tsx`
+  - Removed unused imports (`ReactMarkdown`, `marked`, `useFileReader`)
+  - Added proper `ChangelogEntry` interface to replace `any[]` types
+  - Fixed `displayLang` const reassignment issue
+  - Corrected sort function return type and unused variables
+- **ESLint Warnings**: Resolved all linting errors
+  - Removed unnecessary escape characters in template literals
+  - Replaced `any` types with proper interfaces
+  - Removed unused variables and imports
+
+### Tests
+- `npx tsc --noEmit` passes with no errors
+- `npx vitest run`: 235 tests passing across 23 test files
+- `npm run lint`: 0 errors, 0 warnings
+- `npm run build`: successful production build
+
 ## [2.12.213] - 2026-12-04
 
 ### Fixed

@@ -239,3 +239,43 @@ export const EXERCISE_GIF_URLS: Record<string, { gif: string; fallback: string }
 export function getExerciseGifUrl(exerciseId: string): { gif: string; fallback: string } | null {
   return EXERCISE_GIF_URLS[exerciseId] || null;
 }
+
+/**
+ * Converte un URL video (YouTube o Vimeo) nel corrispondente URL di embed.
+ * Supporta:
+ *  - https://www.youtube.com/watch?v=ID
+ *  - https://youtu.be/ID
+ *  - https://www.youtube.com/embed/ID
+ *  - https://vimeo.com/ID
+ * Restituisce null se l'URL non è riconosciuto.
+ */
+export function getVideoEmbedUrl(videoUrl?: string): string | null {
+  if (!videoUrl) return null;
+  try {
+    const url = new URL(videoUrl);
+    const host = url.hostname.replace(/^www\./, '');
+
+    // YouTube
+    if (host === 'youtube.com' || host === 'm.youtube.com') {
+      if (url.pathname.startsWith('/embed/')) {
+        return 'https://www.youtube.com/embed/' + url.pathname.split('/')[2];
+      }
+      const id = url.searchParams.get('v');
+      if (id) return 'https://www.youtube.com/embed/' + id;
+    }
+    if (host === 'youtu.be') {
+      const id = url.pathname.slice(1);
+      if (id) return 'https://www.youtube.com/embed/' + id;
+    }
+
+    // Vimeo
+    if (host === 'vimeo.com') {
+      const id = url.pathname.split('/').filter(Boolean)[0];
+      if (id) return 'https://player.vimeo.com/video/' + id;
+    }
+
+    return null;
+  } catch {
+    return null;
+  }
+}

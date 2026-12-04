@@ -2095,5 +2095,9 @@
   "diary_meal_spuntinoMattina": "Spuntino Mattina",
   "diary_meal_spuntinoPomeriggio": "Spuntino Pomeriggio",
   "diary_meal_spuntinoSera": "Spuntino Sera",
-  "diary_meal_spuntino": "Spuntino"
+  "diary_meal_spuntino": "Spuntino",
+  "calc_recalc_warning_title": "Confirmar recálculo",
+  "calc_recalc_warning_text": "Ya tiene un plan de comidas calculado. Recalcular sobrescribirá el plan actual, incluidos los días confirmados y las porciones modificadas. ¿Desea continuar?",
+  "calc_recalc_confirm": "Sí, recalcular",
+  "calc_recalc_cancel": "Cancelar"
 }

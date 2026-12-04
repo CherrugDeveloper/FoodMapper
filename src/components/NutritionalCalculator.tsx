@@ -12,6 +12,11 @@ import { useAppContext } from '../context/useAppContext';
 
 const DRAFT_STORAGE_KEY = 'foodmapper_calculator_draft';
 
+/**
+ * Mostra un warning quando l'utente modifica i dati dopo un calcolo precedente.
+ * Questo aiuta a prevenire ricalcoli accidentali non richiesti.
+ */
+
 const ALL_CONDITIONS: HealthCondition[] = [
   'celiac',
   'diabetes_type1',
@@ -118,6 +123,13 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
   const computedResults = useMemo(() => initialResults, [initialResults]);
   const [showSuccessBanner, setShowSuccessBanner] = useState(false);
   
+  // Stato per il warning di ricalcolo - mostra avviso quando si modifica dopo un calcolo
+  const [showRecalculateWarning, setShowRecalculateWarning] = useState(false);
+  const [pendingFormData, setPendingFormData] = useState<UserData | null>(null);
+  
+  // Verifica se l'utente ha già calcolato e ha modificato i dati
+  const hasPreviousResults = computedResults !== null;
+  
   // Determine if we should compensate calories based on burned calories
   const shouldCompensateCalories = weeklyBurnedCalories > 0;
 
@@ -193,17 +205,16 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
   };
 
   const [, startTransition] = useTransition();
-  
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    // Esegui calcolo all'interno di una transition per evitare che il componente lazy si smonti
+
+  // Esegue il calcolo effettivo (usato sia dal submit diretto che dalla conferma del warning)
+  const performCalculation = useCallback((data: UserData) => {
     startTransition(() => {
       // Esegue il calcolo logico basato sulle metriche biometriche sottomesse
       // Passa le calorie bruciate se la compensazione è attiva
       const burnedCalories = shouldCompensateCalories ? weeklyBurnedCalories : 0;
-      const nutritionalNeeds = calculateNutritionalNeeds(formData, burnedCalories);
-      onCalculate(nutritionalNeeds, formData, burnedCalories);
-      
+      const nutritionalNeeds = calculateNutritionalNeeds(data, burnedCalories);
+      onCalculate(nutritionalNeeds, data, burnedCalories);
+
       // Mostra success banner solo se l'utente ha già calcolato prima (sovrascrittura)
       // Il primo calcolo non mostra il banner per non creare confusione
       if (hasCalculatedBefore) {
@@ -211,7 +222,30 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
         setTimeout(() => setShowSuccessBanner(false), 3000);
       }
     });
+  }, [shouldCompensateCalories, weeklyBurnedCalories, onCalculate, hasCalculatedBefore]);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    // Se esiste già un piano calcolato, mostra il warning di conferma prima di sovrascrivere
+    if (hasPreviousResults) {
+      setPendingFormData(formData);
+      setShowRecalculateWarning(true);
+      return;
+    }
+    performCalculation(formData);
   };
+
+  const handleConfirmRecalculate = useCallback(() => {
+    const data = pendingFormData ?? formData;
+    setShowRecalculateWarning(false);
+    setPendingFormData(null);
+    performCalculation(data);
+  }, [pendingFormData, formData, performCalculation]);
+
+  const handleCancelRecalculate = useCallback(() => {
+    setShowRecalculateWarning(false);
+    setPendingFormData(null);
+  }, []);
 
   const handleCopyUserData = useCallback(() => {
     const userDataText = JSON.stringify(formData, null, 2);
@@ -262,7 +296,33 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
             </div>
           </div>
         )}
-    
+
+        {/* Recalculate Warning Modal */}
+        {showRecalculateWarning && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 animate-fade-in" role="dialog" aria-modal="true" aria-labelledby="recalc-warning-title">
+            <div className="w-full max-w-md bg-(--bg) border border-(--border) rounded-2xl shadow-2xl p-6 animate-slide-up">
+              <h3 id="recalc-warning-title" className="text-lg font-bold text-(--text-h) mb-3">{t('calc_recalc_warning_title')}</h3>
+              <p className="text-(--text) mb-6 leading-relaxed">{t('calc_recalc_warning_text')}</p>
+              <div className="flex gap-3 justify-end">
+                <button
+                  type="button"
+                  onClick={handleCancelRecalculate}
+                  className="px-4 py-2 rounded-xl bg-(--code-bg) border border-(--border) text-(--text) font-medium hover:bg-(--accent)/10 hover:border-(--accent) transition-all min-h-11"
+                >
+                  {t('calc_recalc_cancel')}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleConfirmRecalculate}
+                  className="px-4 py-2 rounded-xl bg-(--accent) text-white font-medium hover:opacity-90 active:scale-[0.99] transition-all min-h-11"
+                >
+                  {t('calc_recalc_confirm')}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+     
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 md:gap-8 lg:gap-10 xl:gap-12 min-w-0">
 
         {/* COLONNA FORM */}

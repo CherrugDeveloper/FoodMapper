@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import ExerciseFigure from '../ExerciseFigure';
 import ExerciseGif from '../ExerciseGif';
-import { getExerciseGifUrl } from '../../utils/exerciseGifHelpers';
+import { getExerciseGifUrl, getVideoEmbedUrl } from '../../utils/exerciseGifHelpers';
 import { parseDuration } from '../../hooks/useWorkoutPlan';
 import type { DayKey, DayPlan } from '../../hooks/useWorkoutPlan';
 import { EXERCISES, calculateExerciseCalories, type EquipmentType } from '../../utils/workoutData';
@@ -33,6 +33,7 @@ export default function WorkoutDayCard({
   const exercise = EXERCISES[exerciseId];
   const isCompatible = filter === 'all' || exercise?.equipment?.includes(filter);
   const gifUrls = getExerciseGifUrl(exerciseId);
+  const embedUrl = getVideoEmbedUrl(exercise?.videoUrl);
   const durationMin = parseDuration(plan.duration);
   const caloriesBurned = userData ? calculateExerciseCalories(exerciseId, userData.weightKg, durationMin) : 0;
 
@@ -76,7 +77,17 @@ export default function WorkoutDayCard({
       </div>
 
       <div className="relative h-48 w-full overflow-hidden rounded-lg bg-(--bg) mb-4">
-        {gifUrls ? (
+        {embedUrl ? (
+          <iframe
+            src={embedUrl}
+            title={t(`workout_${exerciseId}`, { defaultValue: exerciseId })}
+            className="w-full h-full"
+            frameBorder={0}
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+            allowFullScreen
+            loading="lazy"
+          />
+        ) : gifUrls ? (
           <ExerciseGif
             exerciseId={exerciseId}
             gifUrl={gifUrls.gif}
