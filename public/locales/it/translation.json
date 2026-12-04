@@ -2106,5 +2106,12 @@
     "steps_title": "Passi",
     "video_title": "Video",
     "step_title": "Step {{step}} di {{total}}"
-  }
+  },
+  "diary_meal_colazione": "Colazione",
+  "diary_meal_pranzo": "Pranzo",
+  "diary_meal_cena": "Cena",
+  "diary_meal_spuntinoMattina": "Spuntino Mattina",
+  "diary_meal_spuntinoPomeriggio": "Spuntino Pomeriggio",
+  "diary_meal_spuntinoSera": "Spuntino Sera",
+  "diary_meal_spuntino": "Spuntino"
 }

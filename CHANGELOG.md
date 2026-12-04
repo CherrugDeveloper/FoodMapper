@@ -1,3 +1,19 @@
+## [2.12.211] - 2026-12-04
+
+### Fixed
+- **i18n**: Added missing `diary_meal_*` translation keys (colazione, pranzo, cena, spuntinoMattina, spuntinoPomeriggio, spuntinoSera, spuntino) to all language bundles (it, en, de, es, fr) so Diary.tsx no longer renders raw keys
+- **Tutorial**: Integrated `TutorialProvider` and `TutorialModal` into `App.tsx` so tutorials are now visible and functional
+- **MealCard**: Added micronutrients section (potassium, magnesium, calcium, iron, zinc, folate, vitamin_d) to the nutritional footer alongside sodium
+- **WorkoutPlan**: Added `ExerciseFigure` with GIF support for exercise visualization
+- **Header**: Ensured header renders above the navigation bar in `App.tsx`
+
+### Changed
+- Bumped `useDietPlan` localStorage cache `VERSION` to force plan regeneration after generation-time fixes
+
+### Tests
+- `npx tsc --noEmit` passes with no errors
+- `npx vitest run`: 233 tests passing across 23 test files
+
 ## [2.12.210] - 2026-12-03
 
 ### Added

@@ -11,6 +11,9 @@ import { useWorkoutPlan } from './hooks/useWorkoutPlan';
 import { useToast } from './hooks/useToast';
 import { Toast } from './components/Toast';
 import { getBasePath, navigateTo, navigateRef } from './utils/navigation';
+import { TutorialProvider } from './context/TutorialContext';
+import { TUTORIALS } from './utils/tutorialData';
+import TutorialModal from './components/TutorialModal';
 
 const SEEN_VERSION_KEY = 'foodmapper_seen_changelog_version';
 
@@ -152,6 +155,7 @@ function AppContent() {
   return (
     <div className="flex flex-col p-2 sm:p-4 md:p-6 lg:p-8 max-w-full" data-testid="app-root">
       {/* AppProvider with key based on language change counter to force remount when language changes */}
+      <TutorialProvider tutorials={TUTORIALS}>
       <AppProvider 
         key={languageKey} 
         setActiveTab={(tab) => {
@@ -161,6 +165,9 @@ function AppContent() {
         languageKey={languageKey} 
         weeklyBurnedCalories={weeklyBurnedCalories}
       >
+        {/* Header must be first inside AppProvider for proper layout */}
+        <Header />
+        
         {/* Workout calories sync - calculates and provides weekly burned calories */}
         <WorkoutCaloriesSync onCaloriesUpdate={setWeeklyBurnedCalories} />
         
@@ -204,9 +211,6 @@ function AppContent() {
           </div>
         </nav>
 
-        {/* Header */}
-        <Header />
-
         {/* MedicalDisclaimer must be inside AppProvider to access context */}
         <MedicalDisclaimer key={languageKey} />
 
@@ -232,6 +236,10 @@ function AppContent() {
           </Suspense>
         </main>
       </AppProvider>
+      {TUTORIALS.map(t => (
+        <TutorialModal key={t.id} tutorialId={t.id} />
+      ))}
+      </TutorialProvider>
     </div>
   );
 }

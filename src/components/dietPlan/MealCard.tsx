@@ -1125,6 +1125,25 @@ export function MealCard({
             )}
           </div>
         )}
+        {(meal.totalNutrition.potassium != null || meal.totalNutrition.magnesium != null || meal.totalNutrition.calcium != null || meal.totalNutrition.iron != null || meal.totalNutrition.zinc != null || meal.totalNutrition.folate != null || meal.totalNutrition.vitamin_d != null) && (() => {
+          const microsList = [
+            { key: 'potassium', value: meal.totalNutrition.potassium },
+            { key: 'magnesium', value: meal.totalNutrition.magnesium },
+            { key: 'calcium', value: meal.totalNutrition.calcium },
+            { key: 'iron', value: meal.totalNutrition.iron },
+            { key: 'zinc', value: meal.totalNutrition.zinc },
+            { key: 'folate', value: meal.totalNutrition.folate },
+            { key: 'vitamin_d', value: meal.totalNutrition.vitamin_d },
+          ].filter(m => m.value != null);
+          if (microsList.length === 0) return null;
+          return (
+            <div className="col-span-2 sm:col-span-5 pt-2 border-t border-(--border) flex flex-wrap gap-4 text-[11px] text-(--text)">
+              {microsList.map(m => (
+                <span key={m.key}>🧂 {t(`micros.${m.key}`)}: {formatNum(m.value ?? 0, 1)} {t('unit_milligrams')}</span>
+              ))}
+            </div>
+          );
+        })()}
       </div>
 
       {/* Action Buttons */}

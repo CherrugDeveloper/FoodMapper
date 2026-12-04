@@ -4,6 +4,7 @@
 
 - [Overview](#overview)
 - [Features](#features)
+- [Current Release (v2.12.211)](#current-release-v212211)
 - [Current Release (v2.12.210)](#current-release-v212210)
 - [Current Release (v2.12.209)](#current-release-v212209)
 - [Current Release (v2.12.208)](#current-release-v212208)
@@ -58,6 +59,22 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **Diet Tracking**: Comprehensive meal planning and nutritional tracking
 - **Workout Plans**: Personalized exercise recommendations based on user data
 - **Multi-language Support**: Available in Italian, English, German, French, and Spanish
+
+## Current Release (v2.12.211)
+
+### Fixed
+- **i18n**: Added missing `diary_meal_*` translation keys (colazione, pranzo, cena, spuntinoMattina, spuntinoPomeriggio, spuntinoSera, spuntino) to all language bundles (it, en, de, es, fr) so Diary.tsx no longer renders raw keys
+- **Tutorial**: Integrated `TutorialProvider` and `TutorialModal` into `App.tsx` so tutorials are now visible and functional
+- **MealCard**: Added micronutrients section (potassium, magnesium, calcium, iron, zinc, folate, vitamin_d) to the nutritional footer alongside sodium
+- **WorkoutPlan**: Added `ExerciseFigure` with GIF support for exercise visualization
+- **Header**: Ensured header renders above the navigation bar in `App.tsx`
+
+### Changed
+- Bumped `useDietPlan` localStorage cache `VERSION` to force plan regeneration after generation-time fixes
+
+### Tests
+- `npx tsc --noEmit` passes with no errors
+- `npx vitest run`: 233 tests passing across 23 test files
 
 ## Current Release (v2.12.210)
 

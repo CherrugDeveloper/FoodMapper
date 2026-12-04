@@ -1,4 +1,6 @@
 import { useTranslation } from 'react-i18next';
+import ExerciseFigure from '../ExerciseFigure';
+import { EXERCISES } from '../utils/workoutData';
 import { useWorkoutPlan, type EquipmentFilter } from '../hooks/useWorkoutPlan';
 import WorkoutSettingsPanel from './workout/WorkoutSettingsPanel';
 import WorkoutDayCard from './workout/WorkoutDayCard';
@@ -36,6 +38,9 @@ export default function WorkoutPlan() {
     calcResults,
     userData,
   } = useWorkoutPlan();
+
+  const exerciseId = workoutPlan?.exerciseId;
+  const exercise = EXERCISES[exerciseId];
 
   const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
 
@@ -87,17 +92,26 @@ export default function WorkoutPlan() {
           <p className="font-medium text-(--text-h)">{t('workout_suggestion_title')}</p>
           <p>{t(suggestion.reasonKey)}</p>
           {calcResults && userData && (
-            <p className="text-xs opacity-80">
-              {t('workout_suggestion_metrics', {
-                kcal: calcResults.targetCaloriesKcal,
-                activity: t(`calc_act_${{
-                  sedentary: 'sed',
-                  lightly_active: 'light',
-                  moderately_active: 'mod',
-                  very_active: 'very'
-                }[userData.activityLevel] ?? 'sed'}`)
-              })}
-            </p>
+            <>
+              <p className="text-xs opacity-80">
+                {t('workout_suggestion_metrics', {
+                  kcal: calcResults.targetCaloriesKcal,
+                  activity: t(`calc_act_${{
+                    sedentary: 'sed',
+                    lightly_active: 'light',
+                    moderately_active: 'mod',
+                    very_active: 'very'
+                  }[userData.activityLevel] ?? 'sed'}`)
+                })}
+              </p>
+              {exerciseId && (
+                <ExerciseFigure
+                  anim={exercise?.anim ?? 'free'}
+                  className="h-16 w-16 object-contain mt-2"
+                  useGif={true}
+                />
+              )}
+            </>
           )}
           {userData && (
             <p className="text-xs text-(--accent) font-medium">
