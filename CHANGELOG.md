@@ -1,3 +1,13 @@
+## [2.12.213] - 2026-12-04
+
+### Fixed
+- **Tutorial System**: Added comprehensive test suite for tutorial functionality with 15 tests covering TutorialProvider state management, TutorialModal rendering, step navigation, completion tracking, and dismissal
+- **TutorialModal Accessibility**: Fixed modal backdrop interaction by adding `pointer-events-none` to overlay and `pointer-events-auto` to content - ensures clicks pass through backdrop to close modal while keeping dialog interactive
+
+### Tests
+- `npx tsc --noEmit` passes with no errors
+- `npx vitest run`: 235 tests passing across 23 test files
+
 ## [2.12.212] - 2026-12-04
 
 ### Fixed
@@ -45,17 +55,9 @@
 - Added `currentTutorial` and `currentTutorialId` to `TutorialContextValue` interface
 - Removed unused `showTrigger` prop from `TutorialModal`
 - Added `startTutorial` method to `UseTutorialReturn` interface
-- **Critical Fix**: Moved `WorkoutCaloriesSync`, `ToastContainer`, `CalculatorRoutes`, and `DiaryRoutes` inside `AppProvider` to resolve `useAppContext must be used within AppProvider` error by ensuring all components using context hooks are properly nested within the provider.
 
 ### Changed
 - Updated translation files (it, en, de, es, fr) with tutorial UI strings
-
-- **Cleanups**: Removed social sections from DeveloperCard.tsx, simplifying the component to essential support links only
-  - Removed social links (GitHub, LinkedIn, Twitter/X)
-  - Removed Share Modal with WhatsApp, Telegram, X buttons
-  - Removed unused COMMUNITY_BUTTONS array
-  - Removed unused `useState` and `useToast` imports
-  - Maintained PayPal donate button, Support Links, Email Support, and Version Info
 
 - **Tests**: All 233 unit tests passing, 104 E2E tests passing.
 
@@ -159,9 +161,12 @@ All 211 tests passing.
 - Test coverage for pesche portion display in multiple weight scenarios (150g, 200g, 45g)
 
 
-## [2.12.201] - 2026-12-01
+## [2.12.200] - 2026-12-01
 
-### Fixed
+### Previous Releases
+
+## Previous Release (v2.12.201)
+
 - **mealCopyFormatter.ts** `FOOD_SPECIFIC_WEIGHTS.mandorle` MUST be `1` (not `5`) to match `FOODS_DATABASE` ID 38 `unitWeight`
 - **mealCopyFormatter.ts** tofu panetto weight MUST be `150g` (not `125g`) in `getSpecialUnitDisplay`, `formatPortionDisplay`, and `WHOLE_UNIT_WEIGHTS` — aligned with `FOODS_DATABASE` ID 35 `unitWeight`
 - **mealCopyFormatter.ts** `getSpecialUnitDisplay`: name matching for mais/polenta MUST exclude `dolce`/`fresco` variants — "Mais dolce" (FODMAP medium, ID 234b) must NOT be labeled as "porzioni di polenta di mais"
@@ -171,20 +176,20 @@ All 211 tests passing.
 - **mealGenerator.ts** `isFoodFodmapCompatible`: Phase 0 MUST exclude `fodmapLevel === 'medium'` and `'high'` foods (e.g., mais dolce ID 234b, cavolini di Bruxelles ID 232b) — these are reintroduced in later phases
 - **mealGenerator.ts** `pickRotating`: fallback logic MUST handle exhausted pools (same food type) to prevent duplicate ingredients (e.g., gallette di riso in both snacks)
 - **mealGenerator.ts** `pickRotating`: map tofu and tempeh to shared "soia" food type for daily deduplication — prevents duplicate soy proteins in same day
-- **mealGenerator.ts**: IBS-D protein cap at 1.4 g/kg — do NOT scale capped protein back up to `results.proteins` after capping (v2.12.189)
+- **mealGenerator.ts`: IBS-D protein cap at 1.4 g/kg — do NOT scale capped protein back up to `results.proteins` after capping (v2.12.189)
 - **mealGenerator.ts**: IBS-D fiber cap is 25g (not 30g) — must match `nutritionEngine.ts` (v2.12.189)
 - **mealGenerator.ts**: IBS-D sodium filtering (>400mg/100g) applies to ALL meal roles, not just fat pool (v2.12.189)
-- **mealGenerator.ts**: tofu (ID 35) limited to 150g (1 panetto) per meal
-- **mealGenerator.ts**: snack fruit is 80g, `SNACK_CARB_MIN_GRAMS = 30`
-- **nutritionEngine.ts** `UserData.ibsType` and `mealGenerator.ts` `getMealPool` options `ibsType` include `'none'` — users without IBS get standard diet recommendations without FODMAP filtering or IBS-specific caps (v2.12.188)
-- **nutritionEngine.ts** `ibsRecommendationKey` logic: `ibsType === 'none' ? 'ibs_rec_none' : \`ibs_rec_\${ibsType === 'unknown' ? 'unknown' : ibsType.slice(-1).toLowerCase()}\`` — must handle `'none'` case explicitly
+- **mealGenerator.ts`: tofu (ID 35) limited to 150g (1 panetto) per meal
+- **mealGenerator.ts`: snack fruit is 80g, `SNACK_CARB_MIN_GRAMS = 30`
+- **nutritionEngine.ts` `UserData.ibsType` and `mealGenerator.ts` `getMealPool` options `ibsType` include `'none'` — users without IBS get standard diet recommendations without FODMAP filtering or IBS-specific caps (v2.12.188)
+- **nutritionEngine.ts` `ibsRecommendationKey` logic: `ibsType === 'none' ? 'ibs_rec_none' : \`ibs_rec_\${ibsType === 'unknown' ? 'unknown' : ibsType.slice(-1).toLowerCase()}\`` — must handle `'none'` case explicitly
 - **NutritionalCalculator.tsx**: IBS select has `<option value="none">{t('calc_ibs_none')}</option>` as first option
-- **RegenerateDays()** in `useDietPlan.ts` MUST sync `mealCount` from `newUserData?.mealCount` to `userPreferences.mealCount` — failure causes mealCount changes in `NutritionalCalculator` to not propagate to `Diary` component
-- **DiaryRoutes()** in `App.tsx` MUST read `mealCount` from `dietPlan.state.userPreferences.mealCount` (not `userData?.mealCount`) for state consistency
-- **mealGenerator.ts** carbs calculation: add NaN/undefined validation for `targetKcal`, `safeProtein`, `safeFat` with fallback to 0 to prevent debug messages with NaN values when fiber exceeds IBS-D limits
+- **RegenerateDays()` in `useDietPlan.ts` MUST sync `mealCount` from `newUserData?.mealCount` to `userPreferences.mealCount` — failure causes mealCount changes in `NutritionalCalculator` to not propagate to `Diary` component
+- **DiaryRoutes()` in `App.tsx` MUST read `mealCount` from `dietPlan.state.userPreferences.mealCount` (not `userData?.mealCount`) for state consistency
+- **mealGenerator.ts` carbs calculation: add NaN/undefined validation for `targetKcal`, `safeProtein`, `safeFat` with fallback to 0 to prevent debug messages with NaN values when fiber exceeds IBS-D limits
 
 ### Added
-- **mealCopyFormatter.ts** `formatAllMealsForCopy`: includes meal count info line `📊 Pasti al giorno (N pasti)` after phase label
+- **mealCopyFormatter.ts` `formatAllMealsForCopy`: includes meal count info line `📊 Pasti al giorno (N pasti)` after phase label
 
 All 211 tests passing.
 

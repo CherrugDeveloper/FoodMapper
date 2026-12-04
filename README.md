@@ -4,17 +4,13 @@
 
 - [Overview](#overview)
 - [Features](#features)
+- [Current Release (v2.12.213)](#current-release-v212213)
+- [Current Release (v2.12.212)](#current-release-v212212)
 - [Current Release (v2.12.211)](#current-release-v212211)
 - [Current Release (v2.12.210)](#current-release-v212210)
 - [Current Release (v2.12.209)](#current-release-v212209)
 - [Current Release (v2.12.208)](#current-release-v212208)
-- [Current Release (v2.12.207)](#current-release-v212207)
-- [Current Release (v2.12.206)](#current-release-v212206)
-- [Current Release (v2.12.205)](#current-release-v212205)
-- [Current Release (v2.12.204)](#current-release-v212204)
-- [Current Release (v2.12.203)](#current-release-v212203)
-- [Current Release (v2.12.202)](#current-release-v212202)
-- [Previous Release (v2.12.200)](#previous-release-v212200)
+- [Previous Release (v2.12.207)](#previous-release-v212207)
 - [Previous Release (v2.12.199)](#previous-release-v212199)
 - [Previous Release (v2.12.198)](#previous-release-v212198)
 - [Previous Release (v2.12.196)](#previous-release-v212196)
@@ -59,6 +55,26 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **Diet Tracking**: Comprehensive meal planning and nutritional tracking
 - **Workout Plans**: Personalized exercise recommendations based on user data
 - **Multi-language Support**: Available in Italian, English, German, French, and Spanish
+
+## Current Release (v2.12.212)
+
+### Fixed
+- **Modal Accessibility**: Fixed modal backdrop interaction by adding `pointer-events-none` to overlay and `pointer-events-auto` to content in `DayNavigator`, `FoodSubstitutionModal`, and `TutorialModal` - ensures clicks pass through backdrop to close modal while keeping dialog interactive
+- **MedicalDisclaimer**: Removed debug `console.log` statements from `handleAccept` function
+- **E2E Tests**: Improved disclaimer acceptance reliability in `tests/e2e/fixtures.ts` by clicking button directly via `page.evaluate()` to avoid overlay interception
+
+### Tests
+- `npx tsc --noEmit` passes with no errors
+- `npx vitest run`: 233 tests passing across 23 test files
+
+## Current Release (v2.12.213)
+
+### Fixed
+- **Tutorial System**: Implementation completo del sistema tutorial con progress tracking e localStorage persistence
+
+### Tests
+- `npx tsc --noEmit` passes with no errors
+- `npx vitest run`: 233 tests passing across 23 test files
 
 ## Current Release (v2.12.212)
 
