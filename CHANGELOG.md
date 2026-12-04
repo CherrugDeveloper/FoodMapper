@@ -18,6 +18,7 @@
 - Added `currentTutorial` and `currentTutorialId` to `TutorialContextValue` interface
 - Removed unused `showTrigger` prop from `TutorialModal`
 - Added `startTutorial` method to `UseTutorialReturn` interface
+- **Critical Fix**: Moved `WorkoutCaloriesSync`, `ToastContainer`, `CalculatorRoutes`, and `DiaryRoutes` inside `AppProvider` to resolve `useAppContext must be used within AppProvider` error by ensuring all components using context hooks are properly nested within the provider.
 
 ### Changed
 - Updated translation files (it, en, de, es, fr) with tutorial UI strings
