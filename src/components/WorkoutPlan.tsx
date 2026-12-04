@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import ExerciseFigure from '../ExerciseFigure';
+import ExerciseFigure from './ExerciseFigure';
 import { EXERCISES } from '../utils/workoutData';
 import { useWorkoutPlan, type EquipmentFilter } from '../hooks/useWorkoutPlan';
 import WorkoutSettingsPanel from './workout/WorkoutSettingsPanel';
@@ -39,7 +39,7 @@ export default function WorkoutPlan() {
     userData,
   } = useWorkoutPlan();
 
-  const exerciseId = workoutPlan?.exerciseId;
+  const exerciseId = workoutPlan[currentDay]?.exerciseId;
   const exercise = EXERCISES[exerciseId];
 
   const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
@@ -109,6 +109,7 @@ export default function WorkoutPlan() {
                   anim={exercise?.anim ?? 'free'}
                   className="h-16 w-16 object-contain mt-2"
                   useGif={true}
+                  exerciseId={exerciseId}
                 />
               )}
             </>
