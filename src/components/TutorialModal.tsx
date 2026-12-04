@@ -80,8 +80,8 @@ export default function TutorialModal({ tutorialId, onClose }: TutorialModalProp
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
-      <div className="bg-(--bg) rounded-2xl shadow-2xl max-w-2xl w-full mx-4 max-h-[90vh] flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm pointer-events-none">
+      <div className="bg-(--bg) rounded-2xl shadow-2xl max-w-2xl w-full mx-4 max-h-[90vh] flex flex-col pointer-events-auto">
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b border-(--border) bg-(--code-bg) rounded-t-2xl">
           <h3 className="text-lg font-semibold text-(--text-h)">

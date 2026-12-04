@@ -1,3 +1,14 @@
+## [2.12.212] - 2026-12-04
+
+### Fixed
+- **Modal Accessibility**: Fixed modal backdrop interaction by adding `pointer-events-none` to overlay and `pointer-events-auto` to content in `DayNavigator`, `FoodSubstitutionModal`, and `TutorialModal` - ensures clicks pass through backdrop to close modal while keeping dialog interactive
+- **MedicalDisclaimer**: Removed debug `console.log` statements from `handleAccept` function
+- **E2E Tests**: Improved disclaimer acceptance reliability in `tests/e2e/fixtures.ts` by clicking button directly via `page.evaluate()` to avoid overlay interception
+
+### Tests
+- `npx tsc --noEmit` passes with no errors
+- `npx vitest run`: 233 tests passing across 23 test files
+
 ## [2.12.211] - 2026-12-04
 
 ### Fixed

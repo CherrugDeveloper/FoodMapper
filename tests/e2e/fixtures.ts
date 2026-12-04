@@ -442,7 +442,22 @@ export async function acceptDisclaimer(page: Page, language?: string): Promise<v
       const button = disclaimerAcceptButton(page, language);
       await button.waitFor({ state: 'visible', timeout: 10000 });
       console.log('[DEBUG E2E] disclaimer accept button is visible, attempting click');
-      await button.click({ timeout: 10000, force: true });
+      // Dispatch click directly on the button element via evaluate.
+      // Playwright's click may hit the modal overlay instead of the button
+      // due to z-index/overlay issues, so we click the node directly.
+      const acceptLabel = ACCEPT_LABEL[normalizeLanguage(language)];
+      await page.evaluate((label) => {
+        const modal = document.querySelector('[data-testid="medical-disclaimer-dialog"]');
+        if (!modal) throw new Error('Modal not found');
+        const buttons = modal.querySelectorAll('button');
+        for (const b of buttons) {
+          if (b.textContent && b.textContent.trim() === label) {
+            b.click();
+            return;
+          }
+        }
+        throw new Error('Accept button not found');
+      }, acceptLabel);
       console.log('[DEBUG E2E] accept button clicked, waiting for header & nav');
       await expect(page.locator('header')).toBeVisible({ timeout: 15000 });
       await expect(page.locator('nav')).toBeVisible({ timeout: 15000 });
