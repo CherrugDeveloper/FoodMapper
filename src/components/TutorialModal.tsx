@@ -1,47 +1,51 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useTutorial } from '../context/TutorialContext';
 
 interface TutorialModalProps {
   tutorialId: string;
   onClose?: () => void;
+  onTabNavigate?: (tabId: string) => void;
 }
 
-export default function TutorialModal({ tutorialId, onClose }: TutorialModalProps) {
+export default function TutorialModal({ tutorialId, onClose, onTabNavigate }: TutorialModalProps) {
   const { t } = useTranslation();
   const { currentTutorial, showTutorial, startTutorial, completeTutorialStep, dismissTutorial, updateCurrentStep } = useTutorial();
   
-  const shouldShow = useMemo(() => showTutorial(tutorialId), [showTutorial, tutorialId]);
-  
-  // Start the tutorial if it should be shown
-  useEffect(() => {
-    if (shouldShow) {
-      startTutorial(tutorialId);
-    }
-  }, [shouldShow, startTutorial, tutorialId]);
-
-  const [activeTutorial, setActiveTutorial] = useState(currentTutorial);
+  const [activeTutorial, setActiveTutorial] = useState<typeof currentTutorial>(null);
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
+  const [shouldShow, setShouldShow] = useState(false);
+  const hasStartedRef = useRef(false);
 
+  // Check if tutorial should be shown
+  useEffect(() => {
+    const shouldBeShown = showTutorial(tutorialId);
+    setShouldShow(shouldBeShown);
+  }, [showTutorial, tutorialId]);
+
+  // Effect to handle shouldShow changes and start tutorial
+  useEffect(() => {
+    if (shouldShow && !hasStartedRef.current) {
+      hasStartedRef.current = true;
+      startTutorial(tutorialId);
+      setActiveTutorial(currentTutorial);
+    }
+  }, [shouldShow, startTutorial, tutorialId, currentTutorial]);
+
+  // Effect to sync currentTutorial when it changes from context
+  useEffect(() => {
+    if (shouldShow && currentTutorial?.id === tutorialId) {
+      setActiveTutorial(currentTutorial);
+    }
+  }, [currentTutorial, shouldShow, tutorialId]);
+
+  // Effect to hide modal when shouldShow becomes false
   useEffect(() => {
     if (!shouldShow) {
       setActiveTutorial(null);
-      return;
+      hasStartedRef.current = false;
     }
-    
-    if (currentTutorial?.id === tutorialId) {
-      setActiveTutorial(currentTutorial);
-      setCurrentStepIndex(0);
-    }
-  }, [tutorialId, shouldShow, currentTutorial]);
-
-  // Effect to sync currentTutorial when it changes
-  useEffect(() => {
-    if (!shouldShow) return;
-    if (currentTutorial?.id === tutorialId && currentTutorial !== activeTutorial) {
-      setActiveTutorial(currentTutorial);
-    }
-  }, [currentTutorial, shouldShow, tutorialId, activeTutorial]);
+  }, [shouldShow]);
 
   if (!shouldShow || !activeTutorial) {
     return null;
@@ -52,6 +56,11 @@ export default function TutorialModal({ tutorialId, onClose }: TutorialModalProp
   const isFirstStep = currentStepIndex === 0;
 
   const handleNext = () => {
+    // Navigate to tab if current step has targetTab
+    if (step.targetTab && onTabNavigate) {
+      onTabNavigate(step.targetTab);
+    }
+    
     if (isLastStep) {
       completeTutorialStep(activeTutorial.id, step.id);
       if (onClose) onClose();
@@ -75,6 +84,10 @@ export default function TutorialModal({ tutorialId, onClose }: TutorialModalProp
   };
 
   const handleComplete = () => {
+    // Navigate to tab if last step has targetTab, then complete
+    if (step.targetTab && onTabNavigate) {
+      onTabNavigate(step.targetTab);
+    }
     completeTutorialStep(activeTutorial.id, step.id);
     if (onClose) onClose();
   };

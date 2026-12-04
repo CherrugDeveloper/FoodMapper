@@ -302,6 +302,214 @@ export const IBS_D_FIBER_PER_MEAL_MAX = 7.5;
 export const SODIUM_DAILY_TARGET = 2000; // mg/giorno - soglia OMS per adulti
 
 /**
+ * Food Dose Limits - Limiti massimi e minimi per alimenti specifici
+ * Basati su linee guida nutrizionali RDA/OMS e praticità culinaria italiana
+ */
+
+/**
+ * Interfaccia per i limiti di dosaggio di un alimento
+ * - min: Quantità minima consentita (g) - per evitare porzioni irrilevanti
+ * - max: Quantità massima consentita (g) - per porzioni sane
+ */
+export interface FoodDoseLimit {
+  min: number;
+  max: number;
+}
+
+/**
+ * Mappa dei limiti per dosaggio di alimenti specifici
+ * Chiave: ID alimento
+ * Valore: Oggetto con min (grammi minimi) e max (grammi massimi)
+ */
+export const FOOD_DOSE_LIMITS: Record<string, FoodDoseLimit> = {
+  // ============================================
+  // PROTEINE - Secondi piatti / Colazioni proteiche
+  // ============================================
+  '33': { min: 120, max: 400 },  // Petto di Pollo: 120-400g (medio 200-250g)
+  '100': { min: 80, max: 300 },  // Petto di Tacchino: 80-300g
+  '34': { min: 100, max: 250 },  // Salmone: 100-250g (omega-3)
+  '35': { min: 125, max: 150 },  // Tofu: 125-150g (unità scatola)
+  '36': { min: 80, max: 200 },   // Yogurt greco: 80-200g (1-2 vasetti)
+  '38': { min: 10, max: 30 },    // Mandorle: 10-30g (10-30 pezzi)
+  '57': { min: 80, max: 200 },   // Tempeh: 80-200g
+  '13': { min: 100, max: 250 },  // Uova: 2-3 uova = 100-150g, max 250g giornaliero
+
+  // ============================================
+  // CARBROIDRATI - Primi piatti / Colazioni
+  // ============================================
+  '2': { min: 150, max: 320 },   // Riso Bianco: 150-320g (riso soffiato incluso)
+  '3': { min: 40, max: 80 },     // Avena: 40-80g (porzione per colazione)
+  '94': { min: 150, max: 320 },  // Riso Integrale: 150-320g
+  '147': { min: 150, max: 320 }, // Riso soffiato: 150-320g
+  '65': { min: 150, max: 300 },  // Acqua: 150-300ml (per porridge)
+  '96': { min: 100, max: 250 },  // Pane senza glutine: 100-250g
+
+  // ============================================
+  // VERDURE - Contorni / Insalate
+  // ============================================
+  '5': { min: 80, max: 300 },    // Zucchine: 80-300g
+  '6': { min: 80, max: 250 },    // Carote: 80-250g
+  '7': { min: 80, max: 250 },    // Patate: 80-250g
+  '19': { min: 50, max: 150 },   // Spinaci: 50-150g
+  '21': { min: 50, max: 200 },   // Peperoni: 50-200g
+  '22': { min: 100, max: 200 },  // Pomodori: 100-200g
+  '24': { min: 150, max: 400 },  // Patate: 150-400g (per cena)
+  '25': { min: 80, max: 400 },   // Zucca butternut: 80-400g
+  '26': { min: 80, max: 250 },   // Melanzane: 80-250g
+  '50': { min: 20, max: 50 },    // Rucola: 20-50g (per insalata)
+  '47': { min: 100, max: 250 },  // Broccoli: 100-250g
+
+  // ============================================
+  // FRUTTA - Dolci/Frutta fresca
+  // ============================================
+  '27': { min: 80, max: 200 },   // Arance: 80-200g (1-2 spicchi)
+  '28': { min: 80, max: 150 },   // Kiwi: 80-150g (1-2 pezzi)
+  '29': { min: 100, max: 200 },  // Banane: 100-200g (1-2 pezzi)
+  '30': { min: 80, max: 150 },   // Melone cantalupo: 80-150g
+  '31': { min: 100, max: 200 },  // Ananas: 100-200g
+  '32': { min: 80, max: 150 },   // Ciliegie: 80-150g
+  '52': { min: 100, max: 200 },  // Papaia: 100-200g
+  '53': { min: 80, max: 150 },   // Lamponi: 80-150g
+  '54': { min: 40, max: 100 },   // Prugne secche: 40-100g
+  '55': { min: 80, max: 150 },   // Uva: 80-150g
+
+  // ============================================
+  // GRASSI - Condimenti/olive/noci
+  // ============================================
+  '37': { min: 5, max: 30 },     // Olio EVO: 5-30g (1-3 cucchiai)
+  '39': { min: 5, max: 25 },     // Semi di chia: 5-25g (1-2 cucchiai)
+  '40': { min: 5, max: 20 },     // Semi di zucca: 5-20g
+  '41': { min: 5, max: 25 },     // Cioccolato: 5-25g (1-3 quadrati)
+  '68': { min: 10, max: 40 },    // Noci: 10-40g (2-8 pezzi)
+  '72': { min: 5, max: 20 },     // Olive: 5-20g (2-6 pezzi)
+  '73': { min: 5, max: 20 },     // Pinoli: 5-20g (1-2 cucchiai)
+
+  // ============================================
+  // FORMAGGI / PROTEINE DERIVATE
+  // ============================================
+  '92': { min: 80, max: 200 },   // Ricotta: 80-200g (1-2 vasetti)
+
+  // ============================================
+  // ALOI - Condimenti spezie
+  // ============================================
+  '12': { min: 5, max: 40 },     // Parmigiano: 5-40g (fettine o grattugiato)
+
+  // ============================================
+  // LATTE E DERIVATI PROTEICI
+  // ============================================
+  '103': { min: 80, max: 150 },  // Mandarino: 80-150g
+  '132': { min: 80, max: 150 },  // Frutta varia 132: 80-150g
+  '133': { min: 80, max: 150 },  // Frutta varia 133: 80-150g
+  '134': { min: 80, max: 150 },  // Frutta varia 134: 80-150g
+  '135': { min: 80, max: 150 },  // Frutta varia 135: 80-150g
+  '136': { min: 80, max: 150 },  // Frutta varia 136: 80-150g
+  '137': { min: 80, max: 150 },  // Frutta varia 137: 80-150g
+  '138': { min: 80, max: 150 },  // Frutta varia 138: 80-150g
+  '139': { min: 80, max: 150 },  // Frutta varia 139: 80-150g
+  '141': { min: 80, max: 150 },  // Cereale 141: 80-150g
+  '142': { min: 80, max: 150 },  // Cereale 142: 80-150g
+  '143': { min: 80, max: 150 },  // Cereale 143: 80-150g
+  '145': { min: 80, max: 150 },  // Cereale 145: 80-150g
+  '146': { min: 80, max: 150 },  // Cereale 146: 80-150g
+  '148': { min: 80, max: 150 },  // Cereale 148: 80-150g
+  '149': { min: 80, max: 150 },  // Cereale 149: 80-150g
+  '150': { min: 80, max: 150 },  // Cereale 150: 80-150g
+  '151': { min: 80, max: 150 },  // Cereale 151: 80-150g
+  '152': { min: 80, max: 150 },  // Cereale 152: 80-150g
+  '153': { min: 80, max: 150 },  // Cereale 153: 80-150g
+  '154': { min: 80, max: 150 },  // Cereale 154: 80-150g
+  '155': { min: 80, max: 150 },  // Cereale 155: 80-150g
+  '156': { min: 80, max: 150 },  // Cereale 156: 80-150g
+  '157': { min: 80, max: 150 },  // Cereale 157: 80-150g
+  '158': { min: 80, max: 150 },  // Cereale 158: 80-150g
+  '159': { min: 80, max: 150 },  // Cereale 159: 80-150g
+  '160': { min: 80, max: 150 },  // Cereale 160: 80-150g
+  '161': { min: 80, max: 150 },  // Proteina 161: 80-150g
+  '162': { min: 80, max: 150 },  // Proteina 162: 80-150g
+  '163': { min: 80, max: 150 },  // Proteina 163: 80-150g
+  '164': { min: 80, max: 150 },  // Proteina 164: 80-150g
+  '165': { min: 80, max: 150 },  // Proteina 165: 80-150g
+  '166': { min: 80, max: 150 },  // Proteina 166: 80-150g
+  '167': { min: 80, max: 150 },  // Proteina 167: 80-150g
+  '168': { min: 80, max: 150 },  // Proteina 168: 80-150g
+  '169': { min: 80, max: 150 },  // Proteina 169: 80-150g
+  '170b': { min: 80, max: 150 }, // Verdura aggiuntiva 170b: 80-150g
+  '171b': { min: 80, max: 150 }, // Verdura aggiuntiva 171b: 80-150g
+  '172b': { min: 80, max: 150 }, // Verdura aggiuntiva 172b: 80-150g
+  '173b': { min: 80, max: 150 }, // Verdura aggiuntiva 173b: 80-150g
+  '174b': { min: 80, max: 150 }, // Verdura aggiuntiva 174b: 80-150g
+  '175b': { min: 80, max: 150 }, // Verdura aggiuntiva 175b: 80-150g
+  '176b': { min: 80, max: 150 }, // Verdura aggiuntiva 176b: 80-150g
+  '177b': { min: 80, max: 150 }, // Verdura aggiuntiva 177b: 80-150g
+  '178b': { min: 80, max: 150 }, // Verdura aggiuntiva 178b: 80-150g
+  '179b': { min: 80, max: 150 }, // Verdura aggiuntiva 179b: 80-150g
+  '180b': { min: 80, max: 150 }, // Verdura aggiuntiva 180b: 80-150g
+  '181b': { min: 80, max: 150 }, // Verdura aggiuntiva 181b: 80-150g
+  '182b': { min: 80, max: 150 }, // Verdura aggiuntiva 182b: 80-150g
+  '183b': { min: 80, max: 150 }, // Verdura aggiuntiva 183b: 80-150g
+  '184b': { min: 80, max: 150 }, // Verdura aggiuntiva 184b: 80-150g
+  '185b': { min: 80, max: 150 }, // Verdura aggiuntiva 185b: 80-150g
+  '197b': { min: 80, max: 150 }, // Frutta aggiuntiva 197b: 80-150g
+  '198b': { min: 80, max: 150 }, // Frutta aggiuntiva 198b: 80-150g
+  '199b': { min: 80, max: 150 }, // Frutta aggiuntiva 199b: 80-150g
+  '200b': { min: 80, max: 150 }, // Frutta aggiuntiva 200b: 80-150g
+  '201b': { min: 80, max: 150 }, // Frutta aggiuntiva 201b: 80-150g
+  '202b': { min: 80, max: 150 }, // Frutta aggiuntiva 202b: 80-150g
+  '203b': { min: 80, max: 150 }, // Frutta aggiuntiva 203b: 80-150g
+  '204b': { min: 80, max: 150 }, // Frutta aggiuntiva 204b: 80-150g
+  '205b': { min: 80, max: 150 }, // Frutta aggiuntiva 205b: 80-150g
+  '206b': { min: 80, max: 150 }, // Frutta aggiuntiva 206b: 80-150g
+  '207b': { min: 80, max: 150 }, // Frutta aggiuntiva 207b: 80-150g
+  '213b': { min: 80, max: 150 }, // Proteina aggiuntiva 213b: 80-150g
+  '214b': { min: 80, max: 150 }, // Proteina aggiuntiva 214b: 80-150g
+  '215b': { min: 5, max: 20 },   // Cioccolato fondente: 5-20g
+  '216b': { min: 5, max: 20 },   // Miele: 5-20g
+  '217b': { min: 5, max: 20 },   // Salsa di soia: 5-20g
+  '218b': { min: 5, max: 20 },   // Pecorino: 5-20g
+  '219b': { min: 5, max: 20 },   // Parmigiano: 5-20g
+  '220b': { min: 5, max: 20 },   // Maionese: 5-20g
+  '221b': { min: 5, max: 20 },   // Yogurt: 5-20g
+  '222b': { min: 5, max: 20 },   // Burro: 5-20g
+  '223b': { min: 5, max: 20 },   // Olio di semi: 5-20g
+  '224b': { min: 5, max: 20 },   // Avena: 5-20g
+  '225b': { min: 5, max: 20 },   // Riso: 5-20g
+  '226b': { min: 5, max: 20 },   // Pasta: 5-20g
+  '227b': { min: 5, max: 20 },   // Polenta: 5-20g
+  '228b': { min: 5, max: 20 },   // Pane: 5-20g
+};
+
+/**
+ * Funzione per verificare se una quantità rispetta i limiti di dosaggio
+ * @param foodId - ID dell'alimento
+ * @param grams - Quantità in grammi
+ * @returns true se la quantità è entro i limiti, false altrimenti
+ */
+export const isWithinFoodDoseLimits = (foodId: string, grams: number): boolean => {
+  const limit = FOOD_DOSE_LIMITS[foodId];
+  if (!limit) return true; // Nessun limite definito = sempre valido
+  return grams >= limit.min && grams <= limit.max;
+};
+
+/**
+ * Funzione per applicare i limiti di dosaggio a una quantità
+ * @param foodId - ID dell'alimento
+ * @param grams - Quantità in grammi da limitare
+ * @returns Quantità limitata nei range consentiti
+ */
+export const applyFoodDoseLimits = (foodId: string, grams: number): number => {
+  const limit = FOOD_DOSE_LIMITS[foodId];
+  if (!limit) return grams; // Nessun limite definito = nessuna modifica
+
+  if (grams < limit.min) {
+    return limit.min;
+  }
+  if (grams > limit.max) {
+    return limit.max;
+  }
+  return grams;
+};
+
+/**
  * Pool di alimenti per ruolo: solo low-FODMAP nella base; gli high-FODMAP
  * compaiono solo in fase 2/3 come reintroduzione testata.
  *
@@ -1294,10 +1502,9 @@ export function generateDayPlan(
     // Use the actual snapped amount for tracking (not capped at target)
     let finalProteinGrams = proteinWholeUnits.grams;
 
-    // IBS-D: limita il tofu (ID 35) a 150g (1 panetto) per evitare porzioni eccessive
-    // (2 panetti = 300g erano troppo proteici e calorici per un singolo pasto)
-    if (proteinFood.id === '35' && finalProteinGrams > 150) {
-      finalProteinGrams = 150;
+    // Applica limiti di dosaggio per alimenti specifici (es. tofu, pollo, riso)
+    if (proteinFood.id && FOOD_DOSE_LIMITS[proteinFood.id]) {
+      finalProteinGrams = applyFoodDoseLimits(proteinFood.id, finalProteinGrams);
     }
 
     // FILTRI: Eseguiamo filtri per grams = 0 o unitValue non valido
@@ -1327,29 +1534,31 @@ export function generateDayPlan(
                 mealKey
               );
         // Riduci porzioni snack: frutta 100g→80g per evitare snack ipercalorici
-        const grams = role === 'veg' ? 180 : (isSnack ? 80 : 130);
+        // Applica limiti di dosaggio per alimenti specifici
+        const rawGrams = role === 'veg' ? 180 : (isSnack ? 80 : 130);
+        const finalGrams = applyFoodDoseLimits(food.id, rawGrams);
         const nutrition = {
-          calories: Math.round(food.nutrition.calories * grams / 100),
-          protein: Math.round(food.nutrition.protein * grams / 100 * 10) / 10,
-          carbs: Math.round(food.nutrition.carbs * grams / 100 * 10) / 10,
-          fat: Math.round(food.nutrition.fat * grams / 100 * 10) / 10,
-          fiber: Math.round(food.nutrition.fiber * grams / 100 * 10) / 10,
+          calories: Math.round(food.nutrition.calories * finalGrams / 100),
+          protein: Math.round(food.nutrition.protein * finalGrams / 100 * 10) / 10,
+          carbs: Math.round(food.nutrition.carbs * finalGrams / 100 * 10) / 10,
+          fat: Math.round(food.nutrition.fat * finalGrams / 100 * 10) / 10,
+          fiber: Math.round(food.nutrition.fiber * finalGrams / 100 * 10) / 10,
           sugar: 0,
-          sodium: food.nutrition.micronutrients?.sodium ? Math.round(food.nutrition.micronutrients.sodium * grams / 100) : 0
+          sodium: food.nutrition.micronutrients?.sodium ? Math.round(food.nutrition.micronutrients.sodium * finalGrams / 100) : 0
         };
         mealFatGrams += nutrition.fat;
-        
+
         // Solo aggiungi verdura/frutta se ci sono grammi validi
-        if (grams > 0) {
+        if (finalGrams > 0) {
           portions.push({
             foodId: food.id,
             foodName: cleanFoodName(food.name),
-            grams,
+            grams: finalGrams,
             nutrition,
             isConfirmed: false,
             isModified: false
           });
-          usedKcal += scale(food.nutrition, grams).calories;
+          usedKcal += scale(food.nutrition, finalGrams).calories;
         }
       } else if (role === 'fat') {
               const effectiveFatPool = getMealPool('fat', mealKey, { phase, conditions, phaseDay, testGroup: safePhase2TestGroup, userAllergens, ibsType: mealPoolIbsType });
@@ -1478,28 +1687,35 @@ export function generateDayPlan(
             const carbWhole = snapToWholeUnits(carbFood.id, finalRawGrams);
             // FILTRI: Eseguiamo filtri per grams = 0 o unitValue non valido
             const hasValidCarbGrams = carbWhole.grams > 0;
-            const finalCarbGrams = hasValidCarbGrams ? (carbWhole.units > 0 ? carbWhole.units * getUnitGrams(carbFood.id) : roundToPracticalGrams(finalRawGrams)) : 0;
+            // Calcola i grammi finali applicando i limiti di dosaggio
+            let finalCarbGrams: number;
+            if (carbWhole.units > 0) {
+              const unitGrams = carbWhole.units * getUnitGrams(carbFood.id);
+              finalCarbGrams = applyFoodDoseLimits(carbFood.id, unitGrams);
+            } else {
+              finalCarbGrams = applyFoodDoseLimits(carbFood.id, roundToPracticalGrams(finalRawGrams));
+            }
             // Solo aggiungi carboidrati se ci sono grammi validi E unitValue corretto (se applicabile)
             if (finalCarbGrams > 0 && (carbWhole.units === 0 || carbWhole.units > 0)) {
               portions.unshift({
-               foodId: carbFood.id,
-               foodName: cleanFoodName(carbFood.name),
-               grams: finalCarbGrams,
-               nutrition: {
-                 calories: Math.round(carbFood.nutrition.calories * finalCarbGrams / 100),
-                 protein: Math.round(carbFood.nutrition.protein * finalCarbGrams / 100 * 10) / 10,
-                 carbs: Math.round(carbFood.nutrition.carbs * finalCarbGrams / 100 * 10) / 10,
-                 fat: Math.round(carbFood.nutrition.fat * finalCarbGrams / 100 * 10) / 10,
-                 fiber: Math.round(carbFood.nutrition.fiber * finalCarbGrams / 100 * 10) / 10,
-                 sugar: 0,
-                 sodium: carbFood.nutrition.micronutrients?.sodium ? Math.round(carbFood.nutrition.micronutrients.sodium * finalCarbGrams / 100) : 0
-               },
-               isConfirmed: false,
-               isModified: false,
-               // Mostra unità per carboidrati (fette di pane, ecc.) con unitValue valido
-               unit: carbWhole.units > 0 ? getUnitType(carbFood.id) : undefined,
-               unitValue: carbWhole.units > 0 ? carbWhole.units : undefined
-             }); // i carboidrati aprono il pasto
+                foodId: carbFood.id,
+                foodName: cleanFoodName(carbFood.name),
+                grams: finalCarbGrams,
+                nutrition: {
+                  calories: Math.round(carbFood.nutrition.calories * finalCarbGrams / 100),
+                  protein: Math.round(carbFood.nutrition.protein * finalCarbGrams / 100 * 10) / 10,
+                  carbs: Math.round(carbFood.nutrition.carbs * finalCarbGrams / 100 * 10) / 10,
+                  fat: Math.round(carbFood.nutrition.fat * finalCarbGrams / 100 * 10) / 10,
+                  fiber: Math.round(carbFood.nutrition.fiber * finalCarbGrams / 100 * 10) / 10,
+                  sugar: 0,
+                  sodium: carbFood.nutrition.micronutrients?.sodium ? Math.round(carbFood.nutrition.micronutrients.sodium * finalCarbGrams / 100) : 0
+                },
+                isConfirmed: false,
+                isModified: false,
+                // Mostra unità per carboidrati (fette di pane, ecc.) con unitValue valido
+                unit: carbWhole.units > 0 ? getUnitType(carbFood.id) : undefined,
+                unitValue: carbWhole.units > 0 ? carbWhole.units : undefined
+              }); // i carboidrati aprono il pasto
       
        // Aggiungi acqua per il porridge alla colazione
         if (carbFood.id === '3') {
@@ -2141,12 +2357,24 @@ export const roundPortionAmount = (grams: number, foodId?: string): number => {
     '12': 40,   // Parmigiano
     '22': 80,   // Pomodori
   };
-  
-  // Se c'è un ID alimento e ha un valore statico definito, usalo
-  if (foodId && STATIC_PORTIONS[foodId] !== undefined) {
-    return STATIC_PORTIONS[foodId];
+
+  // Se c'è un ID alimento, applica i limiti di dosaggio
+  if (foodId) {
+    // Se ha un valore statico definito, usa quel valore
+    if (STATIC_PORTIONS[foodId] !== undefined) {
+      // Applica limite massimo da FOOD_DOSE_LIMITS se definito
+      const doseLimit = FOOD_DOSE_LIMITS[foodId];
+      if (doseLimit) {
+        return Math.min(STATIC_PORTIONS[foodId], doseLimit.max);
+      }
+      return STATIC_PORTIONS[foodId];
+    }
+
+    // Altrimenti, arrotonda a incrementi di 5g (valore pratico) e applica limiti
+    const rounded = Math.round(grams / 5) * 5;
+    return applyFoodDoseLimits(foodId, rounded);
   }
-  
+
   // Altrimenti, arrotonda a incrementi di 5g (valore pratico)
   return Math.round(grams / 5) * 5;
 };
@@ -2158,9 +2386,17 @@ export const roundPortionAmount = (grams: number, foodId?: string): number => {
  *
  * @param grams - La quantità in grammi
  * @param minGrams - La soglia minima (default 30g)
+ * @param foodId - ID dell'alimento per applicare limiti specifici
  * @returns La quantità almeno minGrams
  */
-export const applyMinPortionSize = (grams: number, minGrams: number = 30): number => {
+export const applyMinPortionSize = (grams: number, minGrams: number = 30, foodId?: string): number => {
+  // Se c'è un ID alimento, verifica e applica il limite minimo
+  if (foodId) {
+    const doseLimit = FOOD_DOSE_LIMITS[foodId];
+    if (doseLimit) {
+      return Math.max(grams, doseLimit.min);
+    }
+  }
   return Math.max(grams, minGrams);
 };
 
@@ -2176,7 +2412,7 @@ const createRecipePortion = (foodId: string, grams: number): MealPortion => {
   }
   // Applica arrotondamento e soglia minima
   const roundedGrams = roundPortionAmount(grams, foodId);
-  const finalGrams = applyMinPortionSize(roundedGrams);
+  const finalGrams = applyMinPortionSize(roundedGrams, 30, foodId);
   
   const factor = finalGrams / 100;
   return {

@@ -14,6 +14,7 @@ export interface TutorialStep {
   order: number;
   required: boolean;
   skipable: boolean;
+  targetTab?: string; // Optional property to navigate to a specific tab when this step is completed
 }
 
 export interface Tutorial {

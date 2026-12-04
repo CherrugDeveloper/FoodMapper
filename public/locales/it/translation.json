@@ -2012,6 +2012,8 @@
       "volume": "Volume",
       "quickTimer": "Timer rapidi",
       "custom": "Personalizzato",
+      "minutes": "minuti",
+      "play": "Suona",
       "category": {
         "noise": "Rumore colorato",
         "nature": "Natura",
@@ -2034,7 +2036,7 @@
         "evening": "Serale",
         "intermediate": "Intermedio"
       },
-      "consistency": "Consistency",
+      "consistency": "Costanza",
       "avgBedTime": "Ora sonno media",
       "avgWakeTime": "Ora risveglio media",
       "recommendedSchedule": "Orario consigliato",

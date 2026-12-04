@@ -124,7 +124,7 @@ export function TutorialProvider({
     
     // Show based on trigger type
     if (tutorial.trigger === 'first_time') {
-      return !tutorialProgress;
+      return !tutorialProgress?.completed;
     }
     
     return true;

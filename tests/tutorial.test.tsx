@@ -123,17 +123,17 @@ describe('Tutorial System', () => {
     });
 
     it('showTutorial returns false when tutorial is completed', async () => {
-        const completedProgress = {
-          tutorialId: 'test_tutorial',
-          completedSteps: ['step1', 'step2'],
-          currentStep: 2,
-          lastAccessed: new Date().toISOString(),
-          completed: true,
-        };
-        localStorage.setItem('foodmapper_tutorial_test_tutorial', JSON.stringify(completedProgress));
+      const completedProgress = {
+        tutorialId: 'test_tutorial',
+        completedSteps: ['step1', 'step2'],
+        currentStep: 2,
+        lastAccessed: new Date().toISOString(),
+        completed: true,
+      };
+      localStorage.setItem('foodmapper_tutorial_test_tutorial', JSON.stringify(completedProgress));
   
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        let contextValue: any = null;
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      let contextValue: any = null;
       
       render(
         <TutorialProvider tutorials={mockTutorials}>
@@ -147,8 +147,8 @@ describe('Tutorial System', () => {
     });
 
     it('updateCurrentStep updates progress correctly', async () => {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        let contextValue: any = null;
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      let contextValue: any = null;
       
       render(
         <TutorialProvider tutorials={mockTutorials}>
@@ -171,8 +171,8 @@ describe('Tutorial System', () => {
     });
 
     it('completeTutorialStep marks tutorial as completed when all steps done', async () => {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        let contextValue: any = null;
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      let contextValue: any = null;
       
       render(
         <TutorialProvider tutorials={mockTutorials}>
@@ -317,6 +317,135 @@ describe('Tutorial System', () => {
 
       await waitFor(() => {
         expect(screen.getByRole('button', { name: /tutorial_close/i })).toBeInTheDocument();
+      });
+    });
+
+    it('calls onTabNavigate when step has targetTab', async () => {
+      const tutorialsWithTab: Tutorial[] = [
+        {
+          id: 'test_tutorial_tab',
+          title: 'Test Tutorial with Tab',
+          description: 'A test tutorial with tab navigation',
+          steps: [
+            {
+              id: 'step1',
+              title: 'Step 1',
+              content: 'This step navigates to a tab',
+              contentType: 'text',
+              order: 1,
+              required: true,
+              skipable: true,
+              targetTab: 'meal_plan_tab',
+            },
+            {
+              id: 'step2',
+              title: 'Step 2',
+              content: 'This is step 2 content',
+              contentType: 'text',
+              order: 2,
+              required: true,
+              skipable: false,
+            },
+          ],
+          completedKey: 'tutorial_test_tab_completed',
+          category: 'general',
+          trigger: 'first_time',
+        },
+      ];
+
+      const mockTabNavigate = vi.fn();
+
+      render(
+        <TutorialProvider tutorials={tutorialsWithTab}>
+          <TutorialModal 
+            tutorialId="test_tutorial_tab" 
+            onTabNavigate={mockTabNavigate}
+          />
+        </TutorialProvider>
+      );
+
+      await waitFor(() => {
+        expect(screen.getByText('Test Tutorial with Tab')).toBeInTheDocument();
+      });
+
+      // Click next button - should trigger tab navigation
+      const nextButton = screen.getByText('tutorial_next');
+      await act(async () => {
+        fireEvent.click(nextButton);
+      });
+
+      await waitFor(() => {
+        expect(mockTabNavigate).toHaveBeenCalledWith('meal_plan_tab');
+      });
+    });
+
+    it('navigates to tab on last step completion with targetTab', async () => {
+      const tutorialsWithTab: Tutorial[] = [
+        {
+          id: 'test_tutorial_tab_last',
+          title: 'Test Tutorial Last Step Tab',
+          description: 'A test tutorial with tab navigation on last step',
+          steps: [
+            {
+              id: 'step1',
+              title: 'Step 1',
+              content: 'First step',
+              contentType: 'text',
+              order: 1,
+              required: true,
+              skipable: true,
+            },
+            {
+              id: 'step2',
+              title: 'Step 2',
+              content: 'Last step with tab',
+              contentType: 'text',
+              order: 2,
+              required: true,
+              skipable: false,
+              targetTab: 'diet_plan_tab',
+            },
+          ],
+          completedKey: 'tutorial_test_tab_last_completed',
+          category: 'general',
+          trigger: 'first_time',
+        },
+      ];
+
+      const mockTabNavigate = vi.fn();
+      const mockOnClose = vi.fn();
+
+      render(
+        <TutorialProvider tutorials={tutorialsWithTab}>
+          <TutorialModal 
+            tutorialId="test_tutorial_tab_last" 
+            onTabNavigate={mockTabNavigate}
+            onClose={mockOnClose}
+          />
+        </TutorialProvider>
+      );
+
+      await waitFor(() => {
+        expect(screen.getByText('Test Tutorial Last Step Tab')).toBeInTheDocument();
+      });
+
+      // Click next button twice to reach last step
+      const nextButton = screen.getByText('tutorial_next');
+      await act(async () => {
+        fireEvent.click(nextButton);
+      });
+
+      await waitFor(() => {
+        expect(screen.getByText('Last step with tab')).toBeInTheDocument();
+      });
+
+      // Click next on last step - should navigate to tab then close
+      await act(async () => {
+        fireEvent.click(screen.getByText('tutorial_done'));
+      });
+
+      await waitFor(() => {
+        expect(mockTabNavigate).toHaveBeenCalledWith('diet_plan_tab');
       });
     });
   });
