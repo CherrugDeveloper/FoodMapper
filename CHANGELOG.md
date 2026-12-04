@@ -31,10 +31,14 @@
   - Removed unnecessary escape characters in template literals
   - Replaced `any` types with proper interfaces
   - Removed unused variables and imports
+- **Flaky E2E Test**: Fixed `should not get stuck on rapid tab navigation` in `tests/e2e/diet-plan.spec.ts`
+  - Replaced unreliable `waitForLoadState('networkidle')` with `waitForURL()` predicate that waits for the actual SPA route change
+  - Prevents CI failures on slower runners where lazy-loaded route components had not finished rendering before the next tab click
 
 ### Tests
 - `npx tsc --noEmit` passes with no errors
 - `npx vitest run`: 235 tests passing across 23 test files
+- `npx playwright test tests/e2e/diet-plan.spec.ts`: 18 tests passing (chromium + firefox)
 - `npm run lint`: 0 errors, 0 warnings
 - `npm run build`: successful production build
 

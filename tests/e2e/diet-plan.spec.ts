@@ -144,13 +144,23 @@ test.describe('Diet Plan Navigation Button Behavior', () => {
 
   test('should not get stuck on rapid tab navigation', async ({ page }) => {
     // Rapidly click through multiple tabs
-    const tabs = ['🍽️', '🔍', '⚙️', '🛒', '💪', '🍽️'];
+    // Map tab icons to their expected URL paths
+    const tabs = [
+      { icon: '🍽️', path: '/diet' },
+      { icon: '🔍', path: '/foods' },
+      { icon: '⚙️', path: '/calc' },
+      { icon: '🛒', path: '/shopping' },
+      { icon: '💪', path: '/workout' },
+      { icon: '🍽️', path: '/diet' },
+    ];
     
     for (const tab of tabs) {
-      await page.click(`button:has-text("${tab}")`);
-      // Wait for network idle to ensure navigation completes
-      await page.waitForLoadState('networkidle');
-      await page.waitForTimeout(100);
+      await page.click(`button:has-text("${tab.icon}")`);
+      // Wait for URL to change to confirm SPA navigation completed
+      // (networkidle is unreliable for SPA route changes with lazy loading)
+      await page.waitForURL((url) => url.pathname.replace(/\/+$/, '').endsWith(tab.path), { timeout: 15000 });
+      // Small delay to allow React Router to settle
+      await page.waitForTimeout(50);
     }
 
     // Verify we're still on the last tab (DietPlan)
