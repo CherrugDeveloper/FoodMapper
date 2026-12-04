@@ -33,3 +33,9 @@
 - `NutritionalCalculator.tsx`: IBS select has `<option value="none">{t('calc_ibs_none')}</option>` as first option
 - `mealCopyFormatter.ts` `formatAllMealsForCopy`: includes meal count info line `📊 Pasti al giorno (N pasti)` after phase label
 - IBS-D sodium: implement daily cap at 2000mg/giorno with accumulation tracking, NOT exclusion of foods >400mg/100g; use `SODIUM_DAILY_TARGET = 2000` constant with `Math.min(rawSodium, SODIUM_DAILY_TARGET)` normalization
+- `mealGenerator.ts` `scale()` and `add()` functions must include `sugar` field — missing sugar tracking caused calorie double-counting bug
+- `Changelog.tsx` `CHANGELOG_CONTENT` template literal contains backticks that must be escaped as `\`` — unescaped backticks break TypeScript compilation
+- `Changelog.tsx` `parseChangelog()` parses `CHANGELOG.md` dynamically — removed hardcoded `changelogData.ts` (2192 lines)
+- `WorkoutDayCard.tsx` media display fallback chain: iframe video → ExerciseGif → ExerciseFigure SVG
+- `exerciseGifHelpers.ts` `getVideoEmbedUrl()` converts YouTube/Vimeo URLs to embed URLs — supports `watch?v=`, `youtu.be/`, `embed/`, and `vimeo.com/` formats
+- `NutritionalCalculator.tsx` recalculation warning uses `showRecalculateWarning`, `pendingFormData`, `hasPreviousResults` state with modal confirmation dialog

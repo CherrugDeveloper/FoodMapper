@@ -27,6 +27,12 @@ This file provides guidance to agents when working with FoodMapper codebase.
 - `SODIUM_DAILY_TARGET = 2000` in `mealGenerator.ts` — IBS-D users have sodium normalized via `Math.min(rawSodium, SODIUM_DAILY_TARGET)` to achieve ~2000mg/giorno target without food exclusion
 - `normalizedSodium` must be used in debug logs and `dailyTotals.sodium` calculation for IBS-D users
 - IBS-D sodium tracking: foods like sardines (403mg/100g) and olives (480mg/100g) CAN appear in meal plans; total daily sodium is accumulated and capped at 2000mg
+- `mealGenerator.ts` `scale()` and `add()` functions must include `sugar` field — missing sugar tracking caused calorie double-counting bug
+- `Changelog.tsx` `CHANGELOG_CONTENT` template literal contains backticks that must be escaped as `\`` — unescaped backticks break TypeScript compilation
+- `Changelog.tsx` `parseChangelog()` parses `CHANGELOG.md` dynamically — removed hardcoded `changelogData.ts` (2192 lines)
+- `WorkoutDayCard.tsx` media display fallback chain: iframe video → ExerciseGif → ExerciseFigure SVG
+- `exerciseGifHelpers.ts` `getVideoEmbedUrl()` converts YouTube/Vimeo URLs to embed URLs — supports `watch?v=`, `youtu.be/`, `embed/`, and `vimeo.com/` formats
+- `NutritionalCalculator.tsx` recalculation warning uses `showRecalculateWarning`, `pendingFormData`, `hasPreviousResults` state with modal confirmation dialog
 
 ## Testing Conventions
 - Test files must be in same directory as source for vitest to work (not in separate test folder).
