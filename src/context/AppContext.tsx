@@ -149,7 +149,7 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
       hasCalculatedBefore,
       weeklyBurnedCalories,
     }}>
-      {children}
-    </AppContext.Provider>
+     {children}
+     </AppContext.Provider>
   );
 }

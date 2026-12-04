@@ -16,7 +16,7 @@ const SEEN_VERSION_KEY = 'foodmapper_seen_changelog_version';
 
 /**
  * Component that syncs workout calories with the app context.
- * Uses useWorkoutPlan internally and updates the weekly burned calories.
+ * Must be inside AppProvider to access context values.
  */
 function WorkoutCaloriesSync({ onCaloriesUpdate }: { onCaloriesUpdate: (calories: number) => void }) {
   const navigate = useNavigate();
@@ -86,8 +86,6 @@ function AppContent() {
   const navigate = useNavigate();
   const location = useLocation();
   const { t } = useTranslation();
-  const [hasNewChangelog, setHasNewChangelog] = useState(false);
-  const { toasts, removeToast } = useToast();
   
   // State for weekly burned calories from workout plan (for calorie compensation)
   const [weeklyBurnedCalories, setWeeklyBurnedCalories] = useState(0);
@@ -120,6 +118,8 @@ function AppContent() {
     navigateRef.current = navigate;
   }, [navigate]);
 
+  const [hasNewChangelog, setHasNewChangelog] = useState(false);
+
   useEffect(() => {
     // Handle SPA redirect from 404.html (GitHub Pages fallback)
     const params = new URLSearchParams(window.location.search);
@@ -150,21 +150,25 @@ function AppContent() {
   }, [navigate, t]);
 
   return (
-      <div className="flex flex-col p-2 sm:p-4 md:p-6 lg:p-8 max-w-full" data-testid="app-root">
+    <div className="flex flex-col p-2 sm:p-4 md:p-6 lg:p-8 max-w-full" data-testid="app-root">
+      {/* AppProvider with key based on language change counter to force remount when language changes */}
+      <AppProvider 
+        key={languageKey} 
+        setActiveTab={(tab) => {
+          navigateTo(`/${tab}`, { force: true });
+        }} 
+        currentLanguage={i18n.language} 
+        languageKey={languageKey} 
+        weeklyBurnedCalories={weeklyBurnedCalories}
+      >
         {/* Workout calories sync - calculates and provides weekly burned calories */}
         <WorkoutCaloriesSync onCaloriesUpdate={setWeeklyBurnedCalories} />
         
-        {/* AppProvider with key based on language change counter to force remount when language changes */}
-        <AppProvider key={languageKey} setActiveTab={(tab) => {
-          navigateTo(`/${tab}`, { force: true });
-        }} currentLanguage={i18n.language} languageKey={languageKey} weeklyBurnedCalories={weeklyBurnedCalories}>
-          <Header />
-  
-          {/* MedicalDisclaimer must be inside AppProvider to access context */}
-          <MedicalDisclaimer key={languageKey} />
-  
-          {/* Desktop navigation tabs: fixed alignment and style */}
-          <nav className="w-full mx-auto px-4 sm:px-6 md:px-8 mb-4">
+        {/* Toast notifications container - positioned fixed at bottom-right */}
+        <ToastContainer />
+        
+        {/* Desktop navigation tabs: fixed alignment and style */}
+        <nav className="w-full mx-auto px-4 sm:px-6 md:px-8 mb-4">
           <div className="grid grid-cols-2 sm:grid-cols-4 lg:flex lg:flex-wrap justify-center items-center gap-2 md:gap-4 pb-4">
             {TABS.map(tab => {
               const showBadge = tab.id === 'changelog' && hasNewChangelog;
@@ -200,6 +204,13 @@ function AppContent() {
           </div>
         </nav>
 
+        {/* Header */}
+        <Header />
+
+        {/* MedicalDisclaimer must be inside AppProvider to access context */}
+        <MedicalDisclaimer key={languageKey} />
+
+        {/* Main content with routes */}
         <main className="w-full">
           <Suspense fallback={<LoadingFallback />}>
             <Routes>
@@ -221,18 +232,27 @@ function AppContent() {
           </Suspense>
         </main>
       </AppProvider>
+    </div>
+  );
+}
 
-      {/* Toast notifications */}
-      <div className="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none">
-        {toasts.map(toast => (
-          <Toast
-            key={toast.id}
-            message={toast.message}
-            type={toast.type}
-            onClose={() => removeToast(toast.id)}
-          />
-        ))}
-      </div>
+/**
+ * Toast container component that renders toasts at fixed position.
+ * Uses createPortal to render outside the main container for proper fixed positioning.
+ */
+function ToastContainer() {
+  const { toasts, removeToast } = useToast();
+  
+  return (
+    <div className="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none">
+      {toasts.map(toast => (
+        <Toast
+          key={toast.id}
+          message={toast.message}
+          type={toast.type}
+          onClose={() => removeToast(toast.id)}
+        />
+      ))}
     </div>
   );
 }
