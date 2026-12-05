@@ -45,7 +45,6 @@ test.describe('Navigation Between Routes', () => {
 
   test('should navigate to food filter tab', async ({ page }) => {
     await page.click('button:has-text("🔍")');
-    await page.waitForLoadState('networkidle');
     await expect(page.getByRole('heading', { name: /🔍 Database Alimenti/ })).toBeVisible({ timeout: 15000 });
   });
 
