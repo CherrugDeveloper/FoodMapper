@@ -44,6 +44,7 @@ export const RECIPES_DATABASE: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>[] 
     tags: ['vegetarian', 'low-fodmap', 'estivo', 'veloce'],
     isCustom: false,
     sourceDayIndex: -1,
+    photoUrl: 'https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=800&q=80&auto=format&fit=crop',
     portions: [
       createPortion('2', 320), // Riso Bianco (useremo come pasta equivalente)
       createPortion('5', 400), // Zucchine
@@ -71,6 +72,7 @@ export const RECIPES_DATABASE: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>[] 
     tags: ['vegetarian', 'low-fodmap', 'autunnale', 'comfort-food'],
     isCustom: false,
     sourceDayIndex: -1,
+    photoUrl: 'https://images.unsplash.com/photo-1473093295043-cdd812d0e601?w=800&q=80&auto=format&fit=crop',
     portions: [
       createPortion('2', 320), // Riso
       createPortion('25', 500), // Zucca butternut
@@ -98,6 +100,7 @@ export const RECIPES_DATABASE: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>[] 
     tags: ['vegetarian', 'low-fodmap', 'classico', 'veloce', 'estivo'],
     isCustom: false,
     sourceDayIndex: -1,
+    photoUrl: 'https://images.unsplash.com/photo-1551183053-bf91a1d81141?w=800&q=80&auto=format&fit=crop',
     portions: [
       createPortion('2', 320), // Pasta (riso come base)
       createPortion('22', 500), // Pomodori
@@ -123,6 +126,7 @@ export const RECIPES_DATABASE: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>[] 
     tags: ['vegetarian', 'autunnale', 'fungo', 'ricco'],
     isCustom: false,
     sourceDayIndex: -1,
+    photoUrl: 'https://images.unsplash.com/photo-1473093295043-cdd812d0e601?w=800&q=80&auto=format&fit=crop',
     portions: [
       createPortion('46', 300), // Farro perlato (come orzo)
       createPortion('47', 300), // Broccoli (simuliamo funghi - low FODMAP)
@@ -150,6 +154,7 @@ export const RECIPES_DATABASE: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>[] 
     tags: ['vegetarian', 'low-fodmap', 'tradizionale', 'comfort-food'],
     isCustom: false,
     sourceDayIndex: -1,
+    photoUrl: 'https://images.unsplash.com/photo-1512058564366-18510be2db19?w=800&q=80&auto=format&fit=crop',
     portions: [
       createPortion('24', 600), // Patate (per gnocchi)
       createPortion('2', 200), // Farina (riso come proxy)
@@ -179,6 +184,7 @@ export const RECIPES_DATABASE: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>[] 
     tags: ['pesce', 'low-fodmap', 'forno', 'mediterraneo', 'estivo'],
     isCustom: false,
     sourceDayIndex: -1,
+    photoUrl: 'https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?w=800&q=80&auto=format&fit=crop',
     portions: [
       createPortion('34', 800), // Pesce azzurro (branzino simile)
       createPortion('24', 600), // Patate
@@ -206,6 +212,7 @@ export const RECIPES_DATABASE: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>[] 
     tags: ['pollo', 'low-fodmap', 'forno', 'autunnale', 'proteico'],
     isCustom: false,
     sourceDayIndex: -1,
+    photoUrl: 'https://images.unsplash.com/photo-1598103442097-8b74394b95c6?w=800&q=80&auto=format&fit=crop',
     portions: [
       createPortion('33', 600), // Petto di pollo/tacchino
       createPortion('20', 500), // Finocchi
@@ -232,6 +239,7 @@ export const RECIPES_DATABASE: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>[] 
     tags: ['uova', 'vegetarian', 'low-fodmap', 'veloce', 'economico', 'tutto-anno'],
     isCustom: false,
     sourceDayIndex: -1,
+    photoUrl: 'https://images.unsplash.com/photo-1525351484163-7529414344d8?w=800&q=80&auto=format&fit=crop',
     portions: [
       createPortion('13', 400), // Uova (circa 8 uova)
       createPortion('19', 300), // Spinaci
@@ -259,6 +267,7 @@ export const RECIPES_DATABASE: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>[] 
     tags: ['vegan', 'tofu', 'low-fodmap', 'estivo', 'proteico', 'griglia'],
     isCustom: false,
     sourceDayIndex: -1,
+    photoUrl: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800&q=80&auto=format&fit=crop',
     portions: [
       createPortion('35', 400), // Tofu
       createPortion('5', 300), // Zucchine
@@ -287,6 +296,7 @@ export const RECIPES_DATABASE: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>[] 
     tags: ['pesce', 'low-fodmap', 'vapore', 'leggero', 'dietetico', 'tutto-anno'],
     isCustom: false,
     sourceDayIndex: -1,
+    photoUrl: 'https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?w=800&q=80&auto=format&fit=crop',
     portions: [
       createPortion('34', 600), // Pesce bianco (merluzzo simile a pesce azzurro)
       createPortion('24', 400), // Patate
@@ -315,6 +325,7 @@ export const RECIPES_DATABASE: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>[] 
     tags: ['pollo', 'low-fodmap', 'ripieno', 'proteico', 'elegante'],
     isCustom: false,
     sourceDayIndex: -1,
+    photoUrl: 'https://images.unsplash.com/photo-1598103442097-8b74394b95c6?w=800&q=80&auto=format&fit=crop',
     portions: [
       createPortion('33', 500), // Petto tacchino (fette sottili)
       createPortion('19', 200), // Spinaci
@@ -344,6 +355,7 @@ export const RECIPES_DATABASE: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>[] 
     tags: ['vegan', 'low-fodmap', 'crudo', 'invernale', 'fresco', 'vitamina-c'],
     isCustom: false,
     sourceDayIndex: -1,
+    photoUrl: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=800&q=80&auto=format&fit=crop',
     portions: [
       createPortion('20', 400), // Finocchi
       createPortion('27', 300), // Arance
@@ -370,6 +382,7 @@ export const RECIPES_DATABASE: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>[] 
     tags: ['vegan', 'low-fodmap', 'estivo', 'griglia', 'veloce', 'contorno'],
     isCustom: false,
     sourceDayIndex: -1,
+    photoUrl: 'https://images.unsplash.com/photo-1563379926898-05f4575a45d8?w=800&q=80&auto=format&fit=crop',
     portions: [
       createPortion('5', 600), // Zucchine
       createPortion('37', 20), // Olio EVO
@@ -395,6 +408,7 @@ export const RECIPES_DATABASE: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>[] 
     tags: ['vegan', 'low-fodmap', 'estivo', 'conserve', 'meal-prep'],
     isCustom: false,
     sourceDayIndex: -1,
+    photoUrl: 'https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=800&q=80&auto=format&fit=crop',
     portions: [
       createPortion('21', 600), // Peperoni (rossi, gialli, verdi)
       createPortion('22', 300), // Pomodori
@@ -421,6 +435,7 @@ export const RECIPES_DATABASE: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>[] 
     tags: ['vegan', 'low-fodmap*', 'autunnale', 'forno', 'anti-infiammatorio', '*porzione-controllata'],
     isCustom: false,
     sourceDayIndex: -1,
+    photoUrl: 'https://images.unsplash.com/photo-1490645935967-10de6ba17061?w=800&q=80&auto=format&fit=crop',
     portions: [
       createPortion('23', 500), // Cavolfiore (porzione controllata - high FODMAP)
       createPortion('37', 20), // Olio EVO
@@ -448,6 +463,7 @@ export const RECIPES_DATABASE: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>[] 
     tags: ['vegetarian', 'low-fodmap', 'veloce', 'ferro', 'tutto-anno'],
     isCustom: false,
     sourceDayIndex: -1,
+    photoUrl: 'https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=800&q=80&auto=format&fit=crop',
     portions: [
       createPortion('19', 500), // Spinaci freschi
       createPortion('37', 15), // Olio EVO
@@ -475,6 +491,7 @@ export const RECIPES_DATABASE: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>[] 
     tags: ['vegetarian', 'low-fodmap', 'vegan*', 'colazione', 'fibre', 'antiossidanti', '*latte-vegetale'],
     isCustom: false,
     sourceDayIndex: -1,
+    photoUrl: 'https://images.unsplash.com/photo-1517673132405-a56a62b18caf?w=800&q=80&auto=format&fit=crop',
     portions: [
       createPortion('3', 80), // Avena in fiocchi
       createPortion('66', 400), // Latte di avena
@@ -502,6 +519,7 @@ export const RECIPES_DATABASE: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>[] 
     tags: ['vegetarian', 'low-fodmap', 'proteico', 'veloce', 'probiotici', 'tutto-anno'],
     isCustom: false,
     sourceDayIndex: -1,
+    photoUrl: 'https://images.unsplash.com/photo-1488477181946-6428a0291777?w=800&q=80&auto=format&fit=crop',
     portions: [
       createPortion('36', 300), // Yogurt greco senza lattosio
       createPortion('28', 200), // Kiwi
@@ -528,6 +546,7 @@ export const RECIPES_DATABASE: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>[] 
     tags: ['vegetarian', 'low-fodmap', 'proteico', 'savory-breakfast', 'veloce'],
     isCustom: false,
     sourceDayIndex: -1,
+    photoUrl: 'https://images.unsplash.com/photo-1525351484163-7529414344d8?w=800&q=80&auto=format&fit=crop',
     portions: [
       createPortion('13', 200), // Uova (4 uova)
       createPortion('19', 100), // Spinaci
@@ -554,6 +573,7 @@ export const RECIPES_DATABASE: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>[] 
     tags: ['vegetarian', 'low-fodmap*', 'senza-glutine', 'senza-zucchero', '*banana-matura', 'colazione-weekend'],
     isCustom: false,
     sourceDayIndex: -1,
+    photoUrl: 'https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=800&q=80&auto=format&fit=crop',
     portions: [
       createPortion('29', 200), // Banana soda (2 medie)
       createPortion('3', 60), // Avena in fiocchi (frullata)
@@ -581,6 +601,7 @@ export const RECIPES_DATABASE: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>[] 
     tags: ['vegetarian', 'low-fodmap', 'proteico', 'grassi-sani', 'veloce', 'trendy'],
     isCustom: false,
     sourceDayIndex: -1,
+    photoUrl: 'https://images.unsplash.com/photo-1525351484163-7529414344d8?w=800&q=80&auto=format&fit=crop',
     portions: [
       createPortion('95', 100), // Pane senza glutine (2 fette)
       createPortion('13', 100), // Uova (2 uova)
@@ -610,6 +631,7 @@ export const RECIPES_DATABASE: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>[] 
     tags: ['vegan', 'low-fodmap*', 'proteico', 'fibre', '*ceci-in-scatola-scolati', 'aperitivo'],
     isCustom: false,
     sourceDayIndex: -1,
+    photoUrl: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800&q=80&auto=format&fit=crop',
     portions: [
       createPortion('14', 200), // Legumi (ceci in scatola scolati - low FODMAP se ben risciacquati)
       createPortion('37', 30), // Olio EVO
@@ -638,6 +660,7 @@ export const RECIPES_DATABASE: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>[] 
     tags: ['vegan', 'low-fodmap*', 'senza-cottura', 'energetico', '*datteri-porzione-piccola', 'meal-prep'],
     isCustom: false,
     sourceDayIndex: -1,
+    photoUrl: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=800&q=80&auto=format&fit=crop',
     portions: [
       createPortion('54', 100), // Prugne secche (come datteri - high FODMAP, porzione controllata)
       createPortion('38', 80), // Mandorle
@@ -665,6 +688,7 @@ export const RECIPES_DATABASE: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>[] 
     tags: ['vegetarian', 'low-fodmap', 'proteico', 'croccante', 'personalizzabile'],
     isCustom: false,
     sourceDayIndex: -1,
+    photoUrl: 'https://images.unsplash.com/photo-1488477181946-6428a0291777?w=800&q=80&auto=format&fit=crop',
     portions: [
       createPortion('36', 200), // Yogurt greco senza lattosio
       createPortion('3', 40), // Avena (per granola)
@@ -693,6 +717,7 @@ export const RECIPES_DATABASE: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>[] 
     tags: ['vegan', 'low-fodmap*', 'forno', 'autunnale', '*mela-porzione-piccola', 'comfort-food'],
     isCustom: false,
     sourceDayIndex: -1,
+    photoUrl: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=800&q=80&auto=format&fit=crop',
     portions: [
       createPortion('8', 200), // Mele (porzione controllata - high FODMAP)
       createPortion('38', 20), // Mandorle (come noci per topping)
@@ -720,6 +745,7 @@ export const RECIPES_DATABASE: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>[] 
     tags: ['vegetarian', 'low-fodmap', 'senza-glutine', 'senza-lattosio', 'carote', 'mandorle', 'torta-salutare'],
     isCustom: false,
     sourceDayIndex: -1,
+    photoUrl: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=800&q=80&auto=format&fit=crop',
     portions: [
       createPortion('6', 300), // Carote grattugiate
       createPortion('38', 200), // Mandorle tritate (farina di mandorle)
@@ -749,6 +775,7 @@ export const RECIPES_DATABASE: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>[] 
     tags: ['vegan', 'low-fodmap', 'senza-cottura', 'cioccolato', 'avocado', 'grassi-sani', 'veloce'],
     isCustom: false,
     sourceDayIndex: -1,
+    photoUrl: 'https://images.unsplash.com/photo-1497034825429-c343d7c6a68f?w=800&q=80&auto=format&fit=crop',
     portions: [
       createPortion('41', 100), // Cioccolato fondente ≥70%
       createPortion('38', 50), // Mandorle (come avocado - grassi sani)
@@ -775,6 +802,7 @@ export const RECIPES_DATABASE: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>[] 
     tags: ['vegetarian', 'low-fodmap*', 'senza-glutine', 'frutta-stagionale', '*frutta-low-fodmap', 'dolce-festa'],
     isCustom: false,
     sourceDayIndex: -1,
+    photoUrl: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=800&q=80&auto=format&fit=crop',
     portions: [
       createPortion('3', 150), // Avena (base)
       createPortion('38', 80), // Mandorle (base)
@@ -804,6 +832,7 @@ export const RECIPES_DATABASE: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>[] 
     tags: ['vegan', 'low-fodmap*', 'senza-gelatiera', '*banana-soda', 'burro-arachidi', 'estivo', 'veloce'],
     isCustom: false,
     sourceDayIndex: -1,
+    photoUrl: 'https://images.unsplash.com/photo-1497034825429-c343d7c6a68f?w=800&q=80&auto=format&fit=crop',
     portions: [
       createPortion('29', 300), // Banane sode (3 medie), congelate a fette
       createPortion('38', 40), // Mandorle (come burro arachidi)
@@ -831,6 +860,7 @@ export const RECIPES_DATABASE: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>[] 
     tags: ['pesce', 'low-fodmap', 'estivo', 'veloce', 'proteico'],
     isCustom: false,
     sourceDayIndex: -1,
+    photoUrl: 'https://images.unsplash.com/photo-1563379926898-05f4575a45d8?w=800&q=80&auto=format&fit=crop',
     portions: [
       createPortion('94', 320), // Pasta integrale
       createPortion('34', 200), // Gamberi
@@ -857,6 +887,7 @@ export const RECIPES_DATABASE: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>[] 
     tags: ['vegetarian', 'low-fodmap', 'autunnale', 'comfort-food'],
     isCustom: false,
     sourceDayIndex: -1,
+    photoUrl: 'https://images.unsplash.com/photo-1473093295043-cdd812d0e601?w=800&q=80&auto=format&fit=crop',
     portions: [
       createPortion('2', 320), // Riso
       createPortion('25', 400), // Zucca butternut
@@ -882,6 +913,7 @@ export const RECIPES_DATABASE: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>[] 
     tags: ['pollo', 'low-fodmap', 'forno', 'estivo', 'proteico'],
     isCustom: false,
     sourceDayIndex: -1,
+    photoUrl: 'https://images.unsplash.com/photo-1598103442097-8b74394b95c6?w=800&q=80&auto=format&fit=crop',
     portions: [
       createPortion('33', 500), // Petto di pollo/tacchino
       createPortion('24', 500), // Patate
@@ -906,6 +938,7 @@ export const RECIPES_DATABASE: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>[] 
     tags: ['vegan', 'low-fodmap', 'crudo', 'estivo', 'proteico'],
     isCustom: false,
     sourceDayIndex: -1,
+    photoUrl: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=800&q=80&auto=format&fit=crop',
     portions: [
       createPortion('2', 250), // Quinoa
       createPortion('5', 300), // Zucchine
@@ -932,6 +965,7 @@ export const RECIPES_DATABASE: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>[] 
     tags: ['vegetarian', 'low-fodmap', 'proteico', 'veloce', 'colazione'],
     isCustom: false,
     sourceDayIndex: -1,
+    photoUrl: 'https://images.unsplash.com/photo-1488477181946-6428a0291777?w=800&q=80&auto=format&fit=crop',
     portions: [
       createPortion('29', 150), // Banana soda
       createPortion('36', 200), // Yogurt greco senza lattosio
@@ -956,6 +990,7 @@ export const RECIPES_DATABASE: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>[] 
     tags: ['vegetarian', 'low-fodmap', 'colazione', 'fibre', 'proteico', 'tutto-anno'],
     isCustom: true,
     sourceDayIndex: -1,
+    photoUrl: 'https://images.unsplash.com/photo-1517673132405-a56a62b18caf?w=800&q=80&auto=format&fit=crop',
     portions: [
       createPortion('3', 60), // Avena in fiocchi
       createPortion('65', 300), // Acqua minerale
@@ -982,6 +1017,7 @@ export const RECIPES_DATABASE: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>[] 
     tags: ['vegetarian', 'low-fodmap', 'colazione', 'fibre', 'comfort-food', 'tutto-anno'],
     isCustom: false,
     sourceDayIndex: -1,
+    photoUrl: 'https://images.unsplash.com/photo-1517673132405-a56a62b18caf?w=800&q=80&auto=format&fit=crop',
     portions: [
       createPortion('2', 80), // Riso bianco
       createPortion('66', 300), // Latte di avena
@@ -1007,6 +1043,7 @@ export const RECIPES_DATABASE: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>[] 
     tags: ['vegetarian', 'low-fodmap', 'proteico', 'savory-breakfast', 'estivo'],
     isCustom: false,
     sourceDayIndex: -1,
+    photoUrl: 'https://images.unsplash.com/photo-1525351484163-7529414344d8?w=800&q=80&auto=format&fit=crop',
     portions: [
       createPortion('13', 200), // Uova
       createPortion('5', 200), // Zucchine
@@ -1033,6 +1070,7 @@ export const RECIPES_DATABASE: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>[] 
     tags: ['pesce', 'low-fodmap', 'estivo', 'veloce', 'proteico', 'freddo'],
     isCustom: false,
     sourceDayIndex: -1,
+    photoUrl: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=800&q=80&auto=format&fit=crop',
     portions: [
       createPortion('2', 320), // Riso
       createPortion('34', 200), // Pesce (tonno)
@@ -1059,6 +1097,7 @@ export const RECIPES_DATABASE: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>[] 
     tags: ['vegetarian', 'low-fodmap', 'autunnale', 'comfort-food', 'vellutata'],
     isCustom: false,
     sourceDayIndex: -1,
+    photoUrl: 'https://images.unsplash.com/photo-1547592166-23ac45744acd?w=800&q=80&auto=format&fit=crop',
     portions: [
       createPortion('25', 500), // Zucca butternut
       createPortion('24', 300), // Patate
@@ -1084,6 +1123,7 @@ export const RECIPES_DATABASE: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>[] 
     tags: ['pesce', 'low-fodmap', 'mediterraneo', 'veloce', 'proteico'],
     isCustom: false,
     sourceDayIndex: -1,
+    photoUrl: 'https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?w=800&q=80&auto=format&fit=crop',
     portions: [
       createPortion('34', 600), // Pesce (merluzzo)
       createPortion('22', 400), // Pomodori
@@ -1109,6 +1149,7 @@ export const RECIPES_DATABASE: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>[] 
     tags: ['vegetarian', 'low-fodmap', 'proteico', 'veloce', 'tutto-anno'],
     isCustom: false,
     sourceDayIndex: -1,
+    photoUrl: 'https://images.unsplash.com/photo-1488477181946-6428a0291777?w=800&q=80&auto=format&fit=crop',
     portions: [
       createPortion('36', 200), // Yogurt greco
       createPortion('38', 20), // Mandorle
@@ -1134,6 +1175,7 @@ export const RECIPES_DATABASE: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>[] 
     tags: ['vegan', 'low-fodmap', 'veloce', 'estivo', 'aperitivo'],
     isCustom: false,
     sourceDayIndex: -1,
+    photoUrl: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=800&q=80&auto=format&fit=crop',
     portions: [
       createPortion('95', 100), // Pane senza glutine
       createPortion('22', 300), // Pomodorini
