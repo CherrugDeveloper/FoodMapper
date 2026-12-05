@@ -311,153 +311,149 @@ export default function FoodFilter() {
                       : 'bg-emerald-500/5 border-emerald-500/30'
               }`}
             >
-              <div>
-                <div className="flex justify-between items-start gap-3 mb-2">
-                  <div className="flex items-center gap-2">
-                    <img
-                                          src={FOOD_IMAGES[food.id]}
-                                          alt={t(`foods.${food.id}.name`, { defaultValue: food.name })}
-                                          className="w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 lg:w-16 lg:h-16 object-contain"
-                                        />
-                    <h4 className="font-bold text-(--text-h) text-sm sm:text-base md:text-lg leading-snug flex-1">
-                      {t(`foods.${food.id}.name`, { defaultValue: food.name })}
-                    </h4>
-                  </div>
-                  <div className="flex flex-col items-end gap-1.5 shrink-0">
-                    <span className={`px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-bold uppercase tracking-wider ${
-                      food.fodmapLevel === 'high' ? 'bg-red-500/20 text-red-500' : food.fodmapLevel === 'medium' ? 'bg-amber-500/20 text-amber-500' : 'bg-emerald-500/20 text-emerald-500'
-                    }`}>
-                      {food.fodmapLevel === 'high' ? t('filter_badge_high') : food.fodmapLevel === 'medium' ? t('filter_badge_medium') : t('filter_badge_low')}
-                    </span>
-                    <InfoPopup infoKey={food.fodmapLevel === 'high' ? 'fodmap_high' : food.fodmapLevel === 'medium' ? 'fodmap_medium' : 'fodmap_low'} className="ml-1.5" />
-                    <span className="text-[10px] sm:text-xs text-(--text) text-right leading-snug">
-                      {seasonalityLabel(food)}
-                    </span>
-                  </div>
-                  <button
-                    onClick={() => setFodmapDetailsFoodId(food.id)}
-                    className="p-1.5 rounded-lg bg-(--code-bg) border border-(--border) text-(--text) hover:bg-(--accent) hover:text-white hover:border-(--accent) transition-colors"
-                    aria-label={t('fodmap_details.open', { defaultValue: 'Dettagli FODMAP' })}
-                    title={t('fodmap_details.open', { defaultValue: 'Dettagli FODMAP' })}
-                  >
-                    <span className="text-sm">🧪</span>
-                  </button>
-                </div>
-                <span className="text-xs sm:text-sm text-(--text) block mb-3">📁 {t(`categories.${food.category}`)}</span>
-
-                {hasAllergenMatch && (
-                  <p className="text-xs sm:text-sm text-amber-600 dark:text-amber-300 font-semibold mb-3 leading-relaxed">
-                    ⚠️ {t('filter_allergen_match')}: {matchedAllergens.map(a => t(`allergens.${a}`)).join(', ')}
-                  </p>
-                )}
-
-                {/* Valori nutrizionali per 100g */}
-                <div className="grid grid-cols-5 gap-1 sm:gap-2 mb-3 text-center">
-                  <div className="p-1.5 sm:p-2 rounded-lg bg-(--code-bg) border border-(--border)">
-                    <span className="block text-[9px] sm:text-[10px] uppercase text-(--text) mb-0.5 sm:mb-1">kcal</span>
-                    <strong className="text-xs sm:text-sm text-(--text-h)">{food.nutrition.calories}</strong>
-                  </div>
-                  <div className="p-1.5 sm:p-2 rounded-lg bg-(--code-bg) border border-(--border)">
-                    <span className="block text-[9px] sm:text-[10px] uppercase text-(--text) mb-0.5 sm:mb-1">{t('macro_p')}</span>
-                    <strong className="text-xs sm:text-sm text-(--text-h)">{food.nutrition.protein}g</strong>
-                  </div>
-                  <div className="p-1.5 sm:p-2 rounded-lg bg-(--code-bg) border border-(--border)">
-                    <span className="block text-[9px] sm:text-[10px] uppercase text-(--text) mb-0.5 sm:mb-1">{t('macro_c')}</span>
-                    <strong className="text-xs sm:text-sm text-(--text-h)">{food.nutrition.carbs}g</strong>
-                  </div>
-                  <div className="p-1.5 sm:p-2 rounded-lg bg-(--code-bg) border border-(--border)">
-                    <span className="block text-[9px] sm:text-[10px] uppercase text-(--text) mb-0.5 sm:mb-1">{t('macro_f')}</span>
-                    <strong className="text-xs sm:text-sm text-(--text-h)">{food.nutrition.fat}g</strong>
-                  </div>
-                  <div className="p-1.5 sm:p-2 rounded-lg bg-(--code-bg) border border-(--border)">
-                    <span className="block text-[9px] sm:text-[10px] uppercase text-(--text) mb-0.5 sm:mb-1">{t('macro_fib')}</span>
-                    <strong className="text-xs sm:text-sm text-(--text-h)">{food.nutrition.fiber}g</strong>
-                  </div>
-                </div>
-
-                {food.micros && food.micros.length > 0 && (
-                  <div className="mb-3">
-                    <p className="text-xs text-(--text) leading-relaxed mb-2">
-                      ⚛️ {food.micros.map(m => t(`micros.${m}`)).join(' · ')}
-                    </p>
-                    <button
-                      onClick={() => toggleMicroDetails(food.id)}
-                      className="text-xs font-medium text-(--accent) hover:underline cursor-pointer"
-                      aria-expanded={!!expandedMicros[food.id]}
-                    >
-                      {expandedMicros[food.id] ? t('filter_micro_hide') : t('filter_micro_details')}
-                    </button>
-
-                    {expandedMicros[food.id] && (
-                      <div className="mt-3 p-3 rounded-xl bg-(--code-bg) border border-(--border)">
-                        <p className="text-[11px] uppercase font-semibold text-(--text) mb-2">/100g</p>
-                        <div className="flex flex-wrap gap-2">
-                          {food.micros.map(micro => {
-                            const value = food.microDetails?.[micro] ?? food.nutrition.micronutrients?.[micro];
-                            const info = MICRO_NUTRIENT_INFO[micro];
-                            const isActive = activeMicroInfo?.key === micro && activeMicroInfo.foodId === food.id;
-
-                            return (
-                              <div key={micro} className="relative">
-                                <button
-                                  onClick={() => openMicroInfo(micro, food.id)}
-                                  className={`text-xs px-2.5 py-1.5 rounded-lg border transition-colors cursor-pointer text-left ${
-                                    isActive
-                                      ? 'bg-(--accent) text-white border-(--accent)'
-                                      : 'bg-(--bg) border-(--border) text-(--text-h) hover:border-(--accent)'
-                                  }`}
-                                  title={info ? info[currentLocale].function : ''}
-                                >
-                                  <span className="font-medium">{t(`micros.${micro}`)}</span>
-                                  {value !== undefined && (
-                                    <span className="block opacity-90 mt-0.5">
-                                      {renderMicroValue(micro, value)}
-                                    </span>
-                                  )}
-                                </button>
-
-                                {isActive && info && (
-                                  <div className="absolute z-10 mt-2 left-0 w-56 sm:w-64 p-3 rounded-xl bg-(--bg) border border-(--accent) shadow-lg text-xs text-(--text)">
-                                    <p className="font-semibold text-(--text-h) mb-1">
-                                      {t(`micros.${micro}`)} ({info.unit})
-                                    </p>
-                                    <div className="space-y-1.5">
-                                      <p>
-                                        <span className="font-medium text-emerald-500">{t('filter_micro_function')}:</span>{' '}
-                                        {info[currentLocale].function}
-                                      </p>
-                                      <p>
-                                        <span className="font-medium text-amber-500">{t('filter_micro_deficiency')}:</span>{' '}
-                                        {info[currentLocale].deficiency}
-                                      </p>
-                                      <p>
-                                        <span className="font-medium text-red-400">{t('filter_micro_excess')}:</span>{' '}
-                                        {info[currentLocale].excess}
-                                      </p>
-                                    </div>
-                                    <button
-                                      onClick={() => setActiveMicroInfo(null)}
-                                      className="mt-2 text-(--accent) hover:underline cursor-pointer"
-                                    >
-                                      {t('diary_hide_details')}
-                                    </button>
-                                  </div>
-                                )}
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {food.triggerGroup && (
-                  <p className={`text-sm mb-3 leading-relaxed ${food.fodmapLevel === 'high' ? 'text-red-400' : food.fodmapLevel === 'medium' ? 'text-amber-500' : 'text-(--text)'}`}>
-                    {t('filter_contains')} <span className="font-semibold">{t(`fodmap_${food.triggerGroup}`)}</span>
-                  </p>
-                )}
+              <div className="flex items-center gap-2">
+                <img
+                  src={FOOD_IMAGES[food.id]}
+                  alt={t(`foods.${food.id}.name`, { defaultValue: food.name })}
+                  className="w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8 object-contain"
+                />
+                <h4 className="font-bold text-(--text-h) text-sm sm:text-base md:text-lg leading-snug flex-1">
+                  {t(`foods.${food.id}.name`, { defaultValue: food.name })}
+                </h4>
               </div>
+              <div className="flex flex-col items-end gap-1.5 shrink-0">
+                <span className={`px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-bold uppercase tracking-wider ${
+                  food.fodmapLevel === 'high' ? 'bg-red-500/20 text-red-500' : food.fodmapLevel === 'medium' ? 'bg-amber-500/20 text-amber-500' : 'bg-emerald-500/20 text-emerald-500'
+                }`}>
+                  {food.fodmapLevel === 'high' ? t('filter_badge_high') : food.fodmapLevel === 'medium' ? t('filter_badge_medium') : t('filter_badge_low')}
+                </span>
+                <InfoPopup infoKey={food.fodmapLevel === 'high' ? 'fodmap_high' : food.fodmapLevel === 'medium' ? 'fodmap_medium' : 'fodmap_low'} className="ml-1.5" />
+                <span className="text-[10px] sm:text-xs text-(--text) text-right leading-snug">
+                  {seasonalityLabel(food)}
+                </span>
+              </div>
+              <button
+                onClick={() => setFodmapDetailsFoodId(food.id)}
+                className="p-1.5 rounded-lg bg-(--code-bg) border border-(--border) text-(--text) hover:bg-(--accent) hover:text-white hover:border-(--accent) transition-colors"
+                aria-label={t('fodmap_details.open', { defaultValue: 'Dettagli FODMAP' })}
+                title={t('fodmap_details.open', { defaultValue: 'Dettagli FODMAP' })}
+              >
+                <span className="text-sm">🧪</span>
+              </button>
+              <span className="text-xs sm:text-sm text-(--text) block mb-3">📁 {t(`categories.${food.category}`)}</span>
+
+              {hasAllergenMatch && (
+                <p className="text-xs sm:text-sm text-amber-600 dark:text-amber-300 font-semibold mb-3 leading-relaxed">
+                  ⚠️ {t('filter_allergen_match')}: {matchedAllergens.map(a => t(`allergens.${a}`)).join(', ')}
+                </p>
+              )}
+
+              {/* Valori nutrizionali per 100g */}
+              <div className="grid grid-cols-5 gap-1 sm:gap-2 mb-3 text-center">
+                <div className="p-1.5 sm:p-2 rounded-lg bg-(--code-bg) border border-(--border)">
+                  <span className="block text-[9px] sm:text-[10px] uppercase text-(--text) mb-0.5 sm:mb-1">kcal</span>
+                  <strong className="text-xs sm:text-sm text-(--text-h)">{food.nutrition.calories}</strong>
+                </div>
+                <div className="p-1.5 sm:p-2 rounded-lg bg-(--code-bg) border border-(--border)">
+                  <span className="block text-[9px] sm:text-[10px] uppercase text-(--text) mb-0.5 sm:mb-1">{t('macro_p')}</span>
+                  <strong className="text-xs sm:text-sm text-(--text-h)">{food.nutrition.protein}g</strong>
+                </div>
+                <div className="p-1.5 sm:p-2 rounded-lg bg-(--code-bg) border border-(--border)">
+                  <span className="block text-[9px] sm:text-[10px] uppercase text-(--text) mb-0.5 sm:mb-1">{t('macro_c')}</span>
+                  <strong className="text-xs sm:text-sm text-(--text-h)">{food.nutrition.carbs}g</strong>
+                </div>
+                <div className="p-1.5 sm:p-2 rounded-lg bg-(--code-bg) border border-(--border)">
+                  <span className="block text-[9px] sm:text-[10px] uppercase text-(--text) mb-0.5 sm:mb-1">{t('macro_f')}</span>
+                  <strong className="text-xs sm:text-sm text-(--text-h)">{food.nutrition.fat}g</strong>
+                </div>
+                <div className="p-1.5 sm:p-2 rounded-lg bg-(--code-bg) border border-(--border)">
+                  <span className="block text-[9px] sm:text-[10px] uppercase text-(--text) mb-0.5 sm:mb-1">{t('macro_fib')}</span>
+                  <strong className="text-xs sm:text-sm text-(--text-h)">{food.nutrition.fiber}g</strong>
+                </div>
+              </div>
+
+              {food.micros && food.micros.length > 0 && (
+                <div className="mb-3">
+                  <p className="text-xs text-(--text) leading-relaxed mb-2">
+                    ⚛️ {food.micros.map(m => t(`micros.${m}`)).join(' · ')}
+                  </p>
+                  <button
+                    onClick={() => toggleMicroDetails(food.id)}
+                    className="text-xs font-medium text-(--accent) hover:underline cursor-pointer"
+                    aria-expanded={!!expandedMicros[food.id]}
+                  >
+                    {expandedMicros[food.id] ? t('filter_micro_hide') : t('filter_micro_details')}
+                  </button>
+
+                  {expandedMicros[food.id] && (
+                    <div className="mt-3 p-3 rounded-xl bg-(--code-bg) border border-(--border)">
+                      <p className="text-[11px] uppercase font-semibold text-(--text) mb-2">/100g</p>
+                      <div className="flex flex-wrap gap-2">
+                        {food.micros.map(micro => {
+                          const value = food.microDetails?.[micro] ?? food.nutrition.micronutrients?.[micro];
+                          const info = MICRO_NUTRIENT_INFO[micro];
+                          const isActive = activeMicroInfo?.key === micro && activeMicroInfo.foodId === food.id;
+
+                          return (
+                            <div key={micro} className="relative">
+                              <button
+                                onClick={() => openMicroInfo(micro, food.id)}
+                                className={`text-xs px-2.5 py-1.5 rounded-lg border transition-colors cursor-pointer text-left ${
+                                  isActive
+                                    ? 'bg-(--accent) text-white border-(--accent)'
+                                    : 'bg-(--bg) border-(--border) text-(--text-h) hover:border-(--accent)'
+                                }`}
+                                title={info ? info[currentLocale].function : ''}
+                              >
+                                <span className="font-medium">{t(`micros.${micro}`)}</span>
+                                {value !== undefined && (
+                                  <span className="block opacity-90 mt-0.5">
+                                    {renderMicroValue(micro, value)}
+                                  </span>
+                                )}
+                              </button>
+
+                              {isActive && info && (
+                                <div className="absolute z-10 mt-2 left-0 w-56 sm:w-64 p-3 rounded-xl bg-(--bg) border border-(--accent) shadow-lg text-xs text-(--text)">
+                                  <p className="font-semibold text-(--text-h) mb-1">
+                                    {t(`micros.${micro}`)} ({info.unit})
+                                  </p>
+                                  <div className="space-y-1.5">
+                                    <p>
+                                      <span className="font-medium text-emerald-500">{t('filter_micro_function')}:</span>{' '}
+                                      {info[currentLocale].function}
+                                    </p>
+                                    <p>
+                                      <span className="font-medium text-amber-500">{t('filter_micro_deficiency')}:</span>{' '}
+                                      {info[currentLocale].deficiency}
+                                    </p>
+                                    <p>
+                                      <span className="font-medium text-red-400">{t('filter_micro_excess')}:</span>{' '}
+                                      {info[currentLocale].excess}
+                                    </p>
+                                  </div>
+                                  <button
+                                    onClick={() => setActiveMicroInfo(null)}
+                                    className="mt-2 text-(--accent) hover:underline cursor-pointer"
+                                  >
+                                    {t('diary_hide_details')}
+                                  </button>
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {food.triggerGroup && (
+                <p className={`text-sm mb-3 leading-relaxed ${food.fodmapLevel === 'high' ? 'text-red-400' : food.fodmapLevel === 'medium' ? 'text-amber-500' : 'text-(--text)'}`}>
+                  {t('filter_contains')} <span className="font-semibold">{t(`fodmap_${food.triggerGroup}`)}</span>
+                </p>
+              )}
 
               {food.alternative && (
                 <div className="mt-3 pt-3 border-t border-(--border) text-sm text-(--text) leading-relaxed">

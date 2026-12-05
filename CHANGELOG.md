@@ -1,3 +1,22 @@
+## [2.12.220] - 2026-12-05
+
+### Added
+- **Internationalization (i18n) Expansion**: Added comprehensive allergen and medical condition translations for Italian locale
+  - 14 allergen keys: gluten, crustaceans, eggs, fish, peanuts, soy, milk, tree_nuts, celery, mustard, sesame, lupins, sulphites
+  - 11 medical condition keys: celiac, diabetes_type1, diabetes_type2, hypertension, pregnancy, hypothyroidism, hyperthyroidism, menopause, pcos, lactose_intolerant
+- **Workout Activity Translations**: Added Italian translations for walk, pushup, burpees, rest activities
+
+### Fixed
+- **FoodFilter**: Refactored micronutrient info display with improved layout and color-coded sections (function/deficiency/excess) in `src/components/FoodFilter.tsx`
+- **DeveloperCard**: Fixed donation button alignment and sizing (consistent `h-14` height, `px-4 py-2` padding, centered items) in `src/components/DeveloperCard.tsx`
+- **WorkoutPlan**: Re-enabled GIF usage for exercise figures (`useGif={true}`) in `src/components/WorkoutPlan.tsx` for animated exercise demonstrations
+
+### Tests
+- `npx tsc --noEmit`: passes with no errors
+- `npm run lint`: 0 errors, 0 warnings
+- `npx vitest run`: 235 tests passing across 23 test files
+- `npm run build`: successful production build
+
 ## [2.12.219] - 2026-12-05
 
 ### Added

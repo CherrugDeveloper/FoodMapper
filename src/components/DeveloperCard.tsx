@@ -124,7 +124,7 @@ export default function DeveloperCard() {
                       key={donation.label}
                       ref={paypalContainerRef}
                       id="paypal-container-SANC9MUHSXD9N"
-                      className="flex-1 min-w-50 h-14 flex items-center justify-center"
+                      className="flex-1 min-w-44 h-14 flex items-center justify-center"
                     />
                   );
                 }
@@ -135,7 +135,7 @@ export default function DeveloperCard() {
                       href={donation.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center justify-center gap-2 px-3 sm:px-4 h-14 rounded-lg bg-(--bg) border border-(--border) text-(--text) hover:border-(--accent) hover:text-(--accent) hover:bg-(--accent)/5 transition-all text-sm sm:text-base"
+                      className="flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-(--bg) border border-(--border) text-(--text) hover:border-(--accent) hover:text-(--accent) hover:bg-(--accent)/5 transition-all text-sm sm:text-base h-14"
                       aria-label={donation.label}
                     >
                       <img
@@ -152,7 +152,7 @@ export default function DeveloperCard() {
                     href={donation.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-center gap-2 px-3 sm:px-4 h-14 rounded-lg bg-(--bg) border border-(--border) text-(--text) hover:border-(--accent) hover:text-(--accent) hover:bg-(--accent)/5 transition-all text-sm sm:text-base"
+                    className="flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-(--bg) border border-(--border) text-(--text) hover:border-(--accent) hover:text-(--accent) hover:bg-(--accent)/5 transition-all h-14 text-sm sm:text-base"
                     aria-label={donation.label}
                   >
                     <span aria-hidden="true">{donation.icon}</span>

@@ -105,13 +105,13 @@ export default function WorkoutPlan() {
                 })}
               </p>
               {exerciseId && (
-                <ExerciseFigure
-                  anim={exercise?.anim ?? 'free'}
-                  className="h-16 w-16 object-contain mt-2"
-                  useGif={false}
-                  exerciseId={exerciseId}
-                />
-              )}
+                              <ExerciseFigure
+                                anim={exercise?.anim ?? 'free'}
+                                className="h-16 w-16 object-contain mt-2"
+                                useGif={true}
+                                exerciseId={exerciseId}
+                              />
+                            )}
             </>
           )}
           {userData && (
