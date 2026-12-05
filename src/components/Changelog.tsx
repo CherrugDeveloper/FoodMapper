@@ -362,7 +362,7 @@ export default function Changelog() {
             <div className="relative flex-1 sm:w-auto max-w-md">
               <input
                 type="search"
-                placeholder={t('changelog.search_placeholder', { defaultValue: 'Cerca nel changelog…' })}
+                placeholder={t('changelog.search_placeholder')}
                 className="w-full px-4 py-2 rounded-lg border border-(--border) bg-(--bg) text-(--text-h) focus:outline-none focus:ring-2 focus:ring-(--accent) placeholder-text-(--text-muted)"
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
@@ -399,7 +399,7 @@ export default function Changelog() {
           {sortedEntries.map((entry) => (
             <div key={entry.version} className="mb-8">
               <h2 className="text-xl font-medium text-(--text-h) mb-3">
-                {entry.version} {t('changelog.version_label', { defaultValue: ' - ' })}
+                {entry.version} {t('changelog.version_label')}
                 <span className="text-(--text-muted) text-sm">
                   {entry.date}
                 </span>
@@ -409,7 +409,7 @@ export default function Changelog() {
               {entry.features.length > 0 && (
                 <div className="mb-4">
                   <h3 className="text-(--text) text-sm font-medium mb-2">
-                    {t('changelog.features', { defaultValue: 'Features' })}
+                    {t('changelog.features')}
                   </h3>
                   <ul className="text-(--text) space-y-1">
                     {entry.features.map((feature, idx) => (
@@ -428,7 +428,7 @@ export default function Changelog() {
               {entry.fixes.length > 0 && (
                 <div className="mb-4">
                   <h3 className="text-(--text) text-sm font-medium mb-2">
-                    {t('changelog.fixes', { defaultValue: 'Fixes' })}
+                    {t('changelog.fixes')}
                   </h3>
                   <ul className="text-(--text) space-y-1">
                     {entry.fixes.map((fix, idx) => (
@@ -447,7 +447,7 @@ export default function Changelog() {
               {entry.improvements.length > 0 && (
                 <div className="mb-4">
                   <h3 className="text-(--text) text-sm font-medium mb-2">
-                    {t('changelog.improvements', { defaultValue: 'Improvements' })}
+                    {t('changelog.improvements')}
                   </h3>
                   <ul className="text-(--text) space-y-1">
                     {entry.improvements.map((imp, idx) => (
@@ -468,13 +468,13 @@ export default function Changelog() {
         {/* Navigation */}
         <div className="mt-8 pt-8 border-t border-(--border)/50">
           <p className="text-(--text-muted) text-sm mb-4">
-            {t('changelog.scroll_top', { defaultValue: 'Scrolla in alto per ricaricare' })}
+            {t('changelog.scroll_top')}
           </p>
           <button
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
             className="w-full px-4 py-2 rounded-lg bg-(--accent) text-white text-sm hover:bg-(--accent-hover) transition-colors"
           >
-            {t('changelog.top', { defaultValue: 'In alto' })}
+            {t('changelog.top')}
           </button>
         </div>
       </div>

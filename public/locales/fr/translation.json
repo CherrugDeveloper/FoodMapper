@@ -1695,7 +1695,16 @@
     "improvements": "Améliorations",
     "last_updated": "Dernière mise à jour : {date}",
     "sort_newest_first": "Plus récents d'abord",
-    "sort_oldest_first": "Plus anciens d'abord"
+    "sort_oldest_first": "Plus anciens d'abord",
+    "search_placeholder": "Rechercher dans le journal…",
+    "category": "Catégorie",
+    "sort": "Trier",
+    "category_features": "Fonctionnalités",
+    "category_fixes": "Corrections",
+    "category_improvements": "Améliorations",
+    "version_label": " - ",
+    "scroll_top": "Faites défiler vers le haut pour recharger",
+    "top": "Haut"
   },
   "notifications": {
     "title": "Notifications",

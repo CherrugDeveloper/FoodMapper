@@ -1695,7 +1695,16 @@
     "improvements": "Mejoras",
     "last_updated": "Última actualización: {date}",
     "sort_newest_first": "Más recientes primero",
-    "sort_oldest_first": "Más antiguos primero"
+    "sort_oldest_first": "Más antiguos primero",
+    "search_placeholder": "Buscar en el registro…",
+    "category": "Categoría",
+    "sort": "Ordenar",
+    "category_features": "Funcionalidades",
+    "category_fixes": "Correcciones",
+    "category_improvements": "Mejoras",
+    "version_label": " - ",
+    "scroll_top": "Desplázate arriba para recargar",
+    "top": "Arriba"
   },
   "notifications": {
     "title": "Notificaciones",

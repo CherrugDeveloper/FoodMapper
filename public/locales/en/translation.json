@@ -662,7 +662,16 @@
     "improvements": "Improvements",
     "last_updated": "Last updated: {date}",
     "sort_newest_first": "Newest first",
-    "sort_oldest_first": "Oldest first"
+    "sort_oldest_first": "Oldest first",
+    "search_placeholder": "Search the changelog…",
+    "category": "Category",
+    "sort": "Sort",
+    "category_features": "Features",
+    "category_fixes": "Fixes",
+    "category_improvements": "Improvements",
+    "version_label": " - ",
+    "scroll_top": "Scroll to top to reload",
+    "top": "Top"
   },
   "notifications": {
     "title": "Notifications",
