@@ -317,7 +317,7 @@ export default function FoodFilter() {
                     <img
                       src={FOOD_IMAGES[food.id]}
                       alt={t(`foods.${food.id}.name`, { defaultValue: food.name })}
-                      className="w-6 h-6 sm:w-8 sm:h-8"
+                      className="w-6 h-6 sm:w-8 sm:h-8 md:w-10 lg:w-12"
                     />
                     <h4 className="font-bold text-(--text-h) text-sm sm:text-base md:text-lg leading-snug flex-1">
                       {t(`foods.${food.id}.name`, { defaultValue: food.name })}

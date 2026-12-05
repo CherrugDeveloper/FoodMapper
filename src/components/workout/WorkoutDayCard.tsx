@@ -76,12 +76,12 @@ export default function WorkoutDayCard({
         </div>
       </div>
 
-      <div className="relative h-48 w-full overflow-hidden rounded-lg bg-(--bg) mb-4">
+      <div className="relative h-64 sm:h-72 lg:h-80 w-full overflow-hidden rounded-lg bg-(--bg) mb-4">
         {embedUrl ? (
           <iframe
             src={embedUrl}
             title={t(`workout_${exerciseId}`, { defaultValue: exerciseId })}
-            className="w-full h-full"
+            className="w-full h-full flex items-center justify-center"
             frameBorder={0}
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
             allowFullScreen
