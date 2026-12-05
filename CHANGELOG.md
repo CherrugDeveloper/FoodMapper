@@ -1,6 +1,20 @@
 ## [2.12.215] - 2026-12-04
 
 ### Fixed
+- **Changelog.tsx React Error**: Fixed "Rendered more hooks than during the previous render" error by moving the `if (!isParsed) return null;` check after the `useMemo` hooks, ensuring consistent hook order across renders
+
+### Tests
+- `npx tsc --noEmit`: passes with no errors
+- `npx vitest run`: 235 tests passing across 23 test files
+
+## [2.12.216] - 2026-12-05
+
+### Fixed
+- **Changelog.tsx React Error**: Fixed "Rendered more hooks than during the previous render" error by moving the `if (!isParsed) return null;` check after the `useMemo` hooks, ensuring consistent hook order across renders
+
+
+
+### Fixed
 - **Diet Recalculation Restart**: Fixed diet plan recalculation to restart from the current day instead of day 0
   - `src/hooks/useDietPlan.ts` - `regenerateDays()` now computes the current day index from today's date and uses it as the center for `generateInitialDaysWindow()`, so the regenerated days window starts from the current day
   - `src/context/AppContext.tsx` - Added toast notification "Il piano dietetico è stato ricalcolato e riprende dal giorno corrente!" shown when the diet plan is regenerated

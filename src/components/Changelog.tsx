@@ -303,10 +303,6 @@ export default function Changelog() {
     setIsParsed(true);
   }, []);
 
-  if (!isParsed) {
-    return null;
-  }
-
   const filteredEntries = useMemo(() => {
     let filtered = [...changelogEntries];
     
@@ -345,6 +341,10 @@ export default function Changelog() {
     });
     return sorted;
   }, [filteredEntries, sortOrder]);
+
+  if (!isParsed) {
+    return null;
+  }
 
   return (
     <section className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 lg:py-8">

@@ -2118,7 +2118,7 @@
   "diary_meal_spuntinoSera": "Spuntino Sera",
   "diary_meal_spuntino": "Spuntino",
   "calc_recalc_warning_title": "Conferma ricalcolo",
-  "calc_recalc_warning_text": "Hai già un piano alimentare calcolato. Ricalcolare sovrascriverà il piano attuale, incluse le giornate confermate e le porzioni modificate. Vuoi procedere?",
+  "calc_recalc_warning_text": "Hai già un piano alimentare calcolato. Ricalcolare sovrascriverà il piano attuale, incluse le giornate confermate e le porzioni modificate. Il piano riprende dal giorno corrente. Vuoi procedere?",
   "calc_recalc_confirm": "Sì, ricalcola",
   "calc_recalc_cancel": "Annulla"
 }

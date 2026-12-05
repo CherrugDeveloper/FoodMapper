@@ -2097,7 +2097,7 @@
   "diary_meal_spuntinoSera": "Spuntino Sera",
   "diary_meal_spuntino": "Spuntino",
   "calc_recalc_warning_title": "Confirmer le recalcul",
-  "calc_recalc_warning_text": "Vous avez déjà un plan de repas calculé. Recalculer écrasera le plan actuel, y compris les jours confirmés et les portions modifiées. Voulez-vous continuer ?",
+  "calc_recalc_warning_text": "Vous avez déjà un plan de repas calculé. Recalculer écrasera le plan actuel, y compris les jours confirmés et les portions modifiées. Le plan reprend dal giorno corrente. Voulez-vous continuer ?",
   "calc_recalc_confirm": "Oui, recalculer",
   "calc_recalc_cancel": "Annuler"
 }

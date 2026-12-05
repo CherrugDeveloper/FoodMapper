@@ -1545,7 +1545,7 @@ export function generateDayPlan(
           carbs: Math.round(food.nutrition.carbs * finalGrams / 100 * 10) / 10,
           fat: Math.round(food.nutrition.fat * finalGrams / 100 * 10) / 10,
           fiber: Math.round(food.nutrition.fiber * finalGrams / 100 * 10) / 10,
-          sugar: 0,
+          sugar: Math.round(food.nutrition.sugar * finalGrams / 100 * 10) / 10,
           sodium: food.nutrition.micronutrients?.sodium ? Math.round(food.nutrition.micronutrients.sodium * finalGrams / 100) : 0
         };
         mealFatGrams += nutrition.fat;
@@ -1649,7 +1649,7 @@ export function generateDayPlan(
                             carbs: Math.round(food.nutrition.carbs * finalFatGrams / 100 * 10) / 10,
                             fat: Math.round(food.nutrition.fat * finalFatGrams / 100 * 10) / 10,
                             fiber: Math.round(food.nutrition.fiber * finalFatGrams / 100 * 10) / 10,
-                            sugar: 0,
+                            sugar: Math.round(food.nutrition.sugar * finalFatGrams / 100 * 10) / 10,
                             sodium: food.nutrition.micronutrients?.sodium ? Math.round(food.nutrition.micronutrients.sodium * finalFatGrams / 100) : 0
                           };
                           mealFatGrams += nutrition.fat;
@@ -1707,7 +1707,7 @@ export function generateDayPlan(
                   carbs: Math.round(carbFood.nutrition.carbs * finalCarbGrams / 100 * 10) / 10,
                   fat: Math.round(carbFood.nutrition.fat * finalCarbGrams / 100 * 10) / 10,
                   fiber: Math.round(carbFood.nutrition.fiber * finalCarbGrams / 100 * 10) / 10,
-                  sugar: 0,
+                  sugar: Math.round(carbFood.nutrition.sugar * finalCarbGrams / 100 * 10) / 10,
                   sodium: carbFood.nutrition.micronutrients?.sodium ? Math.round(carbFood.nutrition.micronutrients.sodium * finalCarbGrams / 100) : 0
                 },
                 isConfirmed: false,
@@ -1755,7 +1755,7 @@ if (hasValidProteinGrams) {
       carbs: Math.round(proteinFood.nutrition.carbs * gramsToUse / 100 * 10) / 10,
       fat: Math.round(proteinFood.nutrition.fat * gramsToUse / 100 * 10) / 10,
       fiber: Math.round(proteinFood.nutrition.fiber * gramsToUse / 100 * 10) / 10,
-      sugar: 0,
+      sugar: Math.round(proteinFood.nutrition.sugar * gramsToUse / 100 * 10) / 10,
       sodium: proteinFood.nutrition.micronutrients?.sodium ? Math.round(proteinFood.nutrition.micronutrients.sodium * gramsToUse / 100) : 0
     },
     isConfirmed: false,
@@ -1785,7 +1785,7 @@ if (safePhase2TestGroup && testGroupIds.length > 0) {
           carbs: Math.round(testFood.nutrition.carbs * 60 / 100 * 10) / 10,
           fat: Math.round(testFood.nutrition.fat * 60 / 100 * 10) / 10,
           fiber: Math.round(testFood.nutrition.fiber * 60 / 100 * 10) / 10,
-          sugar: 0,
+          sugar: Math.round(testFood.nutrition.sugar * 60 / 100 * 10) / 10,
           sodium: testFood.nutrition.micronutrients?.sodium ? Math.round(testFood.nutrition.micronutrients.sodium * 60 / 100) : 0
         },
         isConfirmed: false,
@@ -1816,7 +1816,7 @@ if (phase === 'phase3' && isMainMealType(mealKey) && reintroPool.length > 0) {
         carbs: Math.round(reintroFood.nutrition.carbs * (reintroWhole.units > 0 ? reintroWhole.units * getUnitGrams(reintroFood.id) : 50) / 100 * 10) / 10,
         fat: Math.round(reintroFood.nutrition.fat * (reintroWhole.units > 0 ? reintroWhole.units * getUnitGrams(reintroFood.id) : 50) / 100 * 10) / 10,
         fiber: Math.round(reintroFood.nutrition.fiber * (reintroWhole.units > 0 ? reintroWhole.units * getUnitGrams(reintroFood.id) : 50) / 100 * 10) / 10,
-        sugar: 0,
+        sugar: Math.round(reintroFood.nutrition.sugar * (reintroWhole.units > 0 ? reintroWhole.units * getUnitGrams(reintroFood.id) : 50) / 100 * 10) / 10,
         sodium: reintroFood.nutrition.micronutrients?.sodium ? Math.round(reintroFood.nutrition.micronutrients.sodium * (reintroWhole.units > 0 ? reintroWhole.units * getUnitGrams(reintroFood.id) : 50) / 100) : 0
       },
       isConfirmed: false,

@@ -2097,7 +2097,7 @@
   "diary_meal_spuntinoSera": "Spuntino Sera",
   "diary_meal_spuntino": "Spuntino",
   "calc_recalc_warning_title": "Neuberechnung bestätigen",
-  "calc_recalc_warning_text": "Sie haben bereits einen berechneten Ernährungsplan. Eine Neuberechnung überschreibt den aktuellen Plan, einschließlich bestätigter Tage und geänderter Portionen. Möchten Sie fortfahren?",
+  "calc_recalc_warning_text": "Sie haben bereits einen berechneten Ernährungsplan. Eine Neuberechnung überschreibt den aktuellen Plan, einschließlich bestätigter Tage und geänderter Portionen. Der Plan beginnt dal giorno corrente. Möchten Sie fortfahren?",
   "calc_recalc_confirm": "Ja, neu berechnen",
   "calc_recalc_cancel": "Abbrechen"
 }

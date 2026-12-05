@@ -1585,7 +1585,7 @@
   "diary_meal_spuntinoSera": "Spuntino Sera",
   "diary_meal_spuntino": "Spuntino",
   "calc_recalc_warning_title": "Confirm recalculation",
-  "calc_recalc_warning_text": "You already have a calculated meal plan. Recalculating will overwrite the current plan, including confirmed days and modified portions. Do you want to proceed?",
+  "calc_recalc_warning_text": "You already have a calculated meal plan. Recalculating will overwrite the current plan, including confirmed days and modified portions. The plan restarts from the current day. Do you want to proceed?",
   "calc_recalc_confirm": "Yes, recalculate",
   "calc_recalc_cancel": "Cancel"
 }
