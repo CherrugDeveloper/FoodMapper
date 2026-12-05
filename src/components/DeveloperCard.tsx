@@ -116,7 +116,7 @@ export default function DeveloperCard() {
               {t('developer.support_title')}
             </h3>
             <p className="text-(--text) text-sm sm:text-base mb-4">{t('developer.support_description')}</p>
-            <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
+            <div className="flex flex-col sm:flex-row items-stretch gap-2 sm:gap-3">
               {donationLinks.map((donation) => {
                 if (donation.type === 'paypal') {
                   return (
@@ -124,7 +124,7 @@ export default function DeveloperCard() {
                       key={donation.label}
                       ref={paypalContainerRef}
                       id="paypal-container-SANC9MUHSXD9N"
-                      className="flex-1 min-w-50"
+                      className="flex-1 min-w-50 h-14 flex items-center justify-center"
                     />
                   );
                 }
@@ -135,13 +135,13 @@ export default function DeveloperCard() {
                       href={donation.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg bg-(--bg) border border-(--border) text-(--text) hover:border-(--accent) hover:text-(--accent) hover:bg-(--accent)/5 transition-all text-sm sm:text-base"
+                      className="flex items-center justify-center gap-2 px-3 sm:px-4 h-14 rounded-lg bg-(--bg) border border-(--border) text-(--text) hover:border-(--accent) hover:text-(--accent) hover:bg-(--accent)/5 transition-all text-sm sm:text-base"
                       aria-label={donation.label}
                     >
                       <img
                         src="https://img.buymeacoffee.com/button-api/?text=Buy me a coffee&emoji=&slug=foodmappero&button_colour=BD5FFF&font_colour=ffffff&font_family=Inter&outline_colour=000000&coffee_colour=FFDD00"
                         alt="Buy Me a Coffee"
-                        className="h-10 w-auto"
+                        className="h-8 w-auto"
                       />
                     </a>
                   );
@@ -152,7 +152,7 @@ export default function DeveloperCard() {
                     href={donation.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg bg-(--bg) border border-(--border) text-(--text) hover:border-(--accent) hover:text-(--accent) hover:bg-(--accent)/5 transition-all text-sm sm:text-base"
+                    className="flex items-center justify-center gap-2 px-3 sm:px-4 h-14 rounded-lg bg-(--bg) border border-(--border) text-(--text) hover:border-(--accent) hover:text-(--accent) hover:bg-(--accent)/5 transition-all text-sm sm:text-base"
                     aria-label={donation.label}
                   >
                     <span aria-hidden="true">{donation.icon}</span>

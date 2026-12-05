@@ -1,3 +1,23 @@
+## [2.12.219] - 2026-12-05
+
+### Added
+- **Internationalization (i18n) Expansion**: Added `low_fodmap` translation key for all supported languages (it, en, de, es, fr)
+  - Italian: "Basso FODMAP", English: "Low-FODMAP", German: "Niedrig-FODMAP", Spanish: "Bajo en FODMAP", French: "Faible FODMAP"
+
+### Fixed
+- **FoodFilter**: Added `lg:w-16 lg:h-16` breakpoint for food icon images on large screens in `src/components/FoodFilter.tsx`
+- **DeveloperCard**: Fixed donation button alignment and sizing (consistent `h-14` height, centered items, `items-stretch` on flex container) in `src/components/DeveloperCard.tsx`
+- **Recipes Component**: Reverted difficulty label translation to hardcoded Italian fallback to resolve unused `i18n` variable lint error
+- **App.tsx**: Removed unnecessary `onClose={() => {}}` prop from `TutorialModal` components
+- **WorkoutDayCard**: Updated translation keys from `workout_${id}` to `workout_${id}_name` for exercise names in select options, video titles, GIF alt text, and exercise list items
+- **useSleepSounds**: Localized sound library names to Italian (White Noise → Rumore Bianco, Pink Noise → Rumore Rosa, Brown Noise → Rumore Marrone)
+
+### Tests
+- `npx tsc --noEmit`: passes with no errors
+- `npm run lint`: 0 errors, 0 warnings
+- `npx vitest run`: 235 tests passing across 23 test files
+- `npm run build`: successful production build
+
 ## [2.12.218] - 2026-12-05
 
 ### Added

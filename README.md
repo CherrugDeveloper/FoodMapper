@@ -4,7 +4,8 @@
 
 - [Overview](#overview)
 - [Features](#features)
-- [Latest Release (v2.12.218)](#v212218)
+- [Latest Release (v2.12.219)](#v212219)
+- [v2.12.218](#v212218)
 - [v2.12.217](#v212217)
 - [v2.12.216](#v212216)
 - [v2.12.215](#v212215)
@@ -61,23 +62,19 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **Workout Plans**: Personalized exercise recommendations based on user data
 - **Multi-language Support**: Available in Italian, English, German, French, and Spanish
 
-## v2.12.218
+## v2.12.219
 
 ### Added
-- **Internationalization (i18n) Expansion**: Added comprehensive workout-related translations for all supported languages (it, en, de, es, fr)
-  - Workout categories: cardio, strength (upper/lower/core), mobility, yoga, HIIT, stretching, rest
-  - Workout difficulty levels: beginner, intermediate, advanced
-  - Workout intensity: very high
-  - Workout types: cardio, strength, yoga, mixed
-  - Exercise definitions with descriptions, steps, and instructions for: run, bike, jump rope, push-up variations (knee, incline, decline), pull-up, chin-up, dip
-  - Tutorial navigation keys: done, next, skip
-  - Extended tutorial content for diet plan and workout plan modules
+- **Internationalization (i18n) Expansion**: Added `low_fodmap` translation key for all supported languages (it, en, de, es, fr)
+  - Italian: "Basso FODMAP", English: "Low-FODMAP", German: "Niedrig-FODMAP", Spanish: "Bajo en FODMAP", French: "Faible FODMAP"
 
 ### Fixed
-- **Recipes Component**: Fixed filter active translation to use proper i18n interpolation syntax (`{{conditions}}`) instead of string concatenation
-- **Recipes Component**: Fixed difficulty label translation to properly use current language via `i18n.language` instead of hardcoded Italian fallback
-- **App.tsx**: Added required `onClose` prop to `TutorialModal` components to satisfy component interface
-- **WorkoutPlan Component**: Disabled GIF usage (`useGif={false}`) for exercise figures to use SVG animations instead
+- **FoodFilter**: Added `lg:w-16 lg:h-16` breakpoint for food icon images on large screens in `src/components/FoodFilter.tsx`
+- **DeveloperCard**: Fixed donation button alignment and sizing (consistent `h-14` height, centered items, `items-stretch` on flex container) in `src/components/DeveloperCard.tsx`
+- **Recipes Component**: Reverted difficulty label translation to hardcoded Italian fallback to resolve unused `i18n` variable lint error
+- **App.tsx**: Removed unnecessary `onClose={() => {}}` prop from `TutorialModal` components
+- **WorkoutDayCard**: Updated translation keys from `workout_${id}` to `workout_${id}_name` for exercise names in select options, video titles, GIF alt text, and exercise list items
+- **useSleepSounds**: Localized sound library names to Italian (White Noise → Rumore Bianco, Pink Noise → Rumore Rosa, Brown Noise → Rumore Marrone)
 
 ### Tests
 - `npx tsc --noEmit`: passes with no errors
@@ -85,7 +82,7 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - `npx vitest run`: 235 tests passing across 23 test files
 - `npm run build`: successful production build
 
-## v2.12.217
+## v2.12.218
 
 ### Added
 - **Tutorial System Expansion**: Added new tutorials for key application modules

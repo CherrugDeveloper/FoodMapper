@@ -59,7 +59,7 @@ const DEFAULT_SETTINGS: SleepSoundsSettings = {
 const SOUND_LIBRARY: SleepSound[] = [
   {
     id: 'whiteNoise',
-    name: 'White Noise',
+    name: 'Rumore Bianco',
     description: 'Suono uniforme su tutte le frequenze, maschera rumori ambientali',
     icon: '📻',
     category: 'noise',
@@ -67,7 +67,7 @@ const SOUND_LIBRARY: SleepSound[] = [
   },
   {
     id: 'pinkNoise',
-    name: 'Pink Noise',
+    name: 'Rumore Rosa',
     description: 'Più energia nelle basse frequenze, simile a pioggia costante',
     icon: '🌧️',
     category: 'noise',
@@ -75,7 +75,7 @@ const SOUND_LIBRARY: SleepSound[] = [
   },
   {
     id: 'brownNoise',
-    name: 'Brown Noise',
+    name: 'Rumore Marrone',
     description: 'Ancora più profondo, simile a tuoni lontani o cascata',
     icon: '🌊',
     category: 'noise',

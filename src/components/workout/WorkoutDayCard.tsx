@@ -60,7 +60,7 @@ export default function WorkoutDayCard({
             >
               {filteredExerciseIds.map(id => (
                 <option key={id} value={id}>
-                  {t(`workout_${id}`, { defaultValue: id })}
+                  {t(`workout_${id}_name`, { defaultValue: id })}
                 </option>
               ))}
             </select>
@@ -79,7 +79,7 @@ export default function WorkoutDayCard({
               {embedUrl ? (
                 <iframe
                   src={embedUrl}
-                  title={t(`workout_${exerciseId}`, { defaultValue: exerciseId })}
+                  title={t(`workout_${exerciseId}_name`, { defaultValue: exerciseId })}
                   className="w-full h-full object-contain"
                   frameBorder={0}
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
@@ -89,7 +89,7 @@ export default function WorkoutDayCard({
               ) : gifUrls ? (
                 <img
                   src={gifUrls.gif}
-                  alt={t(`workout_${exerciseId}`, { defaultValue: exerciseId })}
+                  alt={t(`workout_${exerciseId}_name`, { defaultValue: exerciseId })}
                   className="w-full h-full object-contain"
                   onError={(e) => {
                     (e.target as HTMLImageElement).src = gifUrls.fallback;
@@ -110,7 +110,7 @@ export default function WorkoutDayCard({
           <ul className="text-sm text-(--text) space-y-1">
             {plan.exercises.map((ex, idx) => (
               <li key={idx} className="flex justify-between items-center">
-                <span>{t(`workout_${ex.exerciseId}`, { defaultValue: ex.exerciseId })}</span>
+                <span>{t(`workout_${ex.exerciseId}_name`, { defaultValue: ex.exerciseId })}</span>
                 <span className="text-xs opacity-70">{ex.durationMin} min</span>
               </li>
             ))}
