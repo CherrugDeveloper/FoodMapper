@@ -93,7 +93,6 @@ test.describe('Diet Plan Navigation Button Behavior', () => {
     // Navigate to FoodFilter using goto for reliability (button click can be flaky in Firefox)
     // This is more reliable than clicking the tab button which had timing issues in Firefox
     await page.goto('/FoodMapper/foods');
-    await page.waitForLoadState('networkidle');
     await waitForAppReady(page);
     
     // Firefox-specific: wait additional time for lazy component to mount
@@ -106,7 +105,6 @@ test.describe('Diet Plan Navigation Button Behavior', () => {
     await page.waitForTimeout(200);
     // Navigate to calculator using goto for reliability
     await page.goto('/FoodMapper/calc');
-    await page.waitForLoadState('networkidle');
     await waitForAppReady(page);
     await page.waitForTimeout(400);
     await expect(page.getByRole('heading', { name: /⚙️ Parametri Biometrici e Intestinali/ })).toBeVisible({ timeout: 15000 });
@@ -124,7 +122,6 @@ test.describe('Diet Plan Navigation Button Behavior', () => {
     // Navigate to workout - use page goto as fallback since tab buttons can be affected by state
     // This is more reliable than clicking the tab button which may have timing issues in Firefox
     await page.goto('/FoodMapper/workout');
-    await page.waitForLoadState('networkidle');
     await waitForAppReady(page);
     await page.waitForTimeout(500);
     
