@@ -4,17 +4,17 @@
 
 - [Overview](#overview)
 - [Features](#features)
-- [Current Release (v2.12.217)](#current-release-v212217)
-- [Current Release (v2.12.216)](#current-release-v212216)
-- [Current Release (v2.12.215)](#current-release-v212215)
-- [Current Release (v2.12.214)](#current-release-v212214)
-- [Current Release (v2.12.213)](#current-release-v212213)
-- [Current Release (v2.12.212)](#current-release-v212212)
-- [Current Release (v2.12.211)](#current-release-v212211)
-- [Current Release (v2.12.210)](#current-release-v212210)
-- [Current Release (v2.12.209)](#current-release-v212209)
-- [Current Release (v2.12.208)](#current-release-v212208)
-- [Previous Release (v2.12.207)](#previous-release-v212207)
+- [Latest Release (v2.12.217)](#v212217)
+- [v2.12.216](#v212216)
+- [v2.12.215](#v212215)
+- [v2.12.214](#v212214)
+- [v2.12.213](#v212213)
+- [v2.12.212](#v212212)
+- [v2.12.211](#v212211)
+- [v2.12.210](#v212210)
+- [v2.12.209](#v212209)
+- [v2.12.208](#v212208)
+- [Previous Release (v2.12.207)](#v212207)
 - [Previous Release (v2.12.199)](#previous-release-v212199)
 - [Previous Release (v2.12.198)](#previous-release-v212198)
 - [Previous Release (v2.12.196)](#previous-release-v212196)
@@ -60,7 +60,7 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **Workout Plans**: Personalized exercise recommendations based on user data
 - **Multi-language Support**: Available in Italian, English, German, French, and Spanish
 
-## Current Release (v2.12.217)
+## v2.12.217
 
 ### Added
 - **Tutorial System Expansion**: Added new tutorials for key application modules
@@ -81,12 +81,12 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - `npx vitest run`: 235 tests passing across 23 test files
 - `npm run build`: successful production build
 
-## Current Release (v2.12.216)
+## v2.12.216
 
 ### Fixed
 - **Changelog.tsx React Error**: Fixed "Rendered more hooks than during the previous render" error by moving the `if (!isParsed) return null;` check after the `useMemo` hooks, ensuring consistent hook order across renders
 
-## Current Release (v2.12.215)
+## v2.12.215
 
 ### Fixed
 - **Diet Recalculation Restart**: Fixed diet plan recalculation to restart from the current day instead of day 0
@@ -99,7 +99,7 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - `npx vitest run tests/useDietPlan.test.ts`: 17 tests passing
 - `npx playwright test tests/e2e/diet-plan.spec.ts`: 18 tests passing (chromium + firefox)
 
-## Previous Release (v2.12.214)
+## v2.12.214
 
 ### Added
 - **Workout Video Exercises**: Added video URL support to exercise definitions with YouTube embed integration
@@ -143,18 +143,7 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - `npm run lint`: 0 errors, 0 warnings
 - `npm run build`: successful production build
 
-## Current Release (v2.12.212)
-
-### Fixed
-- **Modal Accessibility**: Fixed modal backdrop interaction by adding `pointer-events-none` to overlay and `pointer-events-auto` to content in `DayNavigator`, `FoodSubstitutionModal`, and `TutorialModal` - ensures clicks pass through backdrop to close modal while keeping dialog interactive
-- **MedicalDisclaimer**: Removed debug `console.log` statements from `handleAccept` function
-- **E2E Tests**: Improved disclaimer acceptance reliability in `tests/e2e/fixtures.ts` by clicking button directly via `page.evaluate()` to avoid overlay interception
-
-### Tests
-- `npx tsc --noEmit` passes with no errors
-- `npx vitest run`: 233 tests passing across 23 test files
-
-## Current Release (v2.12.213)
+## v2.12.213
 
 ### Fixed
 - **Tutorial System**: Implementation completo del sistema tutorial con progress tracking e localStorage persistence
@@ -163,7 +152,7 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - `npx tsc --noEmit` passes with no errors
 - `npx vitest run`: 233 tests passing across 23 test files
 
-## Current Release (v2.12.212)
+## v2.12.212
 
 ### Fixed
 - **Modal Accessibility**: Fixed modal backdrop interaction by adding `pointer-events-none` to overlay and `pointer-events-auto` to content in `DayNavigator`, `FoodSubstitutionModal`, and `TutorialModal` - ensures clicks pass through backdrop to close modal while keeping dialog interactive
@@ -174,7 +163,7 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - `npx tsc --noEmit` passes with no errors
 - `npx vitest run`: 233 tests passing across 23 test files
 
-## Current Release (v2.12.211)
+## v2.12.211
 
 ### Fixed
 - **i18n**: Added missing `diary_meal_*` translation keys (colazione, pranzo, cena, spuntinoMattina, spuntinoPomeriggio, spuntinoSera, spuntino) to all language bundles (it, en, de, es, fr) so Diary.tsx no longer renders raw keys
@@ -190,7 +179,7 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - `npx tsc --noEmit` passes with no errors
 - `npx vitest run`: 233 tests passing across 23 test files
 
-## Current Release (v2.12.210)
+## v2.12.210
 
 ### Added
 - **Tutorial System**: New video tutorial system to help users learn how to use the FoodMapper app
@@ -216,7 +205,7 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 
 - **Tests**: All 233 unit tests passing, 104 E2E tests passing.
 
-## Current Release (v2.12.209)
+## v2.12.209
 
 ### Fixed
 - **IBS-D Sodium Optimization**: Changed IBS-D sodium handling from food exclusion (>400mg/100g filtering) to daily cap accumulation tracking
@@ -232,7 +221,7 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 
 - **Tests**: All 220 unit tests passing, 104 E2E tests passing.
 
-## Current Release (v2.12.208)
+## v2.12.208
 
 ### Fixed
 - Fixed `LANGUAGE_STORAGE_KEY` reference errors in E2E tests (`i18n.spec.ts`) - `page.evaluate()` and `page.waitForFunction()` now receive the storage key as an argument instead of trying to access it from Node.js context
@@ -246,7 +235,7 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 
 - **Tests**: All 104 E2E tests passing, 220 unit tests passing.
 
-## Current Release (v2.12.207)
+## v2.12.207
 
 ### Added
 - **Portion Rounding**: Added `roundPortionAmount()` function to round gram quantities to static values (e.g., 400g for zucca butternut, 320g for riso) or to 5g increments for other foods - eliminates long decimal outputs like "29.68g di zucca"
@@ -255,7 +244,7 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 
 - **Tests**: All 220 tests passing.
 
-## Current Release (v2.12.206)
+## v2.12.206
 
 ### Fixed
 - Removed unused variable `SNACK_PROTEIN_POOL` in mealGenerator.ts to resolve ESLint error
@@ -263,7 +252,7 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 
 - **Tests**: All 212 tests passing.
 
-## Current Release (v2.12.205)
+## v2.12.205
 
 ### Fixed
 - Removed unused variable `isIbsNone` in mealGenerator.ts to resolve ESLint error
@@ -271,7 +260,7 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 
 - **Tests**: All 212 tests passing.
 
-## Current Release (v2.12.204)
+## v2.12.204
 
 ### Fixed
 - **CRITICAL FIX**: Bumped `useDietPlan` localStorage cache VERSION from 12 to 13 to force complete diet plan regeneration after IBS-D protein/fiber cap fix
@@ -286,7 +275,7 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 
 - **Tests**: All 211 tests passing.
 
-## Current Release (v2.12.203)
+## v2.12.203
 
 ### Fixed
 - **CRITICAL FIX**: Bumped `useDietPlan` localStorage cache VERSION from 7 to 12 to force complete diet plan regeneration after fiber limit fix
@@ -303,7 +292,7 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **Tests**: Removed unused `withRetry` import from `tests/e2e/diet-plan.spec.ts`
 - All 211 tests passing.
 
-## Current Release (v2.12.202)
+## v2.12.202
 
 ### Fixed
 - Pesche (ID 134) portion display now shows whole-unit count with expected weight (150g each), matching other fruits like arance and banane
@@ -389,7 +378,7 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 ## Previous Release (v2.12.187)
 
 - **mealGenerator SNACK_CARB_POOL**: Removed riso integrale (ID 94) from snack carbohydrate pool per user request ("no riso integrale spuntino"). Pool now contains gallette di riso (150), lamponi (53), riso soffiato (147).
-- **MealCard generateRecipeName (colazione)**: Removed incoherent "Frittata di patate con frutta fresca" branch that mixed cooked frittata with raw fruit (arance, olive) — breakfast with eggs+potatoes+fruit now falls through to "Frittata di patate" + separate fruit handling.
+- **MealCard generateRecipeName (colazione)**: Removed incoherent "Frittata di patate con frutta fresca" branch that mixed cooked frittata with raw fruit (arances, olive) — breakfast with eggs+potatoes+fruit now falls through to "Frittata di patate" + separate fruit handling.
 - **MealCard generateRecipeName (pranzo)**: Reordered specific protein branches (tofu/tempeh/turkey + rice + veggies) BEFORE generic "Risotto alle verdure" fallback — prevents generic names overriding specific ones (e.g., "Tofu saltato con verdure e riso" instead of "Risotto alle verdure").
 - **MealCard ensureInstructionCoverage**: Added special handling for riso soffiato/crackers (ready-to-eat, no cooking) and tofu/tempeh (specific "Tagliare a cubetti e dorare in padella" instruction instead of generic "Preparare").
 - **MealCard generateInstructions**: Removed duplicate tofu/tempeh/turkey branches in lunch section (now handled by earlier specific branches).
@@ -402,7 +391,7 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **mealGenerator**: Limited tofu (ID 35) to 150g (1 panetto) per meal — prevents excessive portions (2 panetti = 300g were too protein/calorie dense for a single meal).
 - **MealCard generateRecipeName**: Separated `hasChicken` and `hasTurkey` booleans — turkey meals now correctly named "Tacchino arrosto con patate e verdure" instead of "Pollo al forno".
 - **MealCard generateInstructions**: Added `poultryProtein` variable for correct protein name in instructions ("Tagliare il tacchino a cubetti" instead of "Tagliare il pollo a cubetti").
-- **useDietPlan**: Bumped localStorage cache `VERSION` from `2` to `3` — forces plan regeneration applying all IBS-D caps and snack fixes.
+- **useDietPlan**: Bumped localStorage cache `VERSION` from `2` to `3` — forces plan regeneration, applying Phase 0 FODMAP medium/high exclusion and corrected instruction generation.
 
 ## Previous Release (v2.12.185)
 
@@ -429,7 +418,7 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 ## Previous Release (v2.12.183)
 
 - **mealCopyFormatter getSpecialUnitDisplay**: Fixed "Mais dolce" (FODMAP medium, ID 234b) being mislabeled as "porzioni di polenta di mais" — added exclusion for `dolce`/`fresco` variants in the mais/polenta name matching
-- **MealCard findOrCreateRecipeForMeal**: Recipe portions now apply `Math.round(p.grams)` — eliminates floating-point gram output (e.g., `185.185185185185185185.2g`) in auto-generated recipe ingredients
+- **MealCard findOrCreateRecipeForMeal**: Recipe portions now apply `Math.round(p.grams)` — eliminates floating-point gram output (e.g., `185.185185185185.2g`) in auto-generated recipe ingredients
 - **useDietPlan**: Bumped localStorage cache `VERSION` from `1` to `2` — forces plan regeneration, applying Phase 0 FODMAP medium/high exclusion and corrected instruction generation
 - **mealGenerator pickRotating**: Fixed fallback logic when all foods in pool are exhausted (same food type) — prevents duplicate ingredients (e.g., gallette di riso in both snacks)
 - **mealGenerator SNACK_CARB_POOL**: Expanded from 4 to 6 items (added ID 2 Riso Bianco, ID 94 Riso Integrale) for greater variety in snack carbohydrate selection
@@ -446,7 +435,7 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **RecipeDetail copy button**: Added "Copia la ricetta" button using Clipboard API to copy recipe (name, ingredients, instructions) to clipboard with toast notification feedback
 - **MealCard generateRecipeName**: Enhanced with more descriptive, real recipe names:
   - Colazione: "Frittata di patate con frutta fresca" for eggs + potatoes + fruit
-  - Pranzo: "Petto di pollo alla piastra con zucchine e pane" for chicken + zucchini + bread + nuts
+  - Pranzo: "Petto di pollo alla piastra con zucchine e pane" for chicken + zucchine + bread + nuts
   - Cena: "Tofu saltato con carote, noci e patate" for tofu + carrots + nuts + potatoes
 - **MealCard generateInstructions**: Enhanced with more cohesive, ingredient-specific cooking sequences for each meal type (COLAZIONE, SPUNTINI, PRANZO/CENA) instead of duplicate conditions and generic templates
 - **MealCard recipe coherence**: Fixed coherence between recipe names and preparations — recipe names now match the actual cooking instructions
