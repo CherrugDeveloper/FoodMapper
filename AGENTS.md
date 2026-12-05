@@ -19,7 +19,6 @@ This file provides guidance to agents when working with FoodMapper codebase.
 - `nutritionEngine.ts` `ibsRecommendationKey` logic: `ibsType === 'none' ? 'ibs_rec_none' : \`ibs_rec_\${ibsType === 'unknown' ? 'unknown' : ibsType.slice(-1).toLowerCase()}\`` — must handle `'none'` case explicitly.
 - `mealGenerator.ts` IBS-D protein normalization: do NOT scale capped protein back up to `results.proteins` — that defeats the 1.4 g/kg cap (v2.12.189).
 - `mealGenerator.ts` IBS-D fiber cap is 25g (not 30g) — must match `nutritionEngine.ts` specification (v2.12.189).
-- `mealGenerator.ts` IBS-D sodium filtering (>400mg/100g) applies to ALL meal roles, not just the fat pool (v2.12.189).
 - `useDietPlan.ts` localStorage cache `VERSION` MUST be bumped after generation-time fixes to force plan regeneration (currently at 7).
 - `regenerateDays()` in `useDietPlan.ts` MUST sync `mealCount` from `newUserData?.mealCount` to `userPreferences.mealCount` — failure causes mealCount changes in `NutritionalCalculator` to not propagate to `Diary` component
 - `DiaryRoutes()` in `App.tsx` MUST read `mealCount` from `dietPlan.state.userPreferences.mealCount` (not `userData?.mealCount`) for state consistency
@@ -30,7 +29,7 @@ This file provides guidance to agents when working with FoodMapper codebase.
 - `mealGenerator.ts` `scale()` and `add()` functions must include `sugar` field — missing sugar tracking caused calorie double-counting bug
 - `Changelog.tsx` `CHANGELOG_CONTENT` template literal contains backticks that must be escaped as `\`` — unescaped backticks break TypeScript compilation
 - `Changelog.tsx` `parseChangelog()` parses `CHANGELOG.md` dynamically — removed hardcoded `changelogData.ts` (2192 lines)
-- `WorkoutDayCard.tsx` media display fallback chain: iframe video → ExerciseGif → ExerciseFigure SVG
+- `WorkoutDayCard.tsx` media display fallback chain: embed video (`iframe`) → animated GIF `<img>` (onError swaps to `gifUrls.fallback`) → `ExerciseFigure` SVG (v2.12.217 deprecated the `ExerciseGif` wrapper)
 - `exerciseGifHelpers.ts` `getVideoEmbedUrl()` converts YouTube/Vimeo URLs to embed URLs — supports `watch?v=`, `youtu.be/`, `embed/`, and `vimeo.com/` formats
 - `NutritionalCalculator.tsx` recalculation warning uses `showRecalculateWarning`, `pendingFormData`, `hasPreviousResults` state with modal confirmation dialog
 
