@@ -41,7 +41,7 @@ const blankFormRecipe = (): Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'> => ({
 });
 
 export default function Recipes() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const { userData } = useAppContext();
   const { recipes: userRecipes, addCustomRecipe, updateRecipe, deleteRecipe, getRecipeCompatibility } = useRecipes({ userData, showOnlyCompatible: false });
@@ -385,7 +385,7 @@ export default function Recipes() {
         </label>
         {userData && (
           <span className="text-xs text-(--text) bg-(--code-bg) px-2 py-1 rounded">
-            {t('recipes.filter_active', { defaultValue: 'Filtro attivo per: {conditions}', conditions: [...(userData.conditions ?? []), ...(userData.allergens ?? [])].join(', ') || 'nessuna condizione' })}
+            {t('recipes.filter_active', { defaultValue: 'Filtro attivo per: {{conditions}}', conditions: [...(userData.conditions ?? []), ...(userData.allergens ?? [])].join(', ') || 'nessuna condizione' })}
           </span>
         )}
       </div>
@@ -444,7 +444,7 @@ export default function Recipes() {
                           )}
                           <div className="absolute top-2 right-2 flex gap-1">
                             <span className={`px-2 py-1 rounded-full text-xs font-medium ${difficultyColor}`}>
-                              {t(`recipes.difficulty.${recipe.difficulty}`, { defaultValue: difficultyLabel.it })}
+                              {t(`recipes.difficulty.${recipe.difficulty}`, { defaultValue: i18n.language === 'en' ? difficultyLabel.en : difficultyLabel.it })}
                             </span>
                             {isLowFODMAP && (
                               <span className="px-2 py-1 rounded-full text-xs font-medium bg-green-500/20 text-green-300 border border-green-500/30">

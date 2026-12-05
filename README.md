@@ -4,7 +4,8 @@
 
 - [Overview](#overview)
 - [Features](#features)
-- [Latest Release (v2.12.217)](#v212217)
+- [Latest Release (v2.12.218)](#v212218)
+- [v2.12.217](#v212217)
 - [v2.12.216](#v212216)
 - [v2.12.215](#v212215)
 - [v2.12.214](#v212214)
@@ -59,6 +60,30 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **Diet Tracking**: Comprehensive meal planning and nutritional tracking
 - **Workout Plans**: Personalized exercise recommendations based on user data
 - **Multi-language Support**: Available in Italian, English, German, French, and Spanish
+
+## v2.12.218
+
+### Added
+- **Internationalization (i18n) Expansion**: Added comprehensive workout-related translations for all supported languages (it, en, de, es, fr)
+  - Workout categories: cardio, strength (upper/lower/core), mobility, yoga, HIIT, stretching, rest
+  - Workout difficulty levels: beginner, intermediate, advanced
+  - Workout intensity: very high
+  - Workout types: cardio, strength, yoga, mixed
+  - Exercise definitions with descriptions, steps, and instructions for: run, bike, jump rope, push-up variations (knee, incline, decline), pull-up, chin-up, dip
+  - Tutorial navigation keys: done, next, skip
+  - Extended tutorial content for diet plan and workout plan modules
+
+### Fixed
+- **Recipes Component**: Fixed filter active translation to use proper i18n interpolation syntax (`{{conditions}}`) instead of string concatenation
+- **Recipes Component**: Fixed difficulty label translation to properly use current language via `i18n.language` instead of hardcoded Italian fallback
+- **App.tsx**: Added required `onClose` prop to `TutorialModal` components to satisfy component interface
+- **WorkoutPlan Component**: Disabled GIF usage (`useGif={false}`) for exercise figures to use SVG animations instead
+
+### Tests
+- `npx tsc --noEmit`: passes with no errors
+- `npm run lint`: 0 errors, 0 warnings
+- `npx vitest run`: 235 tests passing across 23 test files
+- `npm run build`: successful production build
 
 ## v2.12.217
 

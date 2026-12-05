@@ -108,7 +108,7 @@ export default function WorkoutPlan() {
                 <ExerciseFigure
                   anim={exercise?.anim ?? 'free'}
                   className="h-16 w-16 object-contain mt-2"
-                  useGif={true}
+                  useGif={false}
                   exerciseId={exerciseId}
                 />
               )}

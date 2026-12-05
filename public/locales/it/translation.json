@@ -1585,6 +1585,7 @@
   "recipes": {
     "title": "Le mie Ricette",
     "no_recipes": "Nessuna ricetta salvata. Inizia dal piano pasti per salvare la tua prima ricetta!",
+    "filter_active": "Filtro attivo per: {{conditions}}",
     "add_custom": "Aggiungi Ricetta Personalizzata",
     "sample_recipe_name": "Ricetta Personalizzata",
     "sample_instructions": "Segui le istruzioni del piano pasti.",
@@ -2107,6 +2108,9 @@
   "unit_kcal": "kcal",
   "workout_intensity_label": "Intensità",
   "workout_activity_label": "Attività",
+  "tutorial_done": "Fatto",
+  "tutorial_next": "Successivo",
+  "tutorial_skip": "Salta",
   "tutorial": {
     "title": "Tutorial",
     "close": "✕",
@@ -2129,5 +2133,523 @@
   "calc_recalc_warning_title": "Conferma ricalcolo",
   "calc_recalc_warning_text": "Hai già un piano alimentare calcolato. Ricalcolare sovrascriverà il piano attuale, incluse le giornate confermate e le porzioni modificate. Il piano riprende dal giorno corrente. Vuoi procedere?",
   "calc_recalc_confirm": "Sì, ricalcola",
-  "calc_recalc_cancel": "Annulla"
+  "calc_recalc_cancel": "Annulla",
+  "workout_category_cardio": "Cardio",
+  "workout_category_strength_upper": "Forza upper",
+  "workout_category_strength_lower": "Forza lower",
+  "workout_category_strength_core": "Forza core",
+  "workout_category_mobility": "Mobilità",
+  "workout_category_yoga": "Yoga",
+  "workout_category_hiit": "HIIT",
+  "workout_category_stretching": "Stretching",
+  "workout_category_rest": "Riposo",
+  "workout_difficulty_beginner": "Principiante",
+  "workout_difficulty_intermediate": "Intermedio",
+  "workout_difficulty_advanced": "Avanzato",
+  "workout_intensity_very_high": "Molto alta",
+  "workout_type_cardio": "Cardio",
+  "workout_type_strength": "Forza",
+  "workout_type_yoga": "Yoga",
+  "workout_type_mixed": "Misto",
+  "workout_run": "Corsa",
+  "workout_run_desc": "Corsa a ritmo costante per resistenza cardiovascolare.",
+  "workout_run_steps": [
+    "Inizia con un riscaldamento di 5 min camminando",
+    "Corri a ritmo conversazione",
+    "Mantieni postura eretta, braccia rilassate",
+    "Defatica con 5 min di camminata"
+  ],
+  "workout_run_instructions": "Corsa a ritmo costante per resistenza cardiovascolare.",
+  "workout_bike": "Cyclette",
+  "workout_bike_desc": "Pedalata su cyclette a bassa intensità per cardio.",
+  "workout_bike_steps": [
+    "Regola sella e manubrio",
+    "Inizia con resistenza bassa",
+    "Pedala a 60-80 rpm",
+    "Aumenta resistenza gradualmente"
+  ],
+  "workout_bike_instructions": "Pedalata su cyclette a bassa intensità per cardio.",
+  "workout_jump_rope": "Salto con la corda",
+  "workout_jump_rope_desc": "Esercizio cardio ad alta intensità con corda.",
+  "workout_jump_rope_steps": [
+    "Impugna corda con polsi rilassati",
+    "Salta basso, atterra su avampiedi",
+    "Mantieni gomiti vicini al corpo",
+    "Alterna velocità e pause"
+  ],
+  "workout_jump_rope_instructions": "Esercizio cardio ad alta intensità con corda.",
+  "workout_pushup_knee": "Push-up ginocchia",
+  "workout_pushup_knee_desc": "Push-up facilitato con ginocchia a terra per principianti.",
+  "workout_pushup_knee_steps": [
+    "Mani sotto spalle, ginocchia a terra",
+    "Abbassa petto verso terra",
+    "Spingi verso l'alto",
+    "Mantieni core contratto"
+  ],
+  "workout_pushup_knee_instructions": "Push-up facilitato con ginocchia a terra per principianti.",
+  "workout_pushup_incline": "Push-up inclinato",
+  "workout_pushup_incline_desc": "Push-up con mani su superficie rialzata per ridurre carico.",
+  "workout_pushup_incline_steps": [
+    "Mani su panca/bordo, corpo inclinato",
+    "Abbassa petto verso mani",
+    "Spingi verso l'alto",
+    "Mantieni corpo allineato"
+  ],
+  "workout_pushup_incline_instructions": "Push-up con mani su superficie rialzata per ridurre carico.",
+  "workout_pushup_decline": "Push-up declinato",
+  "workout_pushup_decline_desc": "Push-up con piedi rialzati per aumentare difficoltà.",
+  "workout_pushup_decline_steps": [
+    "Piedi su rialzo, mani a terra",
+    "Abbassa petto verso terra",
+    "Spingi esplosivo verso l'alto",
+    "Controlla la discesa"
+  ],
+  "workout_pushup_decline_instructions": "Push-up con piedi rialzati per aumentare difficoltà.",
+  "workout_pullup": "Trazioni",
+  "workout_pullup_desc": "Trazioni alla sbarra per dorsali e bicipiti.",
+  "workout_pullup_steps": [
+    "Appendi alla sbarra, presa prona",
+    "Tira mento sopra sbarra",
+    "Scendi controllato",
+    "Evita oscillazioni"
+  ],
+  "workout_pullup_instructions": "Trazioni alla sbarra per dorsali e bicipiti.",
+  "workout_chinup": "Chin-up",
+  "workout_chinup_desc": "Trazioni con presa supina per maggior focus bicipiti.",
+  "workout_chinup_steps": [
+    "Appendi alla sbarra, presa supina",
+    "Tira mento sopra sbarra",
+    "Scendi controllato",
+    "Gomiti vicini al corpo"
+  ],
+  "workout_chinup_instructions": "Trazioni con presa supina per maggior focus bicipiti.",
+  "workout_dip": "Dip alle parallele",
+  "workout_dip_desc": "Dip per tricipiti, petto e spalle anteriori.",
+  "workout_dip_steps": [
+    "Sostieniti su parallele, braccia tese",
+    "Abbassa finché gomiti a 90°",
+    "Spingi verso l'alto",
+    "Inclina busto in avanti per petto"
+  ],
+  "workout_dip_instructions": "Dip per tricipiti, petto e spalle anteriori.",
+  "workout_bench_press": "Panca piana",
+  "workout_bench_press_desc": "Panca piana con bilanciere per petto, spalle, tricipiti.",
+  "workout_bench_press_steps": [
+    "Sdraiato, bilanciere sopra petto",
+    "Abbassa bilanciere al petto",
+    "Spingi verso l'alto",
+    "Scapole retratte"
+  ],
+  "workout_bench_press_instructions": "Panca piana con bilanciere per petto, spalle, tricipiti.",
+  "workout_dumbbell_bench_press": "Panca manubri",
+  "workout_dumbbell_bench_press_desc": "Panca piana con manubri per maggiore range di movimento.",
+  "workout_dumbbell_bench_press_steps": [
+    "Sdraiato, manubri al petto",
+    "Spingi manubri verso l'alto",
+    "Abbassa controllato",
+    "Gomiti a 45° dal busto"
+  ],
+  "workout_dumbbell_bench_press_instructions": "Panca piana con manubri per maggiore range di movimento.",
+  "workout_lateral_raise": "Alzate laterali",
+  "workout_lateral_raise_desc": "Alzate laterali con manubri per deltoide laterale.",
+  "workout_lateral_raise_steps": [
+    "In piedi, manubri ai fianchi",
+    "Alza braccia lateralmente",
+    "Ferma a altezza spalle",
+    "Scendi controllato"
+  ],
+  "workout_lateral_raise_instructions": "Alzate laterali con manubri per deltoide laterale.",
+  "workout_triceps_extension": "Estensioni tricipiti",
+  "workout_triceps_extension_desc": "Estensioni tricipiti sopra testa con manubrio.",
+  "workout_triceps_extension_steps": [
+    "Manubrio dietro testa, gomiti su",
+    "Estendi braccia verso l'alto",
+    "Abbassa dietro testa",
+    "Mantieni gomiti fermi"
+  ],
+  "workout_triceps_extension_instructions": "Estensioni tricipiti sopra testa con manubrio.",
+  "workout_face_pull": "Face pull",
+  "workout_face_pull_desc": "Face pull con cavo/elastico per posteriori e rotatori.",
+  "workout_face_pull_steps": [
+    "Cavo all'altezza viso, presa prona",
+    "Tira verso viso, gomiti alti",
+    "Ruota esternamente spalle",
+    "Ritorna controllato"
+  ],
+  "workout_face_pull_instructions": "Face pull con cavo/elastico per posteriori e rotatori.",
+  "workout_goblet_squat": "Goblet squat",
+  "workout_goblet_squat_desc": "Squat con manubrio/kettlebell al petto per quad e glutei.",
+  "workout_goblet_squat_steps": [
+    "Manubrio al petto, piedi larghi",
+    "Scendi in squat, gomiti dentro ginocchia",
+    "Spingi sui talloni per salire",
+    "Mantieni schiena dritta"
+  ],
+  "workout_goblet_squat_instructions": "Squat con manubrio/kettlebell al petto per quad e glutei.",
+  "workout_reverse_lunge": "Affondi indietro",
+  "workout_reverse_lunge_desc": "Affondi all'indietro per glutei e quadricipiti.",
+  "workout_reverse_lunge_steps": [
+    "In piedi, passo indietro",
+    "Ginocchio posteriore verso terra",
+    "Spingi su gamba anteriore",
+    "Alterna gambe"
+  ],
+  "workout_reverse_lunge_instructions": "Affondi all'indietro per glutei e quadricipiti.",
+  "workout_bulgarian_split_squat": "Bulgarian split squat",
+  "workout_bulgarian_split_squat_desc": "Split squat con piede posteriore rialzato per forza unilaterale.",
+  "workout_bulgarian_split_squat_steps": [
+    "Piede posteriore su panca",
+    "Scendi finché ginocchio anteriore a 90°",
+    "Spingi su tallone anteriore",
+    "Mantieni busto eretto"
+  ],
+  "workout_bulgarian_split_squat_instructions": "Split squat con piede posteriore rialzato per forza unilaterale.",
+  "workout_deadlift": "Stacco da terra",
+  "workout_deadlift_desc": "Stacco da terra convenzionale per catena posteriore.",
+  "workout_deadlift_steps": [
+    "Piedi sotto bilanciere, presa prona",
+    "Schiena neutra, spingi pavimento",
+    "Alza bilanciere lungo gambe",
+    "Blocca anche e ginocchia"
+  ],
+  "workout_deadlift_instructions": "Stacco da terra convenzionale per catena posteriore.",
+  "workout_romanian_deadlift": "Stacco rumeno",
+  "workout_romanian_deadlift_desc": "Stacco rumeno per ischiocrurali e glutei.",
+  "workout_romanian_deadlift_steps": [
+    "Bilanciere a cosce, ginocchia morbide",
+    "Spingi anche indietro",
+    "Abbassa finché senti stiramento",
+    "Risali contraendo glutei"
+  ],
+  "workout_romanian_deadlift_instructions": "Stacco rumeno per ischiocrurali e glutei.",
+  "workout_hip_thrust": "Hip thrust",
+  "workout_hip_thrust_desc": "Hip thrust per glutei con spalle su panca.",
+  "workout_hip_thrust_steps": [
+    "Schiena su panca, bilanciere su anche",
+    "Spingi talloni, alza anche",
+    "Contrai glutei in alto",
+    "Scendi controllato"
+  ],
+  "workout_hip_thrust_instructions": "Hip thrust per glutei con spalle su panca.",
+  "workout_glute_bridge": "Glute bridge",
+  "workout_glute_bridge_desc": "Glute bridge a corpo libero per attivazione glutei.",
+  "workout_glute_bridge_steps": [
+    "Supino, ginocchia piegate, piedi a terra",
+    "Spingi talloni, alza anche",
+    "Contrai glutei 2 sec",
+    "Scendi lentamente"
+  ],
+  "workout_glute_bridge_instructions": "Glute bridge a corpo libero per attivazione glutei.",
+  "workout_leg_press": "Leg press",
+  "workout_leg_press_desc": "Leg press macchina per quadricipiti e glutei.",
+  "workout_leg_press_steps": [
+    "Siedi, piedi su piattaforma",
+    "Abbassa piattaforma 90°",
+    "Spingi senza bloccare ginocchia",
+    "Controlla ritorno"
+  ],
+  "workout_leg_press_instructions": "Leg press macchina per quadricipiti e glutei.",
+  "workout_side_plank": "Side plank",
+  "workout_side_plank_desc": "Side plank per obliqui e stabilità laterale.",
+  "workout_side_plank_steps": [
+    "Fianco, avambraccio a terra",
+    "Alza anche, corpo allineato",
+    "Mantieni posizione",
+    "Cambia lato"
+  ],
+  "workout_side_plank_instructions": "Side plank per obliqui e stabilità laterale.",
+  "workout_crunch": "Crunch",
+  "workout_crunch_desc": "Crunch classico per retto addominale.",
+  "workout_crunch_steps": [
+    "Supino, ginocchia piegate",
+    "Solleva spalle da terra",
+    "Esprimi addominali",
+    "Scendi controllato"
+  ],
+  "workout_crunch_instructions": "Crunch classico per retto addominale.",
+  "workout_russian_twist": "Russian twist",
+  "workout_russian_twist_desc": "Russian twist per obliqui con rotazione busto.",
+  "workout_russian_twist_steps": [
+    "Seduto, piedi sollevati",
+    "Ruota busto lato destro",
+    "Torna centro, ruota sinistro",
+    "Mantieni addominali contratti"
+  ],
+  "workout_russian_twist_instructions": "Russian twist per obliqui con rotazione busto.",
+  "workout_leg_raise": "Sollevamento gambe",
+  "workout_leg_raise_desc": "Sollevamento gambe per addominali bassi.",
+  "workout_leg_raise_steps": [
+    "Supino, gambe tese",
+    "Alza gambe a 90°",
+    "Abbassa senza toccare terra",
+    "Schiena premuta a terra"
+  ],
+  "workout_leg_raise_instructions": "Sollevamento gambe per addominali bassi.",
+  "workout_mountain_climber": "Mountain climber",
+  "workout_mountain_climber_desc": "Mountain climber per core e cardio.",
+  "workout_mountain_climber_steps": [
+    "Plank alto, mani sotto spalle",
+    "Porta ginocchio al petto",
+    "Alterna velocemente gambe",
+    "Mantieni anche stabili"
+  ],
+  "workout_mountain_climber_instructions": "Mountain climber per core e cardio.",
+  "workout_bird_dog": "Bird dog",
+  "workout_bird_dog_desc": "Bird dog per stabilità core e schiena.",
+  "workout_bird_dog_steps": [
+    "Quadrupedia, mani sotto spalle",
+    "Estendi braccio opposto gamba",
+    "Mantieni 3 sec, core stabile",
+    "Alterna lati"
+  ],
+  "workout_bird_dog_instructions": "Bird dog per stabilità core e schiena.",
+  "workout_dead_bug": "Dead bug",
+  "workout_dead_bug_desc": "Dead bug per core anti-estensione.",
+  "workout_dead_bug_steps": [
+    "Supino, braccia su, gambe 90°",
+    "Abbassa braccio opposto gamba",
+    "Schiena premuta a terra",
+    "Alterna lati"
+  ],
+  "workout_dead_bug_instructions": "Dead bug per core anti-estensione.",
+  "workout_hollow_body": "Hollow body",
+  "workout_hollow_body_desc": "Hollow body hold per core profondo.",
+  "workout_hollow_body_steps": [
+    "Supino, braccia dietro testa",
+    "Solleva spalle e gambe",
+    "Lombari a terra",
+    "Mantieni posizione"
+  ],
+  "workout_hollow_body_instructions": "Hollow body hold per core profondo.",
+  "workout_cat_cow": "Cat-cow",
+  "workout_cat_cow_desc": "Cat-cow per mobilità colonna vertebrale.",
+  "workout_cat_cow_steps": [
+    "Quadrupedia, inspira arco schiena",
+    "Esprimi, inarca all'ingiù",
+    "Muovi da bacino a testa",
+    "Respiro fluido"
+  ],
+  "workout_cat_cow_instructions": "Cat-cow per mobilità colonna vertebrale.",
+  "workout_child_pose": "Posizione del bambino",
+  "workout_child_pose_desc": "Child pose per rilassamento schiena e anche.",
+  "workout_child_pose_steps": [
+    "Ginocchia larghe, talloni uniti",
+    "Busto tra cosce, braccia avanti",
+    "Fronte a terra",
+    "Respira profondamente"
+  ],
+  "workout_child_pose_instructions": "Child pose per rilassamento schiena e anche.",
+  "workout_downward_dog": "Cane a testa in giù",
+  "workout_downward_dog_desc": "Downward dog per allungamento catena posteriore.",
+  "workout_downward_dog_steps": [
+    "Quadrupedia, alza anche",
+    "Gambe tese, talloni verso terra",
+    "Spalle lontane da orecchie",
+    "Pedala piedi"
+  ],
+  "workout_downward_dog_instructions": "Downward dog per allungamento catena posteriore.",
+  "workout_cobra": "Cobra",
+  "workout_cobra_desc": "Cobra per estensione colonna e apertura petto.",
+  "workout_cobra_steps": [
+    "Prono, mani sotto spalle",
+    "Spingi su, apri petto",
+    "Gomiti vicini al corpo",
+    "Spalle basse"
+  ],
+  "workout_cobra_instructions": "Cobra per estensione colonna e apertura petto.",
+  "workout_pigeon_pose": "Posizione del piccione",
+  "workout_pigeon_pose_desc": "Pigeon pose per apertura anche e glutei.",
+  "workout_pigeon_pose_steps": [
+    "Da quadrupedia, ginocchio avanti",
+    "Stendi gamba indietro",
+    "Abbassa anche verso terra",
+    "Respira nell'allungamento"
+  ],
+  "workout_pigeon_pose_instructions": "Pigeon pose per apertura anche e glutei.",
+  "workout_hip_flexor_stretch": "Stretch flessori anca",
+  "workout_hip_flexor_stretch_desc": "Stretch flessori anca in ginocchio.",
+  "workout_hip_flexor_stretch_steps": [
+    "Ginocchio a terra, altra gamba 90°",
+    "Spingi anche in avanti",
+    "Alza braccio stesso lato",
+    "Inclina lateralmente"
+  ],
+  "workout_hip_flexor_stretch_instructions": "Stretch flessori anca in ginocchio.",
+  "workout_thoracic_rotation": "Rotazione toracica",
+  "workout_thoracic_rotation_desc": "Rotazione toracica per mobilità parte alta schiena.",
+  "workout_thoracic_rotation_steps": [
+    "Quadrupedia, mano dietro nuca",
+    "Ruota gomito verso soffitto",
+    "Segui con sguardo",
+    "Torna centro, alterna"
+  ],
+  "workout_thoracic_rotation_instructions": "Rotazione toracica per mobilità parte alta schiena.",
+  "workout_jumping_jacks": "Jumping jacks",
+  "workout_jumping_jacks_desc": "Jumping jacks per cardio full-body.",
+  "workout_jumping_jacks_steps": [
+    "In piedi, braccia ai fianchi",
+    "Salta aprendo gambe e braccia",
+    "Chiudi saltando",
+    "Ritmo costante"
+  ],
+  "workout_jumping_jacks_instructions": "Jumping jacks per cardio full-body.",
+  "workout_high_knees": "High knees",
+  "workout_high_knees_desc": "High knees corsa sul posto ginocchia alte.",
+  "workout_high_knees_steps": [
+    "Corsa sul posto",
+    "Ginocchia sopra anche",
+    "Braccia opposte gambe",
+    "Velocità sostenuta"
+  ],
+  "workout_high_knees_instructions": "High knees corsa sul posto ginocchia alte.",
+  "workout_butt_kickers": "Butt kickers",
+  "workout_butt_kickers_desc": "Butt kickers talloni ai glutei.",
+  "workout_butt_kickers_steps": [
+    "Corsa sul posto",
+    "Talloni toccano glutei",
+    "Busto eretto",
+    "Braccia attive"
+  ],
+  "workout_butt_kickers_instructions": "Butt kickers talloni ai glutei.",
+  "workout_squat_jump": "Squat jump",
+  "workout_squat_jump_desc": "Squat jump esplosivo per potenza gambe.",
+  "workout_squat_jump_steps": [
+    "Squat profondo",
+    "Salta esplosivo in alto",
+    "Atterra morbido in squat",
+    "Ripeti"
+  ],
+  "workout_squat_jump_instructions": "Squat jump esplosivo per potenza gambe.",
+  "workout_hamstring_stretch": "Stretch ischiocrurali",
+  "workout_hamstring_stretch_desc": "Stretch ischiocrurali in piedi o seduto.",
+  "workout_hamstring_stretch_steps": [
+    "Gamba tesa, piede flesso",
+    "Inclina busto in avanti",
+    "Mantieni schiena dritta",
+    "Respira e rilassa"
+  ],
+  "workout_hamstring_stretch_instructions": "Stretch ischiocrurali in piedi o seduto.",
+  "workout_quad_stretch": "Stretch quadricipiti",
+  "workout_quad_stretch_desc": "Stretch quadricipiti in piedi.",
+  "workout_quad_stretch_steps": [
+    "In piedi, piega ginocchio",
+    "Afferra caviglia",
+    "Tira tallone a gluteo",
+    "Ginocchia unite"
+  ],
+  "workout_quad_stretch_instructions": "Stretch quadricipiti in piedi.",
+  "workout_chest_stretch": "Stretch pettorali",
+  "workout_chest_stretch_desc": "Stretch pettorali a muro o porta.",
+  "workout_chest_stretch_steps": [
+    "Braccio a 90° su stipite",
+    "Avanza busto",
+    "Senti apertura petto",
+    "Mantieni 30 sec"
+  ],
+  "workout_chest_stretch_instructions": "Stretch pettorali a muro o porta.",
+  "workout_shoulder_stretch": "Stretch spalle",
+  "workout_shoulder_stretch_desc": "Stretch spalle e tricipiti.",
+  "workout_shoulder_stretch_steps": [
+    "Braccio attraverso petto",
+    "Altro braccio preme gomito",
+    "Mantieni spalla bassa",
+    "Cambia lato"
+  ],
+  "workout_shoulder_stretch_instructions": "Stretch spalle e tricipiti.",
+  "workout_triceps_stretch": "Stretch tricipiti",
+  "workout_triceps_stretch_desc": "Stretch tricipiti sopra testa.",
+  "workout_triceps_stretch_steps": [
+    "Braccio su, gomito piegato",
+    "Altra mano spinge gomito",
+    "Mano scende dietro nuca",
+    "Cambia lato"
+  ],
+  "workout_triceps_stretch_instructions": "Stretch tricipiti sopra testa.",
+  "workout_lower_back_stretch": "Stretch lombari",
+  "workout_lower_back_stretch_desc": "Stretch lombari supino ginocchia al petto.",
+  "workout_lower_back_stretch_steps": [
+    "Supino, ginocchia al petto",
+    "Abbraccia gambe",
+    "Dondola leggermente",
+    "Rilassa schiena"
+  ],
+  "workout_lower_back_stretch_instructions": "Stretch lombari supino ginocchia al petto.",
+  "workout_breathe": "Respirazione diaframmatica",
+  "workout_breathe_desc": "Respirazione profonda per rilassamento.",
+  "workout_breathe_steps": [
+    "Seduto/sdraiato, mano su pancia",
+    "Inspira gonfiando addome",
+    "Esprimi svuotando pancia",
+    "Ritmo lento 4-6 sec"
+  ],
+  "workout_breathe_instructions": "Respirazione profonda per rilassamento.",
+  "workout_walk_desc": "Camminata veloce a passo sostenuto per cardio leggero.",
+  "workout_walk_steps": [
+    "Inizia con passo lento",
+    "Aumenta gradualmente il passo",
+    "Mantieni braccia rilassate",
+    "Respira profondamente"
+  ],
+  "workout_swim_desc": "Nuoto a stile libero per cardio a basso impatto.",
+  "workout_swim_steps": [
+    "Entra in acqua gradualmente",
+    "Nuota a stile libero",
+    "Respira ogni 3 bracciate",
+    "Rallenta negli ultimi 5 min"
+  ],
+  "workout_yoga_desc": "Sequenza yoga per mobilità e rilassamento.",
+  "workout_yoga_steps": [
+    "Inizia in posizione seduta",
+    "Esegui saluto al sole",
+    "Mantieni ogni asana 30 sec",
+    "Concludi con rilassamento"
+  ],
+  "workout_rest_desc": "Giorno di riposo attivo o completo.",
+  "workout_rest_steps": [
+    "Ascolta il tuo corpo",
+    "Cammina leggermente se vuoi",
+    "Idratati bene",
+    "Dormi a sufficienza"
+  ],
+  "workout_free_desc": "Allenamento libero a tua scelta.",
+  "workout_free_steps": [
+    "Scegli esercizi preferiti",
+    "Imposta durata e intensità",
+    "Riscaldati prima",
+    "Defatica alla fine"
+  ],
+  "tutorial_calorie_calculator_title": "Calcolatore Calorie",
+  "tutorial_calorie_calculator_desc": "Scopri come utilizzare il calcolatore per ottenere i tuoi requisiti nutrizionali personalizzati",
+  "tutorial_calorie_calculator_step1_title": "Benvenuto nel Calcolatore",
+  "tutorial_calorie_calculator_step1_content": "Il calcolatore di calorie ti aiuta a determinare i tuoi requisiti nutrizionali giornalieri basati su dati biometrici e obiettivi.",
+  "tutorial_calorie_calculator_step2_title": "Dati Biometrici",
+  "tutorial_calorie_calculator_step2_content": "Inserisci peso, altezza, età e sesso. Questi dati determinano il tuo metabolismo di base.",
+  "tutorial_calorie_calculator_step3_title": "Livello di Attività",
+  "tutorial_calorie_calculator_step3_content": "Seleziona il tuo livello di attività fisica per un calcolo più preciso. L'attività influisce direttamente sui calorie giornaliere necessarie.",
+  "tutorial_calorie_calculator_step4_title": "Obiettivi di Dieta",
+  "tutorial_calorie_calculator_step4_content": "Scegli se vuoi mantenere, perdere o guadagnare peso. Il calcolatore adatterà le tue calorie di conseguenza.",
+  "tutorial_calorie_calculator_step5_title": "Calcola i Tuoi Requisiti",
+  "tutorial_calorie_calculator_step5_content": "Premi il pulsante \"Calcola\" per vedere i tuoi requisiti nutrizionali personalizzati: proteine, carboidrati, grassi e fibre.",
+  "tutorial_diet_plan_title": "Piano Alimentare",
+  "tutorial_diet_plan_desc": "Guida completa alla navigazione e utilizzo del piano alimentare FoodMapper",
+  "tutorial_diet_plan_dp_step1_title": "Panoramica del Piano Alimentare",
+  "tutorial_diet_plan_dp_step1_content": "Il piano alimentare ti mostra i pasti giornalieri con porzioni, calorie e macro nutrienti calcolati automaticamente.",
+  "tutorial_diet_plan_dp_step2_title": "Navigazione tra i Giorni",
+  "tutorial_diet_plan_dp_step2_content": "Usa i pulsanti di navigazione per spostarti tra i giorni del piano. Il piano si adatta automaticamente alle tue esigenze nutrizionali.",
+  "tutorial_diet_plan_dp_step3_title": "Dettagli Pasti",
+  "tutorial_diet_plan_dp_step3_content": "Clicca su ogni pasto per vedere gli ingredienti, le porzioni e i dettagli nutrizionali. Puoi modificare le porzioni se necessario.",
+  "tutorial_diet_plan_dp_step4_title": "Fase FODMAP",
+  "tutorial_diet_plan_dp_step4_content": "Il piano rispetta le fasi del protocollo FODMAP. Usa i filtri per vedere solo gli alimenti compatibili con la tua fase.",
+  "tutorial_workout_plan_title": "Piano di Allenamento",
+  "tutorial_workout_plan_desc": "Scopri come creare e personalizzare il tuo piano di allenamento settimanale",
+  "tutorial_workout_plan_wp_step1_title": "Panoramica del Piano di Allenamento",
+  "tutorial_workout_plan_wp_step1_content": "Il piano di allenamento ti permette di creare routine su misura basate sui tuoi obiettivi e disponibilità di attrezzi.",
+  "tutorial_workout_plan_wp_step2_title": "Filtri di Allenamento",
+  "tutorial_workout_plan_wp_step2_content": "Filtra gli esercizi in base al tipo di attrezzo disponibile: pesi manuale, bilancieri, catene, ecc.",
+  "tutorial_workout_plan_wp_step3_title": "Calorie Bruciate",
+  "tutorial_workout_plan_wp_step3_content": "Il sistema calcola le calorie bruciate stimata durante gli allenamenti. Puoi abilitare la compensazione calorica per il piano alimentare.",
+  "tutorial_workout_plan_wp_step4_title": "Integrazione Fitness",
+  "tutorial_workout_plan_wp_step4_content": "Connetti app di fitness per sincronizzare le tue attività reali con il piano di calorie bruciate.",
+  "tutorial_workout_sub_title": "Panoramica del Piano di Allenamento",
+  "tutorial_workout_sub_content": "Il piano di allenamento ti permette di creare routine su misura basate sui tuoi obiettivi e disponibilità di attrezzi."
 }

@@ -237,7 +237,7 @@ function AppContent() {
         </main>
       </AppProvider>
       {TUTORIALS.map(t => (
-        <TutorialModal key={t.id} tutorialId={t.id} />
+        <TutorialModal key={t.id} tutorialId={t.id} onClose={() => {}} />
       ))}
       </TutorialProvider>
     </div>

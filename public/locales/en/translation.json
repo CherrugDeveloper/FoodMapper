@@ -1066,6 +1066,7 @@
   "recipes": {
     "title": "My Recipes",
     "no_recipes": "No recipes saved. Start from the meal plan to save your first recipes!",
+    "filter_active": "Filter active for: {{conditions}}",
     "add_custom": "Add Custom Recipe",
     "sample_recipe_name": "Custom Recipe",
     "sample_instructions": "Follow the meal plan instructions.",
@@ -1574,6 +1575,9 @@
   "unit_kcal": "kcal",
   "workout_intensity_label": "Intensity",
   "workout_activity_label": "Activity",
+  "tutorial_done": "Done",
+  "tutorial_next": "Next",
+  "tutorial_skip": "Skip",
   "tutorial": {
     "title": "Tutorial",
     "close": "✕",
@@ -1596,5 +1600,523 @@
   "calc_recalc_warning_title": "Confirm recalculation",
   "calc_recalc_warning_text": "You already have a calculated meal plan. Recalculating will overwrite the current plan, including confirmed days and modified portions. The plan restarts from the current day. Do you want to proceed?",
   "calc_recalc_confirm": "Yes, recalculate",
-  "calc_recalc_cancel": "Cancel"
+  "calc_recalc_cancel": "Cancel",
+  "workout_category_cardio": "Cardio",
+  "workout_category_strength_upper": "Upper body strength",
+  "workout_category_strength_lower": "Lower body strength",
+  "workout_category_strength_core": "Core strength",
+  "workout_category_mobility": "Mobility",
+  "workout_category_yoga": "Yoga",
+  "workout_category_hiit": "HIIT",
+  "workout_category_stretching": "Stretching",
+  "workout_category_rest": "Rest",
+  "workout_difficulty_beginner": "Beginner",
+  "workout_difficulty_intermediate": "Intermediate",
+  "workout_difficulty_advanced": "Advanced",
+  "workout_intensity_very_high": "Very high",
+  "workout_type_cardio": "Cardio",
+  "workout_type_strength": "Strength",
+  "workout_type_yoga": "Yoga",
+  "workout_type_mixed": "Mixed",
+  "workout_run": "Run",
+  "workout_run_desc": "Steady-state running for cardiovascular endurance.",
+  "workout_run_steps": [
+    "Start with 5 min walk warm-up",
+    "Run at conversational pace",
+    "Maintain upright posture, relaxed arms",
+    "Cool down with 5 min walk"
+  ],
+  "workout_run_instructions": "Steady-state running for cardiovascular endurance.",
+  "workout_bike": "Stationary Bike",
+  "workout_bike_desc": "Low-intensity cycling on stationary bike for cardio.",
+  "workout_bike_steps": [
+    "Adjust seat and handlebars",
+    "Start with low resistance",
+    "Pedal at 60-80 rpm",
+    "Gradually increase resistance"
+  ],
+  "workout_bike_instructions": "Low-intensity cycling on stationary bike for cardio.",
+  "workout_jump_rope": "Jump Rope",
+  "workout_jump_rope_desc": "High-intensity cardio exercise with rope.",
+  "workout_jump_rope_steps": [
+    "Hold rope with relaxed wrists",
+    "Jump low, land on forefoot",
+    "Keep elbows close to body",
+    "Alternate speed and rest"
+  ],
+  "workout_jump_rope_instructions": "High-intensity cardio exercise with rope.",
+  "workout_pushup_knee": "Knee Push-up",
+  "workout_pushup_knee_desc": "Modified push-up on knees for beginners.",
+  "workout_pushup_knee_steps": [
+    "Hands under shoulders, knees down",
+    "Lower chest toward floor",
+    "Push back up",
+    "Keep core engaged"
+  ],
+  "workout_pushup_knee_instructions": "Modified push-up on knees for beginners.",
+  "workout_pushup_incline": "Incline Push-up",
+  "workout_pushup_incline_desc": "Push-up with hands elevated to reduce load.",
+  "workout_pushup_incline_steps": [
+    "Hands on bench/edge, body inclined",
+    "Lower chest to hands",
+    "Push back up",
+    "Keep body aligned"
+  ],
+  "workout_pushup_incline_instructions": "Push-up with hands elevated to reduce load.",
+  "workout_pushup_decline": "Decline Push-up",
+  "workout_pushup_decline_desc": "Push-up with feet elevated for increased difficulty.",
+  "workout_pushup_decline_steps": [
+    "Feet on elevation, hands on floor",
+    "Lower chest to floor",
+    "Push up explosively",
+    "Control the descent"
+  ],
+  "workout_pushup_decline_instructions": "Push-up with feet elevated for increased difficulty.",
+  "workout_pullup": "Pull-up",
+  "workout_pullup_desc": "Pull-ups on bar for lats and biceps.",
+  "workout_pullup_steps": [
+    "Hang from bar, pronated grip",
+    "Pull chin above bar",
+    "Lower with control",
+    "Avoid swinging"
+  ],
+  "workout_pullup_instructions": "Pull-ups on bar for lats and biceps.",
+  "workout_chinup": "Chin-up",
+  "workout_chinup_desc": "Pull-ups with supinated grip for more biceps focus.",
+  "workout_chinup_steps": [
+    "Hang from bar, supinated grip",
+    "Pull chin above bar",
+    "Lower with control",
+    "Keep elbows close"
+  ],
+  "workout_chinup_instructions": "Pull-ups with supinated grip for more biceps focus.",
+  "workout_dip": "Dip",
+  "workout_dip_desc": "Dips on parallel bars for triceps, chest, front delts.",
+  "workout_dip_steps": [
+    "Support on bars, arms straight",
+    "Lower until elbows at 90°",
+    "Push back up",
+    "Lean forward for chest focus"
+  ],
+  "workout_dip_instructions": "Dips on parallel bars for triceps, chest, front delts.",
+  "workout_bench_press": "Bench Press",
+  "workout_bench_press_desc": "Flat bench press with barbell for chest, shoulders, triceps.",
+  "workout_bench_press_steps": [
+    "Lie down, bar over chest",
+    "Lower bar to chest",
+    "Press up",
+    "Retract scapulae"
+  ],
+  "workout_bench_press_instructions": "Flat bench press with barbell for chest, shoulders, triceps.",
+  "workout_dumbbell_bench_press": "Dumbbell Bench Press",
+  "workout_dumbbell_bench_press_desc": "Flat bench press with dumbbells for greater ROM.",
+  "workout_dumbbell_bench_press_steps": [
+    "Lie down, dumbbells at chest",
+    "Press dumbbells up",
+    "Lower with control",
+    "Elbows at 45° from torso"
+  ],
+  "workout_dumbbell_bench_press_instructions": "Flat bench press with dumbbells for greater ROM.",
+  "workout_lateral_raise": "Lateral Raise",
+  "workout_lateral_raise_desc": "Lateral raises with dumbbells for lateral deltoid.",
+  "workout_lateral_raise_steps": [
+    "Stand, dumbbells at sides",
+    "Raise arms laterally",
+    "Stop at shoulder height",
+    "Lower with control"
+  ],
+  "workout_lateral_raise_instructions": "Lateral raises with dumbbells for lateral deltoid.",
+  "workout_triceps_extension": "Triceps Extension",
+  "workout_triceps_extension_desc": "Overhead triceps extension with dumbbell.",
+  "workout_triceps_extension_steps": [
+    "Dumbbell behind head, elbows up",
+    "Extend arms overhead",
+    "Lower behind head",
+    "Keep elbows fixed"
+  ],
+  "workout_triceps_extension_instructions": "Overhead triceps extension with dumbbell.",
+  "workout_face_pull": "Face Pull",
+  "workout_face_pull_desc": "Face pull with cable/band for rear delts and rotators.",
+  "workout_face_pull_steps": [
+    "Cable at face height, pronated grip",
+    "Pull toward face, elbows high",
+    "Externally rotate shoulders",
+    "Return with control"
+  ],
+  "workout_face_pull_instructions": "Face pull with cable/band for rear delts and rotators.",
+  "workout_goblet_squat": "Goblet Squat",
+  "workout_goblet_squat_desc": "Squat holding dumbbell/kettlebell at chest for quads and glutes.",
+  "workout_goblet_squat_steps": [
+    "Dumbbell at chest, feet wide",
+    "Squat down, elbows inside knees",
+    "Drive through heels to stand",
+    "Keep back straight"
+  ],
+  "workout_goblet_squat_instructions": "Squat holding dumbbell/kettlebell at chest for quads and glutes.",
+  "workout_reverse_lunge": "Reverse Lunge",
+  "workout_reverse_lunge_desc": "Backward lunges for glutes and quads.",
+  "workout_reverse_lunge_steps": [
+    "Stand, step back",
+    "Back knee toward floor",
+    "Drive through front heel",
+    "Alternate legs"
+  ],
+  "workout_reverse_lunge_instructions": "Backward lunges for glutes and quads.",
+  "workout_bulgarian_split_squat": "Bulgarian Split Squat",
+  "workout_bulgarian_split_squat_desc": "Split squat with rear foot elevated for unilateral strength.",
+  "workout_bulgarian_split_squat_steps": [
+    "Rear foot on bench",
+    "Lower until front knee at 90°",
+    "Drive through front heel",
+    "Keep torso upright"
+  ],
+  "workout_bulgarian_split_squat_instructions": "Split squat with rear foot elevated for unilateral strength.",
+  "workout_deadlift": "Deadlift",
+  "workout_deadlift_desc": "Conventional deadlift for posterior chain.",
+  "workout_deadlift_steps": [
+    "Feet under bar, pronated grip",
+    "Neutral spine, drive floor",
+    "Lift bar along legs",
+    "Lock hips and knees"
+  ],
+  "workout_deadlift_instructions": "Conventional deadlift for posterior chain.",
+  "workout_romanian_deadlift": "Romanian Deadlift",
+  "workout_romanian_deadlift_desc": "RDL for hamstrings and glutes.",
+  "workout_romanian_deadlift_steps": [
+    "Bar at thighs, soft knees",
+    "Push hips back",
+    "Lower until stretch felt",
+    "Drive hips forward"
+  ],
+  "workout_romanian_deadlift_instructions": "RDL for hamstrings and glutes.",
+  "workout_hip_thrust": "Hip Thrust",
+  "workout_hip_thrust_desc": "Hip thrust for glutes with shoulders on bench.",
+  "workout_hip_thrust_steps": [
+    "Upper back on bench, bar on hips",
+    "Drive heels, thrust hips",
+    "Squeeze glutes at top",
+    "Lower with control"
+  ],
+  "workout_hip_thrust_instructions": "Hip thrust for glutes with shoulders on bench.",
+  "workout_glute_bridge": "Glute Bridge",
+  "workout_glute_bridge_desc": "Bodyweight glute bridge for glute activation.",
+  "workout_glute_bridge_steps": [
+    "Supine, knees bent, feet flat",
+    "Drive heels, lift hips",
+    "Squeeze glutes 2 sec",
+    "Lower slowly"
+  ],
+  "workout_glute_bridge_instructions": "Bodyweight glute bridge for glute activation.",
+  "workout_leg_press": "Leg Press",
+  "workout_leg_press_desc": "Machine leg press for quads and glutes.",
+  "workout_leg_press_steps": [
+    "Sit, feet on platform",
+    "Lower platform to 90°",
+    "Press without locking knees",
+    "Control return"
+  ],
+  "workout_leg_press_instructions": "Machine leg press for quads and glutes.",
+  "workout_side_plank": "Side Plank",
+  "workout_side_plank_desc": "Side plank for obliques and lateral stability.",
+  "workout_side_plank_steps": [
+    "Side lying, forearm down",
+    "Lift hips, body aligned",
+    "Hold position",
+    "Switch sides"
+  ],
+  "workout_side_plank_instructions": "Side plank for obliques and lateral stability.",
+  "workout_crunch": "Crunch",
+  "workout_crunch_desc": "Classic crunch for rectus abdominis.",
+  "workout_crunch_steps": [
+    "Supine, knees bent",
+    "Lift shoulders off floor",
+    "Crunch abs",
+    "Lower with control"
+  ],
+  "workout_crunch_instructions": "Classic crunch for rectus abdominis.",
+  "workout_russian_twist": "Russian Twist",
+  "workout_russian_twist_desc": "Russian twist for obliques with torso rotation.",
+  "workout_russian_twist_steps": [
+    "Seated, feet lifted",
+    "Rotate torso right",
+    "Return center, rotate left",
+    "Keep abs engaged"
+  ],
+  "workout_russian_twist_instructions": "Russian twist for obliques with torso rotation.",
+  "workout_leg_raise": "Leg Raise",
+  "workout_leg_raise_desc": "Leg raises for lower abs.",
+  "workout_leg_raise_steps": [
+    "Supine, legs straight",
+    "Raise legs to 90°",
+    "Lower without touching floor",
+    "Lower back pressed down"
+  ],
+  "workout_leg_raise_instructions": "Leg raises for lower abs.",
+  "workout_mountain_climber": "Mountain Climber",
+  "workout_mountain_climber_desc": "Mountain climbers for core and cardio.",
+  "workout_mountain_climber_steps": [
+    "High plank, hands under shoulders",
+    "Drive knee to chest",
+    "Alternate legs quickly",
+    "Keep hips stable"
+  ],
+  "workout_mountain_climber_instructions": "Mountain climbers for core and cardio.",
+  "workout_bird_dog": "Bird Dog",
+  "workout_bird_dog_desc": "Bird dog for core stability and back health.",
+  "workout_bird_dog_steps": [
+    "Quadruped, hands under shoulders",
+    "Extend opposite arm and leg",
+    "Hold 3 sec, stable core",
+    "Alternate sides"
+  ],
+  "workout_bird_dog_instructions": "Bird dog for core stability and back health.",
+  "workout_dead_bug": "Dead Bug",
+  "workout_dead_bug_desc": "Dead bug for anti-extension core.",
+  "workout_dead_bug_steps": [
+    "Supine, arms up, legs 90°",
+    "Lower opposite arm and leg",
+    "Lower back pressed down",
+    "Alternate sides"
+  ],
+  "workout_dead_bug_instructions": "Dead bug for anti-extension core.",
+  "workout_hollow_body": "Hollow Body",
+  "workout_hollow_body_desc": "Hollow body hold for deep core.",
+  "workout_hollow_body_steps": [
+    "Supine, arms overhead",
+    "Lift shoulders and legs",
+    "Lower back on floor",
+    "Hold position"
+  ],
+  "workout_hollow_body_instructions": "Hollow body hold for deep core.",
+  "workout_cat_cow": "Cat-Cow",
+  "workout_cat_cow_desc": "Cat-cow for spinal mobility.",
+  "workout_cat_cow_steps": [
+    "Quadruped, inhale arch back",
+    "Exhale, round spine",
+    "Move from pelvis to head",
+    "Fluid breath"
+  ],
+  "workout_cat_cow_instructions": "Cat-cow for spinal mobility.",
+  "workout_child_pose": "Child's Pose",
+  "workout_child_pose_desc": "Child's pose for back and hip relaxation.",
+  "workout_child_pose_steps": [
+    "Knees wide, big toes touch",
+    "Torso between thighs, arms forward",
+    "Forehead to floor",
+    "Breathe deeply"
+  ],
+  "workout_child_pose_instructions": "Child's pose for back and hip relaxation.",
+  "workout_downward_dog": "Downward Dog",
+  "workout_downward_dog_desc": "Downward dog for posterior chain stretch.",
+  "workout_downward_dog_steps": [
+    "Quadruped, lift hips",
+    "Straight legs, heels toward floor",
+    "Shoulders away from ears",
+    "Pedal feet"
+  ],
+  "workout_downward_dog_instructions": "Downward dog for posterior chain stretch.",
+  "workout_cobra": "Cobra",
+  "workout_cobra_desc": "Cobra for spinal extension and chest opening.",
+  "workout_cobra_steps": [
+    "Prone, hands under shoulders",
+    "Press up, open chest",
+    "Elbows close to body",
+    "Shoulders down"
+  ],
+  "workout_cobra_instructions": "Cobra for spinal extension and chest opening.",
+  "workout_pigeon_pose": "Pigeon Pose",
+  "workout_pigeon_pose_desc": "Pigeon pose for hip and glute opening.",
+  "workout_pigeon_pose_steps": [
+    "From quadruped, knee forward",
+    "Extend back leg",
+    "Lower hips toward floor",
+    "Breathe into stretch"
+  ],
+  "workout_pigeon_pose_instructions": "Pigeon pose for hip and glute opening.",
+  "workout_hip_flexor_stretch": "Hip Flexor Stretch",
+  "workout_hip_flexor_stretch_desc": "Kneeling hip flexor stretch.",
+  "workout_hip_flexor_stretch_steps": [
+    "Knee down, other leg 90°",
+    "Push hips forward",
+    "Raise same-side arm",
+    "Lean laterally"
+  ],
+  "workout_hip_flexor_stretch_instructions": "Kneeling hip flexor stretch.",
+  "workout_thoracic_rotation": "Thoracic Rotation",
+  "workout_thoracic_rotation_desc": "Thoracic rotation for upper back mobility.",
+  "workout_thoracic_rotation_steps": [
+    "Quadruped, hand behind head",
+    "Rotate elbow toward ceiling",
+    "Follow with gaze",
+    "Return center, alternate"
+  ],
+  "workout_thoracic_rotation_instructions": "Thoracic rotation for upper back mobility.",
+  "workout_jumping_jacks": "Jumping Jacks",
+  "workout_jumping_jacks_desc": "Jumping jacks for full-body cardio.",
+  "workout_jumping_jacks_steps": [
+    "Stand, arms at sides",
+    "Jump spreading legs and arms",
+    "Close jumping",
+    "Steady rhythm"
+  ],
+  "workout_jumping_jacks_instructions": "Jumping jacks for full-body cardio.",
+  "workout_high_knees": "High Knees",
+  "workout_high_knees_desc": "High knees running in place.",
+  "workout_high_knees_steps": [
+    "Run in place",
+    "Knees above hips",
+    "Opposite arms to legs",
+    "Fast pace"
+  ],
+  "workout_high_knees_instructions": "High knees running in place.",
+  "workout_butt_kickers": "Butt Kickers",
+  "workout_butt_kickers_desc": "Butt kickers heels to glutes.",
+  "workout_butt_kickers_steps": [
+    "Run in place",
+    "Heels touch glutes",
+    "Upright torso",
+    "Active arms"
+  ],
+  "workout_butt_kickers_instructions": "Butt kickers heels to glutes.",
+  "workout_squat_jump": "Squat Jump",
+  "workout_squat_jump_desc": "Explosive squat jump for leg power.",
+  "workout_squat_jump_steps": [
+    "Deep squat",
+    "Jump explosively up",
+    "Land softly in squat",
+    "Repeat"
+  ],
+  "workout_squat_jump_instructions": "Explosive squat jump for leg power.",
+  "workout_hamstring_stretch": "Hamstring Stretch",
+  "workout_hamstring_stretch_desc": "Standing or seated hamstring stretch.",
+  "workout_hamstring_stretch_steps": [
+    "Leg straight, foot flexed",
+    "Hinge forward at hips",
+    "Keep back straight",
+    "Breathe and relax"
+  ],
+  "workout_hamstring_stretch_instructions": "Standing or seated hamstring stretch.",
+  "workout_quad_stretch": "Quad Stretch",
+  "workout_quad_stretch_desc": "Standing quad stretch.",
+  "workout_quad_stretch_steps": [
+    "Stand, bend knee",
+    "Grab ankle",
+    "Pull heel to glute",
+    "Knees together"
+  ],
+  "workout_quad_stretch_instructions": "Standing quad stretch.",
+  "workout_chest_stretch": "Chest Stretch",
+  "workout_chest_stretch_desc": "Chest stretch at wall or doorway.",
+  "workout_chest_stretch_steps": [
+    "Arm at 90° on frame",
+    "Step forward",
+    "Feel chest opening",
+    "Hold 30 sec"
+  ],
+  "workout_chest_stretch_instructions": "Chest stretch at wall or doorway.",
+  "workout_shoulder_stretch": "Shoulder Stretch",
+  "workout_shoulder_stretch_desc": "Shoulder and triceps stretch.",
+  "workout_shoulder_stretch_steps": [
+    "Arm across chest",
+    "Other arm presses elbow",
+    "Keep shoulder down",
+    "Switch sides"
+  ],
+  "workout_shoulder_stretch_instructions": "Shoulder and triceps stretch.",
+  "workout_triceps_stretch": "Triceps Stretch",
+  "workout_triceps_stretch_desc": "Overhead triceps stretch.",
+  "workout_triceps_stretch_steps": [
+    "Arm up, elbow bent",
+    "Other hand pushes elbow",
+    "Hand reaches down back",
+    "Switch sides"
+  ],
+  "workout_triceps_stretch_instructions": "Overhead triceps stretch.",
+  "workout_lower_back_stretch": "Lower Back Stretch",
+  "workout_lower_back_stretch_desc": "Supine knees-to-chest for lower back.",
+  "workout_lower_back_stretch_steps": [
+    "Supine, knees to chest",
+    "Hug legs",
+    "Rock gently",
+    "Relax back"
+  ],
+  "workout_lower_back_stretch_instructions": "Supine knees-to-chest for lower back.",
+  "workout_breathe": "Diaphragmatic Breathing",
+  "workout_breathe_desc": "Deep breathing for relaxation.",
+  "workout_breathe_steps": [
+    "Seated/lying, hand on belly",
+    "Inhale expanding abdomen",
+    "Exhale emptying belly",
+    "Slow rhythm 4-6 sec"
+  ],
+  "workout_breathe_instructions": "Deep breathing for relaxation.",
+  "workout_walk_desc": "Brisk walking for light cardio.",
+  "workout_walk_steps": [
+    "Start with slow pace",
+    "Gradually increase speed",
+    "Keep arms relaxed",
+    "Breathe deeply"
+  ],
+  "workout_swim_desc": "Freestyle swimming for low-impact cardio.",
+  "workout_swim_steps": [
+    "Enter water gradually",
+    "Swim freestyle",
+    "Breathe every 3 strokes",
+    "Slow down in last 5 min"
+  ],
+  "workout_yoga_desc": "Yoga sequence for mobility and relaxation.",
+  "workout_yoga_steps": [
+    "Start seated",
+    "Perform sun salutation",
+    "Hold each pose 30 sec",
+    "End with relaxation"
+  ],
+  "workout_rest_desc": "Active or complete rest day.",
+  "workout_rest_steps": [
+    "Listen to your body",
+    "Walk lightly if desired",
+    "Stay hydrated",
+    "Get enough sleep"
+  ],
+  "workout_free_desc": "Free workout of your choice.",
+  "workout_free_steps": [
+    "Choose preferred exercises",
+    "Set duration and intensity",
+    "Warm up first",
+    "Cool down at end"
+  ],
+  "tutorial_calorie_calculator_title": "Calorie Calculator",
+  "tutorial_calorie_calculator_desc": "Learn how to use the calculator to get your personalized nutritional requirements",
+  "tutorial_calorie_calculator_step1_title": "Welcome to the Calculator",
+  "tutorial_calorie_calculator_step1_content": "The calorie calculator helps you determine your daily nutritional requirements based on biometric data and goals.",
+  "tutorial_calorie_calculator_step2_title": "Biometric Data",
+  "tutorial_calorie_calculator_step2_content": "Enter weight, height, age, and sex. These data determine your basal metabolism.",
+  "tutorial_calorie_calculator_step3_title": "Activity Level",
+  "tutorial_calorie_calculator_step3_content": "Select your physical activity level for more accurate calculation. Activity directly affects your daily calorie needs.",
+  "tutorial_calorie_calculator_step4_title": "Diet Goals",
+  "tutorial_calorie_calculator_step4_content": "Choose whether you want to maintain, lose, or gain weight. The calculator will adjust your calories accordingly.",
+  "tutorial_calorie_calculator_step5_title": "Calculate Your Requirements",
+  "tutorial_calorie_calculator_step5_content": "Press the \"Calculate\" button to see your personalized nutritional requirements: proteins, carbohydrates, fats, and fibers.",
+  "tutorial_diet_plan_title": "Diet Plan",
+  "tutorial_diet_plan_desc": "Complete guide to navigating and using the FoodMapper diet plan",
+  "tutorial_diet_plan_dp_step1_title": "Diet Plan Overview",
+  "tutorial_diet_plan_dp_step1_content": "The diet plan shows your daily meals with portions, calories and automatically calculated macros.",
+  "tutorial_diet_plan_dp_step2_title": "Navigate Between Days",
+  "tutorial_diet_plan_dp_step2_content": "Use navigation buttons to move between days of the plan. The plan automatically adapts to your nutritional needs.",
+  "tutorial_diet_plan_dp_step3_title": "Meal Details",
+  "tutorial_diet_plan_dp_step3_content": "Click on each meal to see ingredients, portions and nutritional details. You can modify portions if needed.",
+  "tutorial_diet_plan_dp_step4_title": "FODMAP Phase",
+  "tutorial_diet_plan_dp_step4_content": "The plan respects FODMAP protocol phases. Use filters to see only foods compatible with your phase.",
+  "tutorial_workout_plan_title": "Workout Plan",
+  "tutorial_workout_plan_desc": "Learn how to create and customize your weekly workout plan",
+  "tutorial_workout_plan_wp_step1_title": "Workout Plan Overview",
+  "tutorial_workout_plan_wp_step1_content": "Create custom routines based on your goals and available equipment.",
+  "tutorial_workout_plan_wp_step2_title": "Workout Filters",
+  "tutorial_workout_plan_wp_step2_content": "Filter exercises by available equipment type: manual weights, barbells, chains, etc.",
+  "tutorial_workout_plan_wp_step3_title": "Calories Burned",
+  "tutorial_workout_plan_wp_step3_content": "The system estimates calories burned during workouts. You can enable calorie compensation for the diet plan.",
+  "tutorial_workout_plan_wp_step4_title": "Fitness Integration",
+  "tutorial_workout_plan_wp_step4_content": "Connect fitness apps to sync your real activities with the calories burned plan.",
+  "tutorial_workout_sub_title": "Workout Plan Overview",
+  "tutorial_workout_sub_content": "Create custom routines based on your goals and available equipment."
 }
