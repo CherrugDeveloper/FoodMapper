@@ -392,21 +392,24 @@ export function useDietPlan(
 ) => {
   setState(prev => {
     // Always regenerate days window when results change to ensure meal targets match current nutritional goals
-    // Regenerate from day 0 so all days are recalculated (not just from currentDayIndex onward)
+    // Regenerate from the current day (today) so the diet restarts from the current day
     const mealCount: 1 | 2 | 3 | 4 | 5 | 6 | 7 = (newUserData?.mealCount ?? prev.userPreferences.mealCount ?? 5) as 1 | 2 | 3 | 4 | 5 | 6 | 7;
-      const generatedDays = generateInitialDaysWindow(newResults, newUserData, prev.startDate, mealCount, 0);
-      const newState = {
-        ...prev,
-        days: generatedDays,
-        currentDayIndex: Math.min(prev.currentDayIndex, Math.max(0, generatedDays.length - 1)),
-        userPreferences: {
-          ...prev.userPreferences,
-          mealCount,
-        },
-      };
-      saveState(newState);
-      return newState;
-    });
+    // Compute the current day index (today) relative to the diet start date
+    const today = new Date().toISOString().split('T')[0];
+    const currentDayIndex = Math.max(0, Math.min(getDayIndexFromDate(today, prev.startDate), MAX_DAYS_AHEAD - 1));
+    const generatedDays = generateInitialDaysWindow(newResults, newUserData, prev.startDate, mealCount, currentDayIndex);
+    const newState = {
+      ...prev,
+      days: generatedDays,
+      currentDayIndex: currentDayIndex,
+      userPreferences: {
+        ...prev.userPreferences,
+        mealCount,
+      },
+    };
+    saveState(newState);
+    return newState;
+  });
   }, [saveState]);
 
   const confirmMeal = useCallback((dayIndex: number, mealKey: string) => {

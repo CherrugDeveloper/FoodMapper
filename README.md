@@ -4,6 +4,7 @@
 
 - [Overview](#overview)
 - [Features](#features)
+- [Current Release (v2.12.215)](#current-release-v212215)
 - [Current Release (v2.12.214)](#current-release-v212214)
 - [Current Release (v2.12.213)](#current-release-v212213)
 - [Current Release (v2.12.212)](#current-release-v212212)
@@ -57,7 +58,20 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **Workout Plans**: Personalized exercise recommendations based on user data
 - **Multi-language Support**: Available in Italian, English, German, French, and Spanish
 
-## Current Release (v2.12.214)
+## Current Release (v2.12.215)
+
+### Fixed
+- **Diet Recalculation Restart**: Fixed diet plan recalculation to restart from the current day instead of day 0
+  - `src/hooks/useDietPlan.ts` - `regenerateDays()` now computes the current day index from today's date and uses it as the center for `generateInitialDaysWindow()`, so the regenerated days window starts from the current day
+  - `src/context/AppContext.tsx` - Added toast notification "Il piano dietetico è stato ricalcolato e riprende dal giorno corrente!" shown when the diet plan is regenerated
+  - `public/locales/it/translation.json` - Added `diet_regenerated_current_day` translation key
+
+### Tests
+- `npx tsc --noEmit`: passes with no errors
+- `npx vitest run tests/useDietPlan.test.ts`: 17 tests passing
+- `npx playwright test tests/e2e/diet-plan.spec.ts`: 18 tests passing (chromium + firefox)
+
+## Previous Release (v2.12.214)
 
 ### Added
 - **Workout Video Exercises**: Added video URL support to exercise definitions with YouTube embed integration

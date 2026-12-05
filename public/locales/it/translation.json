@@ -1665,6 +1665,7 @@
   "diet_confirming": "Confermo...",
   "diet_current_day": "Giorno corrente: {{day}}/{{total}}",
   "diet_next_day": "Giorno successivo",
+  "diet_regenerated_current_day": "Il piano dietetico è stato ricalcolato e riprende dal giorno corrente!",
   "diet_day_label": "Giorno {{day}}",
   "diet_current_date": "Data corrente",
   "diet_date_picker_label": "Seleziona data",

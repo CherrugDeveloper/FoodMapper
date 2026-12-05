@@ -3,6 +3,9 @@ import type { ReactNode } from 'react';
 import type { TabId } from './AppContextTypes';
 import type { NutritionalResults, UserData } from '../utils/nutritionEngine';
 import { useDietPlan } from '../hooks/useDietPlan';
+import { useToast } from '../hooks/useToast';
+import { useTranslation } from 'react-i18next';
+import { Toast } from '../components/Toast';
 import { calcStorage, userDataStorage, dietStartDateStorage, disclaimerStorage } from '../utils/storage';
 import AppContext from './AppContext.ts';
 
@@ -69,9 +72,11 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
   // useDietPlan is already a hook that returns a memoized value internally
   // No need to wrap in useMemo - it handles its own memoization
   const dietPlan = useDietPlan(calcResults, userData, dietStartDate);
+  const { t } = useTranslation();
 
   // Trigger diet plan generation whenever calculator results become available.
   // We depend on stable dietPlan.regenerateDays to avoid infinite re-render loops.
+  const { toasts, showToast, removeToast } = useToast();
   const isInitialMountRef = useRef(true);
   useEffect(() => {
     if (isInitialMountRef.current) {
@@ -80,8 +85,9 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
     }
     if (calcResults) {
       dietPlan.regenerateDays(calcResults, userData);
+      showToast(t('diet_regenerated_current_day', { defaultValue: 'Il piano dietetico è stato ricalcolato e riprende dal giorno corrente!' }), 'info');
     }
-  }, [calcResults, userData, dietStartDate, dietPlan.regenerateDays]);
+  }, [calcResults, userData, dietStartDate, dietPlan.regenerateDays, showToast]);
 
   const handleCalculate = useCallback((results: NutritionalResults, data: UserData, burnedCalories?: number) => {
     setCalcResults(results);
@@ -150,6 +156,15 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
       weeklyBurnedCalories,
     }}>
      {children}
+     {/* Toast Container - renders toasts from useToast hook */}
+     {toasts.map((toast) => (
+       <Toast
+         key={toast.id}
+         message={toast.message}
+         type={toast.type}
+         onClose={() => removeToast(toast.id)}
+       />
+     ))}
      </AppContext.Provider>
   );
 }
