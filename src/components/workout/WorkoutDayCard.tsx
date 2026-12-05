@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next';
 import ExerciseFigure from '../ExerciseFigure';
-import ExerciseGif from '../ExerciseGif';
 import { getExerciseGifUrl, getVideoEmbedUrl } from '../../utils/exerciseGifHelpers';
 import { parseDuration } from '../../hooks/useWorkoutPlan';
 import type { DayKey, DayPlan } from '../../hooks/useWorkoutPlan';
@@ -77,32 +76,33 @@ export default function WorkoutDayCard({
       </div>
 
       <div className="relative h-64 sm:h-72 lg:h-80 w-full overflow-hidden rounded-lg bg-(--bg) mb-4">
-        {embedUrl ? (
-          <iframe
-            src={embedUrl}
-            title={t(`workout_${exerciseId}`, { defaultValue: exerciseId })}
-            className="w-full h-full flex items-center justify-center"
-            frameBorder={0}
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-            allowFullScreen
-            loading="lazy"
-          />
-        ) : gifUrls ? (
-          <ExerciseGif
-            exerciseId={exerciseId}
-            gifUrl={gifUrls.gif}
-            fallbackImageUrl={gifUrls.fallback}
-            className="w-full h-full"
-            alt={t(`workout_${exerciseId}`, { defaultValue: exerciseId })}
-          />
-        ) : (
-          <ExerciseFigure
-            anim={exercise?.anim ?? 'free'}
-            className="h-full w-full object-contain"
-            useGif={false}
-          />
-        )}
-      </div>
+              {embedUrl ? (
+                <iframe
+                  src={embedUrl}
+                  title={t(`workout_${exerciseId}`, { defaultValue: exerciseId })}
+                  className="w-full h-full object-contain"
+                  frameBorder={0}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                  allowFullScreen
+                  loading="lazy"
+                />
+              ) : gifUrls ? (
+                <img
+                  src={gifUrls.gif}
+                  alt={t(`workout_${exerciseId}`, { defaultValue: exerciseId })}
+                  className="w-full h-full object-contain"
+                  onError={(e) => {
+                    (e.target as HTMLImageElement).src = gifUrls.fallback;
+                  }}
+                />
+              ) : (
+                <ExerciseFigure
+                  anim={exercise?.anim ?? 'free'}
+                  className="h-full w-full object-contain"
+                  useGif={false}
+                />
+              )}
+            </div>
 
       {plan.exercises && plan.exercises.length > 1 && (
         <div className="mt-2 p-3 rounded-lg border border-(--border)/50 bg-(--bg)/50">

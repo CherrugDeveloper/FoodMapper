@@ -315,10 +315,10 @@ export default function FoodFilter() {
                 <div className="flex justify-between items-start gap-3 mb-2">
                   <div className="flex items-center gap-2">
                     <img
-                      src={FOOD_IMAGES[food.id]}
-                      alt={t(`foods.${food.id}.name`, { defaultValue: food.name })}
-                      className="w-6 h-6 sm:w-8 sm:h-8 md:w-10 lg:w-12"
-                    />
+                                          src={FOOD_IMAGES[food.id]}
+                                          alt={t(`foods.${food.id}.name`, { defaultValue: food.name })}
+                                          className="w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 object-contain"
+                                        />
                     <h4 className="font-bold text-(--text-h) text-sm sm:text-base md:text-lg leading-snug flex-1">
                       {t(`foods.${food.id}.name`, { defaultValue: food.name })}
                     </h4>

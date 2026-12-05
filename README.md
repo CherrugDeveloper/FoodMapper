@@ -4,6 +4,8 @@
 
 - [Overview](#overview)
 - [Features](#features)
+- [Current Release (v2.12.217)](#current-release-v212217)
+- [Current Release (v2.12.216)](#current-release-v212216)
 - [Current Release (v2.12.215)](#current-release-v212215)
 - [Current Release (v2.12.214)](#current-release-v212214)
 - [Current Release (v2.12.213)](#current-release-v212213)
@@ -57,6 +59,27 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **Diet Tracking**: Comprehensive meal planning and nutritional tracking
 - **Workout Plans**: Personalized exercise recommendations based on user data
 - **Multi-language Support**: Available in Italian, English, German, French, and Spanish
+
+## Current Release (v2.12.217)
+
+### Added
+- **Tutorial System Expansion**: Added new tutorials for key application modules
+  - `src/utils/tutorialData.ts` - Added `nutritional_calculator` tutorial (first-time trigger) guiding users through the nutritional calculator
+  - Extended `Tutorial` category typing to support `calculator`, `tracking`, `cooking`, `shopping`, `health`, and `information` in `src/types/tutorial.ts`
+- **Tempeh Recipes**: Added two tempeh-based recipes for plant-based protein variety
+  - "Tempeh saltato con verdure miste" (cena)
+  - "Bowl di Tempeh e Quinoa con Verdure Grigliate" (pranzo)
+  - Both registered in `RECIPE_CATEGORY_MAP` in `src/utils/recipesData.ts`
+
+### Fixed
+- **FoodFilter**: Corrected food icon image sizing for consistent rendering across breakpoints (`w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 object-contain`) in `src/components/FoodFilter.tsx`
+- **WorkoutDayCard**: Simplified media rendering chain (embed video → animated GIF with fallback → `ExerciseFigure`) and removed the unused `ExerciseGif` import in `src/components/workout/WorkoutDayCard.tsx`
+
+### Tests
+- `npx tsc --noEmit`: passes with no errors
+- `npm run lint`: 0 errors, 0 warnings
+- `npx vitest run`: 235 tests passing across 23 test files
+- `npm run build`: successful production build
 
 ## Current Release (v2.12.216)
 

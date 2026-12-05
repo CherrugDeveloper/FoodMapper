@@ -1190,6 +1190,68 @@ export const RECIPES_DATABASE: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>[] 
       'Servire subito.',
     ],
   },
+
+  // RICETTE TEMPEH - Immagini aggiunte
+  {
+    name: 'Tempeh saltato con verdure miste',
+    mealType: 'cena',
+    servings: 4,
+    prepTimeMinutes: 15,
+    cookTimeMinutes: 20,
+    difficulty: 'easy',
+    tags: ['vegan', 'low-fodmap', 'proteico', 'veloce', 'tempeh'],
+    isCustom: false,
+    sourceDayIndex: -1,
+    photoUrl: 'https://images.unsplash.com/photo-1571003123894-1f0594d2b5d9?w=800&q=80&auto=format&fit=crop',
+    portions: [
+      createPortion('57', 200), // Tempeh (fettine)
+      createPortion('7', 200), // Carote julienne
+      createPortion('49', 150), // Cetrioli
+      createPortion('37', 25), // Olio di sesamo (usiamo olio EVO)
+      createPortion('44', 5), // Zenzero fresco
+      createPortion('50', 20), // Rucola
+    ],
+    instructions: [
+      'Tagliare il tempeh a fette sottili.',
+      'Panatura leggera con semi di sesamo se desiderato.',
+      'Scaldare l\'olio in una wok o padella larga.',
+      'Aggiungere le verdure a julienne e saltare 5 minuti.',
+      'Aggiungere il tempeh e far dorare 8-10 minuti, mescolando spesso.',
+      'Condire con zenzero grattugiato, salsa di soia low-FODMAP, olio.',
+      'Aggiungere rucola fresca alla fine.',
+      'Servire con riso basmati o quinoa.',
+    ],
+  },
+  {
+    name: 'Bowl di Tempeh e Quinoa con Verdure Grigliate',
+    mealType: 'pranzo',
+    servings: 4,
+    prepTimeMinutes: 20,
+    cookTimeMinutes: 25,
+    difficulty: 'medium',
+    tags: ['vegan', 'low-fodmap', 'proteico', 'griglia', 'bowl'],
+    isCustom: false,
+    sourceDayIndex: -1,
+    photoUrl: 'https://images.unsplash.com/photo-1600891964599-f61ba0e24092?w=800&q=80&auto=format&fit=crop',
+    portions: [
+      createPortion('28', 200), // Quinoa (cotta)
+      createPortion('57', 150), // Tempeh (cubi)
+      createPortion('21', 150), // Peperoni
+      createPortion('26', 150), // Melanzane
+      createPortion('37', 20), // Olio EVO
+      createPortion('44', 5), // Zenzero
+      createPortion('27', 30), // Succo di limone
+    ],
+    instructions: [
+      'Cuocere la quinoa con acqua bollente e un pizzico di sale (15 min).',
+      'Tagliare il tempeh a cubetti e marinare con salsa di soia, zenzero, limone 10 min.',
+      'Grigliare peperoni e melanzane a fette, poi tagliare a listarelle.',
+      'Grigliare il tempeh in padella antiaderente 6-8 minuti finché dorato.',
+      'Disporre in bowl: quinoa, tempeh, verdure grigliate.',
+      'Condire con olio a crudo, erbe fresche, sale, pepe.',
+      'Servire tiepida o a temperatura ambiente.',
+    ],
+  },
 ];
 
 /**

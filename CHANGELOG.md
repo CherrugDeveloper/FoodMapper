@@ -1,20 +1,28 @@
-## [2.12.215] - 2026-12-04
+## [2.12.217] - 2026-12-05
+
+### Added
+- **Tutorial System Expansion**: Added new tutorials for key application modules
+  - `src/utils/tutorialData.ts` - Added `nutritional_calculator` tutorial (first-time trigger) guiding users through the nutritional calculator
+  - Extended `Tutorial` category typing to support `calculator`, `tracking`, `cooking`, `shopping`, `health`, and `information` categories in `src/types/tutorial.ts`
+- **Tempeh Recipes**: Added two tempeh-based recipes for plant-based protein variety
+  - "Tempeh saltato con verdure miste" (cena)
+  - "Bowl di Tempeh e Quinoa con Verdure Grigliate" (pranzo)
+  - Registered both recipes in `RECIPE_CATEGORY_MAP` in `src/utils/recipesData.ts`
 
 ### Fixed
-- **Changelog.tsx React Error**: Fixed "Rendered more hooks than during the previous render" error by moving the `if (!isParsed) return null;` check after the `useMemo` hooks, ensuring consistent hook order across renders
+- **FoodFilter**: Corrected food icon image sizing so images render consistently across breakpoints (`w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 object-contain`) in `src/components/FoodFilter.tsx`
+- **WorkoutDayCard**: Simplified media rendering chain (embed video -> animated GIF with fallback -> `ExerciseFigure`) and removed the unused `ExerciseGif` import in `src/components/workout/WorkoutDayCard.tsx`
 
 ### Tests
 - `npx tsc --noEmit`: passes with no errors
+- `npm run lint`: 0 errors, 0 warnings
 - `npx vitest run`: 235 tests passing across 23 test files
+- `npm run build`: successful production build
 
 ## [2.12.216] - 2026-12-05
 
 ### Fixed
 - **Changelog.tsx React Error**: Fixed "Rendered more hooks than during the previous render" error by moving the `if (!isParsed) return null;` check after the `useMemo` hooks, ensuring consistent hook order across renders
-
-
-
-### Fixed
 - **Diet Recalculation Restart**: Fixed diet plan recalculation to restart from the current day instead of day 0
   - `src/hooks/useDietPlan.ts` - `regenerateDays()` now computes the current day index from today's date and uses it as the center for `generateInitialDaysWindow()`, so the regenerated days window starts from the current day
   - `src/context/AppContext.tsx` - Added toast notification "Il piano dietetico è stato ricalcolato e riprende dal giorno corrente!" shown when the diet plan is regenerated
@@ -24,6 +32,15 @@
 - `npx tsc --noEmit`: passes with no errors
 - `npx vitest run tests/useDietPlan.test.ts`: 17 tests passing
 - `npx playwright test tests/e2e/diet-plan.spec.ts`: 18 tests passing (chromium + firefox)
+
+## [2.12.215] - 2026-12-04
+
+### Fixed
+- **Changelog.tsx React Error**: Fixed "Rendered more hooks than during the previous render" error by moving the `if (!isParsed) return null;` check after the `useMemo` hooks, ensuring consistent hook order across renders
+
+### Tests
+- `npx tsc --noEmit`: passes with no errors
+- `npx vitest run`: 235 tests passing across 23 test files
 
 ## [2.12.214] - 2026-12-04
 

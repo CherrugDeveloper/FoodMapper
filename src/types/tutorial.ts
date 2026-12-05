@@ -23,7 +23,7 @@ export interface Tutorial {
   description: string;
   steps: TutorialStep[];
   completedKey: string; // per localStorage
-  category: 'onboarding' | 'diet' | 'workout' | 'settings' | 'general';
+  category: 'onboarding' | 'diet' | 'workout' | 'settings' | 'general' | 'calculator' | 'tracking' | 'cooking' | 'shopping' | 'health' | 'information';
   trigger: 'first_time' | 'manual' | 'contextual';
 }
 
