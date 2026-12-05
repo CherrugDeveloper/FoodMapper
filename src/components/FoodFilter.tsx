@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FOODS_DATABASE } from '../utils/foodsData';
+import { FOODS_DATABASE, FOOD_IMAGES } from '../utils/foodsData';
 import InfoPopup from './InfoPopup';
 import type { FoodItem, Micro, AllergenKey } from '../utils/foodsData';
 import { MICRO_NUTRIENT_INFO, type SupportedLocale } from '../utils/microNutrientInfo';
@@ -313,9 +313,16 @@ export default function FoodFilter() {
             >
               <div>
                 <div className="flex justify-between items-start gap-3 mb-2">
-                  <h4 className="font-bold text-(--text-h) text-sm sm:text-base md:text-lg leading-snug flex-1">
-                    {t(`foods.${food.id}.name`, { defaultValue: food.name })}
-                  </h4>
+                  <div className="flex items-center gap-2">
+                    <img
+                      src={FOOD_IMAGES[food.id]}
+                      alt={t(`foods.${food.id}.name`, { defaultValue: food.name })}
+                      className="w-6 h-6 sm:w-8 sm:h-8"
+                    />
+                    <h4 className="font-bold text-(--text-h) text-sm sm:text-base md:text-lg leading-snug flex-1">
+                      {t(`foods.${food.id}.name`, { defaultValue: food.name })}
+                    </h4>
+                  </div>
                   <div className="flex flex-col items-end gap-1.5 shrink-0">
                     <span className={`px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-bold uppercase tracking-wider ${
                       food.fodmapLevel === 'high' ? 'bg-red-500/20 text-red-500' : food.fodmapLevel === 'medium' ? 'bg-amber-500/20 text-amber-500' : 'bg-emerald-500/20 text-emerald-500'

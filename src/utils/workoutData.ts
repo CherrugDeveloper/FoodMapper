@@ -253,7 +253,6 @@ export const EXERCISES: Record<string, ExerciseInfo> = {
     recommendedDurationMin: 15,
     recommendedSetsReps: '3 x 10-15',
     notes: 'Modifica: ginocchia a terra se troppo difficile',
-    videoUrl: 'https://www.youtube.com/watch?v=TjQwKZe_2a8',
   },
   pushup_knee: {
     id: 'pushup_knee',
@@ -620,7 +619,6 @@ export const EXERCISES: Record<string, ExerciseInfo> = {
     recommendedDurationMin: 20,
     recommendedSetsReps: '3 x 12-15',
     notes: 'Re del esercizi per gambe - scendi fino a parallelo',
-    videoUrl: 'https://www.youtube.com/watch?v=35MLCvC1Wh0',
   },
   goblet_squat: {
     id: 'goblet_squat',
@@ -1107,7 +1105,6 @@ export const EXERCISES: Record<string, ExerciseInfo> = {
     recommendedDurationMin: 30,
     recommendedSetsReps: '20-40 min flow',
     notes: 'Focus respiro e consapevolezza corporea',
-    videoUrl: 'https://www.youtube.com/watch?v=6kBnzSQ3F3A',
   },
   cat_cow: {
     id: 'cat_cow',

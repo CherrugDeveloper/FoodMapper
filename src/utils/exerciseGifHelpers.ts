@@ -5,267 +5,268 @@ import { useEffect } from 'react';
  */
 export function usePreloadExerciseGifs(exerciseIds: string[], baseUrl?: string) {
   useEffect(() => {
-    const BASE = baseUrl || 'https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExcG5wYzJwYzJwYzJwYzJw/giphy.gif';
-    
     exerciseIds.forEach(id => {
+      const entry = EXERCISE_GIF_URLS[id];
+      if (!entry) return;
       const img = new Image();
-      img.src = `${BASE}/${id}.gif`;
+      img.src = entry.gif;
     });
   }, [exerciseIds, baseUrl]);
 }
 
 /**
- * Mappa di URL GIF per esercizio (da popolare con URL reali)
+ * Mappa di URL GIF per esercizio (GIF uniche e verificate per ogni esercizio)
  * Formato: { exerciseId: { gif: 'url', fallback: 'url' } }
+ * Sorgente: hasaneyldrm/exercises-dataset (1324 esercizi con GIF anatomiche)
  */
 export const EXERCISE_GIF_URLS: Record<string, { gif: string; fallback: string }> = {
   bench_press: {
-    gif: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
-    fallback: 'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0025-EIeI8Vf.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0025-EIeI8Vf.gif'
   },
   biceps_curl: {
-    gif: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
-    fallback: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0968-3omWx6P.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0968-3omWx6P.gif'
   },
   bike: {
-    gif: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
-    fallback: 'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/2138-H1PESYI.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/2138-H1PESYI.gif'
   },
   bird_dog: {
-    gif: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
-    fallback: 'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/1366-01qpYSe.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/1366-01qpYSe.gif'
   },
   breathe: {
-    gif: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
-    fallback: 'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/1713-YUYAMEj.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/1713-YUYAMEj.gif'
   },
   bulgarian_split_squat: {
-    gif: 'https://media.giphy.com/media/l4FGFlC4VincVei1q/giphy.gif',
-    fallback: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0987-arsYEd3.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0987-arsYEd3.gif'
   },
   burpees: {
-    gif: 'https://media.giphy.com/media/sdPLLtuVeRdJ9DyCej/giphy.gif',
-    fallback: 'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/1160-dK9394r.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/1160-dK9394r.gif'
   },
   butt_kickers: {
-    gif: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
-    fallback: 'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0870-qcNN2FN.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0870-qcNN2FN.gif'
   },
   calf_raise: {
-    gif: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
-    fallback: 'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0999-9JprnPh.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0999-9JprnPh.gif'
   },
   cat_cow: {
-    gif: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
-    fallback: 'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/3304-MSfvriJ.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/3304-MSfvriJ.gif'
   },
   chest_stretch: {
-    gif: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
-    fallback: 'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/1259-QoHIhPl.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/1259-QoHIhPl.gif'
   },
   child_pose: {
-    gif: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
-    fallback: 'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/1582-K5xgdvI.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/1582-K5xgdvI.gif'
   },
   chinup: {
-    gif: 'https://media.giphy.com/media/h8INkq8LVPpSrcAbWT/giphy.gif',
-    fallback: 'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0651-0V2YQjW.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0651-0V2YQjW.gif'
   },
   cobra: {
-    gif: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
-    fallback: 'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/3662-XPUDTt7.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/3662-XPUDTt7.gif'
   },
   crunch: {
-    gif: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
-    fallback: 'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0972-tZkGYZ9.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0972-tZkGYZ9.gif'
   },
   dead_bug: {
-    gif: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
-    fallback: 'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0276-iny3m5y.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0276-iny3m5y.gif'
   },
   deadlift: {
-    gif: 'https://media.giphy.com/media/xT0xenc4lKQlhf1Ohi/giphy.gif',
-    fallback: 'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0032-ila4NZS.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0032-ila4NZS.gif'
   },
   dip: {
-    gif: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
-    fallback: 'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0814-X6C6i5Y.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0814-X6C6i5Y.gif'
   },
   downward_dog: {
-    gif: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
-    fallback: 'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/1587-HIgYKAB.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/1587-HIgYKAB.gif'
   },
   dumbbell_bench_press: {
-    gif: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
-    fallback: 'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0289-SpYC0Kp.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0289-SpYC0Kp.gif'
   },
   face_pull: {
-    gif: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
-    fallback: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0988-km0sQC0.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0988-km0sQC0.gif'
   },
   free: {
-    gif: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
-    fallback: 'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/2141-rjtuP6X.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/2141-rjtuP6X.gif'
   },
   glute_bridge: {
-    gif: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
-    fallback: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/1409-qKBpF7I.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/1409-qKBpF7I.gif'
   },
   goblet_squat: {
-    gif: 'https://media.giphy.com/media/3oKIPvcdnW1xs9m5IA/giphy.gif',
-    fallback: 'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/1760-yn8yg1r.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/1760-yn8yg1r.gif'
   },
   hamstring_stretch: {
-    gif: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
-    fallback: 'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/1511-99rWm7w.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/1511-99rWm7w.gif'
   },
   high_knees: {
-    gif: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
-    fallback: 'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/3636-ealLwvX.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/3636-ealLwvX.gif'
   },
   hip_flexor_stretch: {
-    gif: 'https://media.giphy.com/media/kdWtpfQNVee94RAyFQ/giphy.gif',
-    fallback: 'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/1559-2LQkNPW.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/1559-2LQkNPW.gif'
   },
   hip_thrust: {
-    gif: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
-    fallback: 'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/3236-Pjbc0Kt.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/3236-Pjbc0Kt.gif'
   },
   hollow_body: {
-    gif: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
-    fallback: 'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0507-mbkgB44.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0507-mbkgB44.gif'
   },
   jump_rope: {
-    gif: 'https://media.giphy.com/media/3o6Zt0gK1u0Q7vCI6A/giphy.gif',
-    fallback: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/2612-e1e76I2.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/2612-e1e76I2.gif'
   },
   jumping_jacks: {
-    gif: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
-    fallback: 'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/3224-1g5bPpA.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/3224-1g5bPpA.gif'
   },
   lateral_raise: {
-    gif: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
-    fallback: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0977-sTg7iys.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0977-sTg7iys.gif'
   },
   leg_press: {
-    gif: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
-    fallback: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/2287-V07qpXy.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/2287-V07qpXy.gif'
   },
   leg_raise: {
-    gif: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
-    fallback: 'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0012-UGhRD1A.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0012-UGhRD1A.gif'
   },
   lower_back_stretch: {
-    gif: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
-    fallback: 'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/1341-yU7w7CA.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/1341-yU7w7CA.gif'
   },
   lunge: {
-    gif: 'https://media.giphy.com/media/r0WOepedKqxNjS3zM0/giphy.gif',
-    fallback: 'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0054-t8iSghb.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0054-t8iSghb.gif'
   },
   mountain_climber: {
-    gif: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
-    fallback: 'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0630-RJgzwny.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0630-RJgzwny.gif'
   },
   pigeon_pose: {
-    gif: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
-    fallback: 'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/1353-PsVS1QP.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/1353-PsVS1QP.gif'
   },
   plank: {
-    gif: 'https://media.giphy.com/media/CLjw2mHysNEYw/giphy.gif',
-    fallback: 'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0464-CosupLu.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0464-CosupLu.gif'
   },
   pullup: {
-    gif: 'https://media.giphy.com/media/h8INkq8LVPpSrcAbWT/giphy.gif',
-    fallback: 'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/3293-72BC5Za.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/3293-72BC5Za.gif'
   },
   pushup: {
-    gif: 'https://media.giphy.com/media/ZcpLmSQs5ACLVcyg5N/giphy.gif',
-    fallback: 'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/3294-A9qxk2F.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/3294-A9qxk2F.gif'
   },
   pushup_decline: {
-    gif: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
-    fallback: 'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/1274-vptOQ4N.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/1274-vptOQ4N.gif'
   },
   pushup_incline: {
-    gif: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
-    fallback: 'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0492-CB8WET1.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0492-CB8WET1.gif'
   },
   pushup_knee: {
-    gif: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
-    fallback: 'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/1273-wigSg76.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/1273-wigSg76.gif'
   },
   quad_stretch: {
-    gif: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
-    fallback: 'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/1512-qBcKorM.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/1512-qBcKorM.gif'
   },
   rest: {
-    gif: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
-    fallback: 'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/1708-GxDwDX0.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/1708-GxDwDX0.gif'
   },
   reverse_lunge: {
-    gif: 'https://media.giphy.com/media/r0WOepedKqxNjS3zM0/giphy.gif',
-    fallback: 'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0078-VaP75jl.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0078-VaP75jl.gif'
   },
   romanian_deadlift: {
-    gif: 'https://media.giphy.com/media/6GQVQG3FsmbDrszX4M/giphy.gif',
-    fallback: 'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0085-wQ2c4XD.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0085-wQ2c4XD.gif'
   },
   row: {
-    gif: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
-    fallback: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0027-eZyBC3j.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0027-eZyBC3j.gif'
   },
   run: {
-    gif: 'https://media.giphy.com/media/LnGhqbRoO1l5y/giphy.gif',
-    fallback: 'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0685-oLrKqDH.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0685-oLrKqDH.gif'
   },
   russian_twist: {
-    gif: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
-    fallback: 'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0687-XVDdcoj.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0687-XVDdcoj.gif'
   },
   shoulder_press: {
-    gif: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
-    fallback: 'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0997-peAeMR3.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0997-peAeMR3.gif'
   },
   shoulder_stretch: {
-    gif: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
-    fallback: 'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/1271-Uto7l43.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/1271-Uto7l43.gif'
   },
   side_plank: {
-    gif: 'https://media.giphy.com/media/3o6gDUTsbepOYTqTRK/giphy.gif',
-    fallback: 'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/3544-5VXmnV5.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/3544-5VXmnV5.gif'
   },
   squat: {
-    gif: 'https://media.giphy.com/media/13qNgjjIAYSwLe/giphy.gif',
-    fallback: 'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/3168-3xK09Sk.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/3168-3xK09Sk.gif'
   },
   squat_jump: {
-    gif: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
-    fallback: 'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/2798-RYcV1kH.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/2798-RYcV1kH.gif'
   },
   swim: {
-    gif: 'https://media.giphy.com/media/3o6ZtvJPHrPEI/giphy.gif',
-    fallback: 'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/3433-SP3hUez.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/3433-SP3hUez.gif'
   },
   thoracic_rotation: {
-    gif: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
-    fallback: 'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/1011-S1JXDAG.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/1011-S1JXDAG.gif'
   },
   triceps_extension: {
-    gif: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
-    fallback: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0018-7HcfMBP.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0018-7HcfMBP.gif'
   },
   triceps_stretch: {
-    gif: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
-    fallback: 'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0817-uOV3Itw.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0817-uOV3Itw.gif'
   },
   walk: {
-    gif: 'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif',
-    fallback: 'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/2133-qPEzJjA.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/2133-qPEzJjA.gif'
   },
   yoga: {
-    gif: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
-    fallback: 'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/1494-bWlZvXh.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/1494-bWlZvXh.gif'
   },
 };
 
