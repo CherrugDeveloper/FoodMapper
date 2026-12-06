@@ -1,3 +1,8 @@
+## [2.12.221] - 2026-12-06
+
+### Fixed
+- **E2E Tests**: Fixed i18n translation tests for Italian locale by using calculator-scoped selectors with `.first()` to avoid strict mode violations when "Proteine" text appears in multiple DOM elements
+
 ## [2.12.220] - 2026-12-05
 
 ### Added
