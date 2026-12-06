@@ -333,9 +333,11 @@ test.describe('i18n Language Switching', () => {
     await resultsTitleLocator.first().evaluate((node: HTMLElement) => node.scrollIntoView({ behavior: 'smooth', block: 'center' }));
     await page.waitForTimeout(500);
     await expect(resultsTitleLocator).toBeVisible({ timeout: 15000 });
-    await expect(page.locator(`text=${translations[lang as keyof typeof translations].report_proteins}`)).toBeVisible();
-    await expect(page.locator(`text=${translations[lang as keyof typeof translations].report_fats}`)).toBeVisible();
-    await expect(page.locator(`text=${translations[lang as keyof typeof translations].report_carbs_short}`)).toBeVisible();
+    // Use calculator-scoped selectors to avoid strict mode violations
+    // (e.g., "Proteine" appears both as a label and in informational text)
+    await expect(page.locator('[data-testid="nutritional-calculator"]').locator(`text=${translations[lang as keyof typeof translations].report_proteins}`).first()).toBeVisible();
+    await expect(page.locator('[data-testid="nutritional-calculator"]').locator(`text=${translations[lang as keyof typeof translations].report_fats}`).first()).toBeVisible();
+    await expect(page.locator('[data-testid="nutritional-calculator"]').locator(`text=${translations[lang as keyof typeof translations].report_carbs_short}`).first()).toBeVisible();
   };
 
   test('should translate results in calculator (it)', async ({ page }) => {
