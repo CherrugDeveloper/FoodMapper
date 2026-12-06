@@ -44,7 +44,10 @@ export default function WorkoutSettingsPanel({
 
   return (
     <div className="p-4 rounded-xl border border-(--border) bg-(--code-bg) mb-6 space-y-4 animate-slide-down">
-      <h3 className="font-semibold text-(--text-h)">{t('workout_plan_settings')}</h3>
+      <h3 className="font-semibold text-(--text-h) flex items-center gap-2">
+        {t('workout_plan_settings')}
+        <InfoPopup infoKey="workout_plan_settings" className="shrink-0" />
+      </h3>
 
       {/* Toggle per abilitare/disabilitare generazione dieta e workout */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -74,8 +77,9 @@ export default function WorkoutSettingsPanel({
 
       {/* Equipment Filter Dropdown */}
       <div className="p-3 rounded-lg border border-(--border) bg-(--bg)">
-        <label htmlFor="equipment-filter" className="block text-sm font-medium text-(--text) mb-2">
+        <label htmlFor="equipment-filter" className="block text-sm font-medium text-(--text) mb-2 flex items-center gap-2">
           {t('workout_filter_label')}
+          <InfoPopup infoKey="workout_filter_label" className="shrink-0" />
         </label>
         <select
           id="equipment-filter"
@@ -98,7 +102,10 @@ export default function WorkoutSettingsPanel({
 
       {/* Activity Level - Punti unico per dieta e workout */}
       <div>
-        <label className="block text-sm font-medium text-(--text) mb-1">{t('workout_activity_level')}</label>
+        <label className="flex items-center gap-2 text-sm font-medium text-(--text) min-h-6 mb-1">
+          {t('workout_activity_level')}
+          <InfoPopup infoKey="workout_activity_level" className="shrink-0" />
+        </label>
         <select
           value={activityLevel}
           onChange={(e) => onActivityLevelChange(e.target.value as SyncedActivityLevel)}
@@ -110,12 +117,24 @@ export default function WorkoutSettingsPanel({
           <option value="moderately_active">{t('workout_activity_moderate')}</option>
           <option value="very_active">{t('workout_activity_very')}</option>
         </select>
+        {!isDietEnabled && (
+          <p className="text-xs text-(--text)/50 mt-1" aria-hidden="true">
+            <InfoPopup
+              infoKey="workout_activity_level_disabled"
+              className="inline-block shrink-0"
+              buttonClassName="text-(--accent) hover:text-(--accent-hover)"
+            />
+          </p>
+        )}
         <p className="text-xs text-(--text)/60 mt-1">{t('workout_activity_level_note', { defaultValue: 'Impiegato per entrambi: piano di allenamento e calcolo nutrizionale' })}</p>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-sm font-medium text-(--text) mb-1">{t('workout_goal')}</label>
+          <label className="flex items-center gap-2 text-sm font-medium text-(--text) min-h-6 mb-1">
+            {t('workout_goal')}
+            <InfoPopup infoKey="workout_goal" className="shrink-0" />
+          </label>
           <select
             value={settings.goal}
             onChange={(e) => onSettingChange('goal', e.target.value as WorkoutPlanSettings['goal'])}
@@ -131,7 +150,10 @@ export default function WorkoutSettingsPanel({
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-(--text) mb-1">{t('workout_days_per_week')}</label>
+          <label className="flex items-center gap-2 text-sm font-medium text-(--text) min-h-6 mb-1">
+            {t('workout_days_per_week')}
+            <InfoPopup infoKey="workout_days_per_week" className="shrink-0" />
+          </label>
           <select
             value={settings.daysPerWeek}
             onChange={(e) => onSettingChange('daysPerWeek', parseInt(e.target.value, 10))}
@@ -143,7 +165,7 @@ export default function WorkoutSettingsPanel({
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-(--text) mb-1">{t('workout_session_duration')}</label>
+          <label className="block text-sm font-medium text-(--text) min-h-6 mb-1">{t('workout_session_duration')}</label>
           <select
             value={settings.sessionDurationMin}
             onChange={(e) => onSettingChange('sessionDurationMin', parseInt(e.target.value, 10))}
@@ -155,7 +177,10 @@ export default function WorkoutSettingsPanel({
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-(--text) mb-1">{t('workout_intensity')}</label>
+          <label className="flex items-center gap-2 text-sm font-medium text-(--text) min-h-6 mb-1">
+            {t('workout_intensity')}
+            <InfoPopup infoKey="workout_intensity" className="shrink-0" />
+          </label>
           <select
             value={settings.intensity}
             onChange={(e) => onSettingChange('intensity', e.target.value as WorkoutPlanSettings['intensity'])}
@@ -170,7 +195,10 @@ export default function WorkoutSettingsPanel({
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-(--text) mb-1">{t('workout_preferences')}</label>
+        <label className="flex items-center gap-2 text-sm font-medium text-(--text) min-h-6 mb-1">
+          {t('workout_preferences')}
+          <InfoPopup infoKey="workout_preferences" className="shrink-0" />
+        </label>
         <div className="flex flex-wrap gap-2">
           {['cardio', 'strength', 'yoga', 'mixed'].map(pref => (
             <label key={pref} className="flex items-center gap-1.5 cursor-pointer">
@@ -192,7 +220,10 @@ export default function WorkoutSettingsPanel({
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-(--text) mb-1">{t('workout_equipment_available')}</label>
+        <label className="flex items-center gap-2 text-sm font-medium text-(--text) min-h-6 mb-1">
+          {t('workout_equipment_available')}
+          <InfoPopup infoKey="workout_equipment_available" className="shrink-0" />
+        </label>
         <div className="flex flex-wrap gap-2 max-h-40 overflow-y-auto">
           {equipmentOptions.map(opt => (
             <label key={opt.value} className="flex items-center gap-1.5 cursor-pointer">
@@ -214,7 +245,10 @@ export default function WorkoutSettingsPanel({
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-(--text) mb-1">{t('workout_focus_areas')}</label>
+        <label className="flex items-center gap-2 text-sm font-medium text-(--text) min-h-6 mb-1">
+          {t('workout_focus_areas')}
+          <InfoPopup infoKey="workout_focus_areas" className="shrink-0" />
+        </label>
         <div className="flex flex-wrap gap-2">
           {['core', 'glutes', 'upper_body', 'legs', 'cardio', 'mobility'].map(area => (
             <label key={area} className="flex items-center gap-1.5 cursor-pointer">

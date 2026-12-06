@@ -65,6 +65,18 @@ const INFO_KEYS = [
   'workout_hide_settings',
   'workout_compensate_calories',
 
+  // WorkoutSettingsPanel
+  'workout_plan_settings',
+  'workout_filter_label',
+  'workout_activity_level',
+  'workout_activity_level_disabled',
+  'workout_goal',
+  'workout_days_per_week',
+  'workout_intensity',
+  'workout_preferences',
+  'workout_equipment_available',
+  'workout_focus_areas',
+
   // Recipes
   'recipe_servings',
   'recipe_ingredients',

@@ -1826,6 +1826,8 @@
   "fodmap_lactose_banner_title": "🥛 Low-FODMAP = niente lattosio",
   "fodmap_lactose_banner_text": "La dieta Low-FODMAP toglie il lattosio. L'app usa solo latte senza lattosio e formaggi molto stagionati (Parmigiano, Grana) che non ne hanno.",
   "info": {
+    "workout_activity_level": "Livello di movimento quotidiano, fondamentale per calcolare il dispendio energetico totale e bilanciare il Piano Pasti.",
+    "workout_activity_level_disabled": "Disabilitato: attiva la dieta per modificare. Livello di movimento necessario per calcolo nutrizionale.",
     "calc_weight": "Massa corporea totale espressa in chilogrammi, necessaria per dimensionare l'apporto energetico e proteico giornaliero.",
     "calc_height": "Statura in centimetri, impiegata nelle equazioni antropometriche per stimare la superficie corporea e il metabolismo basale.",
     "calc_age": "Anagrafica in anni compiuti, parametro chiave poiché il dispendio energetico a riposo diminuisce fisiologicamente con il passare del tempo.",
@@ -1887,6 +1889,8 @@
     "shopping_quantity": "Regola gli elementi necessari per la spesa.",
     "diary_symptoms": "Registra quotidianamente il benessere gastrointestinale.",
     "diary_transit": "Scala da 1 (rallentato) a 7 (accelerato).",
+    "workout_enable_diet": "Abilita piano di dieta",
+    "workout_enable_workout": "Abilita piano di allenamento",
     "workout_show_settings": "Mostra impostazioni",
     "workout_hide_settings": "Nascondi impostazioni",
     "workout_compensate_calories": "Compensa le calorie bruciate durante l'allenamento con un maggiore apporto di cibo.",

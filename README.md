@@ -5,6 +5,9 @@
 - [Overview](#overview)
 - [Features](#features)
 - [Latest Release (v2.12.221)](#v212221)
+- [v2.12.225](#v212225)
+- [v2.12.224](#v212224)
+- [v2.12.223](#v212223)
 - [v2.12.220](#v212220)
 - [v2.12.219](#v212219)
 - [v2.12.218](#v212218)
@@ -63,6 +66,40 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **Diet Tracking**: Comprehensive meal planning and nutritional tracking
 - **Workout Plans**: Personalized exercise recommendations based on user data
 - **Multi-language Support**: Available in Italian, English, German, French, and Spanish
+
+## v2.12.225
+
+### Added
+- **WorkoutSettingsPanel**: Added InfoPopup components for all UI elements providing contextual help tooltips
+- **WorkoutSettingsPanel**: Added English translations for all workout settings InfoPopup keys (`workout_plan_settings`, `workout_activity_level`, `workout_goal`, `workout_days_per_week`, `workout_intensity`, `workout_preferences`, `workout_equipment_available`, `workout_focus_areas`, `workout_compensate_calories`)
+- **WorkoutSettingsPanel**: Added unified diet/workout toggle controls with `workout_enable_diet` and `workout_enable_workout` translations
+
+### Fixed
+- **NutritionalCalculator**: Removed redundant activityLevel field from main form (now handled uniquely by WorkoutSettingsPanel)
+- **NutritionalCalculator**: Removed "Show settings" button that was duplicating WorkoutSettingsPanel functionality
+- **WorkoutSettingsPanel**: Activity level input disabled when dietEnabled is false with explanatory tooltip
+- **infoPopups.ts**: Added comprehensive InfoPopup definitions for workout settings with English translations
+
+### Tests
+- `npx tsc --noEmit`: passes with no errors
+- `npm run lint`: 0 errors, 0 warnings
+- `npx vitest run`: 235 tests passing across 23 test files
+- `npm run build`: successful production build
+
+## v2.12.224
+
+### Fixed
+- **NutritionalCalculator**: Added missing disabled state styling and message for allergens when dietEnabled is false, ensuring consistent UI behavior with other form fields (activityLevel, IBS, dietGoal, mealCount, conditions)
+
+## v2.12.223
+
+### Added
+- **Food Images Database**: Added 244 food images to `public/food-images/` with corresponding metadata in `src/utils/foodImagesData.ts`
+- **Image Download Scripts**: Added comprehensive scripts for downloading and managing food images from Unsplash API and other sources
+- **Image Utilities**: Added utility files for food image data management and metadata tracking
+
+### Fixed
+- **ESLint**: Fixed 17 linting errors in food image download scripts by properly typing Playwright Page objects and removing unused variable declarations in catch blocks
 
 ## v2.12.222
 

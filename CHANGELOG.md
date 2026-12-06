@@ -1,3 +1,21 @@
+## [2.12.225] - 2026-12-06
+
+### Added
+- **WorkoutSettingsPanel**: Added InfoPopup components for all UI elements providing contextual help tooltips
+- **WorkoutSettingsPanel**: Added English translations for all workout settings InfoPopup keys (`workout_plan_settings`, `workout_activity_level`, `workout_goal`, `workout_days_per_week`, `workout_intensity`, `workout_preferences`, `workout_equipment_available`, `workout_focus_areas`, `workout_compensate_calories`)
+- **WorkoutSettingsPanel**: Added unified diet/workout toggle controls with `workout_enable_diet` and `workout_enable_workout` translations
+
+### Fixed
+- **NutritionalCalculator**: Removed redundant activityLevel field from main form (now handled uniquely by WorkoutSettingsPanel)
+- **NutritionalCalculator**: Removed "Show settings" button that was duplicating WorkoutSettingsPanel functionality
+- **WorkoutSettingsPanel**: Activity level input disabled when dietEnabled is false with explanatory tooltip
+- **infoPopups.ts**: Added comprehensive InfoPopup definitions for workout settings with English translations
+
+## [2.12.224] - 2026-12-06
+
+### Fixed
+- **NutritionalCalculator**: Added missing disabled state styling and message for allergens when dietEnabled is false, ensuring consistent UI behavior with other form fields (activityLevel, IBS, dietGoal, mealCount, conditions)
+
 ## [2.12.223] - 2026-12-06
 
 ### Added
@@ -7,11 +25,6 @@
 
 ### Fixed
 - **ESLint**: Fixed 17 linting errors in food image download scripts by properly typing Playwright Page objects and removing unused variable declarations in catch blocks
-
-## [2.12.224] - 2026-12-06
-
-### Fixed
-- **NutritionalCalculator**: Added missing disabled state styling and message for allergens when dietEnabled is false, ensuring consistent UI behavior with other form fields (activityLevel, IBS, dietGoal, mealCount, conditions)
 
 ## [2.12.222] - 2026-12-06
 
