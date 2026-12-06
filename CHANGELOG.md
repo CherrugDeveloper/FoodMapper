@@ -1,9 +1,9 @@
-## [2.12.221] - 2026-12-06
+## [2.12.222] - 2026-12-06
 
 ### Fixed
-- **E2E Tests**: Fixed i18n translation tests for Italian locale by using calculator-scoped selectors with `.first()` to avoid strict mode violations when "Proteine" text appears in multiple DOM elements
+- **ESLint**: Fixed 17 linting errors in food image download scripts by properly typing Playwright Page objects and removing unused variable declarations in catch blocks
 
-## [2.12.220] - 2026-12-05
+## [2.12.221] - 2026-12-06
 
 ### Added
 - **Internationalization (i18n) Expansion**: Added comprehensive allergen and medical condition translations for Italian locale
