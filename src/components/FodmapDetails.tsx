@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { FOODS_DATABASE } from '../utils/foodsData';
-import type { FoodItem } from '../utils/foodsData';
+import type { FoodItem, Micro } from '../utils/foodsData';
 import InfoPopup from './InfoPopup';
+import { MICRO_NUTRIENT_INFO } from '../utils/microNutrientInfo';
 
 interface FodmapDetailsProps {
   foodId: string | null;
@@ -146,6 +147,29 @@ function getFodmapContent(food: FoodItem) {
   };
 }
 
+const MICRO_LABEL_MAP: Record<Micro, string> = {
+  potassium: 'potassio',
+  magnesium: 'magnesio',
+  calcium: 'calcium',
+  iron: 'ferro',
+  zinc: 'zinco',
+  folate: 'folato',
+  vitamin_a: 'vitamina_a',
+  vitamin_c: 'vitamina_c',
+  vitamin_d: 'vitamina_d',
+  vitamin_e: 'vitamina_e',
+  b12: 'b12',
+  omega3: 'omega3',
+  selenium: 'selenio',
+  iodine: 'iodio',
+  sodium: 'sodio',
+  vitamin_k: 'vitamina_k',
+  vitamin_b6: 'vitamina_b6',
+  manganese: 'manganese',
+  copper: 'rame',
+  phosphorus: 'fosforo',
+};
+
 export default function FodmapDetails({ foodId, isOpen, onClose }: FodmapDetailsProps) {
   const { t } = useTranslation();
   
@@ -155,6 +179,7 @@ export default function FodmapDetails({ foodId, isOpen, onClose }: FodmapDetails
   if (!food) return null;
 
   const content = getFodmapContent(food);
+  const hasMicronutrients = food.micros && food.micros.length > 0;
 
   return (
     <div
@@ -167,7 +192,7 @@ export default function FodmapDetails({ foodId, isOpen, onClose }: FodmapDetails
       <div className="bg-(--bg) border border-(--border) rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-xl mx-0 sm:mx-4">
         <div className="flex justify-between items-start p-4 sm:p-6 border-b border-(--border)">
           <h2 id="fodmap-details-title" className="text-xl sm:text-2xl font-bold text-(--text-h)">
-            {t('fodmap_details.title', { defaultValue: 'Dettagli FODMAP' })}: {t(`foods.${food.id}.name`)}
+            {t('fodmap_details.title', { defaultValue: 'Dettagli' })}: {t(`foods.${food.id}.name`)}
           </h2>
           <button
             onClick={onClose}
@@ -210,6 +235,50 @@ export default function FodmapDetails({ foodId, isOpen, onClose }: FodmapDetails
               {t('fodmap_details.portion_note', { defaultValue: 'I valori FODMAP si riferiscono a questa porzione. Porzioni diverse possono cambiare il livello di tolleranza. La tolleranza è strettamente individuale.' })}
             </p>
           </div>
+
+          {/* Micronutrients Section */}
+          {hasMicronutrients && (
+            <div>
+              <h3 className="text-sm font-medium text-(--text-h) mb-3 flex items-center gap-2">
+                <span aria-hidden="true">⚛️</span>
+                {t('fodmap_details.micronutrients', { defaultValue: 'Micronutrienti' })}
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {food.micros!.map(micro => {
+                  const value = food.microDetails?.[micro] ?? food.nutrition.micronutrients?.[micro];
+                  const info = MICRO_NUTRIENT_INFO[micro];
+                  
+                  if (!info || value === undefined) return null;
+                  
+                  const label = MICRO_LABEL_MAP[micro];
+                  const unitDisplay = info.unit.replace('/100g', '');
+                  
+                  return (
+                    <div
+                      key={micro}
+                      className="p-3 rounded-lg bg-(--code-bg) border border-(--border)"
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="flex-1">
+                          <p className="font-medium text-(--text-h)">{t(`micros.${micro}`, { defaultValue: label })}</p>
+                          <p className="text-xs text-(--text)">{value} {unitDisplay}</p>
+                        </div>
+                        {info && (
+                          <button
+                            onClick={() => {}}
+                            className="p-1.5 rounded-lg bg-(--accent)/10 text-(--accent) hover:bg-(--accent)/20 transition-colors"
+                            title={info.it?.function || ''}
+                          >
+                            <span className="text-sm">ℹ️</span>
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
           {/* FODMAP Types Present */}
           <div>
@@ -398,7 +467,7 @@ function estimateFodmapAmount(food: FoodItem, fodmapKey: string, portionAmount: 
     '5': {}, // Zucchine - low
     '6': {}, // Carote - low
     '7': { fructans: 1.8 }, // Carciofi
-    '8': { fructose: 3.2 }, // Mele/Pere
+    '8': { fructose: 3.2 }, // Mele/Peri
     '9': {}, // Fragole - low
     '10': { sorbitol: 1.5, mannitol: 0.8 }, // Anguria
     '11': { lactose: 4.8 }, // Latte

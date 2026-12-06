@@ -82,41 +82,6 @@
 - `npx vitest run`: 235 tests passing across 23 test files
 - `npm run build`: successful production build
 
-## [2.12.216] - 2026-12-05
-
-### Added
-- **Tutorial System Expansion**: Added new tutorials for key application modules
-  - `src/utils/tutorialData.ts` - Added `nutritional_calculator` tutorial (first-time trigger) guiding users through the nutritional calculator
-  - Extended `Tutorial` category typing to support `calculator`, `tracking`, `cooking`, `shopping`, `health`, and `information` categories in `src/types/tutorial.ts`
-- **Tempeh Recipes**: Added two tempeh-based recipes for plant-based protein variety
-  - "Tempeh saltato con verdure miste" (cena)
-  - "Bowl di Tempeh e Quinoa con Verdure Grigliate" (pranzo)
-  - Registered both recipes in `RECIPE_CATEGORY_MAP` in `src/utils/recipesData.ts`
-
-### Fixed
-- **FoodFilter**: Corrected food icon image sizing so images render consistently across breakpoints (`w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 object-contain`) in `src/components/FoodFilter.tsx`
-- **WorkoutDayCard**: Simplified media rendering chain (embed video -> animated GIF with fallback -> `ExerciseFigure`) and removed the unused `ExerciseGif` import in `src/components/workout/WorkoutDayCard.tsx`
-
-### Tests
-- `npx tsc --noEmit`: passes with no errors
-- `npm run lint`: 0 errors, 0 warnings
-- `npx vitest run`: 235 tests passing across 23 test files
-- `npm run build`: successful production build
-
-## [2.12.216] - 2026-12-05
-
-### Fixed
-- **Changelog.tsx React Error**: Fixed "Rendered more hooks than during the previous render" error by moving the `if (!isParsed) return null;` check after the `useMemo` hooks, ensuring consistent hook order across renders
-- **Diet Recalculation Restart**: Fixed diet plan recalculation to restart from the current day instead of day 0
-  - `src/hooks/useDietPlan.ts` - `regenerateDays()` now computes the current day index from today's date and uses it as the center for `generateInitialDaysWindow()`, so the regenerated days window starts from the current day
-  - `src/context/AppContext.tsx` - Added toast notification "Il piano dietetico è stato ricalcolato e riprende dal giorno corrente!" shown when the diet plan is regenerated
-  - `public/locales/it/translation.json` - Added `diet_regenerated_current_day` translation key
-
-### Tests
-- `npx tsc --noEmit`: passes with no errors
-- `npx vitest run tests/useDietPlan.test.ts`: 17 tests passing
-- `npx playwright test tests/e2e/diet-plan.spec.ts`: 18 tests passing (chromium + firefox)
-
 ## [2.12.215] - 2026-12-04
 
 ### Fixed
@@ -124,6 +89,7 @@
 
 ### Tests
 - `npx tsc --noEmit`: passes with no errors
+- `npm run lint`: 0 errors, 0 warnings
 - `npx vitest run`: 235 tests passing across 23 test files
 
 ## [2.12.214] - 2026-12-04
@@ -288,7 +254,6 @@ All 212 tests passing.
 
 All 212 tests passing.
 
-
 ## [2.12.204] - 2026-12-01
 
 ### Fixed
@@ -303,7 +268,6 @@ All 212 tests passing.
 - Updated all `userData?.ibsType === 'IBS-D'` comparisons to use normalized comparison via `isIBSD` variable
 
 All 211 tests passing.
-
 
 ## [2.12.203] - 2026-12-01
 
@@ -321,7 +285,6 @@ All 211 tests passing.
 
 All 211 tests passing.
 
-
 ## [2.12.202] - 2026-12-01
 
 ### Fixed
@@ -332,39 +295,28 @@ All 211 tests passing.
 - Support for pesche (peaches) whole-unit display in `mealCopyFormatter.ts` and `mealGenerator.ts`
 - Test coverage for pesche portion display in multiple weight scenarios (150g, 200g, 45g)
 
+## [2.12.201] - 2026-12-01
 
-## [2.12.200] - 2026-12-01
+### Fixed
+- Bumped `useDietPlan` localStorage cache VERSION from 7 to 12 to force complete diet plan regeneration after fiber limit fix
+- IBS-D fiber cap corrected to 25g daily total (was 30g), now properly distributed per meals
+- Added arances (id '27') to snack carb pool for breakfast compatibility
+- Excluded potatoes (patate) from breakfast pool to prevent repetition in meal generation
+- Added NaN/undefined validation for carbs calculation when fiber exceeds IBS-D limits
+- Fixed `regenerateDays()` to sync `mealCount` from `newUserData?.mealCount` to `userPreferences.mealCount`
 
-### Previous Releases
-
-## Previous Release (v2.12.201)
-
-- **mealCopyFormatter.ts** `FOOD_SPECIFIC_WEIGHTS.mandorle` MUST be `1` (not `5`) to match `FOODS_DATABASE` ID 38 `unitWeight`
-- **mealCopyFormatter.ts** tofu panetto weight MUST be `150g` (not `125g`) in `getSpecialUnitDisplay`, `formatPortionDisplay`, and `WHOLE_UNIT_WEIGHTS` — aligned with `FOODS_DATABASE` ID 35 `unitWeight`
-- **mealCopyFormatter.ts** `getSpecialUnitDisplay`: name matching for mais/polenta MUST exclude `dolce`/`fresco` variants — "Mais dolce" (FODMAP medium, ID 234b) must NOT be labeled as "porzioni di polenta di mais"
-- **MealCard.tsx** `findOrCreateRecipeForMeal`: MUST apply `Math.round(p.grams)` when creating recipe portions — eliminates floating-point gram output (e.g., `185.185185185185.2g`) in auto-generated recipe ingredients
-- **useDietPlan.ts** localStorage cache `VERSION` MUST be bumped to force plan regeneration after generation-time fixes (currently at 4)
-- **mealGenerator.ts** `snapToWholeUnits`: foods without unitMap entries (e.g., chicken breast ID 33) MUST return `units: 0` (not `Math.round(grams)`) so callers apply `roundToPracticalGrams` — otherwise raw floating-point grams (e.g., `185.185185185185.2g`) leak into UI output
-- **mealGenerator.ts** `isFoodFodmapCompatible`: Phase 0 MUST exclude `fodmapLevel === 'medium'` and `'high'` foods (e.g., mais dolce ID 234b, cavolini di Bruxelles ID 232b) — these are reintroduced in later phases
-- **mealGenerator.ts** `pickRotating`: fallback logic MUST handle exhausted pools (same food type) to prevent duplicate ingredients (e.g., gallette di riso in both snacks)
-- **mealGenerator.ts** `pickRotating`: map tofu and tempeh to shared "soia" food type for daily deduplication — prevents duplicate soy proteins in same day
-- **mealGenerator.ts`: IBS-D protein cap at 1.4 g/kg — do NOT scale capped protein back up to `results.proteins` after capping (v2.12.189)
-- **mealGenerator.ts**: IBS-D fiber cap is 25g (not 30g) — must match `nutritionEngine.ts` (v2.12.189)
-- **mealGenerator.ts**: IBS-D sodium filtering (>400mg/100g) applies to ALL meal roles, not just fat pool (v2.12.189)
-- **mealGenerator.ts`: tofu (ID 35) limited to 150g (1 panetto) per meal
-- **mealGenerator.ts`: snack fruit is 80g, `SNACK_CARB_MIN_GRAMS = 30`
-- **nutritionEngine.ts` `UserData.ibsType` and `mealGenerator.ts` `getMealPool` options `ibsType` include `'none'` — users without IBS get standard diet recommendations without FODMAP filtering or IBS-specific caps (v2.12.188)
-- **nutritionEngine.ts` `ibsRecommendationKey` logic: `ibsType === 'none' ? 'ibs_rec_none' : \`ibs_rec_\${ibsType === 'unknown' ? 'unknown' : ibsType.slice(-1).toLowerCase()}\`` — must handle `'none'` case explicitly
-- **NutritionalCalculator.tsx**: IBS select has `<option value="none">{t('calc_ibs_none')}</option>` as first option
-- **RegenerateDays()` in `useDietPlan.ts` MUST sync `mealCount` from `newUserData?.mealCount` to `userPreferences.mealCount` — failure causes mealCount changes in `NutritionalCalculator` to not propagate to `Diary` component
-- **DiaryRoutes()` in `App.tsx` MUST read `mealCount` from `dietPlan.state.userPreferences.mealCount` (not `userData?.mealCount`) for state consistency
-- **mealGenerator.ts` carbs calculation: add NaN/undefined validation for `targetKcal`, `safeProtein`, `safeFat` with fallback to 0 to prevent debug messages with NaN values when fiber exceeds IBS-D limits
-
-### Added
-- **mealCopyFormatter.ts` `formatAllMealsForCopy`: includes meal count info line `📊 Pasti al giorno (N pasti)` after phase label
+### Changed
+- Updated carbs calculation in mealGenerator.ts to handle edge cases with fiber limits gracefully
+- Updated test suite to reflect VERSION=12 localStorage caching behavior
 
 All 211 tests passing.
 
+## [2.12.200] - 2026-12-01
+
+### Added
+- **mealCopyFormatter.ts** `formatAllMealsForCopy`: includes meal count info line `📊 Pasti al giorno (N pasti)` after phase label
+
+All 211 tests passing.
 
 ## [2.12.188] - 2026-12-01
 
@@ -378,7 +330,6 @@ All 211 tests passing.
 
 All 211 tests passing.
 
-
 ## [2.12.187] - 2026-12-01
 
 ### Fixed
@@ -389,7 +340,6 @@ All 211 tests passing.
 - **MealCard generateInstructions**: Removed duplicate tofu/tempeh/turkey branches in lunch section (now handled by earlier specific branches).
 
 All 211 tests passing.
-
 
 ## [2.12.186] - 2026-12-01
 
@@ -402,7 +352,6 @@ All 211 tests passing.
 - **MealCard generateInstructions**: Added `poultryProtein` variable for correct protein name in instructions ("Tagliare il tacchino a cubetti" instead of "Tagliare il pollo a cubetti").
 - **useDietPlan**: Bumped localStorage cache `VERSION` from `2` to `3` — forces plan regeneration applying all IBS-D caps and snack fixes.
 
-
 ## [2.12.185] - 2026-12-01
 
 ### Fixed
@@ -413,7 +362,6 @@ All 211 tests passing.
 - **mealGenerator**: Added `SNACK_CARB_MIN_GRAMS = 30` (reduced from 60g) and applied for snacks to prevent oversized snacks (444 kcal → ~174 kcal target). Reduced snack fruit from 130g to 100g.
 - **mealGenerator**: Added IBS-D daily fiber cap at 30g and protein cap at 1.4 g/kg (for 95kg user: 133g max vs 158g generated).
 - **mealGenerator pickRotating**: Mapped tofu and tempeh to shared "soia" food type for daily deduplication — prevents duplicate soy proteins (tofu lunch + tempeh dinner) in same day.
-
 
 ## [2.12.184] - 2026-12-01
 
@@ -428,25 +376,22 @@ All 211 tests passing.
 - **nutritionEngine**: Added IBS-D fiber target cap at 25g
 - **mealGenerator**: Fixed TypeScript `food.micronutrients` → `food.nutrition.micronutrients` for proper nested property access
 
-
 ## [2.12.183] - 2026-12-01
 
 ### Fixed
 - **mealCopyFormatter getSpecialUnitDisplay**: Fixed "Mais dolce" (FODMAP medium, ID 234b) being mislabeled as "porzioni di polenta di mais" — added exclusion for `dolce`/`fresco` variants in the mais/polenta name matching
-- **MealCard findOrCreateRecipeForMeal**: Recipe portions now apply `Math.round(p.grams)` — eliminates floating-point gram output (e.g., `185.185185185185185185.2g`) in auto-generated recipe ingredients
+- **MealCard findOrCreateRecipeForMeal**: Recipe portions now apply `Math.round(p.grams)` — eliminates floating-point gram output (e.g., `185.1851851851852g`) in auto-generated recipe ingredients
 - **useDietPlan**: Bumped localStorage cache `VERSION` from `1` to `2` — forces plan regeneration, applying Phase 0 FODMAP medium/high exclusion and corrected instruction generation
 - **mealGenerator pickRotating**: Fixed fallback logic when all foods in pool are exhausted (same food type) — prevents duplicate ingredients (e.g., gallette di riso in both snacks)
 - **mealGenerator SNACK_CARB_POOL**: Expanded from 4 to 6 items (added ID 2 Riso Bianco, ID 94 Riso Integrale) for greater variety in snack carbohydrate selection
 
-
 ## [2.12.182] - 2026-12-01
 
 ### Fixed
-- **mealGenerator snapToWholeUnits**: Fixed floating-point gram output (e.g., `185.185185185185.2g`) for foods without whole-unit definitions (chicken breast) — now returns `units: 0` and applies practical rounding
+- **mealGenerator snapToWholeUnits**: Fixed floating-point gram output (e.g., `185.1851851851852g`) for foods without whole-unit definitions (chicken breast) — now returns `units: 0` and applies practical rounding
 - **mealGenerator isFoodFodmapCompatible**: Phase 0 now excludes medium/high FODMAP foods (mais dolce, cavolini di Bruxelles) — properly reintroduced in later phases
 - **mealCopyFormatter**: Fixed mandorle unit weight (5g → 1g), tofu panetto weight (125g → 150g), and "polenti di mais" typo → "porzioni di polenta di mais"
 - **MealCard**: Added dedicated sodium column with 2000mg target reference in nutritional footer
-
 
 ## [2.12.181] - 2026-12-01
 

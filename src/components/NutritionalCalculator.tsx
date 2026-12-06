@@ -10,7 +10,7 @@ import { useToast } from '../hooks/useToast';
 import { Toast } from './Toast';
 import { useAppContext } from '../context/useAppContext';
 import WorkoutSettingsPanel from './workout/WorkoutSettingsPanel';
-import { useWorkoutPlan } from '../hooks/useWorkoutPlan';
+import { useWorkoutPlan as useWorkoutPlanHook } from '../hooks/useWorkoutPlan';
 
 const DRAFT_STORAGE_KEY = 'foodmapper_calculator_draft';
 
@@ -25,10 +25,9 @@ const ALL_CONDITIONS: HealthCondition[] = [
   'diabetes_type2',
   'hypertension',
   'pregnancy',
-  'hypothyroidism',
-  'hyperthyroidism',
   'menopause',
-  'pcos'
+  'pcos',
+  'hyperthyroidism',
 ];
 
 const DIABETES_CONDITIONS: HealthCondition[] = ['diabetes_type1', 'diabetes_type2'];
@@ -50,7 +49,9 @@ const ALLERGENS: AllergenKey[] = [
 ];
 
 const FEMALE_ONLY_CONDITIONS: HealthCondition[] = ['pregnancy', 'menopause', 'pcos'];
-const THYROID_CONDITIONS: HealthCondition[] = ['hypothyroidism', 'hyperthyroidism'];
+const THYROID_CONDITIONS: HealthCondition[] = ['hyperthyroidism', 'hypothyroidism'];
+
+type SyncedActivityLevel = 'sedentary' | 'lightly_active' | 'moderately_active' | 'very_active';
 
 interface NutritionalCalculatorProps {
   onCalculate: (results: NutritionalResults, userData: UserData, burnedCalories?: number) => void;
@@ -60,17 +61,26 @@ interface NutritionalCalculatorProps {
 export default function NutritionalCalculator({ onCalculate, initialResults }: NutritionalCalculatorProps) {
   const { t, i18n } = useSafeTranslation();
 
+  const { toasts, showToast, removeToast } = useToast();
+  
   // Workout settings integration
   const {
-    settings,
+    settings: workoutSettings,
     filter,
-    equipmentOptions,
     setFilter,
+    equipmentOptions,
     handleSettingChange,
     generatePersonalizedPlan,
     generateSuggestedPlan,
     resetPlan,
-  } = useWorkoutPlan();
+    weeklyCaloriesBurned,
+    isDietEnabled,
+    setIsDietEnabled,
+    isWorkoutEnabled,
+    setIsWorkoutEnabled,
+    syncedActivityLevel,
+    setSyncedActivityLevel,
+  } = useWorkoutPlanHook();
 
   const [showWorkoutPanel, setShowWorkoutPanel] = useState(false);
 
@@ -117,9 +127,21 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
     };
   });
 
-  const { toasts, showToast, removeToast } = useToast();
-  
-    const handleMealCountChange = (newCount: number) => {
+  // Sincronizza activityLevel tra formData e workoutSettings
+  // Questo garantisce che ci sia un unico punto di input per activityLevel
+  useEffect(() => {
+    setSyncedActivityLevel(formData.activityLevel as SyncedActivityLevel);
+  }, [formData.activityLevel]);
+
+  // Quando workoutSettings cambia, aggiorna formData per mantenere la sincronizzazione
+  useEffect(() => {
+    setFormData(prev => ({
+      ...prev,
+      activityLevel: syncedActivityLevel,
+    }));
+  }, [syncedActivityLevel]);
+
+  const handleMealCountChange = (newCount: number) => {
     setFormData(prev => ({ ...prev, mealCount: newCount }));
     showToast(t(`diet_meal_count_${newCount}`), getMealCountToastType(newCount));
   };
@@ -131,8 +153,8 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
     return 'info';
   };
 
-  // Get hasCalculatedBefore and weeklyBurnedCalories from context
-  const { hasCalculatedBefore, weeklyBurnedCalories } = useAppContext();
+  // Get hasCalculatedBefore from context
+  const { hasCalculatedBefore } = useAppContext();
   
   // Results come from parent context via initialResults prop.
   // The parent (AppContent) manages the source of truth for calcResults.
@@ -146,13 +168,18 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
   // Verifica se l'utente ha già calcolato e ha modificato i dati
   const hasPreviousResults = computedResults !== null;
   
-  // Determine if we should compensate calories based on burned calories
-  const shouldCompensateCalories = weeklyBurnedCalories > 0;
+  // Determine if we should compensate calories based on workout settings
+  // Usa weeklyCaloriesBurned calcolato internamente da useWorkoutPlan
+  const shouldCompensateCalories = isWorkoutEnabled && workoutSettings.compensateCalories && weeklyCaloriesBurned > 0;
 
-  // Salva draft quando formData cambia
+  // Salva draft quando formData cambia (include activityLevel sincronizzato)
   useEffect(() => {
-    localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(formData));
-  }, [formData]);
+    const dataToSave = {
+      ...formData,
+      activityLevel: syncedActivityLevel,
+    };
+    localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(dataToSave));
+  }, [formData, syncedActivityLevel]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -182,7 +209,7 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
         ? prev.conditions.filter(c => c !== condition)
         : [...prev.conditions, condition];
 
-      // Ipotiroidismo e ipertiroidismo sono mutuamente esclusivi
+      // Ipertiroidismo e ipotiroidismo sono mutuamente esclusivi
       if (!isChecked && THYROID_CONDITIONS.includes(condition)) {
         const otherThyroid = THYROID_CONDITIONS.find(c => c !== condition);
         if (otherThyroid) {
@@ -222,14 +249,23 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
 
   const [, startTransition] = useTransition();
 
+  // Combina formData con le impostazioni workout per il calcolo
+  // Questo permette di sincronizzare activityLevel e le calorie bruciate
+  const combinedUserData = useMemo(() => ({
+    ...formData,
+    activityLevel: syncedActivityLevel,
+  }), [formData, syncedActivityLevel]);
+
+  // Calcola le calorie bruciate per il workout
+  // Se la compensazione è attiva, usa le calorie bruciate calcolate dal piano
+  const burnedCaloriesForCalc = shouldCompensateCalories ? weeklyCaloriesBurned : 0;
+
   // Esegue il calcolo effettivo (usato sia dal submit diretto che dalla conferma del warning)
   const performCalculation = useCallback((data: UserData) => {
     startTransition(() => {
-      // Esegue il calcolo logico basato sulle metriche biometriche sottomesse
-      // Passa le calorie bruciate se la compensazione è attiva
-      const burnedCalories = shouldCompensateCalories ? weeklyBurnedCalories : 0;
-      const nutritionalNeeds = calculateNutritionalNeeds(data, burnedCalories);
-      onCalculate(nutritionalNeeds, data, burnedCalories);
+      // Usa le calorie bruciate calcolate dal piano di allenamento se la compensazione è attiva
+      const nutritionalNeeds = calculateNutritionalNeeds(data, burnedCaloriesForCalc);
+      onCalculate(nutritionalNeeds, data, burnedCaloriesForCalc);
 
       // Mostra success banner solo se l'utente ha già calcolato prima (sovrascrittura)
       // Il primo calcolo non mostra il banner per non creare confusione
@@ -238,25 +274,30 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
         setTimeout(() => setShowSuccessBanner(false), 3000);
       }
     });
-  }, [shouldCompensateCalories, weeklyBurnedCalories, onCalculate, hasCalculatedBefore]);
+  }, [shouldCompensateCalories, weeklyCaloriesBurned, onCalculate, hasCalculatedBefore, burnedCaloriesForCalc]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     // Se esiste già un piano calcolato, mostra il warning di conferma prima di sovrascrivere
     if (hasPreviousResults) {
-      setPendingFormData(formData);
+      // Crea una copia dei dati con l'activityLevel sincronizzato
+      const dataWithWorkout = {
+        ...formData,
+        activityLevel: syncedActivityLevel,
+      };
+      setPendingFormData(dataWithWorkout);
       setShowRecalculateWarning(true);
       return;
     }
-    performCalculation(formData);
+    performCalculation(combinedUserData);
   };
 
   const handleConfirmRecalculate = useCallback(() => {
-    const data = pendingFormData ?? formData;
+    const data = pendingFormData ?? combinedUserData;
     setShowRecalculateWarning(false);
     setPendingFormData(null);
     performCalculation(data);
-  }, [pendingFormData, formData, performCalculation]);
+  }, [pendingFormData, combinedUserData, performCalculation]);
 
   const handleCancelRecalculate = useCallback(() => {
     setShowRecalculateWarning(false);
@@ -287,8 +328,6 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
 
   const dietGoals: DietGoal[] = ['maintenance', 'deficit', 'surplus'];
 
-  // Proteggi l'accesso a computedResults.conditionNotes con default array vuoto
-  const conditionNotes = computedResults?.conditionNotes ?? [];
   const safeDetectedMedications = detectedMedications ?? [];
 
   return (
@@ -338,186 +377,187 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
             </div>
           </div>
         )}
-     
+      
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 md:gap-8 lg:gap-10 xl:gap-12 min-w-0">
 
-        {/* COLONNA FORM */}
-        <div className="min-w-0 p-4 sm:p-6 md:p-7 rounded-2xl bg-(--bg) border border-(--border) shadow-sm">
-          <h2 className="text-lg sm:text-xl font-bold text-(--text-h) mb-5 md:mb-7">{t('calc_title')}</h2>
+          {/* COLONNA FORM */}
+          <div className="min-w-0 p-4 sm:p-6 md:p-7 rounded-2xl bg-(--bg) border border-(--border) shadow-sm">
+            <h2 className="text-lg sm:text-xl font-bold text-(--text-h) mb-5 md:mb-7">{t('calc_title')}</h2>
 
-          <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
-            {/* Riga 1: Dati Biometrici Numerici - 3 colonne su sm+ */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
-              <div>
-                <label className="flex items-center gap-1.5 text-sm font-medium text-(--text) min-h-6 mb-1">
-                  {t('calc_weight')}
-                  <InfoPopup infoKey="calc_weight" className="shrink-0" />
-                </label>
-                <input
-                  type="number"
-                  name="weightKg"
-                  value={formData.weightKg}
-                  onChange={handleChange}
-                  className="w-full min-h-11 p-3 rounded-xl border border-(--border) bg-(--code-bg) text-(--text-h) focus:outline-none focus:border-(--accent) text-base"
-                  required
-                />
-              </div>
-              <div>
-                <label className="flex items-center gap-1.5 text-sm font-medium text-(--text) min-h-6 mb-1">
-                  {t('calc_height')}
-                  <InfoPopup infoKey="calc_height" className="shrink-0" />
-                </label>
-                <input
-                  type="number"
-                  name="heightCm"
-                  value={formData.heightCm}
-                  onChange={handleChange}
-                  className="w-full min-h-11 p-3 rounded-xl border border-(--border) bg-(--code-bg) text-(--text-h) focus:outline-none focus:border-(--accent) text-base"
-                  required
-                />
-              </div>
-              <div>
-                <label className="flex items-center gap-1.5 text-sm font-medium text-(--text) min-h-6 mb-1">
-                  {t('calc_age')}
-                  <InfoPopup infoKey="calc_age" className="shrink-0" />
-                </label>
-                <input
-                  type="number"
-                  name="ageYears"
-                  value={formData.ageYears}
-                  onChange={handleChange}
-                  className="w-full min-h-11 p-3 rounded-xl border border-(--border) bg-(--code-bg) text-(--text-h) focus:outline-none focus:border-(--accent) text-base"
-                  required
-                />
-              </div>
-            </div>
-
-            {/* Riga 2: Dati Anagrafici e Stile di Vita - 2 colonne su sm+ */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
-              <div>
-                <label className="flex items-center gap-1.5 text-sm font-medium text-(--text) min-h-6 mb-1">
-                  {t('calc_sex')}
-                  <InfoPopup infoKey="calc_sex" className="shrink-0" />
-                </label>
-                <select
-                  name="biologicalSex"
-                  value={formData.biologicalSex}
-                  onChange={handleSexChange}
-                  className="w-full min-h-11 p-3 rounded-xl border border-(--border) bg-(--code-bg) text-(--text-h) focus:outline-none focus:border-(--accent) text-base appearance-none pr-10"
-                >
-                  <option value="female">{t('calc_sex_f')}</option>
-                  <option value="male">{t('calc_sex_m')}</option>
-                </select>
-              </div>
-              <div>
-                <label className="flex items-center gap-1.5 text-sm font-medium text-(--text) min-h-6 mb-1">
-                  {t('calc_activity')}
-                  <InfoPopup infoKey="calc_activity" className="shrink-0" />
-                </label>
-                <select
-                  name="activityLevel"
-                  value={formData.activityLevel}
-                  onChange={handleChange}
-                  className="w-full min-h-11 p-3 rounded-xl border border-(--border) bg-(--code-bg) text-(--text-h) focus:outline-none focus:border-(--accent) text-base appearance-none pr-10"
-                >
-                  <option value="sedentary">{t('calc_act_sed')}</option>
-                  <option value="lightly_active">{t('calc_act_light')}</option>
-                  <option value="moderately_active">{t('calc_act_mod')}</option>
-                  <option value="very_active">{t('calc_act_very')}</option>
-                </select>
-              </div>
-            </div>
-
-            {/* Riga 3: Parametro Clinico Primario - Sottotipo IBS - tutta larghezza */}
-            <div className="w-full">
-              <label className="flex items-center gap-1.5 text-sm font-medium text-(--text) min-h-6 mb-1">
-                {t('calc_ibs')}
-                <InfoPopup infoKey="calc_ibs" className="shrink-0" />
-              </label>
-              <select
-                name="ibsType"
-                value={formData.ibsType}
-                onChange={handleChange}
-                className="w-full min-h-11 p-3 rounded-xl border border-(--border) bg-(--code-bg) focus:outline-none focus:border-(--accent) font-semibold text-(--accent) text-base appearance-none pr-10"
-              >
-                <option value="none">{t('calc_ibs_none')}</option>
-                <option value="unknown">{t('calc_ibs_unknown')}</option>
-                <option value="IBS-D">{t('calc_ibs_d')}</option>
-                <option value="IBS-C">{t('calc_ibs_c')}</option>
-                <option value="IBS-M">{t('calc_ibs_m')}</option>
-              </select>
-            </div>
-
-              <div className="w-full">
-                <label className="flex items-center gap-1 text-sm font-medium text-(--text) min-h-6 mb-2">
-                  {t('calc_diet_goal')}
-                  <InfoPopup infoKey="diet_goal" className="ml-1 shrink-0" buttonClassName="text-(--accent) hover:text-(--accent-hover) transition-colors" />
-                </label>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                  {dietGoals.map(goal => {
-                    const isSelected = formData.dietGoal === goal;
-                    return (
-                      <button
-                        type="button"
-                        key={goal}
-                        onClick={() => handleDietGoalChange(goal)}
-                        aria-pressed={isSelected}
-                        className={`px-3 py-3 rounded-xl text-sm font-semibold text-center border transition-all cursor-pointer min-h-11 ${
-                          isSelected
-                            ? 'bg-(--accent-bg) border-(--accent) text-(--accent)'
-                            : 'bg-(--code-bg) border-(--border) text-(--text) hover:text-(--text-h)'
-                        }`}
-                      >
-                        {t(`calc_diet_goal_${goal}`)}
-                      </button>
-                    );
-                  })}
+            <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
+              {/* Riga 1: Dati Biometrici Numerici - 3 colonne su sm+ */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
+                <div>
+                  <label className="flex items-center gap-1.5 text-sm font-medium text-(--text) min-h-6 mb-1">
+                    {t('calc_weight')}
+                    <InfoPopup infoKey="calc_weight" className="shrink-0" />
+                  </label>
+                  <input
+                    type="number"
+                    name="weightKg"
+                    value={formData.weightKg}
+                    onChange={handleChange}
+                    className="w-full min-h-11 p-3 rounded-xl border border-(--border) bg-(--code-bg) text-(--text-h) focus:outline-none focus:border-(--accent) text-base"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="flex items-center gap-1.5 text-sm font-medium text-(--text) min-h-6 mb-1">
+                    {t('calc_height')}
+                    <InfoPopup infoKey="calc_height" className="shrink-0" />
+                  </label>
+                  <input
+                    type="number"
+                    name="heightCm"
+                    value={formData.heightCm}
+                    onChange={handleChange}
+                    className="w-full min-h-11 p-3 rounded-xl border border-(--border) bg-(--code-bg) text-(--text-h) focus:outline-none focus:border-(--accent) text-base"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="flex items-center gap-1.5 text-sm font-medium text-(--text) min-h-6 mb-1">
+                    {t('calc_age')}
+                    <InfoPopup infoKey="calc_age" className="shrink-0" />
+                  </label>
+                  <input
+                    type="number"
+                    name="ageYears"
+                    value={formData.ageYears}
+                    onChange={handleChange}
+                    className="w-full min-h-11 p-3 rounded-xl border border-(--border) bg-(--code-bg) text-(--text-h) focus:outline-none focus:border-(--accent) text-base"
+                    required
+                  />
                 </div>
               </div>
 
-              <div className="w-full">
-                <label className="flex items-center gap-1 text-sm font-medium text-(--text) min-h-6 mb-2">
-                  {t('diet_meal_count', { defaultValue: 'Pasti/giorno' })}
-                  <InfoPopup infoKey="diet_meal_count" className="ml-1 shrink-0" buttonClassName="text-(--accent) hover:text-(--accent-hover) transition-colors" />
-                </label>
-                <div className="grid grid-cols-7 sm:grid-cols-7 gap-2">
-                  {[
-                    { count: 1, label: t('diet_meal_count_1_label'), warning: t('diet_meal_count_1_warning'), severity: 'critical' },
-                    { count: 2, label: t('diet_meal_count_2_label'), warning: t('diet_meal_count_2_warning'), severity: 'high' },
-                    { count: 3, label: t('diet_meal_count_3_label'), warning: t('diet_meal_count_3_warning'), severity: 'medium' },
-                    { count: 4, label: t('diet_meal_count_4_label'), recommended: true },
-                    { count: 5, label: t('diet_meal_count_5_label'), warning: t('diet_meal_count_5_warning'), severity: 'medium' },
-                    { count: 6, label: t('diet_meal_count_6_label'), warning: t('diet_meal_count_6_warning'), severity: 'high' },
-                    { count: 7, label: t('diet_meal_count_7_label'), warning: t('diet_meal_count_7_warning'), severity: 'critical' },
-                  ].map(item => {
-                    const isSelected = (formData.mealCount ?? 3) === item.count;
-                    const isRecommended = item.recommended === true;
-                    return (
-                      <button
-                        type="button"
-                        key={item.count}
-                        onClick={() => handleMealCountChange(item.count)}
-                        aria-pressed={isSelected}
-                        className={`px-3 py-3 rounded-xl text-xs sm:text-sm font-semibold transition-all border cursor-pointer flex flex-col items-center justify-center text-center min-h-12 relative ${
-                          isSelected
-                            ? 'bg-(--accent) text-white border-(--accent) shadow-md'
-                            : 'bg-(--code-bg) border-(--border) text-(--text) hover:text-(--text-h)'
-                        }`}
-                      >
-                        <span className="flex items-center gap-1">{item.label}</span>
-                        {item.warning && !isSelected && (
-                          <span className={`absolute top-1 right-1 text-[10px] ${item.severity === 'critical' ? 'text-red-500 dark:text-red-400' : item.severity === 'high' ? 'text-orange-500 dark:text-orange-400' : item.severity === 'medium' ? 'text-amber-500 dark:text-amber-400' : 'text-yellow-500 dark:text-yellow-400'}`} title={item.warning}>
-                            {item.severity === 'critical' ? '🔴' : item.severity === 'high' ? '🟠' : '🟡'}
-                          </span>
-                        )}
-                        {isRecommended && !isSelected && (
-                          <span className="text-[10px] font-medium text-amber-600 dark:text-amber-400 mt-0.5">✨ {t('common.recommended', { defaultValue: 'Consigliato' })}</span>
-                        )}
-                      </button>
-                    );
-                  })}
+              {/* Riga 2: Dati Anagrafici e Stile di Vita - 2 colonne su sm+ */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+                <div>
+                  <label className="flex items-center gap-1.5 text-sm font-medium text-(--text) min-h-6 mb-1">
+                    {t('calc_sex')}
+                    <InfoPopup infoKey="calc_sex" className="shrink-0" />
+                  </label>
+                  <select
+                    name="biologicalSex"
+                    value={formData.biologicalSex}
+                    onChange={handleSexChange}
+                    className="w-full min-h-11 p-3 rounded-xl border border-(--border) bg-(--code-bg) text-(--text-h) focus:outline-none focus:border-(--accent) text-base appearance-none pr-10"
+                  >
+                    <option value="female">{t('calc_sex_f')}</option>
+                    <option value="male">{t('calc_sex_m')}</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="flex items-center gap-1.5 text-sm font-medium text-(--text) min-h-6 mb-1">
+                    {t('calc_activity')}
+                    <InfoPopup infoKey="calc_activity" className="shrink-0" />
+                  </label>
+                  <select
+                    name="activityLevel"
+                    value={syncedActivityLevel}
+                    onChange={handleChange}
+                    className="w-full min-h-11 p-3 rounded-xl border border-(--border) bg-(--code-bg) text-(--text-h) focus:outline-none focus:border-(--accent) text-base appearance-none pr-10"
+                    disabled={!isDietEnabled}
+                  >
+                    <option value="sedentary">{t('calc_act_sed')}</option>
+                    <option value="lightly_active">{t('calc_act_light')}</option>
+                    <option value="moderately_active">{t('calc_act_mod')}</option>
+                    <option value="very_active">{t('calc_act_very')}</option>
+                  </select>
                 </div>
               </div>
+
+              {/* Riga 3: Parametro Clinico Primario - Sottotipo IBS - tutta larghezza */}
+              <div className="w-full">
+                <label className="flex items-center gap-1.5 text-sm font-medium text-(--text) min-h-6 mb-1">
+                  {t('calc_ibs')}
+                  <InfoPopup infoKey="calc_ibs" className="shrink-0" />
+                </label>
+                <select
+                  name="ibsType"
+                  value={formData.ibsType}
+                  onChange={handleChange}
+                  className="w-full min-h-11 p-3 rounded-xl border border-(--border) bg-(--code-bg) focus:outline-none focus:border-(--accent) font-semibold text-(--accent) text-base appearance-none pr-10"
+                >
+                  <option value="none">{t('calc_ibs_none')}</option>
+                  <option value="unknown">{t('calc_ibs_unknown')}</option>
+                  <option value="IBS-D">{t('calc_ibs_d')}</option>
+                  <option value="IBS-C">{t('calc_ibs_c')}</option>
+                  <option value="IBS-M">{t('calc_ibs_m')}</option>
+                </select>
+              </div>
+
+                <div className="w-full">
+                  <label className="flex items-center gap-1 text-sm font-medium text-(--text) min-h-6 mb-2">
+                    {t('calc_diet_goal')}
+                    <InfoPopup infoKey="diet_goal" className="ml-1 shrink-0" buttonClassName="text-(--accent) hover:text-(--accent-hover) transition-colors" />
+                  </label>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    {dietGoals.map(goal => {
+                      const isSelected = formData.dietGoal === goal;
+                      return (
+                        <button
+                          type="button"
+                          key={goal}
+                          onClick={() => handleDietGoalChange(goal)}
+                          aria-pressed={isSelected}
+                          className={`px-3 py-3 rounded-xl text-sm font-semibold text-center border transition-all cursor-pointer min-h-11 ${
+                            isSelected
+                              ? 'bg-(--accent-bg) border-(--accent) text-(--accent)'
+                              : 'bg-(--code-bg) border-(--border) text-(--text) hover:text-(--text-h)'
+                          }`}
+                        >
+                          {t(`calc_diet_goal_${goal}`)}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="w-full">
+                  <label className="flex items-center gap-1 text-sm font-medium text-(--text) min-h-6 mb-2">
+                    {t('diet_meal_count', { defaultValue: 'Pasti/giorno' })}
+                    <InfoPopup infoKey="diet_meal_count" className="ml-1 shrink-0" buttonClassName="text-(--accent) hover:text-(--accent-hover) transition-colors" />
+                  </label>
+                  <div className="grid grid-cols-7 sm:grid-cols-7 gap-2">
+                    {[
+                      { count: 1, label: t('diet_meal_count_1_label'), warning: t('diet_meal_count_1_warning'), severity: 'critical' },
+                      { count: 2, label: t('diet_meal_count_2_label'), warning: t('diet_meal_count_2_warning'), severity: 'high' },
+                      { count: 3, label: t('diet_meal_count_3_label'), warning: t('diet_meal_count_3_warning'), severity: 'medium' },
+                      { count: 4, label: t('diet_meal_count_4_label'), recommended: true },
+                      { count: 5, label: t('diet_meal_count_5_label'), warning: t('diet_meal_count_5_warning'), severity: 'medium' },
+                      { count: 6, label: t('diet_meal_count_6_label'), warning: t('diet_meal_count_6_warning'), severity: 'high' },
+                      { count: 7, label: t('diet_meal_count_7_label'), warning: t('diet_meal_count_7_warning'), severity: 'critical' },
+                    ].map(item => {
+                      const isSelected = (formData.mealCount ?? 3) === item.count;
+                      const isRecommended = item.recommended === true;
+                      return (
+                        <button
+                          type="button"
+                          key={item.count}
+                          onClick={() => handleMealCountChange(item.count)}
+                          aria-pressed={isSelected}
+                          className={`px-3 py-3 rounded-xl text-xs sm:text-sm font-semibold transition-all border cursor-pointer flex flex-col items-center justify-center text-center min-h-12 relative ${
+                            isSelected
+                              ? 'bg-(--accent) text-white border-(--accent) shadow-md'
+                              : 'bg-(--code-bg) border-(--border) text-(--text) hover:text-(--text-h)'
+                          }`}
+                        >
+                          <span className="flex items-center gap-1">{item.label}</span>
+                          {item.warning && !isSelected && (
+                            <span className={`absolute top-1 right-1 text-[10px] ${item.severity === 'critical' ? 'text-red-500 dark:text-red-400' : item.severity === 'high' ? 'text-orange-500 dark:text-orange-400' : item.severity === 'medium' ? 'text-amber-500 dark:text-amber-400' : 'text-yellow-500 dark:text-yellow-400'}`} title={item.warning}>
+                              {item.severity === 'critical' ? '🔴' : item.severity === 'high' ? '🟠' : '🟡'}
+                            </span>
+                          )}
+                          {isRecommended && !isSelected && (
+                            <span className="text-[10px] font-medium text-amber-600 dark:text-amber-400 mt-0.5">✨ {t('common.recommended', { defaultValue: 'Consigliato' })}</span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
 
             <div>
               <label className="flex items-center gap-1 text-sm font-medium text-(--text) min-h-6 mb-2">
@@ -544,8 +584,8 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
                                       <InfoPopup infoKey={`condition_${condition}`} className="shrink-0" buttonClassName={isChecked ? 'bg-(--accent) text-white rounded-full p-0.5' : 'bg-(--accent-bg)/50 text-(--accent) hover:bg-(--accent-bg) rounded-full p-0.5'} />
                                     </span>
                                   </button>
+                                )}
                               )}
-                            )}
               </div>
             </div>
 
@@ -596,24 +636,25 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
                             ? 'bg-purple-500/10 border-purple-500 text-purple-600 dark:text-purple-300'
                             : 'bg-(--code-bg) border-(--border) text-(--text) hover:text-(--text-h)'
                         }`}
-                      >
-                        <span className={`w-4 h-4 rounded border flex items-center justify-center text-[10px] shrink-0 ${
-                          formData.bioHacking ? 'bg-purple-500 border-purple-500 text-white' : 'border-(--border)'
-                        }`}>
-                          {formData.bioHacking && '✓'}
-                        </span>
-                        <span className="flex items-center gap-2 min-w-0 flex-1">
-                          <span className="truncate min-w-0">{t('calc_bio_hacking')}</span>
-                          <span onClick={(e) => { e.stopPropagation(); }} onPointerDown={(e) => { e.stopPropagation(); }} className="inline-flex shrink-0">
-                            <InfoPopup infoKey="bio_hacking" className="shrink-0" />
+                        >
+                          <span className={`w-4 h-4 rounded border flex items-center justify-center text-[10px] shrink-0 ${
+                            formData.bioHacking ? 'bg-purple-500 border-purple-500 text-white' : 'border-(--border)'
+                          }`}>
+                            {formData.bioHacking && '✓'}
                           </span>
-                        </span>
-                      </button>
+                          <span className="flex items-center gap-2 min-w-0 flex-1">
+                            <span className="truncate min-w-0">{t('calc_bio_hacking')}</span>
+                            <span onClick={(e) => { e.stopPropagation(); }} onPointerDown={(e) => { e.stopPropagation(); }} className="inline-flex shrink-0">
+                              <InfoPopup infoKey="bio_hacking" className="shrink-0" />
+                            </span>
+                          </span>
+                        </button>
                         </div>
 
           <button
             type="submit"
             className="w-full mt-2 py-3.5 sm:py-3 px-4 font-semibold rounded-xl text-white bg-(--accent) hover:opacity-90 active:scale-[0.99] transition-all cursor-pointer shadow-md text-center text-base min-h-11"
+            disabled={!isDietEnabled}
           >
             {t('calc_btn')}
           </button>
@@ -685,35 +726,14 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
                 </div>
               </div>
 
-              <div className="p-5 rounded-xl bg-purple-500/5 border border-(--accent-border)">
-                <h4 className="text-sm font-bold text-(--accent) mb-1">💡 {t('report_microbiota_hint')}</h4>
-                <p className="text-sm text-(--text) leading-relaxed">{t(computedResults?.recommendations ?? '')}</p>
+              <div className="p-5 rounded-xl bg-purple-500/5 border border-purple-500/20">
+                <h4 className="text-sm font-bold text-purple-600 dark:text-purple-300 mb-2">🧬 {t('calc_bio_hacking_active')}</h4>
+                <ul className="list-disc pl-5 space-y-1 text-xs md:text-sm text-(--text)">
+                  <li className="wrap-break-word">{t('bio_hacking_effect.protein')}</li>
+                  <li className="wrap-break-word">{t('bio_hacking_effect.meal_window')}</li>
+                  <li className="wrap-break-word">{t('bio_hacking_effect.micros')}</li>
+                </ul>
               </div>
-
-              {conditionNotes.length > 0 && (
-                <div className="p-5 rounded-xl bg-(--code-bg) border border-(--border)">
-                  <h4 className="text-sm font-bold text-(--text-h) mb-2">⚕️ {t('report_conditions_title')}</h4>
-                  <ul className="list-disc pl-5 space-y-1.5">
-                    {conditionNotes.map(condition => (
-                      <li key={condition} className="text-xs md:text-sm text-(--text) leading-relaxed wrap-break-word">
-                        <strong className="text-(--text-h)">{t(`conditions.${condition}`)}:</strong>{' '}
-                        {t(`conditions.${condition}_note`)}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {formData.bioHacking && (
-                <div className="p-5 rounded-xl bg-purple-500/5 border border-purple-500/20">
-                  <h4 className="text-sm font-bold text-purple-600 dark:text-purple-300 mb-2">🧬 {t('calc_bio_hacking_active')}</h4>
-                  <ul className="list-disc pl-5 space-y-1 text-xs md:text-sm text-(--text)">
-                    <li className="wrap-break-word">{t('bio_hacking_effect.protein')}</li>
-                    <li className="wrap-break-word">{t('bio_hacking_effect.meal_window')}</li>
-                    <li className="wrap-break-word">{t('bio_hacking_effect.micros')}</li>
-                  </ul>
-                </div>
-              )}
 
               {safeDetectedMedications.length > 0 && safeDetectedMedications.some(m => m.key !== 'other') && (
                 <div className="p-5 rounded-xl bg-blue-500/5 border border-blue-500/20">
@@ -728,6 +748,7 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
                   </ul>
                 </div>
               )}
+
 
               {/* Scientific Safe Caffeine Limit & Equivalent Counter */}
               {(() => {
@@ -795,20 +816,26 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
                   type="button"
                   onClick={() => navigateTo('/diet')}
                   className="flex-1 px-4 py-3 rounded-xl bg-(--accent) text-white font-semibold text-sm hover:opacity-90 active:scale-[0.99] transition-all cursor-pointer text-center min-h-11"
+                  disabled={!isDietEnabled}
                 >
                   {t('calc_go_to_diet')}
                 </button>
                 <button
                   type="button"
                   onClick={() => navigateTo('/workout')}
-                  className="flex-1 px-4 py-3 rounded-xl bg-(--code-bg) border border-(--border) text-(--text-h) font-semibold text-sm hover:border-(--accent) hover:text-(--accent) active:scale-[0.99] transition-all cursor-pointer text-center min-h-11"
+                  className={`flex-1 px-4 py-3 rounded-xl font-semibold text-sm hover:opacity-90 active:scale-[0.99] transition-all cursor-pointer text-center min-h-11 ${
+                    isWorkoutEnabled
+                      ? 'bg-(--code-bg) border border-(--border) text-(--text-h) hover:border-(--accent) hover:text-(--accent)'
+                      : 'bg-(--code-bg)/50 border border-(--border) text-(--text)/50 cursor-not-allowed'
+                  }`}
+                  disabled={!isWorkoutEnabled}
                 >
                   {t('calc_go_to_workout')}
                 </button>
               </div>
 
               {/* Workout Settings Panel - Expanded */}
-              {showWorkoutPanel && (
+              {showWorkoutPanel && isWorkoutEnabled && (
                 <div className="mt-6 p-4 rounded-xl border border-(--border) bg-(--code-bg) animate-slide-down">
                   <button
                     onClick={() => setShowWorkoutPanel(false)}
@@ -821,7 +848,7 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
                     {t('workout_hide_settings')}
                   </button>
                   <WorkoutSettingsPanel
-                    settings={settings}
+                    settings={workoutSettings}
                     filter={filter}
                     equipmentOptions={equipmentOptions}
                     onFilterChange={setFilter}
@@ -829,6 +856,12 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
                     onGeneratePersonalized={generatePersonalizedPlan}
                     onGenerateSuggested={generateSuggestedPlan}
                     onReset={resetPlan}
+                    activityLevel={syncedActivityLevel}
+                    onActivityLevelChange={setSyncedActivityLevel}
+                    isDietEnabled={isDietEnabled}
+                    onDietEnabledChange={setIsDietEnabled}
+                    isWorkoutEnabled={isWorkoutEnabled}
+                    onWorkoutEnabledChange={setIsWorkoutEnabled}
                   />
                 </div>
               )}
@@ -841,17 +874,17 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
         </div>
         </div>
 
-      {/* Workout Settings Panel Toggle Button */}
-      {computedResults && (
-        <div className="mt-4 flex justify-center">
-          <button
-            onClick={() => setShowWorkoutPanel(!showWorkoutPanel)}
-            className="px-4 py-2 rounded-lg bg-(--accent) text-white font-medium hover:bg-(--accent-hover) transition flex items-center gap-2"
-          >
-            {showWorkoutPanel ? t('workout_hide_settings') : t('workout_show_settings')}
-          </button>
-        </div>
-      )}
+        {/* Workout Settings Panel Toggle Button */}
+        {computedResults && isWorkoutEnabled && (
+          <div className="mt-4 flex justify-center">
+            <button
+              onClick={() => setShowWorkoutPanel(!showWorkoutPanel)}
+              className="px-4 py-2 rounded-lg bg-(--accent) text-white font-medium hover:bg-(--accent-hover) transition flex items-center gap-2"
+            >
+              {showWorkoutPanel ? t('workout_hide_settings') : t('workout_show_settings')}
+            </button>
+          </div>
+        )}
 
       </div>
     </div>

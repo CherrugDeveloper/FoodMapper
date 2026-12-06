@@ -1,8 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import ExerciseFigure from './ExerciseFigure';
-import { EXERCISES } from '../utils/workoutData';
 import { useWorkoutPlan } from '../hooks/useWorkoutPlan';
-import WorkoutSettingsPanel from './workout/WorkoutSettingsPanel';
 import WorkoutDayCard from './workout/WorkoutDayCard';
 import WorkoutSummary from './workout/WorkoutSummary';
 import { FitnessConnectionButton, type FitnessProvider } from '../hooks/useFitnessIntegration';
@@ -20,27 +17,18 @@ export default function WorkoutPlan() {
     suggestion,
     filteredExerciseIds,
     weeklyCaloriesBurned,
-    equipmentOptions,
     setCurrentDay,
     setShowSettings,
     setShowFitnessApps,
-    handleSettingChange,
-    setFilter,
     handleExerciseChange,
     handleDurationChange,
     handleNoteChange,
     handleGoToDiet,
     handleGoToCalculator,
-    generatePersonalizedPlan,
-    generateSuggestedPlan,
-    resetPlan,
     fitness,
     calcResults,
     userData,
   } = useWorkoutPlan();
-
-  const exerciseId = workoutPlan[currentDay]?.exerciseId;
-  const exercise = EXERCISES[exerciseId];
 
   const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
 
@@ -64,46 +52,15 @@ export default function WorkoutPlan() {
         </div>
       </div>
 
-      <div className="p-4 rounded-xl border border-(--border) bg-(--code-bg) mb-6">
-        <div className="text-sm text-(--text) space-y-1">
-          <p className="font-medium text-(--text-h)">{t('workout_suggestion_title')}</p>
-          <p>{t(suggestion.reasonKey)}</p>
-          {calcResults && userData && (
-            <>
-              <p className="text-xs opacity-80">
-                {t('workout_suggestion_metrics', {
-                  kcal: calcResults.targetCaloriesKcal,
-                  activity: t(`calc_act_${{
-                    sedentary: 'sed',
-                    lightly_active: 'light',
-                    moderately_active: 'mod',
-                    very_active: 'very'
-                  }[userData.activityLevel] ?? 'sed'}`)
-                })}
-              </p>
-              {exerciseId && (
-                              <ExerciseFigure
-                                anim={exercise?.anim ?? 'free'}
-                                className="h-16 w-16 object-contain mt-2"
-                                useGif={true}
-                                exerciseId={exerciseId}
-                              />
-                            )}
-            </>
-          )}
-          {userData && (
-            <p className="text-xs text-(--accent) font-medium">
-              {t('workout_weekly_calories_burned', {
-                calories: weeklyCaloriesBurned,
-                defaultValue: `Calorie stimate settimana: {calories} kcal`
-              })}
-              {settings.compensateCalories && (
-                <span className="ml-2 text-green-600">✓ {t('workout_compensated')}</span>
-              )}
-            </p>
-          )}
-        </div>
-      </div>
+      {/* WorkoutSummary con suggestion in cima - Spostato qui */}
+      <WorkoutSummary
+        generatedPlan={generatedPlan}
+        settings={settings}
+        suggestion={suggestion}
+        calcResults={calcResults}
+        userData={userData}
+        weeklyCaloriesBurned={weeklyCaloriesBurned}
+      />
 
       {/* Settings Panel */}
       <div className="mb-6">
@@ -118,19 +75,6 @@ export default function WorkoutPlan() {
           {showSettings ? t('workout_hide_settings') : t('workout_show_settings')}
         </button>
       </div>
-
-      {showSettings && (
-        <WorkoutSettingsPanel
-          settings={settings}
-          filter={filter}
-          equipmentOptions={equipmentOptions}
-          onFilterChange={setFilter}
-          onSettingChange={handleSettingChange}
-          onGeneratePersonalized={generatePersonalizedPlan}
-          onGenerateSuggested={generateSuggestedPlan}
-          onReset={resetPlan}
-        />
-      )}
 
       {/* Fitness App Integration Panel */}
       <div className="mb-6">
@@ -208,11 +152,6 @@ export default function WorkoutPlan() {
           />
         ))}
       </div>
-
-      <WorkoutSummary
-        generatedPlan={generatedPlan}
-        settings={settings}
-      />
 
       <div className="mt-8 pt-6 border-t border-(--border)">
         <div className="flex flex-col sm:flex-row justify-between items-center gap-4">

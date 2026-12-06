@@ -16,53 +16,47 @@ interface ChangelogEntry {
 }
 
 function parseChangelog(content: string) {
-  // Parse ## [version] - date sections
-  const versionRegex = /## \[([^\]]+)\] - (\d{4}-\d{2}-\d{2})/g;
   const entries: ChangelogEntry[] = [];
 
+  // Split content by version headers
+  const versionSectionRegex = /## \[([^\]]+)\] - (\d{4}-\d{2}-\d{2})\n/g;
   let match;
 
-  while ((match = versionRegex.exec(content)) !== null) {
+  while ((match = versionSectionRegex.exec(content)) !== null) {
     const version = match[1];
     const date = match[2];
     const startIndex = match.index + match[0].length;
 
-    // Find the next version or end of content
-    const nextVersionMatch = content.match(/## \[/g);
-    const nextSectionStart = nextVersionMatch
-      ? content.indexOf(`## [${nextVersionMatch[nextVersionMatch.length - 1]}]`, startIndex)
-      : content.length;
-
-    const section = content.substring(startIndex, nextSectionStart).trim();
+    // Find the next version section
+    const nextMatch = content.indexOf('## [', startIndex);
+    const sectionContent = nextMatch !== -1 
+      ? content.substring(startIndex, nextMatch).trim() 
+      : content.substring(startIndex).trim();
 
     // Parse subsections
     const features: string[] = [];
     const fixes: string[] = [];
     const improvements: string[] = [];
 
-    const subsectionRegex = /### (\w+)\n/gi;
-    let subsectionMatch;
+    // Split by subsection headers
+    const subsectionParts = sectionContent.split(/### (\w+)\n/).filter(Boolean);
 
-    // Reset lastIndex for global regex
-    subsectionRegex.lastIndex = 0;
+    for (let i = 0; i < subsectionParts.length; i += 2) {
+      if (i + 1 >= subsectionParts.length) break;
+      
+      const sectionType = subsectionParts[i].toLowerCase();
+      const subsectionContent = subsectionParts[i + 1];
 
-    while ((subsectionMatch = subsectionRegex.exec(section)) !== null) {
-      const sectionType = subsectionMatch[1].toLowerCase();
-      const start = subsectionMatch.index + subsectionMatch[0].length;
+      // Parse items in this subsection
+      const items = subsectionContent
+        .split('\n')
+        .map(line => line.trim().replace(/^[-\u2013]\s*/, ''))
+        .filter(line => line.length > 0);
 
-      // Find the end of this subsection (next subsection or end of section)
-      const end = section.indexOf('### ', start);
-      const subsectionContent = end > start ? section.substring(start, end).trim() : section.substring(start).trim();
-
-      // Split by newlines and filter empty
-      const items = subsectionContent.split('\n')
-        .map((line: string) => line.trim().replace(/^[-\u2013]\s*/, ''))
-        .filter((line: string) => line.length > 0);
-
-      if (sectionType === 'fixed') {
-        fixes.push(...items);
-      } else if (sectionType === 'added') {
+      if (sectionType === 'added') {
         features.push(...items);
+      } else if (sectionType === 'fixed') {
+        fixes.push(...items);
       } else if (sectionType === 'changed') {
         improvements.push(...items);
       }
@@ -94,7 +88,6 @@ function renderMarkdown(text: string): React.ReactNode {
 export default function Changelog() {
   const { t, i18n } = useTranslation();
   const [changelogContent, setChangelogContent] = useState<string>(changelogRaw);
-
 
   // Load language-specific changelog if available
   useEffect(() => {

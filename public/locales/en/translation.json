@@ -609,7 +609,14 @@
     "thu": "Thursday",
     "fri": "Friday",
     "sat": "Saturday",
-    "sun": "Sunday"
+    "sun": "Sunday",
+    "mon_abbr": "Mon",
+    "tue_abbr": "Tue",
+    "wed_abbr": "Wed",
+    "thu_abbr": "Thu",
+    "fri_abbr": "Fri",
+    "sat_abbr": "Sat",
+    "sun_abbr": "Sun"
   },
   "tab_calc": "Calculator",
   "tab_diary": "Diary",

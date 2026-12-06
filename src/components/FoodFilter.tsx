@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FOODS_DATABASE, FOOD_IMAGES } from '../utils/foodsData';
 import InfoPopup from './InfoPopup';
@@ -46,9 +46,19 @@ function FoodFilter({ className = '' }: { className?: string }) {
   const [activeMicroInfo, setActiveMicroInfo] = useState<{ key: Micro; foodId: string } | null>(null);
   const [fodmapDetailsFoodId, setFodmapDetailsFoodId] = useState<string | null>(null);
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
+  const [metadataLoaded, setMetadataLoaded] = useState(false);
 
   const currentMonth = new Date().getMonth() + 1;
   const currentLocale = isSupportedLocale(i18n.language) ? i18n.language : 'en';
+
+  // Carica i metadati una volta al montaggio
+  useEffect(() => {
+    const loadMetadata = async () => {
+      await import('../utils/foodImageMetadata').then(m => m.ensureMetadataLoaded());
+      setMetadataLoaded(true);
+    };
+    loadMetadata();
+  }, []);
 
   const toggleGroupExclusion = (group: string) => {
     setExcludedGroups(prev =>
@@ -145,7 +155,7 @@ function FoodFilter({ className = '' }: { className?: string }) {
   const monthLabel = (m: number) => t(`months.${MONTH_KEYS[m - 1]}`);
 
   // Stagionalità: mostra mesi in un formato compatto per evitare overflow
-  // Se ci sono più di 6 mesi, mostra solo i primi 3 con "... e altri"
+  // Se ci sono più mesi, mostra i primi 3 con +X cliccabile per vedere i mesi mancanti
   const seasonalityLabel = (food: FoodItem): string => {
     if (!food.months) return `📅 ${t('seasons.all_year')}`;
     const sorted = [...food.months].sort((a, b) => a - b);
@@ -157,8 +167,8 @@ function FoodFilter({ className = '' }: { className?: string }) {
     
     // Per più di 4 mesi, mostra i primi 3 e il totale
     const firstMonths = sorted.slice(0, 3);
-    const remainingCount = sorted.length - 3;
-    return `📅 ${firstMonths.map(monthLabel).join(' · ')} · +${remainingCount}`;
+    const remainingMonths = sorted.slice(3);
+    return `📅 ${firstMonths.map(monthLabel).join(' · ')} · +${remainingMonths.length}`;
   };
 
   const foodAllergenMatches = (food: FoodItem): AllergenKey[] => {
@@ -333,6 +343,7 @@ function FoodFilter({ className = '' }: { className?: string }) {
                   src={FOOD_IMAGES[food.id]}
                   alt={t(`foods.${food.id}.name`, { defaultValue: food.name })}
                   className="w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8 object-contain"
+                  {...(metadataLoaded ? {} : { onError: () => {} })}
                 />
                 <h4 className="font-bold text-(--text-h) text-sm sm:text-base md:text-lg leading-snug flex-1">
                   {t(`foods.${food.id}.name`, { defaultValue: food.name })}
@@ -345,18 +356,23 @@ function FoodFilter({ className = '' }: { className?: string }) {
                   {food.fodmapLevel === 'high' ? t('filter_badge_high') : food.fodmapLevel === 'medium' ? t('filter_badge_medium') : t('filter_badge_low')}
                 </span>
                 <InfoPopup infoKey={food.fodmapLevel === 'high' ? 'fodmap_high' : food.fodmapLevel === 'medium' ? 'fodmap_medium' : 'fodmap_low'} className="ml-1.5" />
-                <span className="text-[10px] sm:text-xs text-(--text) text-right leading-snug">
-                  {seasonalityLabel(food)}
-                </span>
+                {food.months && food.months.length > 4 ? (
+                  <div
+                    className="text-[10px] sm:text-xs text-(--text) text-right leading-snug cursor-pointer hover:text-(--accent) underline-offset-2 hover:underline"
+                    onClick={() => {
+                      const sorted = [...(food.months || [])].sort((a, b) => a - b);
+                      const missing = sorted.slice(3);
+                      alert([`Mesi disponibili: ${missing.map(m => t(`months.${MONTH_KEYS[m - 1]}`)).join(', ')}`].join('\n'));
+                    }}
+                  >
+                    {seasonalityLabel(food)}
+                  </div>
+                ) : (
+                  <span className="text-[10px] sm:text-xs text-(--text) text-right leading-snug">
+                    {seasonalityLabel(food)}
+                  </span>
+                )}
               </div>
-              <button
-                onClick={() => setFodmapDetailsFoodId(food.id)}
-                className="p-1.5 rounded-lg bg-(--code-bg) border border-(--border) text-(--text) hover:bg-(--accent) hover:text-white hover:border-(--accent) transition-colors"
-                aria-label={t('fodmap_details.open', { defaultValue: 'Dettagli FODMAP' })}
-                title={t('fodmap_details.open', { defaultValue: 'Dettagli FODMAP' })}
-              >
-                <span className="text-sm">🧪</span>
-              </button>
               <span className="text-xs sm:text-sm text-(--text) block mb-3">📁 {t(`categories.${food.category}`)}</span>
 
               {hasAllergenMatch && (
@@ -376,7 +392,7 @@ function FoodFilter({ className = '' }: { className?: string }) {
                   <strong className="text-xs sm:text-sm text-(--text-h)">{food.nutrition.protein}g</strong>
                 </div>
                 <div className="p-1.5 sm:p-2 rounded-lg bg-(--code-bg) border border-(--border)">
-                  <span className="block text-[9px] sm:text-[10px] uppercase text-(--text) mb-0.5 sm:mb-1">{t('macro_c')}</span>
+                  <span className="block text-[9px] sm:text-[10px] uppercase text-(--text) mb-0.5 sm:mb-1">carb.</span>
                   <strong className="text-xs sm:text-sm text-(--text-h)">{food.nutrition.carbs}g</strong>
                 </div>
                 <div className="p-1.5 sm:p-2 rounded-lg bg-(--code-bg) border border-(--border)">

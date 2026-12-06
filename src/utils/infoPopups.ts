@@ -95,6 +95,9 @@ const INFO_KEYS = [
   'info_meal_plan_desc',
   'info_phase_3_intro',
   'info_phase_3_intro_desc',
+
+  // Image attribution
+  'image_attribution',
 ] as const;
 
 export type KnownInfoKey = typeof INFO_KEYS[number];

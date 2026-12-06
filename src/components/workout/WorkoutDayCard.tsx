@@ -1,10 +1,12 @@
 import { useTranslation } from 'react-i18next';
+import { useEffect } from 'react';
 import ExerciseFigure from '../ExerciseFigure';
 import { getExerciseGifUrl, getVideoEmbedUrl } from '../../utils/exerciseGifHelpers';
 import { parseDuration } from '../../hooks/useWorkoutPlan';
 import type { DayKey, DayPlan } from '../../hooks/useWorkoutPlan';
 import { EXERCISES, calculateExerciseCalories, type EquipmentType } from '../../utils/workoutData';
 import { EDUCATIONAL_ARTICLES } from '../../utils/educationalData';
+import { getExerciseAttribution, ensureExerciseMetadataLoaded } from '../../utils/exerciseImageMetadata';
 
 interface WorkoutDayCardProps {
   day: DayKey;
@@ -36,6 +38,12 @@ export default function WorkoutDayCard({
   const embedUrl = getVideoEmbedUrl(exercise?.videoUrl);
   const durationMin = parseDuration(plan.duration);
   const caloriesBurned = userData ? calculateExerciseCalories(exerciseId, userData.weightKg, durationMin) : 0;
+  const exerciseAttribution = getExerciseAttribution(exerciseId);
+
+  // Carica metadati al montaggio
+  useEffect(() => {
+    ensureExerciseMetadataLoaded();
+  }, []);
 
   return (
     <div className="p-4 sm:p-5 rounded-xl border border-(--border) bg-(--code-bg)">
@@ -104,6 +112,14 @@ export default function WorkoutDayCard({
                 />
               )}
             </div>
+
+            {/* Image Attribution */}
+            {exerciseAttribution && (
+              <div
+                className="absolute bottom-2 left-2 text-xs text-white bg-black/50 backdrop-blur-sm rounded py-1 px-2 text-center"
+                dangerouslySetInnerHTML={{ __html: exerciseAttribution }}
+              />
+            )}
 
       {plan.exercises && plan.exercises.length > 1 && (
         <div className="mt-2 p-3 rounded-lg border border-(--border)/50 bg-(--bg)/50">

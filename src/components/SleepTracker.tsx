@@ -323,9 +323,9 @@ export default function SleepTracker({ className = '' }: SleepTrackerProps) {
               <div>
                 <label className="block text-sm font-medium text-(--text-h) mb-2">{t('sleep.tracker.repeatDays')}</label>
                 <div className="flex flex-wrap gap-2">
-                  {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day, idx) => (
+                  {['sun_abbr', 'mon_abbr', 'tue_abbr', 'wed_abbr', 'thu_abbr', 'fri_abbr', 'sat_abbr'].map((dayKey, idx) => (
                     <button
-                      key={day}
+                      key={dayKey}
                       type="button"
                       onClick={() => setNewAlarm({
                         ...newAlarm,
@@ -339,14 +339,14 @@ export default function SleepTracker({ className = '' }: SleepTrackerProps) {
                           : 'bg-(--bg) border border-(--border) text-(--text) hover:bg-(--accent)/10'
                       }`}
                     >
-                      {day}
+                      {t(`days.${dayKey}`)}
                     </button>
                   ))}
                 </div>
                 <p className="text-xs text-(--text-muted) mt-1">
                   {newAlarm.days?.length === 0 || newAlarm.days?.length === 7
                     ? t('sleep.tracker.daily')
-                    : t('sleep.tracker.selectedDays', { days: newAlarm.days?.map(d => ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d]).join(', ') })}
+                    : t('sleep.tracker.selectedDays', { days: newAlarm.days?.map(d => ['sun_abbr', 'mon_abbr', 'tue_abbr', 'wed_abbr', 'thu_abbr', 'fri_abbr', 'sat_abbr'][d]).map(k => t(`days.${k}`)).join(', ') })}
                 </p>
               </div>
               
@@ -611,7 +611,7 @@ export default function SleepTracker({ className = '' }: SleepTrackerProps) {
                             {alarm.days.length > 0 && alarm.days.length < 7 && (
                               <>
                                 <span>•</span>
-                                <span>{alarm.days.map(d => ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d]).join(' ')}</span>
+                                <span>{alarm.days.map(d => ['sun_abbr', 'mon_abbr', 'tue_abbr', 'wed_abbr', 'thu_abbr', 'fri_abbr', 'sat_abbr'][d]).map(k => t(`days.${k}`)).join(' ')}</span>
                               </>
                             )}
                             {alarm.days.length === 0 && (

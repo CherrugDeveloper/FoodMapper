@@ -35,7 +35,7 @@ interface SavedPlan {
 }
 
 interface WorkoutPlanSettings {
-  activityLevel: 'sedentary' | 'lightly_active' | 'moderately_active' | 'very_active' | 'extremely_active';
+  activityLevel: 'sedentary' | 'lightly_active' | 'moderately_active' | 'very_active';
   goal: 'weight_loss' | 'muscle_gain' | 'maintenance' | 'health' | 'endurance';
   preferences: ('cardio' | 'strength' | 'yoga' | 'mixed')[];
   equipment: EquipmentType[];
@@ -45,6 +45,8 @@ interface WorkoutPlanSettings {
   focusAreas: string[];
   compensateCalories: boolean;
 }
+
+type SyncedActivityLevel = 'sedentary' | 'lightly_active' | 'moderately_active' | 'very_active';
 
 const DAYS: DayKey[] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 
@@ -286,6 +288,14 @@ interface UseWorkoutPlanReturn {
   // Derived
   dayLabel: (day: DayKey) => string;
   equipmentOptions: { value: EquipmentType; label: string }[];
+  // Toggle stati per abilitare/disabilitare
+  isDietEnabled: boolean;
+  setIsDietEnabled: React.Dispatch<React.SetStateAction<boolean>>;
+  isWorkoutEnabled: boolean;
+  setIsWorkoutEnabled: React.Dispatch<React.SetStateAction<boolean>>;
+  // ActivityLevel sincronizzato
+  syncedActivityLevel: SyncedActivityLevel;
+  setSyncedActivityLevel: React.Dispatch<React.SetStateAction<SyncedActivityLevel>>;
   // Actions
   setSettings: React.Dispatch<React.SetStateAction<WorkoutPlanSettings>>;
   setFilter: React.Dispatch<React.SetStateAction<EquipmentFilter>>;
@@ -337,18 +347,12 @@ export function useWorkoutPlan(options: UseWorkoutPlanOptions = {}): UseWorkoutP
     return DEFAULT_SETTINGS;
   });
 
-  // Sync settings with userData
+  // Sincronizza activityLevel da userData
   useEffect(() => {
     if (userData) {
-      let mappedGoal: WorkoutPlanSettings['goal'] = 'health';
-      if (userData.dietGoal === 'deficit') mappedGoal = 'weight_loss';
-      else if (userData.dietGoal === 'surplus') mappedGoal = 'muscle_gain';
-      else if (userData.dietGoal === 'maintenance') mappedGoal = 'maintenance';
-
       setSettings(prev => ({
         ...prev,
         activityLevel: userData.activityLevel ?? prev.activityLevel,
-        goal: mappedGoal,
       }));
     }
   }, [userData]);
@@ -371,6 +375,7 @@ export function useWorkoutPlan(options: UseWorkoutPlanOptions = {}): UseWorkoutP
     return getDefaultPlan(t);
   });
 
+  // Sync settings.activityLevel with userData for workout generation
   useEffect(() => {
     if (isWorkoutInitialMountRef.current) {
       isWorkoutInitialMountRef.current = false;
@@ -417,7 +422,34 @@ export function useWorkoutPlan(options: UseWorkoutPlanOptions = {}): UseWorkoutP
 
   const [currentDay, setCurrentDay] = useState<DayKey>('mon');
   const [showSettings, setShowSettings] = useState(false);
-  const [showFitnessApps, setShowFitnessApps] = useState(false);
+  const [showFitnessApps, setShowFitnessApps] = useState(true);
+
+  // Nuovi stati per toggle abilitazione diet/workout
+  const [isDietEnabled, setIsDietEnabled] = useState(true);
+  const [isWorkoutEnabled, setIsWorkoutEnabled] = useState(true);
+
+  // ActivityLevel sincronizzato (punto unico per dieta e workout)
+  const [syncedActivityLevel, setSyncedActivityLevel] = useState<SyncedActivityLevel>(() => {
+    if (userData) {
+      return userData.activityLevel ?? 'sedentary';
+    }
+    return 'sedentary';
+  });
+
+  // Sync syncedActivityLevel when userData.activityLevel changes
+  useEffect(() => {
+    if (userData?.activityLevel) {
+      setSyncedActivityLevel(userData.activityLevel);
+    }
+  }, [userData?.activityLevel]);
+
+  // Aggiorna settings.activityLevel quando syncedActivityLevel cambia
+  useEffect(() => {
+    setSettings(prev => ({
+      ...prev,
+      activityLevel: syncedActivityLevel,
+    }));
+  }, [syncedActivityLevel]);
 
   const suggestion = useMemo(() => {
     if (!calcResults || !userData) {
@@ -621,8 +653,15 @@ export function useWorkoutPlan(options: UseWorkoutPlanOptions = {}): UseWorkoutP
     fitness,
     calcResults,
     userData,
+    // Nuovi valori esportati
+    isDietEnabled,
+    setIsDietEnabled,
+    isWorkoutEnabled,
+    setIsWorkoutEnabled,
+    syncedActivityLevel,
+    setSyncedActivityLevel,
   };
 }
 
-export type { DayKey, DayPlan, WorkoutPlanSettings, EquipmentFilter };
+export type { DayKey, DayPlan, WorkoutPlanSettings, EquipmentFilter, SyncedActivityLevel };
 export { DEFAULT_SETTINGS, DAYS, getDefaultPlan, suggestedDuration, parseDuration, planToDayPlans, buildSuggestedPlan };

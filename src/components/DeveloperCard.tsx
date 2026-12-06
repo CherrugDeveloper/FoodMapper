@@ -23,8 +23,8 @@ export default function DeveloperCard() {
   const { t } = useTranslation();
   const paypalContainerRef = useRef<HTMLDivElement>(null);
 
-  // Load PayPal SDK and render button
   useEffect(() => {
+    // Only load PayPal script once if container exists and hasn't been initialized
     if (paypalContainerRef.current && !paypalContainerRef.current.hasChildNodes()) {
       const script = document.createElement('script');
       script.src = 'https://www.paypal.com/sdk/js?client-id=BAAkVEoKhdqm-B8Rk68H4kq7hbjeoBZp2-hA_RBRn2FayYYfLYOQPWtlwpjSR7MyZ15PD68Gqivu9ScenI&components=hosted-buttons&disable-funding=venmo&currency=EUR';
@@ -49,7 +49,7 @@ export default function DeveloperCard() {
               aria-label="Donate with PayPal"
             >
               <span aria-hidden="true">💙</span>
-              <span className="font-medium">PayPal (Fallback)</span>
+              <span class="font-medium">PayPal (Fallback)</span>
             </a>
           `;
         }
