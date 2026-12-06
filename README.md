@@ -4,7 +4,8 @@
 
 - [Overview](#overview)
 - [Features](#features)
-- [Latest Release (v2.12.220)](#v212220)
+- [Latest Release (v2.12.221)](#v212221)
+- [v2.12.220](#v212220)
 - [v2.12.219](#v212219)
 - [v2.12.218](#v212218)
 - [v2.12.217](#v212217)
@@ -62,6 +63,11 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **Diet Tracking**: Comprehensive meal planning and nutritional tracking
 - **Workout Plans**: Personalized exercise recommendations based on user data
 - **Multi-language Support**: Available in Italian, English, German, French, and Spanish
+
+## v2.12.221
+
+### Fixed
+- **E2E Tests**: Fixed i18n translation tests for Italian locale by using calculator-scoped selectors with `.first()` to avoid strict mode violations when "Proteine" text appears in multiple DOM elements
 
 ## v2.12.220
 
