@@ -1,0 +1,930 @@
+[
+  {
+    "id": "1",
+    "name": "Pane di Frumento / Pasta comune"
+  },
+  {
+    "id": "2",
+    "name": "Riso Bianco"
+  },
+  {
+    "id": "94",
+    "name": "Riso Integrale"
+  },
+  {
+    "id": "3",
+    "name": "Avena in fiocchi"
+  },
+  {
+    "id": "15",
+    "name": "Quinoa"
+  },
+  {
+    "id": "17",
+    "name": "Grano Saraceno"
+  },
+  {
+    "id": "95",
+    "name": "Pane senza glutine"
+  },
+  {
+    "id": "96",
+    "name": "Mais fresco"
+  },
+  {
+    "id": "97",
+    "name": "Polenta di mais"
+  },
+  {
+    "id": "98",
+    "name": "Pasta senza glutine"
+  },
+  {
+    "id": "45",
+    "name": "Tagliatelle di Shirataki (konjac)"
+  },
+  {
+    "id": "46",
+    "name": "Farro perlato"
+  },
+  {
+    "id": "107",
+    "name": "Mais giallo (ricerba)"
+  },
+  {
+    "id": "108",
+    "name": "Amaranto"
+  },
+  {
+    "id": "109",
+    "name": "Sorgo"
+  },
+  {
+    "id": "110",
+    "name": "Mais affogato"
+  },
+  {
+    "id": "111",
+    "name": "Mais in polvere"
+  },
+  {
+    "id": "112",
+    "name": "Riso basmati"
+  },
+  {
+    "id": "113",
+    "name": "Riso arborio"
+  },
+  {
+    "id": "114",
+    "name": "Riso carnaroli"
+  },
+  {
+    "id": "115",
+    "name": "Farina di mais (giallo)"
+  },
+  {
+    "id": "116",
+    "name": "Farina di mais bianco"
+  },
+  {
+    "id": "117",
+    "name": "Farina di mais giallo (giallo)"
+  },
+  {
+    "id": "118",
+    "name": "Farina di mais integrale"
+  },
+  {
+    "id": "119",
+    "name": "Semola di mais"
+  },
+  {
+    "id": "120",
+    "name": "Miglio"
+  },
+  {
+    "id": "4",
+    "name": "Aglio e Cipolla"
+  },
+  {
+    "id": "5",
+    "name": "Zucchine"
+  },
+  {
+    "id": "6",
+    "name": "Carote"
+  },
+  {
+    "id": "7",
+    "name": "Carciofi e Scalogno"
+  },
+  {
+    "id": "19",
+    "name": "Spinaci freschi"
+  },
+  {
+    "id": "20",
+    "name": "Finocchio"
+  },
+  {
+    "id": "21",
+    "name": "Peperoni"
+  },
+  {
+    "id": "22",
+    "name": "Pomodori"
+  },
+  {
+    "id": "23",
+    "name": "Cavolfiore"
+  },
+  {
+    "id": "24",
+    "name": "Patate"
+  },
+  {
+    "id": "25",
+    "name": "Zucca (butternut)"
+  },
+  {
+    "id": "26",
+    "name": "Melanzane"
+  },
+  {
+    "id": "47",
+    "name": "Broccoli (cimette)"
+  },
+  {
+    "id": "48",
+    "name": "Asparagi"
+  },
+  {
+    "id": "49",
+    "name": "Cetriolo"
+  },
+  {
+    "id": "50",
+    "name": "Rucola"
+  },
+  {
+    "id": "51",
+    "name": "Barbabietola rossa cotta"
+  },
+  {
+    "id": "121",
+    "name": "Cavolo cinese (Napa)"
+  },
+  {
+    "id": "122",
+    "name": "Cavolo roso"
+  },
+  {
+    "id": "123",
+    "name": "Cavolo verzo"
+  },
+  {
+    "id": "124",
+    "name": "Cavolo rosso"
+  },
+  {
+    "id": "125",
+    "name": "Pomodori ciliegini"
+  },
+  {
+    "id": "126",
+    "name": "Pomodori datterini"
+  },
+  {
+    "id": "127",
+    "name": "Pomodori gialli"
+  },
+  {
+    "id": "128",
+    "name": "Bietole"
+  },
+  {
+    "id": "129",
+    "name": "Cavolo fresco"
+  },
+  {
+    "id": "130",
+    "name": "Cavolo riccio (Tall Corn)"
+  },
+  {
+    "id": "131",
+    "name": "Cavolo rosso cinese"
+  },
+  {
+    "id": "170",
+    "name": "Cavolo cinese (Napa)"
+  },
+  {
+    "id": "171",
+    "name": "Cavolo roso"
+  },
+  {
+    "id": "172",
+    "name": "Cavolo verzo"
+  },
+  {
+    "id": "173",
+    "name": "Cavolo rosso"
+  },
+  {
+    "id": "174",
+    "name": "Cavolo cinese (Napa)"
+  },
+  {
+    "id": "175",
+    "name": "Pomodori ciliegini"
+  },
+  {
+    "id": "176",
+    "name": "Cavolo fresco"
+  },
+  {
+    "id": "177",
+    "name": "Radicchio"
+  },
+  {
+    "id": "178",
+    "name": "Cavolo nero"
+  },
+  {
+    "id": "179",
+    "name": "Pomodori verdi"
+  },
+  {
+    "id": "180",
+    "name": "Pomodori bianco"
+  },
+  {
+    "id": "181",
+    "name": "Senape"
+  },
+  {
+    "id": "182",
+    "name": "Ravanelli"
+  },
+  {
+    "id": "183",
+    "name": "Patate dolci"
+  },
+  {
+    "id": "184",
+    "name": "Cavolo cinese (Napa)"
+  },
+  {
+    "id": "185",
+    "name": "Cavolo rosso cinese"
+  },
+  {
+    "id": "8",
+    "name": "Mele e Pere"
+  },
+  {
+    "id": "9",
+    "name": "Fragole e Mirtilli"
+  },
+  {
+    "id": "10",
+    "name": "Anguria"
+  },
+  {
+    "id": "27",
+    "name": "Arance"
+  },
+  {
+    "id": "103",
+    "name": "Mandarino"
+  },
+  {
+    "id": "28",
+    "name": "Kiwi"
+  },
+  {
+    "id": "29",
+    "name": "Banana (soda, non matura)"
+  },
+  {
+    "id": "30",
+    "name": "Melone cantalupo"
+  },
+  {
+    "id": "31",
+    "name": "Ananas"
+  },
+  {
+    "id": "32",
+    "name": "Ciliegie"
+  },
+  {
+    "id": "52",
+    "name": "Papaia"
+  },
+  {
+    "id": "53",
+    "name": "Lamponi"
+  },
+  {
+    "id": "54",
+    "name": "Prugne secche (senza nocciolo)"
+  },
+  {
+    "id": "55",
+    "name": "Uva (porzione controllata)"
+  },
+  {
+    "id": "132",
+    "name": "Uva bianca"
+  },
+  {
+    "id": "133",
+    "name": "Uva rossa"
+  },
+  {
+    "id": "134",
+    "name": "Pesca"
+  },
+  {
+    "id": "135",
+    "name": "Nectarine"
+  },
+  {
+    "id": "136",
+    "name": "Fichi freschi"
+  },
+  {
+    "id": "137",
+    "name": "Albicocche"
+  },
+  {
+    "id": "138",
+    "name": "Abete (pompelmo)"
+  },
+  {
+    "id": "139",
+    "name": "Limone"
+  },
+  {
+    "id": "140",
+    "name": "Pompelmo grande"
+  },
+  {
+    "id": "11",
+    "name": "Latte vaccino e Formaggi freschi"
+  },
+  {
+    "id": "12",
+    "name": "Parmigiano Reggiano (grattugiato)"
+  },
+  {
+    "id": "13",
+    "name": "Uova"
+  },
+  {
+    "id": "14",
+    "name": "Legumi (Fagioli, Lenticchie comuni)"
+  },
+  {
+    "id": "33",
+    "name": "Petto di Pollo"
+  },
+  {
+    "id": "100",
+    "name": "Petto di Tacchino"
+  },
+  {
+    "id": "141",
+    "name": "Petto di Tacchino confit"
+  },
+  {
+    "id": "142",
+    "name": "Pomodori ciliegie"
+  },
+  {
+    "id": "16",
+    "name": "Pane integrale"
+  },
+  {
+    "id": "18",
+    "name": "Pane senza glutine (fette)"
+  },
+  {
+    "id": "74",
+    "name": "Farina di riso"
+  },
+  {
+    "id": "34",
+    "name": "Sardine (in scatola)"
+  },
+  {
+    "id": "35",
+    "name": "Tofu"
+  },
+  {
+    "id": "36",
+    "name": "Yogurt greco"
+  },
+  {
+    "id": "57",
+    "name": "Tempeh"
+  },
+  {
+    "id": "92",
+    "name": "Ricotta"
+  },
+  {
+    "id": "37",
+    "name": "Olio EVO (extra vergine)"
+  },
+  {
+    "id": "38",
+    "name": "Mandorle"
+  },
+  {
+    "id": "39",
+    "name": "Semi di Chia"
+  },
+  {
+    "id": "40",
+    "name": "Semi di Zucca"
+  },
+  {
+    "id": "41",
+    "name": "Cioccolato fondente"
+  },
+  {
+    "id": "67",
+    "name": "Ghee (burro chiarificato)"
+  },
+  {
+    "id": "68",
+    "name": "Noci"
+  },
+  {
+    "id": "72",
+    "name": "Olive"
+  },
+  {
+    "id": "73",
+    "name": "Pinoli"
+  },
+  {
+    "id": "83",
+    "name": "Olio di Sesamo"
+  },
+  {
+    "id": "42",
+    "name": "Miele"
+  },
+  {
+    "id": "143",
+    "name": "Orzo perlato"
+  },
+  {
+    "id": "144",
+    "name": "Farro decorticato"
+  },
+  {
+    "id": "145",
+    "name": "Riso rosso"
+  },
+  {
+    "id": "146",
+    "name": "Riso nero"
+  },
+  {
+    "id": "147",
+    "name": "Riso soffiato"
+  },
+  {
+    "id": "148",
+    "name": "Cornflakes"
+  },
+  {
+    "id": "149",
+    "name": "Muesli senza frutta secca"
+  },
+  {
+    "id": "150",
+    "name": "Gallette di riso"
+  },
+  {
+    "id": "151",
+    "name": "Crackers di riso"
+  },
+  {
+    "id": "152",
+    "name": "Grissini"
+  },
+  {
+    "id": "153",
+    "name": "Couscous"
+  },
+  {
+    "id": "154",
+    "name": "Bulgur"
+  },
+  {
+    "id": "155",
+    "name": "Pasta di riso"
+  },
+  {
+    "id": "156",
+    "name": "Pasta di mais"
+  },
+  {
+    "id": "157",
+    "name": "Gnocchi di patate"
+  },
+  {
+    "id": "158",
+    "name": "Polenta istantanea"
+  },
+  {
+    "id": "159",
+    "name": "Castagne"
+  },
+  {
+    "id": "160",
+    "name": "Farina di castagne"
+  },
+  {
+    "id": "161",
+    "name": "Petto di Pollo (cotto)"
+  },
+  {
+    "id": "162",
+    "name": "Coscia di pollo (senza pelle)"
+  },
+  {
+    "id": "163",
+    "name": "Filetto di manzo"
+  },
+  {
+    "id": "164",
+    "name": "Macinato di manzo magro"
+  },
+  {
+    "id": "165",
+    "name": "Filetto di maiale"
+  },
+  {
+    "id": "166",
+    "name": "Prosciutto crudo"
+  },
+  {
+    "id": "167",
+    "name": "Bresaola"
+  },
+  {
+    "id": "168",
+    "name": "Tonno in scatola (al naturale)"
+  },
+  {
+    "id": "169",
+    "name": "Salmone fresco"
+  },
+  {
+    "id": "170b",
+    "name": "Sgombro"
+  },
+  {
+    "id": "171b",
+    "name": "Orata"
+  },
+  {
+    "id": "172b",
+    "name": "Branzino"
+  },
+  {
+    "id": "173b",
+    "name": "Merluzzo"
+  },
+  {
+    "id": "174b",
+    "name": "Gamberetti"
+  },
+  {
+    "id": "175b",
+    "name": "Lenticchie cotte"
+  },
+  {
+    "id": "176b",
+    "name": "Ceci cotti"
+  },
+  {
+    "id": "177b",
+    "name": "Fagioli cannellini cotti"
+  },
+  {
+    "id": "178b",
+    "name": "Edamame"
+  },
+  {
+    "id": "179b",
+    "name": "Mozzarella"
+  },
+  {
+    "id": "180b",
+    "name": "Formaggio fresco spalmabile"
+  },
+  {
+    "id": "181b",
+    "name": "Feta"
+  },
+  {
+    "id": "182b",
+    "name": "Lattuga"
+  },
+  {
+    "id": "183b",
+    "name": "Sedano"
+  },
+  {
+    "id": "184b",
+    "name": "Fagiolini"
+  },
+  {
+    "id": "185b",
+    "name": "Piselli"
+  },
+  {
+    "id": "186b",
+    "name": "Carciofo (cuori)"
+  },
+  {
+    "id": "187b",
+    "name": "Indivia"
+  },
+  {
+    "id": "188b",
+    "name": "Scarola"
+  },
+  {
+    "id": "189b",
+    "name": "Porri"
+  },
+  {
+    "id": "190b",
+    "name": "Ravanello"
+  },
+  {
+    "id": "191b",
+    "name": "Topinambur"
+  },
+  {
+    "id": "192b",
+    "name": "Zucca mantovana"
+  },
+  {
+    "id": "193b",
+    "name": "Bok choy"
+  },
+  {
+    "id": "194b",
+    "name": "Daikon"
+  },
+  {
+    "id": "195b",
+    "name": "Cuori di palma"
+  },
+  {
+    "id": "196b",
+    "name": "Germogli di soia"
+  },
+  {
+    "id": "197b",
+    "name": "Mela verde"
+  },
+  {
+    "id": "198b",
+    "name": "Pera"
+  },
+  {
+    "id": "199b",
+    "name": "Mirtilli"
+  },
+  {
+    "id": "200b",
+    "name": "Lampone"
+  },
+  {
+    "id": "201b",
+    "name": "More"
+  },
+  {
+    "id": "202b",
+    "name": "Mango"
+  },
+  {
+    "id": "203b",
+    "name": "Papaya"
+  },
+  {
+    "id": "204b",
+    "name": "Cachi"
+  },
+  {
+    "id": "205b",
+    "name": "Melograno"
+  },
+  {
+    "id": "206b",
+    "name": "Cocco fresco"
+  },
+  {
+    "id": "207b",
+    "name": "Avocado"
+  },
+  {
+    "id": "208b",
+    "name": "Datteri"
+  },
+  {
+    "id": "209b",
+    "name": "Fichi secchi"
+  },
+  {
+    "id": "210b",
+    "name": "Albume (chiara d'uovo)"
+  },
+  {
+    "id": "211b",
+    "name": "Tuorlo d'uovo"
+  },
+  {
+    "id": "212b",
+    "name": "Petto d'anatra"
+  },
+  {
+    "id": "213b",
+    "name": "Coniglio"
+  },
+  {
+    "id": "214b",
+    "name": "Seitan"
+  },
+  {
+    "id": "215b",
+    "name": "Lenticchie rosse decorticate cotte"
+  },
+  {
+    "id": "216b",
+    "name": "Yogurt bianco naturale"
+  },
+  {
+    "id": "217b",
+    "name": "Kefir"
+  },
+  {
+    "id": "218b",
+    "name": "Burro"
+  },
+  {
+    "id": "219b",
+    "name": "Pesto (senza aglio)"
+  },
+  {
+    "id": "220b",
+    "name": "Passata di pomodoro"
+  },
+  {
+    "id": "221b",
+    "name": "Aceto di mele"
+  },
+  {
+    "id": "222b",
+    "name": "Salsa di soia"
+  },
+  {
+    "id": "223b",
+    "name": "Limone (succo)"
+  },
+  {
+    "id": "224b",
+    "name": "Tahina (crema di sesamo)"
+  },
+  {
+    "id": "225b",
+    "name": "Hummus (senza aglio)"
+  },
+  {
+    "id": "226b",
+    "name": "Maionese"
+  },
+  {
+    "id": "227b",
+    "name": "Senape (salsa)"
+  },
+  {
+    "id": "228b",
+    "name": "Brodo vegetale"
+  },
+  {
+    "id": "229b",
+    "name": "Acqua"
+  },
+  {
+    "id": "43",
+    "name": "Sciroppo d'acero"
+  },
+  {
+    "id": "44",
+    "name": "Zenzero fresco"
+  },
+  {
+    "id": "60",
+    "name": "Curcuma in polvere"
+  },
+  {
+    "id": "65",
+    "name": "Acqua minerale"
+  },
+  {
+    "id": "66",
+    "name": "Latte di avena"
+  },
+  {
+    "id": "230b",
+    "name": "Broccoli"
+  },
+  {
+    "id": "231b",
+    "name": "Cavolfiore"
+  },
+  {
+    "id": "232b",
+    "name": "Cavolini di Bruxelles"
+  },
+  {
+    "id": "233b",
+    "name": "Piselli freschi"
+  },
+  {
+    "id": "234b",
+    "name": "Mais dolce"
+  },
+  {
+    "id": "235b",
+    "name": "Pesche"
+  },
+  {
+    "id": "236b",
+    "name": "Prugne"
+  },
+  {
+    "id": "237b",
+    "name": "Ciliegie"
+  },
+  {
+    "id": "238b",
+    "name": "Aglio"
+  },
+  {
+    "id": "239b",
+    "name": "Cipolla"
+  },
+  {
+    "id": "230c",
+    "name": "Focaccia"
+  },
+  {
+    "id": "230d",
+    "name": "Ricotta salata"
+  },
+  {
+    "id": "230e",
+    "name": "Salsiccia"
+  },
+  {
+    "id": "230f",
+    "name": "Fagioli borlotti"
+  },
+  {
+    "id": "230g",
+    "name": "Broccolini"
+  },
+  {
+    "id": "230h",
+    "name": "Carciofi"
+  },
+  {
+    "id": "230i",
+    "name": "Porro"
+  },
+  {
+    "id": "230j",
+    "name": "Fiori di zucca"
+  },
+  {
+    "id": "230k",
+    "name": "Patate lesse"
+  },
+  {
+    "id": "230l",
+    "name": "Prosciutto cotto"
+  }
+]
