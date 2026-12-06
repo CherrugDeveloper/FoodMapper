@@ -479,6 +479,7 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
                   value={formData.ibsType}
                   onChange={handleChange}
                   className="w-full min-h-11 p-3 rounded-xl border border-(--border) bg-(--code-bg) focus:outline-none focus:border-(--accent) font-semibold text-(--accent) text-base appearance-none pr-10"
+                  disabled={!isDietEnabled}
                 >
                   <option value="none">{t('calc_ibs_none')}</option>
                   <option value="unknown">{t('calc_ibs_unknown')}</option>
@@ -486,6 +487,9 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
                   <option value="IBS-C">{t('calc_ibs_c')}</option>
                   <option value="IBS-M">{t('calc_ibs_m')}</option>
                 </select>
+                {!isDietEnabled && (
+                  <p className="text-xs text-(--text)/50 mt-1" aria-hidden="true">Disabilitato: attiva la dieta per modificare</p>
+                )}
               </div>
 
                 <div className="w-full">
@@ -502,9 +506,12 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
                           key={goal}
                           onClick={() => handleDietGoalChange(goal)}
                           aria-pressed={isSelected}
+                          disabled={!isDietEnabled}
                           className={`px-3 py-3 rounded-xl text-sm font-semibold text-center border transition-all cursor-pointer min-h-11 ${
                             isSelected
                               ? 'bg-(--accent-bg) border-(--accent) text-(--accent)'
+                              : !isDietEnabled
+                              ? 'bg-(--surface) border-(--border) text-(--text)/50 cursor-not-allowed'
                               : 'bg-(--code-bg) border-(--border) text-(--text) hover:text-(--text-h)'
                           }`}
                         >
@@ -513,6 +520,9 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
                       );
                     })}
                   </div>
+                  {!isDietEnabled && (
+                    <p className="text-xs text-(--text)/50 mt-1" aria-hidden="true">Disabilitato: attiva la dieta per modificare</p>
+                  )}
                 </div>
 
                 <div className="w-full">
@@ -538,9 +548,12 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
                           key={item.count}
                           onClick={() => handleMealCountChange(item.count)}
                           aria-pressed={isSelected}
+                          disabled={!isDietEnabled}
                           className={`px-3 py-3 rounded-xl text-xs sm:text-sm font-semibold transition-all border cursor-pointer flex flex-col items-center justify-center text-center min-h-12 relative ${
                             isSelected
                               ? 'bg-(--accent) text-white border-(--accent) shadow-md'
+                              : !isDietEnabled
+                              ? 'bg-(--surface) border-(--border) text-(--text)/50 cursor-not-allowed'
                               : 'bg-(--code-bg) border-(--border) text-(--text) hover:text-(--text-h)'
                           }`}
                         >
@@ -559,35 +572,46 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
                   </div>
                 </div>
 
+                {!isDietEnabled && (
+                  <p className="text-xs text-(--text)/50 mt-1" aria-hidden="true">Disabilitato: attiva la dieta per modificare</p>
+                )}
+
             <div>
               <label className="flex items-center gap-1 text-sm font-medium text-(--text) min-h-6 mb-2">
                 {t('calc_conditions')}
                 <InfoPopup infoKey="calc_conditions" className="ml-1 shrink-0" buttonClassName="text-(--accent) hover:text-(--accent-hover) transition-colors" />
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-2.5 max-w-full">
-                {visibleConditions.map(condition => {
-                                  const isChecked = formData.conditions.includes(condition);
-                                  return (
-                                    <button
-                                      type="button"
-                                      key={condition}
-                                      onClick={() => toggleCondition(condition)}
-                                      aria-pressed={isChecked}
-                                      className={`px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all text-center justify-center flex items-center gap-2 border cursor-pointer ${
-                                        isChecked
-                                          ? 'bg-(--accent-bg) border-(--accent) text-(--accent) font-semibold shadow-xs'
-                                          : 'bg-(--surface) border-(--border) text-(--text) hover:border-(--accent)'
-                                      }`}
-                                   >
-                                    <span className="min-w-0">{t(`conditions.${condition}`)}</span>
-                                    <span onClick={(e) => { e.stopPropagation(); }} onPointerDown={(e) => { e.stopPropagation(); }} className="inline-flex shrink-0">
-                                      <InfoPopup infoKey={`condition_${condition}`} className="shrink-0" buttonClassName={isChecked ? 'bg-(--accent) text-white rounded-full p-0.5' : 'bg-(--accent-bg)/50 text-(--accent) hover:bg-(--accent-bg) rounded-full p-0.5'} />
-                                    </span>
-                                  </button>
-                                )}
+              {visibleConditions.map(condition => {
+                                const isChecked = formData.conditions.includes(condition);
+                                return (
+                                  <button
+                                    type="button"
+                                    key={condition}
+                                    onClick={() => toggleCondition(condition)}
+                                    aria-pressed={isChecked}
+                                    disabled={!isDietEnabled}
+                                    className={`px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all text-center justify-center flex items-center gap-2 border cursor-pointer ${
+                                      isChecked
+                                        ? 'bg-(--accent-bg) border-(--accent) text-(--accent) font-semibold shadow-xs'
+                                        : !isDietEnabled
+                                        ? 'bg-(--surface) border-(--border) text-(--text)/50 cursor-not-allowed'
+                                        : 'bg-(--surface) border-(--border) text-(--text) hover:border-(--accent)'
+                                    }`}
+                                 >
+                                  <span className="min-w-0">{t(`conditions.${condition}`)}</span>
+                                  <span onClick={(e) => { e.stopPropagation(); }} onPointerDown={(e) => { e.stopPropagation(); }} className="inline-flex shrink-0">
+                                    <InfoPopup infoKey={`condition_${condition}`} className="shrink-0" buttonClassName={isChecked ? 'bg-(--accent) text-white rounded-full p-0.5' : 'bg-(--accent-bg)/50 text-(--accent) hover:bg-(--accent-bg) rounded-full p-0.5'} />
+                                  </span>
+                                </button>
                               )}
-              </div>
+                            )}
             </div>
+          </div>
+
+          {!isDietEnabled && (
+            <p className="text-xs text-(--text)/50 mt-1" aria-hidden="true">Disabilitato: attiva la dieta per modificare</p>
+          )}
 
           <div>
             <label className="flex items-center gap-1 text-sm font-medium text-(--text) min-h-6 mb-2">
@@ -603,9 +627,12 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
                     key={allergen}
                     onClick={() => toggleAllergen(allergen)}
                     aria-pressed={isChecked}
+                    disabled={!isDietEnabled}
                     className={`px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all text-center justify-center flex items-center gap-2 border cursor-pointer min-h-11 ${
                       isChecked
                         ? 'bg-(--accent-bg) border-(--accent) text-(--accent) font-semibold shadow-lg hover:bg-(--accent-bg) ring-2 ring-(--accent)/50'
+                        : !isDietEnabled
+                        ? 'bg-(--surface) border-2 border-(--border) text-(--text)/50 cursor-not-allowed'
                         : 'bg-(--surface) border-2 border-(--border) text-(--text-h) hover:border-(--accent) hover:bg-(--accent-bg)/20 dark:hover:bg-(--accent-bg)/10 focus:ring-2 focus:ring-(--accent)/50 focus:border-(--accent)'
                     }`}
                   >
@@ -619,14 +646,38 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
             </div>
           </div>
 
-          <div>
-            <MedicationSelector
-              formData={formData}
-              onChange={(partialData) => setFormData(prev => ({ ...prev, ...partialData }))}
-            />
-          </div>
+          {!isDietEnabled && (
+            <p className="text-xs text-(--text)/50 mt-1" aria-hidden="true">Disabilitato: attiva la dieta per modificare</p>
+          )}
 
-          <div>
+      {/* Workout Settings Panel - Posizionato prima MedicationSelector */}
+      <div className="mb-4">
+          <WorkoutSettingsPanel
+            settings={workoutSettings}
+            filter={filter}
+            equipmentOptions={equipmentOptions}
+            onFilterChange={setFilter}
+            onSettingChange={handleSettingChange}
+            onGeneratePersonalized={generatePersonalizedPlan}
+            onGenerateSuggested={generateSuggestedPlan}
+            onReset={resetPlan}
+            activityLevel={syncedActivityLevel}
+            onActivityLevelChange={setSyncedActivityLevel}
+            isDietEnabled={isDietEnabled}
+            onDietEnabledChange={setIsDietEnabled}
+            isWorkoutEnabled={isWorkoutEnabled}
+            onWorkoutEnabledChange={setIsWorkoutEnabled}
+          />
+        </div>
+
+        <div>
+          <MedicationSelector
+            formData={formData}
+            onChange={(partialData) => setFormData(prev => ({ ...prev, ...partialData }))}
+          />
+        </div>
+
+        <div>
                       <button
                         type="button"
                         onClick={toggleBioHacking}

@@ -8,6 +8,11 @@
 ### Fixed
 - **ESLint**: Fixed 17 linting errors in food image download scripts by properly typing Playwright Page objects and removing unused variable declarations in catch blocks
 
+## [2.12.224] - 2026-12-06
+
+### Fixed
+- **NutritionalCalculator**: Added missing disabled state styling and message for allergens when dietEnabled is false, ensuring consistent UI behavior with other form fields (activityLevel, IBS, dietGoal, mealCount, conditions)
+
 ## [2.12.222] - 2026-12-06
 
 ### Fixed
