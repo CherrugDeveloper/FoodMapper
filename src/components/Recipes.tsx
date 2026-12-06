@@ -443,11 +443,13 @@ export default function Recipes() {
                             </div>
                           )}
                           <div className="absolute top-2 right-2 flex gap-1">
-                            <span className={`px-2 py-1 rounded-full text-xs font-medium ${difficultyColor}`}>
+                            {/* Background overlay per migliorare il contrasto con le immagini */}
+                            <div className="absolute inset-0 bg-black/30 rounded-full -m-1 pointer-events-none" />
+                            <span className={`px-2 py-1 rounded-full text-xs font-medium relative z-1 ${difficultyColor}`}>
                               {t(`recipes.difficulty.${recipe.difficulty}`, { defaultValue: difficultyLabel.it })}
                             </span>
                             {isLowFODMAP && (
-                              <span className="px-2 py-1 rounded-full text-xs font-medium bg-green-500/20 text-green-300 border border-green-500/30">
+                              <span className="px-2 py-1 rounded-full text-xs font-medium bg-green-500/30 text-green-100 border border-green-500/40 relative z-1">
                                 {t('recipes.low_fodmap', { defaultValue: 'Low-FODMAP' })}
                               </span>
                             )}

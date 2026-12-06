@@ -70,6 +70,7 @@ export default function ShoppingList() {
     removeItem,
   } = useShoppingList({
     days: state.days,
+    startDate: state.startDate,
   });
 
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -186,6 +187,26 @@ export default function ShoppingList() {
 
   const isManualItem = (item: ShoppingListItem) => item.foodId.startsWith('custom-');
 
+  // Map a category to its dedicated InfoPopup key (falls back to generic)
+  const getCategoryInfoKey = (category: string) => {
+    const map: Record<string, string> = {
+      'Carboidrati/Cereali': 'shopping_category_carboidrati',
+      'Proteine/Formaggi': 'shopping_category_proteine',
+      'Verdura': 'shopping_category_verdura',
+      'Frutta': 'shopping_category_frutta',
+      'Condimenti/Altro': 'shopping_category_condimenti',
+      'proteine': 'shopping_category_proteine',
+      'carboidrati': 'shopping_category_carboidrati',
+      'verdure': 'shopping_category_verdura',
+      'frutta': 'shopping_category_frutta',
+      'grassi': 'shopping_category_condimenti',
+      'condimenti': 'shopping_category_condimenti',
+      'bevande': 'shopping_category_condimenti',
+      'altro': 'shopping_category_condimenti',
+    };
+    return map[category] || 'shopping_category';
+  };
+
   // Get current week's data
   const currentTrip = weeklyTrips[activeWeek];
   const currentItems = currentTrip?.items ?? [];
@@ -206,9 +227,13 @@ export default function ShoppingList() {
     if (trip.startDate && trip.endDate) {
       const start = new Date(trip.startDate);
       const end = new Date(trip.endDate);
-      const startStr = start.toLocaleDateString('it-IT', { day: 'numeric', month: 'short' });
+      const startStr = start.toLocaleDateString('it-IT', { day: 'numeric' });
       const endStr = end.toLocaleDateString('it-IT', { day: 'numeric', month: 'short' });
-      return `${t('shopping.week')} ${index + 1}: ${startStr} - ${endStr}`;
+      // Only show month on start if different from end month, otherwise omit
+      const startMonth = start.toLocaleDateString('it-IT', { month: 'short' });
+      const endMonth = end.toLocaleDateString('it-IT', { month: 'short' });
+      const startPart = startMonth === endMonth ? startStr : `${startStr} ${startMonth}`;
+      return `${t('shopping.week')} ${index + 1}: ${startPart} - ${endStr}`;
     }
     return `${t('shopping.week')} ${index + 1}`;
   };
@@ -288,12 +313,29 @@ export default function ShoppingList() {
 
       {/* Current week items grouped by category */}
       <div className="space-y-6" role="tabpanel" id={`week-panel-${activeWeek}`} aria-labelledby={`week-tab-${activeWeek}`}>
-        {Object.entries(groupedItems).map(([category, categoryItems]) => (
+        {Object.entries(groupedItems).map(([category, categoryItems]) => {
+          const catGrams = categoryItems.reduce((sum, it) => sum + it.totalGrams, 0);
+          const catCost = categoryItems.reduce((sum, it) => sum + (it.estimatedCost ?? 0), 0);
+          const catPurchased = categoryItems.filter(it => it.isPurchased).length;
+          return (
           <div key={category} className="p-3 sm:p-4 rounded-xl bg-(--bg) border border-(--border)">
-            <h3 className="text-base sm:text-lg font-semibold text-(--text-h) mb-3">
-              {getCategoryLabel(category)}
-              <InfoPopup infoKey="shopping_category" className="ml-1.5 align-middle" />
-            </h3>
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 mb-3">
+              <h3 className="text-base sm:text-lg font-semibold text-(--text-h)">
+                {getCategoryLabel(category)}
+                <InfoPopup infoKey={getCategoryInfoKey(category)} className="ml-1.5 align-middle" />
+              </h3>
+              <p className="text-xs sm:text-sm text-(--text)">
+                {t('shopping.category_summary', {
+                  defaultValue: '{{count}} elementi · {{grams}} · {{cost}}',
+                  count: categoryItems.length,
+                  grams: formatQuantity(catGrams, 'g'),
+                  cost: formatCost(catCost),
+                })}
+                <span className="ml-2 text-(--text-dim)">
+                  ({catPurchased}/{categoryItems.length})
+                </span>
+              </p>
+            </div>
             <ul className="space-y-2">
               {categoryItems.map(item => (
                 <li
@@ -341,7 +383,8 @@ export default function ShoppingList() {
               ))}
             </ul>
           </div>
-        ))}
+        );
+        })}
         
         {currentItems.length === 0 && (
           <div className="text-center py-8 text-(--text-dim)">

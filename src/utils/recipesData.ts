@@ -194,7 +194,7 @@ export const RECIPES_DATABASE: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>[] 
     ],
     instructions: [
       'Pulire il branzino, fare 2-3 tagli trasversali su ogni lato.',
-      'Tagliare le patate a spicchi e disporle in una teglia con olio, sale, rosmarino.',
+      'Tagliare le patate a spicchi e disporre su teglia con olio, sale, rosmarino.',
       'Infornare le patate a 200°C per 15 minuti.',
       'Aggiungere il pesce nella teglia, farcire la pancia con fette d\'arancia e erbe.',
       'Irrorare con olio, infornare 20-25 minuti finché la pelle è croccante.',
@@ -277,7 +277,7 @@ export const RECIPES_DATABASE: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>[] 
       createPortion('44', 5), // Zenzero (marinatura)
     ],
     instructions: [
-      'Pressare il tofu tra carta assorbente per 15 min, poi tagliarlo a fette spesse 1,5 cm.',
+      'Pressare il tofu tra carta assorbente per 15 minuti, poi tagliarlo a fette spesse 1,5 cm.',
       'Marinare il tofu con olio, zenzero grattugiato, salsa di soia (low-FODMAP), succo limone 30 min.',
       'Tagliare le verdure a fette per il senso della lunghezza.',
       'Grigliare le verdure su piastra rovente 3-4 min per lato.',
@@ -310,7 +310,7 @@ export const RECIPES_DATABASE: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>[] 
       'Posizionare i filetti di merluzzo nel cestello vapore sopra le verdure.',
       'Aggiungere fette di zenzero e limone sul pesce.',
       'Cuocere a vapore 10-12 minuti finché il pesce si sfalda.',
-      'Condire verdure e pesce con olio EVO a crudo, sale, pepe.',
+      'Condire verdure e pesce con olio EVO, sale, pepe.',
       'Guarnire con prezzemolo tritato.',
       'Servire subito caldo.',
     ],
@@ -613,7 +613,7 @@ export const RECIPES_DATABASE: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>[] 
     instructions: [
       'Tostare le fette di pane gluten-free.',
       'Cuocere le uova all\'occhio di bue o strapazzate.',
-      'Tagliare pomodorini a metà, condire con olio, sale, pepe.',
+      'Tagliare pomodorini a metà.',
       'Spalmare avocado schiacciato sul pane (o crema di mandorle).',
       'Adagiare l\'uovo, pomodorini, mandorle a lamelle.',
       'Condire con pepe nero, peperoncino se piace, olio a crudo.',
@@ -690,17 +690,17 @@ export const RECIPES_DATABASE: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>[] 
     sourceDayIndex: -1,
     photoUrl: 'https://images.unsplash.com/photo-1498837167922-ddd27525d352?w=800&q=80&auto=format&fit=crop',
     portions: [
-      createPortion('36', 200), // Yogurt greco senza lattosio
+      createPortion('36', 200), // Yogurt greco senza lattasio
       createPortion('3', 40), // Avena (per granola)
-      createPortion('38', 20), // Mandorle (granola)
-      createPortion('39', 10), // Semi chia (granola)
-      createPortion('37', 10), // Olio (granola)
-      createPortion('43', 10), // Sciroppo acero (granola)
+      createPortion('38', 20), // Mandorle (per granola)
+      createPortion('39', 10), // Semi chia (per granola)
+      createPortion('37', 10), // Olio (per granola)
+      createPortion('43', 10), // Sciroppo acero (per granola)
       createPortion('9', 100), // Fragole/mirtilli
     ],
     instructions: [
       'Per granola: mescolare avena, mandorle tritate, semi chia, olio, sciroppo acero.',
-      'Stendere su teglia, infornare 160°C 15-20 min mescolando a metà, finché dorata.',
+      'Stendere su teglia, infornare 160°C 15-20 min mescolando a metà, finché dorato.',
       'Far raffreddare completamente (diventa croccante).',
       'Versare yogurt in ciotole, aggiungere frutta fresca.',
       'Cospargere generosamente con granola home-made.',
@@ -730,7 +730,7 @@ export const RECIPES_DATABASE: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>[] 
       'Spolverare generosamente con cannella.',
       'Infornare 20-25 min finché morbide e leggermente caramellate.',
       'Girare a metà cottura.',
-      'Servire tiepide con mandorle tritate. Ottime anche fredde.',
+      'Servire tiepime con mandorle tritate. Ottime anche fredde.',
     ],
   },
 
@@ -938,7 +938,7 @@ export const RECIPES_DATABASE: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>[] 
     tags: ['vegan', 'low-fodmap', 'crudo', 'estivo', 'proteico'],
     isCustom: false,
     sourceDayIndex: -1,
-    photoUrl: 'https://images.unsplash.com/photo-1494390248081-4e521a5940db?w=800&q=80&auto=format&fit=crop',
+    photoUrl: 'https://images.unsplash.com/photo-1493770348161-369560ae357d?w=800&q=80&auto=format&fit=crop',
     portions: [
       createPortion('2', 250), // Quinoa
       createPortion('5', 300), // Zucchine
@@ -968,7 +968,7 @@ export const RECIPES_DATABASE: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>[] 
     photoUrl: 'https://images.unsplash.com/photo-1499028344343-cd173ffc68a9?w=800&q=80&auto=format&fit=crop',
     portions: [
       createPortion('29', 150), // Banana soda
-      createPortion('36', 200), // Yogurt greco senza lattosio
+      createPortion('36', 200), // Yogurt greco senza lattasio
       createPortion('38', 20), // Mandorle
       createPortion('39', 10), // Semi di chia
       createPortion('43', 10), // Sciroppo d'acero
@@ -1253,6 +1253,118 @@ export const RECIPES_DATABASE: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>[] 
     ],
   },
 ];
+
+/**
+ * Mappa immagini per ricette auto-generate
+ * Gli URL sono ottimizzati Unsplash per il display
+ */
+export const RECIPE_IMAGES: Record<string, string> = {
+  // Immagine di default
+  'default': 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800&q=80&auto=format&fit=crop',
+
+  // Tofu - immagini specifiche per le ricette generate
+  'Tofu alle verdure': 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=800&q=80&auto=format&fit=crop',
+  'Tofu saltato con verdure': 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=800&q=80&auto=format&fit=crop',
+  'Tofu saltato con verdure e riso': 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=800&q=80&auto=format&fit=crop',
+  'Tofu con carote e patate al forno': 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800&q=80&auto=format&fit=crop',
+  'Tofu saltato con carote, noci e patate': 'https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=800&q=80&auto=format&fit=crop',
+  'Tofu saltato con pane, noci e verdure': 'https://images.unsplash.com/photo-1517673132405-a56a62b18caf?w=800&q=80&auto=format&fit=crop',
+  'Tofu saltato con verdure e frutta secca': 'https://images.unsplash.com/photo-1533777324565-a040eb52facd?w=800&q=80&auto=format&fit=crop',
+
+  // Tempeh - immagini specifiche per le ricette generate (evita conflitti con tofu)
+  'Tempeh alle verdure': 'https://images.unsplash.com/photo-1571003123894-1f0594d2b5d9?w=800&q=80&auto=format&fit=crop',
+  'Tempeh saltato con verdure': 'https://images.unsplash.com/photo-1571003123894-1f0594d2b5d9?w=800&q=80&auto=format&fit=crop',
+  'Tempeh saltato con verdure e riso': 'https://images.unsplash.com/photo-1598103442097-8b74394b95c6?w=800&q=80&auto=format&fit=crop',
+  'Tempeh con carote e patate al forno': 'https://images.unsplash.com/photo-1598103442097-8b74394b95c6?w=800&q=80&auto=format&fit=crop',
+  'Tempeh saltato con carote, noci e patate': 'https://images.unsplash.com/photo-1533089860892-a7c6f0a88666?w=800&q=80&auto=format&fit=crop',
+  'Tempeh saltato con pane, noci e verdure': 'https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=800&q=80&auto=format&fit=crop',
+  'Tempeh saltato con verdure e frutta secca': 'https://images.unsplash.com/photo-1600891964599-f61ba0e24092?w=800&q=80&auto=format&fit=crop',
+  'Tempeh saltato con verdure miste': 'https://images.unsplash.com/photo-1571003123894-1f0594d2b5d9?w=800&q=80&auto=format&fit=crop',
+  'Bowl di Tempeh e Quinoa con Verdure Grigliate': 'https://images.unsplash.com/photo-1600891964599-f61ba0e24092?w=800&q=80&auto=format&fit=crop',
+
+  // Pollo/Tacchino
+  'Pollo alle verdure': 'https://images.unsplash.com/photo-1525351484163-7529414344d8?w=800&q=80&auto=format&fit=crop',
+  'Pollo con riso e verdure': 'https://images.unsplash.com/photo-1512058564366-18510be2db19?w=800&q=80&auto=format&fit=crop',
+  'Petto di pollo alla piastra': 'https://images.unsplash.com/photo-1525351484163-7529414344d8?w=800&q=80&auto=format&fit=crop',
+
+  // Pesce
+  'Pesce alle verdure': 'https://images.unsplash.com/photo-1563379926898-05f4575a45d8?w=800&q=80&auto=format&fit=crop',
+  'Pesce con riso': 'https://images.unsplash.com/photo-1598103442097-8b74394b95c6?w=800&q=80&auto=format&fit=crop',
+  'Pesce al forno con patate e verdure': 'https://images.unsplash.com/photo-1598103442097-8b74394b95c6?w=800&q=80&auto=format&fit=crop',
+  'Pesce al vapore con limone': 'https://images.unsplash.com/photo-1563379926898-05f4575a45d8?w=800&q=80&auto=format&fit=crop',
+  'Merluzzo alle verdure': 'https://images.unsplash.com/photo-1533089860892-a7c6f0a88666?w=800&q=80&auto=format&fit=crop',
+  'Merluzzo al forno con patate e verdure': 'https://images.unsplash.com/photo-1533089860892-a7c6f0a88666?w=800&q=80&auto=format&fit=crop',
+  'Merluzzo al Pomodoro con Olive': 'https://images.unsplash.com/photo-1533089860892-a7c6f0a88666?w=800&q=80&auto=format&fit=crop',
+  'Risotto di pesce con verdure': 'https://images.unsplash.com/photo-1563379926898-05f4575a45d8?w=800&q=80&auto=format&fit=crop',
+  'Pasta con pesce e verdure': 'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=800&q=80&auto=format&fit=crop',
+
+  // Legumi
+  'Legumi con verdure e riso': 'https://images.unsplash.com/photo-1495521821757-a1efb6729352?w=800&q=80&auto=format&fit=crop',
+  'Zuppa di legumi e verdure': 'https://images.unsplash.com/photo-1598103442097-8b74394b95c6?w=800&q=80&auto=format&fit=crop',
+  'Riso e legumi': 'https://images.unsplash.com/photo-1495521821757-a1efb6729352?w=800&q=80&auto=format&fit=crop',
+  'Legumi in umido': 'https://images.unsplash.com/photo-1598103442097-8b74394b95c6?w=800&q=80&auto=format&fit=crop',
+
+  // Pasta
+  'Pasta alle verdure': 'https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=800&q=80&auto=format&fit=crop',
+  'Pasta al sugo': 'https://images.unsplash.com/photo-1551183053-bf91a1d81141?w=800&q=80&auto=format&fit=crop',
+  'Pasta al pollo': 'https://images.unsplash.com/photo-1525351484163-7529414344d8?w=800&q=80&auto=format&fit=crop',
+  'Pasta al pesce': 'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=800&q=80&auto=format&fit=crop',
+  'Pasta e legumi con verdure': 'https://images.unsplash.com/photo-1495521821757-a1efb6729352?w=800&q=80&auto=format&fit=crop',
+
+  // Riso
+  'Riso con pollo e verdure': 'https://images.unsplash.com/photo-1512058564366-18510be2db19?w=800&q=80&auto=format&fit=crop',
+  'Riso alle verdure': 'https://images.unsplash.com/photo-1495521821757-a1efb6729352?w=800&q=80&auto=format&fit=crop',
+  'Riso in bianco': 'https://images.unsplash.com/photo-1512058564366-18510be2db19?w=800&q=80&auto=format&fit=crop',
+  'Risotto alle verdure': 'https://images.unsplash.com/photo-1495521821757-a1efb6729352?w=800&q=80&auto=format&fit=crop',
+  'Riso al pesce': 'https://images.unsplash.com/photo-1563379926898-05f4575a45d8?w=800&q=80&auto=format&fit=crop',
+  'Riso con pollo': 'https://images.unsplash.com/photo-1525351484163-7529414344d8?w=800&q=80&auto=format&fit=crop',
+  'Risotto con pollo e verdure': 'https://images.unsplash.com/photo-1512058564366-18510be2db19?w=800&q=80&auto=format&fit=crop',
+  'Pasta con pollo e verdure': 'https://images.unsplash.com/photo-1525351484163-7529414344d8?w=800&q=80&auto=format&fit=crop',
+  'Riso e legumi con verdure': 'https://images.unsplash.com/photo-1495521821757-a1efb6729352?w=800&q=80&auto=format&fit=crop',
+
+  // Verdure
+  'Verdure miste saltate': 'https://images.unsplash.com/photo-1512058564366-18510be2db19?w=800&q=80&auto=format&fit=crop',
+  'Verdure miste al vapore': 'https://images.unsplash.com/photo-1512058564366-18510be2db19?w=800&q=80&auto=format&fit=crop',
+  'Verdure grigliate con pane': 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800&q=80&auto=format&fit=crop',
+  'Verdure alle verdure': 'https://images.unsplash.com/photo-1512058564366-18510be2db19?w=800&q=80&auto=format&fit=crop',
+  'Verdure grigliate': 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800&q=80&auto=format&fit=crop',
+  'Insalata di quinoa con verdure': 'https://images.unsplash.com/photo-1493770348161-369560ae357d?w=800&q=80&auto=format&fit=crop',
+
+  // Colazioni
+  'Porridge di avena con frutta e crema di frutta secca': 'https://images.unsplash.com/photo-1497034825429-c343d7c6a68f?w=800&q=80&auto=format&fit=crop',
+  'Porridge di avena con frutta fresca': 'https://images.unsplash.com/photo-1506354666786-959d6d497f1a?w=800&q=80&auto=format&fit=crop',
+  'Porridge di avena con frutta secca': 'https://images.unsplash.com/photo-1497034825429-c343d7c6a68f?w=800&q=80&auto=format&fit=crop',
+  'Porridge di avena': 'https://images.unsplash.com/photo-1497034825429-c343d7c6a68f?w=800&q=80&auto=format&fit=crop',
+  'Yogurt con frutta e granola': 'https://images.unsplash.com/photo-1498837167922-ddd27525d352?w=800&q=80&auto=format&fit=crop',
+  'Yogurt con frutta fresca': 'https://images.unsplash.com/photo-1547592166-23ac45744acd?w=800&q=80&auto=format&fit=crop',
+  'Yogurt con frutta secca': 'https://images.unsplash.com/photo-1547592166-23ac45744acd?w=800&q=80&auto=format&fit=crop',
+  'Yogurt con cereali': 'https://images.unsplash.com/photo-1547592166-23ac45744acd?w=800&q=80&auto=format&fit=crop',
+  'Frittata di verdure con pane tostato': 'https://images.unsplash.com/photo-1516684732162-798a0062be99?w=800&q=80&auto=format&fit=crop',
+  'Frittata di verdure': 'https://images.unsplash.com/photo-1516684732162-798a0062be99?w=800&q=80&auto=format&fit=crop',
+  'Frittata di patate': 'https://images.unsplash.com/photo-1516684732162-798a0062be99?w=800&q=80&auto=format&fit=crop',
+  'Uova con pane tostato': 'https://images.unsplash.com/photo-1516684732162-798a0062be99?w=800&q=80&auto=format&fit=crop',
+  'Frutta fresca di stagione': 'https://images.unsplash.com/photo-1504754524776-8f4f37790ca0?w=800&q=80&auto=format&fit=crop',
+  'Macedonia con frutta secca': 'https://images.unsplash.com/photo-1497034825429-c343d7c6a68f?w=800&q=80&auto=format&fit=crop',
+  'Pane tostato con confettura e frutta': 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=800&q=80&auto=format&fit=crop',
+  'Pane tostato con crema di frutta secca': 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=800&q=80&auto=format&fit=crop',
+  'Pane tostato con burro': 'https://images.unsplash.com/photo-1516684732162-798a0062be99?w=800&q=80&auto=format&fit=crop',
+  'Porridge di riso con mela e cannella': 'https://images.unsplash.com/photo-1511690743698-d9d85f2fbf38?w=800&q=80&auto=format&fit=crop',
+  'Frittata di zucchine e menta': 'https://images.unsplash.com/photo-1516684732162-798a0062be99?w=800&q=80&auto=format&fit=crop',
+
+  // Spuntini
+  'Spuntino: Riso con frutta fresca': 'https://images.unsplash.com/photo-1506354666786-959d6d497f1a?w=800&q=80&auto=format&fit=crop',
+  'Spuntino: Riso e semi': 'https://images.unsplash.com/photo-1506354666786-959d6d497f1a?w=800&q=80&auto=format&fit=crop',
+  'Spuntino: Riso in bianco': 'https://images.unsplash.com/photo-1506354666786-959d6d497f1a?w=800&q=80&auto=format&fit=crop',
+  'Spuntino: Frutta fresca con frutta secca': 'https://images.unsplash.com/photo-1497034825429-c343d7c6a68f?w=800&q=80&auto=format&fit=crop',
+  'Spuntino: Frutta con yogurt': 'https://images.unsplash.com/photo-1547592166-23ac45744acd?w=800&q=80&auto=format&fit=crop',
+  'Spuntino: Mix di frutta secca': 'https://images.unsplash.com/photo-1493770348161-369560ae357d?w=800&q=80&auto=format&fit=crop',
+  'Spuntino: Frutta di stagione': 'https://images.unsplash.com/photo-1504754524776-8f4f37790ca0?w=800&q=80&auto=format&fit=crop',
+  'Spuntino: Yogurt': 'https://images.unsplash.com/photo-1547592166-23ac45744acd?w=800&q=80&auto=format&fit=crop',
+  'Spuntino: Gallette di riso': 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=800&q=80&auto=format&fit=crop',
+  'Spuntino: Gallette con cioccolato': 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=800&q=80&auto=format&fit=crop',
+  'Spuntino: Gallette con cioccolato e frutta secca': 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=800&q=80&auto=format&fit=crop',
+  'Frutta fresca con crema di frutta secca': 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=800&q=80&auto=format&fit=crop',
+};
 
 /**
  * Categorie per filtraggio

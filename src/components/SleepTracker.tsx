@@ -1,8 +1,8 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSleepTracking, type SleepSession, type SleepAlarm } from '../hooks/useSleepTracking';
 import { useSleepSounds } from '../hooks/useSleepSounds';
-import { useSleepAdvice, type SleepAdvice } from '../hooks/useSleepAdvice';
+import { useSleepAdvice, type SleepAdvice, type PersonalizedRecommendations } from '../hooks/useSleepAdvice';
 import { useAppContext } from '../context/useAppContext';
 import SleepDashboard from './SleepDashboard';
 import SleepSounds from './SleepSounds';
@@ -13,12 +13,23 @@ interface SleepTrackerProps {
   className?: string;
 }
 
+// Priority colors and icons - defined once to avoid duplication
+const PRIORITY_COLORS = {
+  high: 'border-red-500/50 bg-red-500/10 text-red-600',
+  medium: 'border-yellow-500/50 bg-yellow-500/10 text-yellow-600',
+  low: 'border-blue-500/50 bg-blue-500/10 text-blue-600',
+};
+
+const PRIORITY_ICONS = {
+  high: '🔴',
+  medium: '🟡',
+  low: '🔵',
+};
+
 export default function SleepTracker({ className = '' }: SleepTrackerProps) {
   const { t } = useTranslation();
   const { userData, calcResults } = useAppContext();
   
-  // Hooks must be called unconditionally and in the same order
-  // Removed unused useEffect
   const sleepTracking = useSleepTracking();
   const sleepSounds = useSleepSounds();
   const sleepAdvice = useSleepAdvice(
@@ -28,6 +39,8 @@ export default function SleepTracker({ className = '' }: SleepTrackerProps) {
     calcResults,
     userData?.ibsType
   );
+
+  const { permissionStatus } = sleepTracking;
 
   const [activeTab, setActiveTab] = useState<SleepTab>('tracker');
   const [showPermissionModal, setShowPermissionModal] = useState(false);
@@ -45,8 +58,17 @@ export default function SleepTracker({ className = '' }: SleepTrackerProps) {
   const [showAlarmModal, setShowAlarmModal] = useState(false);
   const [editingAlarm, setEditingAlarm] = useState<SleepAlarm | null>(null);
 
-  // Check permissions on mount
-  // Removed permission check logic
+  // Check permissions on mount - show modal if any permissions are not granted
+  useEffect(() => {
+    const needsPermission =
+      permissionStatus.motion === 'prompt' ||
+      permissionStatus.orientation === 'prompt' ||
+      permissionStatus.notification !== 'granted';
+    
+    if (needsPermission && !sleepTracking.isTracking) {
+      setShowPermissionModal(true);
+    }
+  }, [permissionStatus, sleepTracking.isTracking]);
 
   const handlePermissionRequest = useCallback(async () => {
     await sleepTracking.requestPermissions();
@@ -419,9 +441,9 @@ export default function SleepTracker({ className = '' }: SleepTrackerProps) {
                     </div>
                     <div className="text-center p-3 rounded-xl bg-(--bg) border border-(--border)">
                       <div className="text-3xl font-bold text-(--text-h)">
-                        {sleepTracking.currentSession.phases.length} fasi
+                        {sleepTracking.currentSession.phases.length} {t('sleep.tracker.phasesDetected')}
                       </div>
-                      <div className="text-xs text-(--text-muted)">{t('sleep.tracker.phasesDetected')}</div>
+                      <div className="text-xs text-(--text-muted)">{t('sleep.tracker.phases')}</div>
                     </div>
                   </div>
                   
@@ -707,7 +729,16 @@ function StatCard({ label, value, icon, subtitle, isWarning = false }: {
   );
 }
 
-function SleepAdvicePanel({ advice, t }: { advice: ReturnType<typeof useSleepAdvice>; t: (key: string) => string }) {
+// ============================================
+// Sleep Advice Panel Component
+// ============================================
+
+interface SleepAdvicePanelProps {
+  advice: PersonalizedRecommendations;
+  t: (key: string, vars?: Record<string, string | number>) => string;
+}
+
+function SleepAdvicePanel({ advice, t }: SleepAdvicePanelProps) {
   const categories = [
     { key: 'schedule', label: t('sleep.advice.category.schedule'), icon: '📅' },
     { key: 'environment', label: t('sleep.advice.category.environment'), icon: '🏠' },
@@ -751,8 +782,8 @@ function SleepAdvicePanel({ advice, t }: { advice: ReturnType<typeof useSleepAdv
         <div className="mt-4 p-3 rounded-lg bg-(--accent)/10 border border-(--accent)/30">
           <p className="text-sm text-(--text-h)">
             <strong>{t('sleep.advice.recommendedSchedule')}: </strong>
-            {t('sleep.advice.bedtimeAt').replace('{{time}}', advice.patternAnalysis.recommendedBedTime)} -
-            {t('sleep.advice.wakeAt').replace('{{time}}', advice.patternAnalysis.recommendedWakeTime)}
+            {t('sleep.advice.bedtimeAt', { time: advice.patternAnalysis.recommendedBedTime })} -
+            {t('sleep.advice.wakeAt', { time: advice.patternAnalysis.recommendedWakeTime })}
           </p>
         </div>
       </div>
@@ -774,7 +805,7 @@ function SleepAdvicePanel({ advice, t }: { advice: ReturnType<typeof useSleepAdv
               </h4>
               <div className="space-y-2 ml-6 border-l-2 border-(--border) pl-4">
                 {items.map(item => (
-                  <AdviceItem key={item.id} item={item} />
+                  <AdviceItem key={item.id} item={item} t={t} />
                 ))}
               </div>
             </div>
@@ -805,26 +836,32 @@ function AdviceMetric({ label, value, icon }: { label: string; value: string; ic
   );
 }
 
-function AdviceItem({ item }: { item: SleepAdvice }) {
-  const priorityColors = {
-    high: 'border-red-500/50 bg-red-500/10 text-red-600',
-    medium: 'border-yellow-500/50 bg-yellow-500/10 text-yellow-600',
-    low: 'border-blue-500/50 bg-blue-500/10 text-blue-600',
-  };
-  
-  const priorityIcons = {
-    high: '🔴',
-    medium: '🟡',
-    low: '🔵',
+function AdviceItem({ item, t }: {
+  item: SleepAdvice;
+  t: (key: string, vars?: Record<string, string | number>) => string;
+}) {
+  // Get translated title and description
+  // If translationKey is provided, use it; otherwise fall back to hardcoded values
+  const getTranslatedText = () => {
+    if (item.translationKey) {
+      // Use translation with interpolation
+      const title = t(item.translationKey, item.translationVars);
+      const description = t(`${item.translationKey}Desc`, item.translationVars) || item.description || '';
+      return { title, description };
+    }
+    // Fall back to hardcoded values
+    return { title: item.title, description: item.description };
   };
 
+  const { title, description } = getTranslatedText();
+  
   return (
-    <div className={`p-3 rounded-r-lg border-l-4 ${priorityColors[item.priority]}`}>
+    <div className={`p-3 rounded-r-lg border-l-4 ${PRIORITY_COLORS[item.priority]}`}>
       <div className="flex items-start gap-2">
-        <span className="text-lg mt-0.5">{priorityIcons[item.priority]}</span>
+        <span className="text-lg mt-0.5">{PRIORITY_ICONS[item.priority]}</span>
         <div className="flex-1">
-          <div className="font-medium text-(--text-h)">{item.title}</div>
-          <div className="text-sm text-(--text-muted) mt-1">{item.description}</div>
+          <div className="font-medium text-(--text-h)">{title}</div>
+          <div className="text-sm text-(--text-muted) mt-1">{description}</div>
           {item.actionable && item.actionText && (
             <button
               className="mt-2 text-xs font-medium text-(--accent) hover:underline"

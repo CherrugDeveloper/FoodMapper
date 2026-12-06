@@ -1,11 +1,13 @@
 import { useTranslation } from 'react-i18next';
 import InfoPopup from '../InfoPopup';
-import type { EquipmentType } from '../../utils/workoutData';
+import type { EquipmentType, EquipmentFilter } from '../../utils/workoutData';
 import type { WorkoutPlanSettings } from '../../hooks/useWorkoutPlan';
 
 interface WorkoutSettingsPanelProps {
   settings: WorkoutPlanSettings;
+  filter: EquipmentFilter;
   equipmentOptions: { value: EquipmentType; label: string }[];
+  onFilterChange: (filter: EquipmentFilter) => void;
   onSettingChange: <K extends keyof WorkoutPlanSettings>(key: K, value: WorkoutPlanSettings[K]) => void;
   onGeneratePersonalized: () => void;
   onGenerateSuggested: () => void;
@@ -14,7 +16,9 @@ interface WorkoutSettingsPanelProps {
 
 export default function WorkoutSettingsPanel({
   settings,
+  filter,
   equipmentOptions,
+  onFilterChange,
   onSettingChange,
   onGeneratePersonalized,
   onGenerateSuggested,
@@ -25,6 +29,30 @@ export default function WorkoutSettingsPanel({
   return (
     <div className="p-4 rounded-xl border border-(--border) bg-(--code-bg) mb-6 space-y-4 animate-slide-down">
       <h3 className="font-semibold text-(--text-h)">{t('workout_plan_settings')}</h3>
+
+      {/* Equipment Filter Dropdown */}
+      <div className="p-3 rounded-lg border border-(--border) bg-(--bg)">
+        <label htmlFor="equipment-filter" className="block text-sm font-medium text-(--text) mb-2">
+          {t('workout_filter_label')}
+        </label>
+        <select
+          id="equipment-filter"
+          value={filter}
+          onChange={(e) => onFilterChange(e.target.value as EquipmentFilter)}
+          className="w-full px-3 py-2 rounded-lg border border-(--border) bg-(--bg) text-(--text-h) focus:outline-none focus:ring-2 focus:ring-(--accent)"
+        >
+          <option value="all">{t('workout_filter_all')}</option>
+          <option value="bodyweight">{t('workout_equip_bodyweight')}</option>
+          <option value="dumbbells">{t('workout_equip_dumbbells')}</option>
+          <option value="bands">{t('workout_equip_bands')}</option>
+          <option value="barbell">{t('workout_equip_barbell')}</option>
+          <option value="kettlebell">{t('workout_equip_kettlebell')}</option>
+          <option value="pullup_bar">{t('workout_equip_pullup_bar')}</option>
+          <option value="bench">{t('workout_equip_bench')}</option>
+          <option value="machine">{t('workout_equip_machine')}</option>
+          <option value="cardio_machine">{t('workout_equip_cardio_machine')}</option>
+        </select>
+      </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>

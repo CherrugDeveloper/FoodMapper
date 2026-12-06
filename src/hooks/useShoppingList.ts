@@ -81,8 +81,7 @@ export interface WeeklyShoppingTrip {
 }
 
 export function useShoppingList(options: UseShoppingListOptions = {}) {
-  const { days = [], weekSize = 7 } = options;
-  void options;
+  const { days = [], weekSize = 7, startDate: planStartDate } = options;
 
   const [purchasedItems, setPurchasedItems] = useState<Record<string, string>>(() => {
     try {
@@ -153,7 +152,7 @@ export function useShoppingList(options: UseShoppingListOptions = {}) {
               unitValue: portion.unitValue,
               estimatedCost,
               daysNeeded: [day.dayIndex],
-              isPurchased: false,
+              isPurchased: !!purchasedItems[portion.foodId],
               purchasedAt: purchasedItems[portion.foodId] || undefined,
             });
           }
@@ -187,12 +186,25 @@ export function useShoppingList(options: UseShoppingListOptions = {}) {
     const numWeeks = Math.ceil((maxDayIndex + 1) / weekSize);
     const trips: WeeklyShoppingTrip[] = [];
     
+    // Helper: compute ISO date (YYYY-MM-DD) from a base ISO date + day offset
+    const addDaysToIso = (baseIso: string, offset: number): string | undefined => {
+      const base = new Date(baseIso);
+      if (Number.isNaN(base.getTime())) return undefined;
+      base.setDate(base.getDate() + offset);
+      return base.toISOString().split('T')[0];
+    };
+
     for (let weekIndex = 0; weekIndex < numWeeks; weekIndex++) {
       const startDayIndex = weekIndex * weekSize;
       const endDayIndex = Math.min(startDayIndex + weekSize - 1, maxDayIndex);
       
-      const startDate = days.find(d => d.dayIndex === startDayIndex)?.date;
-      const endDate = days.find(d => d.dayIndex === endDayIndex)?.date;
+      // Prefer the day's own date; fall back to computing from the plan start date
+      const startDate =
+        days.find(d => d.dayIndex === startDayIndex)?.date ??
+        (planStartDate ? addDaysToIso(planStartDate, startDayIndex) : undefined);
+      const endDate =
+        days.find(d => d.dayIndex === endDayIndex)?.date ??
+        (planStartDate ? addDaysToIso(planStartDate, endDayIndex) : undefined);
       
       // Filter items needed for this week
       const weekItems: ShoppingListItem[] = allItems.map(item => {
@@ -237,7 +249,7 @@ export function useShoppingList(options: UseShoppingListOptions = {}) {
     }
     
     return trips;
-  }, [allItems, days, weekSize]);
+  }, [allItems, days, weekSize, planStartDate]);
 
   // Overall totals across all weeks
   const totals = useMemo(() => ({

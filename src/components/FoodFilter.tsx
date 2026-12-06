@@ -34,7 +34,7 @@ function isSupportedLocale(locale: string): locale is SupportedLocale {
   return ['it', 'en', 'de', 'es', 'fr'].includes(locale);
 }
 
-export default function FoodFilter() {
+function FoodFilter({ className = '' }: { className?: string }) {
   const { t, i18n } = useTranslation();
   const { userData } = useAppContext();
   const [searchTerm, setSearchTerm] = useState<string>('');
@@ -45,6 +45,7 @@ export default function FoodFilter() {
   const [expandedMicros, setExpandedMicros] = useState<Record<string, boolean>>({});
   const [activeMicroInfo, setActiveMicroInfo] = useState<{ key: Micro; foodId: string } | null>(null);
   const [fodmapDetailsFoodId, setFodmapDetailsFoodId] = useState<string | null>(null);
+  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
 
   const currentMonth = new Date().getMonth() + 1;
   const currentLocale = isSupportedLocale(i18n.language) ? i18n.language : 'en';
@@ -82,10 +83,15 @@ export default function FoodFilter() {
     return matchesCategory && matchesMonth && !isExcluded;
   }), [selectedCategory, monthNumber, excludedGroups]);
 
-  const filteredFoods = useMemo(() =>
-    baseFilteredFoods.filter(food => matchesSearch(food, searchTerm)),
-    [baseFilteredFoods, matchesSearch, searchTerm]
-  );
+  const filteredFoods = useMemo(() => {
+    const filtered = baseFilteredFoods.filter(food => matchesSearch(food, searchTerm));
+    const dir = sortDirection === 'asc' ? 1 : -1;
+    return [...filtered].sort((a, b) => {
+      const nameA = t(`foods.${a.id}.name`, { defaultValue: a.name });
+      const nameB = t(`foods.${b.id}.name`, { defaultValue: b.name });
+      return nameA.localeCompare(nameB, i18n.language) * dir;
+    });
+  }, [baseFilteredFoods, matchesSearch, searchTerm, sortDirection, t, i18n.language]);
 
   // Conteggio categorie e gruppi basato sui filtri attivi (search, mese, esclusioni)
   const allMonthNumber = useMemo(() =>
@@ -175,7 +181,7 @@ export default function FoodFilter() {
   };
 
   return (
-    <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 md:px-8 py-4 sm:py-6 text-left">
+    <div className={`w-full max-w-4xl mx-auto px-4 sm:px-6 md:px-8 py-4 sm:py-6 text-left ${className}`}>
       <h2 className="text-xl sm:text-2xl font-bold text-(--text-h) mb-4 text-center md:text-left">
         {t('filter_title')}
       </h2>
@@ -291,6 +297,17 @@ export default function FoodFilter() {
         <p className="text-sm text-(--text)">
           {t('filter_count', { count: filteredFoods.length })}
         </p>
+        <div className="flex items-center gap-2">
+          <span className="text-xs text-(--text)">{t('filter_sort_label')}</span>
+          <button
+            onClick={() => setSortDirection(prev => prev === 'asc' ? 'desc' : 'asc')}
+            className="p-1.5 rounded-lg bg-(--code-bg) border border-(--border) text-(--text) hover:bg-(--accent) hover:text-white hover:border-(--accent) transition-colors"
+            aria-label={sortDirection === 'asc' ? t('filter_sort_desc') : t('filter_sort_asc')}
+            title={sortDirection === 'asc' ? t('filter_sort_desc') : t('filter_sort_asc')}
+          >
+            <span className="text-sm font-bold">{sortDirection === 'asc' ? 'A→Z' : 'Z→A'}</span>
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
@@ -457,7 +474,7 @@ export default function FoodFilter() {
 
               {food.alternative && (
                 <div className="mt-3 pt-3 border-t border-(--border) text-sm text-(--text) leading-relaxed">
-                  <strong className="text-(--text-h)">{t('filter_alternative')}</strong> {t(`foods.${food.id}.alt`)}
+                  <strong className="text-(--text-h)">{t('filter_alternative')}</strong> {t(`foods.${food.id}.alt`, { defaultValue: food.alternative })}
                 </div>
               )}
             </div>
@@ -479,3 +496,5 @@ export default function FoodFilter() {
     </div>
   );
 }
+
+export default FoodFilter;

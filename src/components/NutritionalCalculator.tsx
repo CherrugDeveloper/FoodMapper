@@ -9,6 +9,8 @@ import MedicationSelector from './MedicationSelector';
 import { useToast } from '../hooks/useToast';
 import { Toast } from './Toast';
 import { useAppContext } from '../context/useAppContext';
+import WorkoutSettingsPanel from './workout/WorkoutSettingsPanel';
+import { useWorkoutPlan } from '../hooks/useWorkoutPlan';
 
 const DRAFT_STORAGE_KEY = 'foodmapper_calculator_draft';
 
@@ -57,6 +59,20 @@ interface NutritionalCalculatorProps {
 
 export default function NutritionalCalculator({ onCalculate, initialResults }: NutritionalCalculatorProps) {
   const { t, i18n } = useSafeTranslation();
+
+  // Workout settings integration
+  const {
+    settings,
+    filter,
+    equipmentOptions,
+    setFilter,
+    handleSettingChange,
+    generatePersonalizedPlan,
+    generateSuggestedPlan,
+    resetPlan,
+  } = useWorkoutPlan();
+
+  const [showWorkoutPanel, setShowWorkoutPanel] = useState(false);
 
   // Carica draft da localStorage se disponibile
   const [formData, setFormData] = useState<UserData>(() => {
@@ -790,6 +806,32 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
                   {t('calc_go_to_workout')}
                 </button>
               </div>
+
+              {/* Workout Settings Panel - Expanded */}
+              {showWorkoutPanel && (
+                <div className="mt-6 p-4 rounded-xl border border-(--border) bg-(--code-bg) animate-slide-down">
+                  <button
+                    onClick={() => setShowWorkoutPanel(false)}
+                    className="mb-3 w-full sm:w-auto px-4 py-2 rounded-lg bg-(--code-bg) border border-(--border) text-(--text-h) font-medium hover:border-(--accent) hover:text-(--accent) transition flex items-center gap-2"
+                  >
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94 1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                    {t('workout_hide_settings')}
+                  </button>
+                  <WorkoutSettingsPanel
+                    settings={settings}
+                    filter={filter}
+                    equipmentOptions={equipmentOptions}
+                    onFilterChange={setFilter}
+                    onSettingChange={handleSettingChange}
+                    onGeneratePersonalized={generatePersonalizedPlan}
+                    onGenerateSuggested={generateSuggestedPlan}
+                    onReset={resetPlan}
+                  />
+                </div>
+              )}
             </div>
           ) : (
             <div className="min-h-40 sm:h-45 flex items-center justify-center border border-dashed border-(--border) rounded-xl text-(--text) italic text-center p-4 sm:p-5 text-sm sm:text-base">
@@ -798,6 +840,18 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
           )}
         </div>
         </div>
+
+      {/* Workout Settings Panel Toggle Button */}
+      {computedResults && (
+        <div className="mt-4 flex justify-center">
+          <button
+            onClick={() => setShowWorkoutPanel(!showWorkoutPanel)}
+            className="px-4 py-2 rounded-lg bg-(--accent) text-white font-medium hover:bg-(--accent-hover) transition flex items-center gap-2"
+          >
+            {showWorkoutPanel ? t('workout_hide_settings') : t('workout_show_settings')}
+          </button>
+        </div>
+      )}
 
       </div>
     </div>

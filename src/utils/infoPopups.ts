@@ -72,6 +72,11 @@ const INFO_KEYS = [
 
   // ShoppingList
   'shopping_category',
+  'shopping_category_carboidrati',
+  'shopping_category_proteine',
+  'shopping_category_verdura',
+  'shopping_category_frutta',
+  'shopping_category_condimenti',
   'shopping_quantity',
   'shopping_estimated_cost',
 

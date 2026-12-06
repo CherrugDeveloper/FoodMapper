@@ -37,6 +37,18 @@ export type Micro =
 
 export type MicroDetailKey = Micro;
 
+/** Amminoacidi essenziali (g per 100g) */
+export type AminoAcidKey =
+  | 'histidine'
+  | 'isoleucine'
+  | 'leucine'
+  | 'lysine'
+  | 'methionine'
+  | 'phenylalanine'
+  | 'threonine'
+  | 'tryptophan'
+  | 'valine';
+
 export interface FoodNutrition {
   calories: number;
   protein: number; // g
@@ -131,6 +143,8 @@ export interface FoodItem {
   unitWeight?: number;
   /** URL immagine rappresentativa dell'alimento */
   imageUrl?: string;
+  /** Contenuto dei 9 amminoacidi essenziali in grammi per 100g di parte edibile */
+  aminoacids?: Partial<Record<AminoAcidKey, number>>;
 }
 
 export const FOODS_DATABASE: FoodItem[] = [
@@ -384,7 +398,194 @@ export const FOODS_DATABASE: FoodItem[] = [
   { id: '237b', name: 'Ciliegie', category: 'Frutta', fodmapLevel: 'medium', triggerGroup: 'Polioli', alternative: 'Fragole o lamponi', months: [5, 6, 7], nutrition: { calories: 63, protein: 1.1, carbs: 16, fat: 0.2, fiber: 2.1, sugar: 12.8, micronutrients: { vitamin_c: 7, potassium: 222, copper: 0.1, manganese: 0.1 } }, micros: ['vitamin_c', 'potassium'], microDetails: { vitamin_c: 7, potassium: 222, copper: 0.1, manganese: 0.1 }, mealSuitability: ['breakfast', 'snack'], flavor: 'sweet', subCategory: 'fruit', costCategory: 'high', fodmapDetails: { sorbitol: { level: 'medium', amountGrams: 0.6, thresholdGrams: 0.5, portionDependent: true, sourceOrNote: 'Monash University: porzione sicura 60g (6-7 ciliegie), moderata 120g' } } },
   { id: '238b', name: 'Aglio', category: 'Condimenti/Altro', fodmapLevel: 'medium', triggerGroup: 'Fruttani', alternative: 'Olio aromatizzato all\'aglio o erba cipollina', nutrition: { calories: 149, protein: 6.4, carbs: 33, fat: 0.5, fiber: 2.1, sugar: 1, micronutrients: { manganese: 1.7, vitamin_c: 31, vitamin_b6: 1.2, selenium: 14, calcium: 181 } }, micros: ['manganese', 'vitamin_c', 'vitamin_b6'], microDetails: { manganese: 1.7, vitamin_c: 31, vitamin_b6: 1.2, selenium: 14, calcium: 181 }, mealSuitability: 'any', flavor: 'savory', subCategory: 'spice', costCategory: 'low', fodmapDetails: { fructans: { level: 'high', amountGrams: 1.5, thresholdGrams: 0.5, portionDependent: true, sourceOrNote: 'Monash University: aglio intero alto FODMAP; olio aromatizzato all\'aglio è low FODMAP (fruttani non solubili in olio)' } } },
   { id: '239b', name: 'Cipolla', category: 'Condimenti/Altro', fodmapLevel: 'medium', triggerGroup: 'Fruttani', alternative: 'Parte verde del porro o erba cipollina', months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], nutrition: { calories: 40, protein: 1.1, carbs: 9.3, fat: 0.1, fiber: 1.7, sugar: 4.2, micronutrients: { vitamin_c: 7.4, folate: 19, potassium: 146, manganese: 0.1 } }, micros: ['vitamin_c', 'folate'], microDetails: { vitamin_c: 7.4, folate: 19, potassium: 146, manganese: 0.1 }, mealSuitability: 'any', flavor: 'savory', subCategory: 'vegetable', costCategory: 'low', fodmapDetails: { fructans: { level: 'high', amountGrams: 1.8, thresholdGrams: 0.5, portionDependent: true, sourceOrNote: 'Monash University: cipolla intera alto FODMAP; parte verde del porro è low FODMAP' } } },
+  // ==================== ALIMENTI MEDITERRANEI AGGIUNTIVI ====================
+  { id: '230c', name: 'Focaccia', category: 'Carboidrati/Cereali', fodmapLevel: 'high', triggerGroup: 'Fruttani', alternative: 'Pane senza glutine o riso', allergens: ['gluten'], nutrition: { calories: 290, protein: 9, carbs: 55, fat: 2, fiber: 3, sugar: 2, micronutrients: { iron: 2.5, folate: 35, sodium: 400, phosphorus: 120 } }, micros: ['iron', 'folate'], microDetails: { iron: 2.5, folate: 35, sodium: 400, phosphorus: 120 }, mealSuitability: 'lunch_dinner', flavor: 'neutral', subCategory: 'bread', costCategory: 'medium' },
+  { id: '230d', name: 'Ricotta salata', category: 'Proteine/Formaggi', fodmapLevel: 'low', allergens: ['milk'], nutrition: { calories: 140, protein: 14, carbs: 2, fat: 8, fiber: 0, sugar: 0, micronutrients: { calcium: 500, sodium: 400, phosphorus: 150, b12: 0.6 } }, micros: ['calcium', 'b12'], microDetails: { calcium: 500, sodium: 400, phosphorus: 150, b12: 0.6 }, mealSuitability: 'lunch_dinner', flavor: 'savory', subCategory: 'dairy', costCategory: 'medium', unitWeight: 100 },
+  { id: '230e', name: 'Salsiccia', category: 'Proteine/Formaggi', fodmapLevel: 'low', allergens: ['milk'], nutrition: { calories: 250, protein: 12, carbs: 0, fat: 26, fiber: 0, sugar: 0, micronutrients: { sodium: 900, zinc: 1.5, b12: 0.4, phosphorus: 150 } }, micros: ['sodium', 'zinc'], microDetails: { sodium: 900, zinc: 1.5, b12: 0.4, phosphorus: 150 }, mealSuitability: 'lunch_dinner', flavor: 'savory', subCategory: 'protein', costCategory: 'medium' },
+  { id: '230f', name: 'Fagioli borlotti', category: 'Proteine/Formaggi', fodmapLevel: 'high', triggerGroup: 'Galattani', alternative: 'Tofu o lenticchie in scatola scolate e risciacquate', allergens: ['lupins'], nutrition: { calories: 116, protein: 9, carbs: 20, fat: 0.4, fiber: 7.9, sugar: 1.8, micronutrients: { iron: 5.5, folate: 379, magnesium: 140, zinc: 2.5, sodium: 5, potassium: 350, phosphorus: 360, copper: 0.5, manganese: 1.0 } }, micros: ['iron', 'folate', 'magnesium', 'zinc'], microDetails: { iron: 5.5, folate: 379, magnesium: 140, zinc: 2.5, sodium: 5, potassium: 350, phosphorus: 360, copper: 0.5, manganese: 1.0 }, mealSuitability: 'lunch_dinner', flavor: 'neutral', subCategory: 'legume', costCategory: 'low' },
+  { id: '230g', name: 'Broccolini', category: 'Verdura', fodmapLevel: 'low', months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], nutrition: { calories: 34, protein: 2.8, carbs: 7, fat: 0.4, fiber: 2.6, sugar: 1.7, micronutrients: { vitamin_c: 89, vitamin_k: 102, folate: 63, potassium: 316, calcium: 47 } }, micros: ['vitamin_c', 'vitamin_k', 'folate'], microDetails: { vitamin_c: 89, vitamin_k: 102, folate: 63, potassium: 316, calcium: 47 }, mealSuitability: 'lunch_dinner', flavor: 'savory', subCategory: 'vegetable', costCategory: 'low' },
+  { id: '230h', name: 'Carciofi', category: 'Verdura', fodmapLevel: 'high', triggerGroup: 'Fruttani', alternative: 'Finocchi (porzione moderata) o ravanelli', months: [1, 2, 3, 4, 5, 10, 11, 12], nutrition: { calories: 47, protein: 3.3, carbs: 10.5, fat: 0.2, fiber: 5.4, sugar: 1.3, micronutrients: { folate: 89, magnesium: 60, potassium: 370, sodium: 94, vitamin_c: 12, vitamin_k: 14 } }, micros: ['folate', 'magnesium', 'potassium'], microDetails: { folate: 89, magnesium: 60, potassium: 370, sodium: 94, vitamin_c: 12, vitamin_k: 14 }, mealSuitability: 'lunch_dinner', flavor: 'savory', subCategory: 'vegetable', costCategory: 'low' },
+  { id: '230i', name: 'Porro', category: 'Verdura', fodmapLevel: 'high', triggerGroup: 'Fruttani', alternative: 'Erba cipollina o parte verde del porro in piccola quantità', months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], nutrition: { calories: 61, protein: 1.5, carbs: 14, fat: 0.3, fiber: 2.2, sugar: 3.9, micronutrients: { vitamin_k: 83, folate: 64, vitamin_a: 83, manganese: 0.5, iron: 2.1 } }, micros: ['vitamin_k', 'folate'], microDetails: { vitamin_k: 83, folate: 64, vitamin_a: 83, manganese: 0.5, iron: 2.1 }, mealSuitability: 'lunch_dinner', flavor: 'savory', subCategory: 'vegetable', costCategory: 'low' },
+  { id: '230j', name: 'Fiori di zucca', category: 'Verdura', fodmapLevel: 'low', months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], nutrition: { calories: 25, protein: 1.9, carbs: 5, fat: 0.3, fiber: 2, sugar: 1.9, micronutrients: { vitamin_c: 48, folate: 57, sodium: 15, vitamin_k: 15, vitamin_b6: 0.2 } }, micros: ['vitamin_c', 'folate'], microDetails: { vitamin_c: 48, folate: 57, sodium: 15, vitamin_k: 15, vitamin_b6: 0.2 }, mealSuitability: 'lunch_dinner', flavor: 'savory', subCategory: 'vegetable', costCategory: 'low' },
+  { id: '230k', name: 'Patate lesse', category: 'Verdura', fodmapLevel: 'low', months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], nutrition: { calories: 77, protein: 2, carbs: 17, fat: 0.1, fiber: 2.2, sugar: 0.5, micronutrients: { potassium: 425, vitamin_c: 20, sodium: 6, vitamin_b6: 0.3, magnesium: 23 } }, micros: ['potassium', 'vitamin_c'], microDetails: { potassium: 425, vitamin_c: 20, sodium: 6, vitamin_b6: 0.3, magnesium: 23 }, mealSuitability: ['breakfast', 'lunch_dinner'], flavor: 'neutral', subCategory: 'vegetable', costCategory: 'low' },
+  { id: '230l', name: 'Prosciutto cotto', category: 'Proteine/Formaggi', fodmapLevel: 'low', allergens: ['milk'], nutrition: { calories: 160, protein: 26, carbs: 0, fat: 6, fiber: 0, sugar: 0, micronutrients: { sodium: 1200, zinc: 2, b12: 0.7, phosphorus: 220, iron: 1 } }, micros: ['sodium', 'zinc'], microDetails: { sodium: 1200, zinc: 2, b12: 0.7, phosphorus: 220, iron: 1 }, mealSuitability: ['breakfast', 'lunch_dinner'], flavor: 'savory', subCategory: 'protein', costCategory: 'medium' },
 ];
+
+// ==================== AMINOACIDI ESSENZIALI (g per 100g, valori USDA/INRAN) ====================
+// Profili riutilizzabili per categoria di alimento; ogni ID del database è mappato a un profilo.
+const AA_PROFILES: Record<string, Partial<Record<AminoAcidKey, number>>> = {
+  // Cereali integrali / pane di frumento (proteina ~9-14%)
+  wheat: { histidine: 0.26, isoleucine: 0.42, leucine: 0.78, lysine: 0.28, methionine: 0.21, phenylalanine: 0.55, threonine: 0.32, tryptophan: 0.13, valine: 0.48 },
+  // Riso (bianco/integrale/basmati/arborio/carnaroli) (proteina ~6.5-7%)
+  rice: { histidine: 0.15, isoleucine: 0.25, leucine: 0.50, lysine: 0.22, methionine: 0.13, phenylalanine: 0.35, threonine: 0.22, tryptophan: 0.07, valine: 0.35 },
+  // Avena (proteina ~17%)
+  oats: { histidine: 0.42, isoleucine: 0.65, leucine: 1.20, lysine: 0.75, methionine: 0.30, phenylalanine: 0.85, threonine: 0.55, tryptophan: 0.18, valine: 0.82 },
+  // Quinoa (proteina ~14%)
+  quinoa: { histidine: 0.41, isoleucine: 0.50, leucine: 0.84, lysine: 0.77, methionine: 0.30, phenylalanine: 0.59, threonine: 0.42, tryptophan: 0.12, valine: 0.59 },
+  // Grano saraceno (proteina ~13%)
+  buckwheat: { histidine: 0.36, isoleucine: 0.46, leucine: 0.78, lysine: 0.66, methionine: 0.25, phenylalanine: 0.54, threonine: 0.44, tryptophan: 0.16, valine: 0.58 },
+  // Mais / polenta (proteina ~9%)
+  corn: { histidine: 0.26, isoleucine: 0.33, leucine: 1.10, lysine: 0.24, methionine: 0.20, phenylalanine: 0.49, threonine: 0.37, tryptophan: 0.06, valine: 0.43 },
+  // Amaranto (proteina ~14%)
+  amaranth: { histidine: 0.40, isoleucine: 0.46, leucine: 0.88, lysine: 0.75, methionine: 0.28, phenylalanine: 0.58, threonine: 0.49, tryptophan: 0.18, valine: 0.68 },
+  // Miglio / sorgo (proteina ~11%)
+  millet: { histidine: 0.27, isoleucine: 0.42, leucine: 1.30, lysine: 0.26, methionine: 0.32, phenylalanine: 0.58, threonine: 0.36, tryptophan: 0.14, valine: 0.53 },
+  // Pane/pasta senza glutine (proteina ~5%)
+  glutenFree: { histidine: 0.14, isoleucine: 0.25, leucine: 0.45, lysine: 0.20, methionine: 0.12, phenylalanine: 0.31, threonine: 0.20, tryptophan: 0.07, valine: 0.31 },
+  // Shirataki/konjac (proteina ~0.2%)
+  shirataki: { histidine: 0.01, isoleucine: 0.01, leucine: 0.02, lysine: 0.01, methionine: 0.01, phenylalanine: 0.01, threonine: 0.01, tryptophan: 0.005, valine: 0.02 },
+  // Castagne (proteina ~2.4%)
+  chestnut: { histidine: 0.06, isoleucine: 0.09, leucine: 0.15, lysine: 0.13, methionine: 0.04, phenylalanine: 0.10, threonine: 0.08, tryptophan: 0.03, valine: 0.12 },
+  // Verdure a foglia (spinaci, bietole, lattuga, rucola, cavolo nero)
+  leafy: { histidine: 0.13, isoleucine: 0.24, leucine: 0.43, lysine: 0.20, methionine: 0.09, phenylalanine: 0.27, threonine: 0.19, tryptophan: 0.07, valine: 0.28 },
+  // Crucifere (broccoli, cavolfiore, cavoli, cavolini Bruxelles, bok choy)
+  cruciferous: { histidine: 0.12, isoleucine: 0.19, leucine: 0.29, lysine: 0.21, methionine: 0.08, phenylalanine: 0.20, threonine: 0.16, tryptophan: 0.05, valine: 0.24 },
+  // Verdure varie (zucchine, carote, peperoni, pomodori, melanzane, cetrioli, finocchi, ravanelli, fagiolini, zucca, patate dolci)
+  vegetable: { histidine: 0.09, isoleucine: 0.14, leucine: 0.20, lysine: 0.14, methionine: 0.05, phenylalanine: 0.14, threonine: 0.12, tryptophan: 0.04, valine: 0.16 },
+  // Patate (proteina ~2%)
+  potato: { histidine: 0.06, isoleucine: 0.10, leucine: 0.15, lysine: 0.12, methionine: 0.05, phenylalanine: 0.12, threonine: 0.08, tryptophan: 0.03, valine: 0.12 },
+  // Frutta generica (mele, pere, arance, kiwi, uva, melone, ananas, frutti di bosco)
+  fruit: { histidine: 0.03, isoleucine: 0.05, leucine: 0.08, lysine: 0.06, methionine: 0.02, phenylalanine: 0.05, threonine: 0.05, tryptophan: 0.02, valine: 0.06 },
+  // Frutta secca essiccata (prugne, datteri, fichi, uva passa)
+  driedFruit: { histidine: 0.09, isoleucine: 0.14, leucine: 0.20, lysine: 0.16, methionine: 0.05, phenylalanine: 0.13, threonine: 0.12, tryptophan: 0.03, valine: 0.16 },
+  // Latte vaccino (proteina ~3.2%)
+  milk: { histidine: 0.08, isoleucine: 0.15, leucine: 0.27, lysine: 0.21, methionine: 0.07, phenylalanine: 0.14, threonine: 0.13, tryptophan: 0.04, valine: 0.17 },
+  // Formaggio stagionato (Parmigiano, proteina ~38%)
+  hardCheese: { histidine: 0.95, isoleucine: 1.60, leucine: 2.90, lysine: 2.30, methionine: 0.90, phenylalanine: 1.50, threonine: 1.40, tryptophan: 0.40, valine: 1.90 },
+  // Formaggio fresco (mozzarella, ricotta, feta, spalmabile, proteina ~14-18%)
+  freshCheese: { histidine: 0.50, isoleucine: 0.70, leucine: 1.10, lysine: 0.90, methionine: 0.35, phenylalanine: 0.60, threonine: 0.55, tryptophan: 0.15, valine: 0.75 },
+  // Yogurt (proteina ~3.5-9%)
+  yogurt: { histidine: 0.08, isoleucine: 0.16, leucine: 0.29, lysine: 0.23, methionine: 0.08, phenylalanine: 0.16, threonine: 0.14, tryptophan: 0.05, valine: 0.18 },
+  // Uova intere (proteina ~22% in ~155kcal; valori per 100g)
+  egg: { histidine: 0.31, isoleucine: 0.54, leucine: 0.86, lysine: 0.70, methionine: 0.38, phenylalanine: 0.68, threonine: 0.55, tryptophan: 0.17, valine: 0.68 },
+  // Albume (proteina ~11%)
+  eggWhite: { histidine: 0.30, isoleucine: 0.65, leucine: 0.98, lysine: 0.76, methionine: 0.40, phenylalanine: 0.71, threonine: 0.52, tryptophan: 0.13, valine: 0.88 },
+  // Tuorlo (proteina ~16%)
+  eggYolk: { histidine: 0.42, isoleucine: 0.82, leucine: 1.22, lysine: 0.98, methionine: 0.38, phenylalanine: 0.94, threonine: 0.78, tryptophan: 0.19, valine: 0.96 },
+  // Pollo/Tacchino (proteina ~27-31%)
+  poultry: { histidine: 0.42, isoleucine: 0.65, leucine: 0.98, lysine: 1.10, methionine: 0.35, phenylalanine: 0.52, threonine: 0.60, tryptophan: 0.15, valine: 0.68 },
+  // Manzo/Maiale/Anatra/Coniglio (proteina ~20-27%)
+  redMeat: { histidine: 0.45, isoleucine: 0.60, leucine: 1.05, lysine: 1.15, methionine: 0.33, phenylalanine: 0.50, threonine: 0.58, tryptophan: 0.14, valine: 0.65 },
+  // Pesce bianco (merluzzo, orata, branzino; proteina ~18-20%)
+  whiteFish: { histidine: 0.36, isoleucine: 0.55, leucine: 0.92, lysine: 1.05, methionine: 0.35, phenylalanine: 0.48, threonine: 0.52, tryptophan: 0.14, valine: 0.62 },
+  // Pesce azzurro (salmone, sgombro, sardine, tonno; proteina ~20-25%)
+  oilyFish: { histidine: 0.38, isoleucine: 0.58, leucine: 0.98, lysine: 1.12, methionine: 0.36, phenylalanine: 0.50, threonine: 0.56, tryptophan: 0.15, valine: 0.66 },
+  // Crostacei (gamberetti; proteina ~24%)
+  shellfish: { histidine: 0.27, isoleucine: 0.58, leucine: 1.00, lysine: 1.10, methionine: 0.34, phenylalanine: 0.50, threonine: 0.56, tryptophan: 0.14, valine: 0.62 },
+  // Legumi (fagioli, lenticchie, ceci, piselli; proteina ~9-20%)
+  legume: { histidine: 0.30, isoleucine: 0.46, leucine: 0.80, lysine: 0.75, methionine: 0.15, phenylalanine: 0.55, threonine: 0.40, tryptophan: 0.12, valine: 0.50 },
+  // Tofu (proteina ~17%)
+  tofu: { histidine: 0.42, isoleucine: 0.46, leucine: 0.78, lysine: 0.62, methionine: 0.13, phenylalanine: 0.52, threonine: 0.38, tryptophan: 0.14, valine: 0.50 },
+  // Tempeh (proteina ~20%)
+  tempeh: { histidine: 0.50, isoleucine: 0.55, leucine: 0.90, lysine: 0.75, methionine: 0.16, phenylalanine: 0.60, threonine: 0.45, tryptophan: 0.15, valine: 0.60 },
+  // Seitan (proteina ~75%)
+  seitan: { histidine: 1.90, isoleucine: 2.80, leucine: 5.20, lysine: 1.80, methionine: 1.40, phenylalanine: 3.70, threonine: 2.10, tryptophan: 0.90, valine: 3.20 },
+  // Frutta secca oleosa (mandorle, noci, pinoli; proteina ~14-21%)
+  nuts: { histidine: 0.46, isoleucine: 0.71, leucine: 1.50, lysine: 0.58, methionine: 0.22, phenylalanine: 1.10, threonine: 0.60, tryptophan: 0.18, valine: 0.95 },
+  // Semi (chia, zucca, sesamo; proteina ~17-30%)
+  seeds: { histidine: 0.55, isoleucine: 0.75, leucine: 1.30, lysine: 0.85, methionine: 0.50, phenylalanine: 1.00, threonine: 0.65, tryptophan: 0.20, valine: 0.90 },
+  // Olio / grassi puri (nessun amminoacido)
+  oil: { histidine: 0, isoleucine: 0, leucine: 0, lysine: 0, methionine: 0, phenylalanine: 0, threonine: 0, tryptophan: 0, valine: 0 },
+  // Condimenti / spezie in piccola porzione (valori trascurabili)
+  condiment: { histidine: 0.02, isoleucine: 0.04, leucine: 0.06, lysine: 0.05, methionine: 0.02, phenylalanine: 0.04, threonine: 0.04, tryptophan: 0.01, valine: 0.05 },
+  // Cioccolato fondente (proteina ~8%)
+  chocolate: { histidine: 0.16, isoleucine: 0.30, leucine: 0.55, lysine: 0.35, methionine: 0.18, phenylalanine: 0.34, threonine: 0.28, tryptophan: 0.10, valine: 0.38 },
+  // Dolcificanti (miele, sciroppo; nessun amminoacido rilevante)
+  sweetener: { histidine: 0, isoleucine: 0, leucine: 0, lysine: 0, methionine: 0, phenylalanine: 0, threonine: 0, tryptophan: 0, valine: 0 },
+  // Olive (proteina ~1%)
+  olive: { histidine: 0.01, isoleucine: 0.02, leucine: 0.03, lysine: 0.02, methionine: 0.01, phenylalanine: 0.02, threonine: 0.02, tryptophan: 0.005, valine: 0.03 },
+};
+
+const AMINO_ACIDS_BY_FOOD: Record<string, Partial<Record<AminoAcidKey, number>>> = {
+  // Cereali e carboidrati
+  '1': AA_PROFILES.wheat, '16': AA_PROFILES.wheat, '152': AA_PROFILES.wheat, '153': AA_PROFILES.wheat,
+  '143': AA_PROFILES.wheat, '144': AA_PROFILES.wheat, '46': AA_PROFILES.wheat, '154': AA_PROFILES.wheat,
+  '2': AA_PROFILES.rice, '94': AA_PROFILES.rice, '112': AA_PROFILES.rice, '113': AA_PROFILES.rice,
+  '114': AA_PROFILES.rice, '145': AA_PROFILES.rice, '146': AA_PROFILES.rice, '147': AA_PROFILES.rice,
+  '150': AA_PROFILES.rice, '151': AA_PROFILES.rice, '155': AA_PROFILES.rice, '74': AA_PROFILES.rice,
+  '3': AA_PROFILES.oats, '149': AA_PROFILES.oats,
+  '15': AA_PROFILES.quinoa,
+  '17': AA_PROFILES.buckwheat,
+  '96': AA_PROFILES.corn, '97': AA_PROFILES.corn, '107': AA_PROFILES.corn, '110': AA_PROFILES.corn,
+  '111': AA_PROFILES.corn, '115': AA_PROFILES.corn, '116': AA_PROFILES.corn, '117': AA_PROFILES.corn,
+  '118': AA_PROFILES.corn, '119': AA_PROFILES.corn, '156': AA_PROFILES.corn, '158': AA_PROFILES.corn,
+  '108': AA_PROFILES.amaranth, '109': AA_PROFILES.millet, '120': AA_PROFILES.millet,
+  '95': AA_PROFILES.glutenFree, '98': AA_PROFILES.glutenFree, '18': AA_PROFILES.glutenFree, '148': AA_PROFILES.glutenFree,
+  '45': AA_PROFILES.shirataki,
+  '159': AA_PROFILES.chestnut, '160': AA_PROFILES.chestnut,
+  '157': AA_PROFILES.potato,
+  // Verdura
+  '19': AA_PROFILES.leafy, '50': AA_PROFILES.leafy, '128': AA_PROFILES.leafy, '177': AA_PROFILES.leafy,
+  '178': AA_PROFILES.leafy, '182b': AA_PROFILES.leafy, '187b': AA_PROFILES.leafy, '188b': AA_PROFILES.leafy,
+  '47': AA_PROFILES.cruciferous, '23': AA_PROFILES.cruciferous, '121': AA_PROFILES.cruciferous,
+  '122': AA_PROFILES.cruciferous, '123': AA_PROFILES.cruciferous, '124': AA_PROFILES.cruciferous,
+  '129': AA_PROFILES.cruciferous, '130': AA_PROFILES.cruciferous, '131': AA_PROFILES.cruciferous,
+  '170': AA_PROFILES.cruciferous, '171': AA_PROFILES.cruciferous, '172': AA_PROFILES.cruciferous,
+  '173': AA_PROFILES.cruciferous, '174': AA_PROFILES.cruciferous, '176': AA_PROFILES.cruciferous,
+  '184': AA_PROFILES.cruciferous, '185': AA_PROFILES.cruciferous, '193b': AA_PROFILES.cruciferous,
+  '230b': AA_PROFILES.cruciferous, '231b': AA_PROFILES.cruciferous, '232b': AA_PROFILES.cruciferous,
+  '5': AA_PROFILES.vegetable, '6': AA_PROFILES.vegetable, '20': AA_PROFILES.vegetable, '21': AA_PROFILES.vegetable,
+  '22': AA_PROFILES.vegetable, '25': AA_PROFILES.vegetable, '26': AA_PROFILES.vegetable, '49': AA_PROFILES.vegetable,
+  '51': AA_PROFILES.vegetable, '125': AA_PROFILES.vegetable, '126': AA_PROFILES.vegetable, '127': AA_PROFILES.vegetable,
+  '142': AA_PROFILES.vegetable, '175': AA_PROFILES.vegetable, '179': AA_PROFILES.vegetable, '180': AA_PROFILES.vegetable,
+  '182': AA_PROFILES.vegetable, '183': AA_PROFILES.vegetable, '184b': AA_PROFILES.vegetable, '190b': AA_PROFILES.vegetable,
+  '192b': AA_PROFILES.vegetable, '194b': AA_PROFILES.vegetable, '195b': AA_PROFILES.vegetable, '196b': AA_PROFILES.vegetable,
+  '234b': AA_PROFILES.vegetable, '7': AA_PROFILES.vegetable, '186b': AA_PROFILES.vegetable, '48': AA_PROFILES.vegetable,
+  '181': AA_PROFILES.vegetable, '183b': AA_PROFILES.vegetable, '185b': AA_PROFILES.legume, '233b': AA_PROFILES.legume,
+  '189b': AA_PROFILES.vegetable, '191b': AA_PROFILES.vegetable,
+  '24': AA_PROFILES.potato,
+  // Frutta
+  '8': AA_PROFILES.fruit, '9': AA_PROFILES.fruit, '10': AA_PROFILES.fruit, '27': AA_PROFILES.fruit,
+  '103': AA_PROFILES.fruit, '28': AA_PROFILES.fruit, '29': AA_PROFILES.fruit, '30': AA_PROFILES.fruit,
+  '31': AA_PROFILES.fruit, '32': AA_PROFILES.fruit, '52': AA_PROFILES.fruit, '53': AA_PROFILES.fruit,
+  '55': AA_PROFILES.fruit, '132': AA_PROFILES.fruit, '133': AA_PROFILES.fruit, '134': AA_PROFILES.fruit,
+  '135': AA_PROFILES.fruit, '136': AA_PROFILES.fruit, '137': AA_PROFILES.fruit, '138': AA_PROFILES.fruit,
+  '139': AA_PROFILES.fruit, '140': AA_PROFILES.fruit, '197b': AA_PROFILES.fruit, '198b': AA_PROFILES.fruit,
+  '199b': AA_PROFILES.fruit, '200b': AA_PROFILES.fruit, '201b': AA_PROFILES.fruit, '202b': AA_PROFILES.fruit,
+  '203b': AA_PROFILES.fruit, '204b': AA_PROFILES.fruit, '205b': AA_PROFILES.fruit, '206b': AA_PROFILES.fruit,
+  '207b': AA_PROFILES.fruit, '235b': AA_PROFILES.fruit, '236b': AA_PROFILES.fruit, '237b': AA_PROFILES.fruit,
+  '54': AA_PROFILES.driedFruit, '208b': AA_PROFILES.driedFruit, '209b': AA_PROFILES.driedFruit,
+  // Latticini e proteine
+  '11': AA_PROFILES.milk, '216b': AA_PROFILES.milk, '217b': AA_PROFILES.milk,
+  '12': AA_PROFILES.hardCheese,
+  '36': AA_PROFILES.yogurt,
+  '13': AA_PROFILES.egg, '210b': AA_PROFILES.eggWhite, '211b': AA_PROFILES.eggYolk,
+  '33': AA_PROFILES.poultry, '100': AA_PROFILES.poultry, '141': AA_PROFILES.poultry, '161': AA_PROFILES.poultry,
+  '162': AA_PROFILES.poultry, '212b': AA_PROFILES.poultry,
+  '163': AA_PROFILES.redMeat, '164': AA_PROFILES.redMeat, '165': AA_PROFILES.redMeat, '166': AA_PROFILES.redMeat,
+  '167': AA_PROFILES.redMeat, '213b': AA_PROFILES.redMeat,
+  '173b': AA_PROFILES.whiteFish, '171b': AA_PROFILES.whiteFish, '172b': AA_PROFILES.whiteFish,
+  '169': AA_PROFILES.oilyFish, '170b': AA_PROFILES.oilyFish, '34': AA_PROFILES.oilyFish, '168': AA_PROFILES.oilyFish,
+  '174b': AA_PROFILES.shellfish,
+  '14': AA_PROFILES.legume, '175b': AA_PROFILES.legume, '176b': AA_PROFILES.legume, '177b': AA_PROFILES.legume,
+  '215b': AA_PROFILES.legume, '178b': AA_PROFILES.legume,
+  '35': AA_PROFILES.tofu, '57': AA_PROFILES.tempeh, '214b': AA_PROFILES.seitan,
+  '56': AA_PROFILES.freshCheese, '92': AA_PROFILES.freshCheese, '179b': AA_PROFILES.freshCheese,
+  '180b': AA_PROFILES.freshCheese, '181b': AA_PROFILES.freshCheese,
+  // Condimenti, grassi, dolcificanti
+  '38': AA_PROFILES.nuts, '68': AA_PROFILES.nuts, '73': AA_PROFILES.nuts,
+  '39': AA_PROFILES.seeds, '40': AA_PROFILES.seeds, '83': AA_PROFILES.seeds, '224b': AA_PROFILES.seeds,
+  '37': AA_PROFILES.oil, '67': AA_PROFILES.oil, '218b': AA_PROFILES.oil,
+  '41': AA_PROFILES.chocolate,
+  '42': AA_PROFILES.sweetener, '43': AA_PROFILES.sweetener,
+  '72': AA_PROFILES.olive,
+  '4': AA_PROFILES.condiment, '44': AA_PROFILES.condiment, '60': AA_PROFILES.condiment, '65': AA_PROFILES.condiment,
+  '66': AA_PROFILES.condiment, '219b': AA_PROFILES.condiment, '220b': AA_PROFILES.condiment, '221b': AA_PROFILES.condiment,
+  '222b': AA_PROFILES.condiment, '223b': AA_PROFILES.condiment, '225b': AA_PROFILES.legume, '226b': AA_PROFILES.condiment,
+  '227b': AA_PROFILES.condiment, '228b': AA_PROFILES.condiment, '229b': AA_PROFILES.condiment, '238b': AA_PROFILES.condiment,
+  '239b': AA_PROFILES.condiment,
+  // Alimenti mediterranei aggiuntivi
+  '230c': AA_PROFILES.wheat, '230d': AA_PROFILES.freshCheese, '230e': AA_PROFILES.redMeat,
+  '230f': AA_PROFILES.legume, '230g': AA_PROFILES.cruciferous, '230h': AA_PROFILES.vegetable,
+  '230i': AA_PROFILES.vegetable, '230j': AA_PROFILES.vegetable, '230k': AA_PROFILES.potato,
+  '230l': AA_PROFILES.redMeat,
+};
+
+// Popola il campo aminoacids di ogni alimento senza modificare le singole voci del database
+FOODS_DATABASE.forEach((food) => {
+  const profile = AMINO_ACIDS_BY_FOOD[food.id];
+  if (profile) food.aminoacids = profile;
+});
 
 export const FOOD_IMAGES: Record<string, string> = {
   '1': 'https://picsum.photos/seed/food-1/320/240',

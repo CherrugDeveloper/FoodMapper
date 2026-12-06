@@ -2,7 +2,7 @@ import { useState, useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../hooks/useToast';
 import { navigateTo } from '../../utils/navigation';
-import { RECIPES_DATABASE } from '../../utils/recipesData';
+import { RECIPES_DATABASE, RECIPE_IMAGES } from '../../utils/recipesData';
 import { formatMealForCopy, formatNum, getUnitDisplay, cleanFoodName, formatPortionDisplay, isZeroPortion } from '../../utils/mealCopyFormatter';
 import { convertUnitsToGrams } from '../../utils/portionConversion';
 import type { MealPortion, GeneratedMeal, MealKey, DietPhase, Recipe } from '../../types/dietPlan';
@@ -819,41 +819,64 @@ export function MealCard({
     return ensureInstructionCoverage(uniqueSteps, portions);
   };
 
+  // Helper per ottenere l'immagine della ricetta dalla mappa
+  const getRecipeImage = (name: string): string => {
+    // Prima controlla se c'è una corrispondenza esatta
+    if (RECIPE_IMAGES[name]) {
+      return RECIPE_IMAGES[name];
+    }
+    // Prova varianti con aggiunta discriminatori per trovare un'immagine rilevante
+    const keys = Object.keys(RECIPE_IMAGES);
+    for (const key of keys) {
+      // Per nome con "Tempeh saltato" o "Tofu saltato", cerca immagini correlate
+      if (key.includes('Tempeh') || key.includes('Tofu')) {
+        if (name.includes('Tempeh') && RECIPE_IMAGES[key]) return RECIPE_IMAGES[key];
+        if (name.includes('Tofu') && RECIPE_IMAGES[key]) return RECIPE_IMAGES[key];
+      }
+      if (key === 'generic' || key === 'default') {
+        return RECIPE_IMAGES[key];
+      }
+    }
+    return RECIPE_IMAGES['default'] || '';
+  };
+
   // Find or create a recipe from meal ingredients
   const findOrCreateRecipeForMeal = useCallback((mealKey: MealKey, portions: MealPortion[]) => {
-    // 1. Filtra ingredienti validi per ricetta
-    // Si affida a filterPoolByMealSuitability in mealGenerator.ts per l'esclusione bulgur da colazione
-    // (mealSuitability: 'lunch_dinner' definito in foodsData.ts line 263)
-    const validPortions = portions.filter(p => p.grams > 0 || (p.unitValue !== undefined && p.unitValue > 0));
+  // 1. Filtra ingredienti validi per ricetta
+  // Si affida a filterPoolByMealSuitability in mealGenerator.ts per l'esclusione bulgur da colazione
+  // (mealSuitability: 'lunch_dinner' definito in foodsData.ts line 263)
+  const validPortions = portions.filter(p => p.grams > 0 || (p.unitValue !== undefined && p.unitValue > 0));
 
-    if (validPortions.length === 0) return null;
+  if (validPortions.length === 0) return null;
 
-    // 2. Cerca ricetta esistente in RECIPES_DATABASE che matchi
-    const matchingRecipe = findMatchingRecipe(mealKey, validPortions);
-    if (matchingRecipe) return matchingRecipe;
+  // 2. Cerca ricetta esistente in RECIPES_DATABASE che matchi
+  const matchingRecipe = findMatchingRecipe(mealKey, validPortions);
+  if (matchingRecipe) return matchingRecipe;
 
-    // 3. Crea nuova ricetta "virtuale" dal pasto
-    const recipeName = generateRecipeName(mealKey, validPortions);
-    const newRecipe: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'> = {
-      name: recipeName,
-      mealType: mealKey,
-      servings: 1,
-      prepTimeMinutes: 5,
-      cookTimeMinutes: 10,
-      difficulty: 'easy',
-      tags: ['auto-generated', 'from-meal'],
-      isCustom: true,
-      sourceDayIndex: -1,
-      portions: validPortions.map(p => ({
-        ...p,
-        grams: Math.round(p.grams), // Fix: arrotonda grammi per evitare floating-point (es. 185.1851851851852g)
-        recipeId: `meal-${mealKey}-${Date.now()}`
-      })),
-      instructions: generateInstructions(mealKey, validPortions),
-    };
+  // 3. Crea nuova ricetta "virtuale" dal pasto
+  const recipeName = generateRecipeName(mealKey, validPortions);
+  const recipeImage = getRecipeImage(recipeName);
+  const newRecipe: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'> = {
+    name: recipeName,
+    mealType: mealKey,
+    servings: 1,
+    prepTimeMinutes: 5,
+    cookTimeMinutes: 10,
+    difficulty: 'easy',
+    tags: ['auto-generated', 'from-meal'],
+    isCustom: true,
+    sourceDayIndex: -1,
+    photoUrl: recipeImage,
+    portions: validPortions.map(p => ({
+      ...p,
+      grams: Math.round(p.grams), // Fix: arrotonda grammi per evitare floating-point (es. 185.1851851851852g)
+      recipeId: `meal-${mealKey}-${Date.now()}`
+    })),
+    instructions: generateInstructions(mealKey, validPortions),
+  };
 
-    return newRecipe;
-  }, []);
+  return newRecipe;
+}, []);
 
   // Derived values from meal - defined before callbacks that use them
   const mealDisplayName = MEAL_DISPLAY_NAMES[meal.key] || meal.key;

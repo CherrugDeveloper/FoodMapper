@@ -6,17 +6,50 @@ import type { NutritionalResults } from '../utils/nutritionEngine';
 // Types
 // ============================================
 
+// Translation keys for sleep advice - allows dynamic translation in UI components
+export type SleepAdviceTranslationKey = 
+  | 'adviceSchedule'
+  | 'adviceDuration'
+  | 'adviceLatency'
+  | 'adviceChronotype'
+  | 'adviceTemperature'
+  | 'adviceDarkness'
+  | 'adviceNoise'
+  | 'adviceCaffeine'
+  | 'adviceAlcohol'
+  | 'adviceProtein'
+  | 'adviceFiber'
+  | 'adviceWinddown'
+  | 'adviceScreens'
+  | 'adviceBreathing'
+  | 'adviceMelatonin'
+  | 'adviceMagnesium'
+  | 'adviceGlycine'
+  | 'adviceDisclaimer'
+  | 'adviceIBSPosition'
+  | 'adviceIBSMealTiming'
+  | 'adviceIBSConstipation'
+  | 'adviceIBSDiarrhea'
+  | 'adviceIBSTracking'
+  | 'adviceDeepSleep'
+  | 'adviceRemSleep'
+  | 'adviceAwakeTime';
+
 export interface SleepAdvice {
   id: string;
   category: 'schedule' | 'environment' | 'nutrition' | 'routine' | 'supplements' | 'ibs' | 'general';
   priority: 'high' | 'medium' | 'low';
-  title: string;
-  description: string;
+  title?: string; // Optional - can be provided via translationKey
+  description?: string; // Optional - can be provided via translationKey
   actionable: boolean;
   actionText?: string;
   actionCallback?: () => void;
   evidence: string; // Reference to scientific evidence
   tags: string[];
+  // Optional translation key for dynamic translation
+  translationKey?: SleepAdviceTranslationKey;
+  // Template variables for translation interpolation
+  translationVars?: Record<string, string | number>;
 }
 
 export interface SleepPatternAnalysis {
@@ -259,8 +292,8 @@ export function useSleepAdvice(
         id: 'schedule-consistency',
         category: 'schedule',
         priority: 'high',
-        title: 'Regolarizza orari sonno',
-        description: `I tuoi orari variano di ±${Math.max(pa.bedTimeVariability, pa.wakeTimeVariability)} min. La regolarità è il fattore #1 per qualità sonno.`,
+        translationKey: 'adviceSchedule',
+        translationVars: { variability: Math.max(pa.bedTimeVariability, pa.wakeTimeVariability) },
         actionable: true,
         actionText: 'Imposta sveglia costante',
         evidence: EVIDENCE_SOURCES.schedule,
@@ -269,13 +302,16 @@ export function useSleepAdvice(
     }
     
     if (pa.avgDuration < settings.targetDuration - 30) {
-      const deficit = settings.targetDuration - pa.avgDuration;
       result.push({
         id: 'schedule-duration',
         category: 'schedule',
         priority: 'high',
-        title: `Aumenta durata sonno di ${deficit} min`,
-        description: `Dormi in media ${Math.round(pa.avgDuration/60)}h ${pa.avgDuration%60}min vs target ${Math.round(settings.targetDuration/60)}h. Il debito accumulato: ${pa.sleepDebt} min.`,
+        translationKey: 'adviceDuration',
+        translationVars: {
+          avgDuration: Math.round(pa.avgDuration/60),
+          targetDuration: Math.round(settings.targetDuration/60),
+          debt: pa.sleepDebt
+        },
         actionable: true,
         actionText: 'Anticipa orario letto',
         evidence: EVIDENCE_SOURCES.schedule,
@@ -288,8 +324,8 @@ export function useSleepAdvice(
         id: 'schedule-latency',
         category: 'schedule',
         priority: 'medium',
-        title: 'Riduci latenza addormentamento',
-        description: `Impieghi ${pa.avgLatency} min per addormentarti (target <20 min). Prova routine rilassante 30-60 min prima.`,
+        translationKey: 'adviceLatency',
+        translationVars: { latency: pa.avgLatency },
         actionable: true,
         actionText: 'Attiva wind-down',
         evidence: EVIDENCE_SOURCES.routine,
@@ -304,7 +340,12 @@ export function useSleepAdvice(
         category: 'schedule',
         priority: 'medium',
         title: 'Orario ottimale per tuo cronotipo',
-        description: `Sei ${pa.chronotype === 'morning' ? 'mattiniero' : pa.chronotype === 'evening' ? 'serale' : 'intermedio'}. Orario ideale: ${pa.recommendedBedTime}-${pa.recommendedWakeTime}.`,
+        translationKey: 'adviceChronotype',
+        translationVars: {
+          chronotype: pa.chronotype === 'morning' ? 'mattiniero' : pa.chronotype === 'evening' ? 'serale' : 'intermedio',
+          bedtime: pa.recommendedBedTime,
+          waketime: pa.recommendedWakeTime
+        },
         actionable: true,
         actionText: 'Imposta sveglia consigliata',
         evidence: EVIDENCE_SOURCES.schedule,
@@ -318,8 +359,7 @@ export function useSleepAdvice(
       id: 'env-temperature',
       category: 'environment',
       priority: 'high',
-      title: 'Temperatura camera 18-20°C',
-      description: 'Il corpo deve abbassare la temperatura centrale per iniziare il sonno. Camera troppo calda impedisce sonno profondo.',
+      translationKey: 'adviceTemperature',
       actionable: true,
       actionText: 'Regola termostato',
       evidence: EVIDENCE_SOURCES.environment,
@@ -330,8 +370,7 @@ export function useSleepAdvice(
       id: 'env-darkness',
       category: 'environment',
       priority: 'high',
-      title: 'Buio totale (tapparelle/tende blackout)',
-      description: 'Anche minima luce sopprime melatonina. Usa mascherina se necessario. Elimina LED dispositivi.',
+      translationKey: 'adviceDarkness',
       actionable: true,
       actionText: 'Controlla buio camera',
       evidence: EVIDENCE_SOURCES.environment,
@@ -342,8 +381,7 @@ export function useSleepAdvice(
       id: 'env-noise',
       category: 'environment',
       priority: 'medium',
-      title: 'Riduci rumori o usa white noise',
-      description: 'Rumori intermittenti frammentano sonno. White/pink noise maschera suoni ambientali.',
+      translationKey: 'adviceNoise',
       actionable: true,
       actionText: 'Attiva suoni sonno',
       evidence: EVIDENCE_SOURCES.environment,
@@ -357,8 +395,7 @@ export function useSleepAdvice(
         id: 'nutrition-caffeine',
         category: 'nutrition',
         priority: 'high',
-        title: 'Caffeina: stop 8-10h prima letto',
-        description: 'Emivita caffeina ~5-6h. Anche se "non ti dà fastidio", riduce sonno profondo del 20%.',
+        translationKey: 'adviceCaffeine',
         actionable: true,
         actionText: 'Calcola cutoff caffeina',
         evidence: EVIDENCE_SOURCES.nutrition,
@@ -369,8 +406,7 @@ export function useSleepAdvice(
         id: 'nutrition-alcohol',
         category: 'nutrition',
         priority: 'high',
-        title: 'Alcol: evita 3-4h prima letto',
-        description: 'Alcol aiuta addormentamento ma frammenta seconda metà notte, sopprime REM, peggiora apnee.',
+        translationKey: 'adviceAlcohol',
         actionable: true,
         actionText: 'Limita alcol serale',
         evidence: EVIDENCE_SOURCES.nutrition,
@@ -383,7 +419,8 @@ export function useSleepAdvice(
           category: 'nutrition',
           priority: 'low',
           title: 'Proteine serali: triptofano per melatonina',
-          description: `Target proteine: ${nutritionalResults.proteins}g. Fonti triptofano (tacchino, uova, latticini, noci) a cena favoriscono sonno.`,
+          translationKey: 'adviceProtein',
+          translationVars: { proteins: nutritionalResults.proteins },
           actionable: false,
           evidence: EVIDENCE_SOURCES.nutrition,
           tags: ['tryptophan', 'melatonin'],
@@ -395,8 +432,8 @@ export function useSleepAdvice(
           id: 'nutrition-fiber',
           category: 'nutrition',
           priority: 'medium',
-          title: 'Aumenta fibre per sonno profondo',
-          description: 'Studio: maggior apporto fibre → più sonno profondo, meno risvegli. Target: 25-30g/die.',
+          translationKey: 'adviceFiber',
+          translationVars: { fiber: nutritionalResults.fiber },
           actionable: false,
           evidence: EVIDENCE_SOURCES.nutrition,
           tags: ['fiber', 'deep-sleep'],
@@ -411,7 +448,6 @@ export function useSleepAdvice(
       category: 'routine',
       priority: 'high',
       title: `Routine wind-down ${settings.windDownDuration} min`,
-      description: 'Attività rilassanti (lettura, stretching, meditazione, bagno caldo) segnalano al cervello che è ora di dormire. No schermi.',
       actionable: true,
       actionText: 'Avvia wind-down',
       evidence: EVIDENCE_SOURCES.routine,
@@ -422,8 +458,7 @@ export function useSleepAdvice(
       id: 'routine-screens',
       category: 'routine',
       priority: 'high',
-      title: 'Niente schermi 60 min prima letto',
-      description: 'Luce blu sopprime melatonina 50%+. Usa filtro luce blu o modalità notte se indispensabile.',
+      translationKey: 'adviceScreens',
       actionable: true,
       actionText: 'Attiva filtro luce blu',
       evidence: EVIDENCE_SOURCES.environment,
@@ -435,8 +470,7 @@ export function useSleepAdvice(
         id: 'routine-breathing',
         category: 'routine',
         priority: 'medium',
-        title: 'Tecnica 4-7-8 o box breathing',
-        description: 'Respirazione diafrattica attiva sistema parasimpatico. 4-7-8: inspira 4, trattieni 7, espira 8. Ripeti 4x.',
+        translationKey: 'adviceBreathing',
         actionable: true,
         actionText: 'Prova respirazione',
         evidence: EVIDENCE_SOURCES.routine,
@@ -450,8 +484,7 @@ export function useSleepAdvice(
       id: 'supp-melatonin',
       category: 'supplements',
       priority: 'low',
-      title: 'Melatonina 0.5-1mg 30-60 min prima letto',
-      description: 'Utile per jet lag, turnisti, >55 anni. Non usare cronicamente senza medico. Dose bassa più efficace.',
+      translationKey: 'adviceMelatonin',
       actionable: false,
       evidence: EVIDENCE_SOURCES.supplements,
       tags: ['melatonin', 'supplement'],
@@ -461,8 +494,7 @@ export function useSleepAdvice(
       id: 'supp-magnesium',
       category: 'supplements',
       priority: 'medium',
-      title: 'Magnesio glicinato/bisglicinato 200-400mg sera',
-      description: 'Rilassa muscoli, regola GABA, migliora sonno profondo. Forma glicinato = migliore assorbimento, meno diarrea.',
+      translationKey: 'adviceMagnesium',
       actionable: false,
       evidence: EVIDENCE_SOURCES.supplements,
       tags: ['magnesium', 'glycinate', 'deep-sleep'],
@@ -472,8 +504,7 @@ export function useSleepAdvice(
       id: 'supp-glycine',
       category: 'supplements',
       priority: 'low',
-      title: 'Glicina 3g 30 min prima letto',
-      description: 'Abbassa temperatura corporea, migliora qualità sonno soggettiva e performance cognitive giorno dopo.',
+      translationKey: 'adviceGlycine',
       actionable: false,
       evidence: EVIDENCE_SOURCES.supplements,
       tags: ['glycine', 'body-temp'],
@@ -484,8 +515,7 @@ export function useSleepAdvice(
       id: 'supp-disclaimer',
       category: 'supplements',
       priority: 'low',
-      title: '⚠️ Consulta medico prima supplementi',
-      description: 'Interazioni con farmaci, condizioni renali/epatiche, gravidanza. Questo non è consiglio medico.',
+      translationKey: 'adviceDisclaimer',
       actionable: false,
       evidence: 'Disclaimer medico obbligatorio',
       tags: ['disclaimer', 'medical'],
@@ -498,8 +528,7 @@ export function useSleepAdvice(
         id: 'ibs-position',
         category: 'ibs',
         priority: 'high',
-        title: 'Posizione sonno: lato sinistro per reflusso',
-        description: 'Dormire sul lato sinistro riduce reflusso notturno (anatomia stomaco-esofago). Usa cuscino wedge se necessario.',
+        translationKey: 'adviceIBSPosition',
         actionable: true,
         actionText: 'Prova lato sinistro',
         evidence: EVIDENCE_SOURCES.ibs,
@@ -510,8 +539,7 @@ export function useSleepAdvice(
         id: 'ibs-meal-timing',
         category: 'ibs',
         priority: 'high',
-        title: 'Ultimo pasto 3-4h prima letto',
-        description: 'Stomaco vuoto riduce reflusso, fermentazione notturna, gonfiore mattutino. Se fame: spuntino low-FODMAP leggero.',
+        translationKey: 'adviceIBSMealTiming',
         actionable: true,
         actionText: 'Pianifica cena anticipata',
         evidence: EVIDENCE_SOURCES.ibs,
@@ -523,8 +551,7 @@ export function useSleepAdvice(
           id: 'ibs-constipation',
           category: 'ibs',
           priority: 'medium',
-          title: 'Idratazione serale + magnesio per transito',
-          description: 'Stipsi notturna disturba sonno. Acqua + magnesio glicinato sera favorisce evacuazione mattutina.',
+          translationKey: 'adviceIBSConstipation',
           actionable: true,
           actionText: 'Bevi acqua + magnesio',
           evidence: EVIDENCE_SOURCES.ibs,
@@ -537,8 +564,7 @@ export function useSleepAdvice(
           id: 'ibs-diarrhea',
           category: 'ibs',
           priority: 'medium',
-          title: 'Evita trigger serali: caffeina, alcol, grassi, piccante',
-          description: 'Questi stimolano motilità e secrezioni. Cena low-FODMAP, bassa grassa, tiepida riduce urgenza notturna.',
+          translationKey: 'adviceIBSDiarrhea',
           actionable: true,
           actionText: 'Pianifica cena sicura',
           evidence: EVIDENCE_SOURCES.ibs,
@@ -551,7 +577,7 @@ export function useSleepAdvice(
         category: 'ibs',
         priority: 'medium',
         title: 'Traccia sintomi notturni nel Diario',
-        description: 'Correla sonno vs sintomi IBS per identificare pattern. Usa sezione "Sintomi" e "Transito" nel Diario.',
+        translationKey: 'adviceIBSTracking',
         actionable: true,
         actionText: 'Apri Diario',
         evidence: EVIDENCE_SOURCES.ibs,
@@ -566,8 +592,7 @@ export function useSleepAdvice(
         id: 'general-deep-sleep',
         category: 'general',
         priority: 'medium',
-        title: 'Aumenta sonno profondo (<15% attuale)',
-        description: 'Sonno profondo essenziale per riparazione tessuti, memoria, sistema immunitario. Strategie: esercizio regolare, temperatura fresca, no alcol, magnesio.',
+        translationKey: 'adviceDeepSleep',
         actionable: false,
         evidence: EVIDENCE_SOURCES.schedule,
         tags: ['deep-sleep', 'recovery'],
@@ -579,8 +604,7 @@ export function useSleepAdvice(
         id: 'general-rem-sleep',
         category: 'general',
         priority: 'medium',
-        title: 'Ottimizza sonno REM (<18% attuale)',
-        description: 'REM cruciale per elaborazione emotiva, creatività, memoria. Protetto da: orari regolari, no alcol, gestione stress, durata sufficiente (>7h).',
+        translationKey: 'adviceRemSleep',
         actionable: false,
         evidence: EVIDENCE_SOURCES.schedule,
         tags: ['rem-sleep', 'emotional-regulation'],
@@ -592,8 +616,7 @@ export function useSleepAdvice(
         id: 'general-awake',
         category: 'general',
         priority: 'medium',
-        title: 'Riduci tempo sveglio a letto (>10%)',
-        description: 'Tempo sveglio a letto >10% indica insonnia o frammentazione. Terapia: restrizione tempo a letto (CBT-I), esci dal letto se non dormi in 20 min.',
+        translationKey: 'adviceAwakeTime',
         actionable: true,
         actionText: 'Prova restrizione letto',
         evidence: EVIDENCE_SOURCES.routine,

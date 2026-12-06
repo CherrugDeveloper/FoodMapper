@@ -1,15 +1,17 @@
 import type { ExerciseAnim } from '../components/ExerciseFigure';
 
-export type EquipmentType = 
-  | 'bodyweight' 
-  | 'dumbbells' 
-  | 'bands' 
-  | 'machine' 
-  | 'barbell' 
-  | 'kettlebell' 
-  | 'pullup_bar' 
+export type EquipmentType =
+  | 'bodyweight'
+  | 'dumbbells'
+  | 'bands'
+  | 'machine'
+  | 'barbell'
+  | 'kettlebell'
+  | 'pullup_bar'
   | 'bench'
   | 'cardio_machine';
+
+export type EquipmentFilter = 'all' | EquipmentType;
 
 export type ExerciseCategory =
   | 'cardio'

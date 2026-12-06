@@ -4,6 +4,7 @@ import { getExerciseGifUrl, getVideoEmbedUrl } from '../../utils/exerciseGifHelp
 import { parseDuration } from '../../hooks/useWorkoutPlan';
 import type { DayKey, DayPlan } from '../../hooks/useWorkoutPlan';
 import { EXERCISES, calculateExerciseCalories, type EquipmentType } from '../../utils/workoutData';
+import { EDUCATIONAL_ARTICLES } from '../../utils/educationalData';
 
 interface WorkoutDayCardProps {
   day: DayKey;
@@ -164,6 +165,33 @@ export default function WorkoutDayCard({
           placeholder={t('workout_note_placeholder')}
         />
       </div>
+
+      {/* Scientific Info Integration */}
+      {exercise && (
+        <div className="mt-3 p-3 rounded-xl bg-(--code-bg) border border-(--border) animate-fade-in">
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => {
+                const articleId = `workout_${exercise.id}_info`;
+                const foundArticle = EDUCATIONAL_ARTICLES.find(a => a.id === articleId);
+                if (foundArticle) {
+                  window.open(`/educational/${articleId}`, '_blank');
+                }
+              }}
+              className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm font-medium text-(--accent) hover:bg-(--accent)/10 transition-all cursor-pointer"
+              aria-label="Visualizza informazioni scientifiche"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-5h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 7.5l3.134 5.318m0 0-3.134 5.318m0-10.636 3.134 5.318" />
+              </svg>
+              {t('hub_info')}
+            </button>
+            <span className="text-xs text-(--text) opacity-70">
+              {t(`workout_${exercise.id}_info_desc`, { defaultValue: 'Informazioni scientifiche sull\'esercizio' })}</span>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

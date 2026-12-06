@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import ExerciseFigure from './ExerciseFigure';
 import { EXERCISES } from '../utils/workoutData';
-import { useWorkoutPlan, type EquipmentFilter } from '../hooks/useWorkoutPlan';
+import { useWorkoutPlan } from '../hooks/useWorkoutPlan';
 import WorkoutSettingsPanel from './workout/WorkoutSettingsPanel';
 import WorkoutDayCard from './workout/WorkoutDayCard';
 import WorkoutSummary from './workout/WorkoutSummary';
@@ -65,29 +65,6 @@ export default function WorkoutPlan() {
       </div>
 
       <div className="p-4 rounded-xl border border-(--border) bg-(--code-bg) mb-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
-          <label htmlFor="equipment-filter" className="text-sm font-medium text-(--text)">
-            {t('workout_filter_label')}
-          </label>
-          <select
-            id="equipment-filter"
-            value={filter}
-            onChange={(e) => setFilter(e.target.value as EquipmentFilter)}
-            className="px-3 py-2 rounded-lg border border-(--border) bg-(--bg) text-(--text-h) focus:outline-none focus:ring-2 focus:ring-(--accent)"
-          >
-            <option value="all">{t('workout_filter_all')}</option>
-            <option value="bodyweight">{t('workout_filter_bodyweight')}</option>
-            <option value="dumbbells">{t('workout_equip_dumbbells')}</option>
-            <option value="bands">{t('workout_equip_bands')}</option>
-            <option value="barbell">{t('workout_equip_barbell')}</option>
-            <option value="kettlebell">{t('workout_equip_kettlebell')}</option>
-            <option value="pullup_bar">{t('workout_equip_pullup_bar')}</option>
-            <option value="bench">{t('workout_equip_bench')}</option>
-            <option value="machine">{t('workout_equip_machine')}</option>
-            <option value="cardio_machine">{t('workout_equip_cardio_machine')}</option>
-          </select>
-        </div>
-
         <div className="text-sm text-(--text) space-y-1">
           <p className="font-medium text-(--text-h)">{t('workout_suggestion_title')}</p>
           <p>{t(suggestion.reasonKey)}</p>
@@ -145,7 +122,9 @@ export default function WorkoutPlan() {
       {showSettings && (
         <WorkoutSettingsPanel
           settings={settings}
+          filter={filter}
           equipmentOptions={equipmentOptions}
+          onFilterChange={setFilter}
           onSettingChange={handleSettingChange}
           onGeneratePersonalized={generatePersonalizedPlan}
           onGenerateSuggested={generateSuggestedPlan}
@@ -202,6 +181,14 @@ export default function WorkoutPlan() {
               })}
             </div>
           )}
+
+          {/* Working in Progress Indicator */}
+          <div className="mt-4 p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-700 text-sm flex items-center gap-2">
+            <svg className="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+            <span>{t('workout_fitness_wip', { defaultValue: 'Integrazione app fitness in sviluppo. Le connessioni sono simulate per demo.' })}</span>
+          </div>
         </div>
       )}
 

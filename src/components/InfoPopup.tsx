@@ -109,7 +109,7 @@ export default function InfoPopup({
   // Calculate tooltip position to stay within viewport bounds
   // Uses robust calculation for PWA/portable devices with proper device pixel ratio handling
   const getTooltipPosition = useCallback(() => {
-    if (!buttonRef.current || !tooltipRef.current) return { top: 0, left: 0, flipVertically: false };
+    if (!buttonRef.current || !tooltipRef.current) return { top: 0, left: 0, flipVertically: false, arrowLeft: '50%' };
 
     const buttonRect = buttonRef.current.getBoundingClientRect();
     const viewportWidth = window.innerWidth;
@@ -143,14 +143,23 @@ export default function InfoPopup({
       left = viewportWidth - safeMargin - tooltipWidth;
     }
 
+    // Calculate arrow position relative to tooltip
+    // The arrow should point to the button center, but be clamped to stay within tooltip bounds
+    const tooltipLeft = left;
+    const buttonCenterX = centerX;
+    const arrowOffsetFromTooltipLeft = buttonCenterX - tooltipLeft;
+    const clampedArrowOffset = Math.max(16, Math.min(tooltipWidth - 16, arrowOffsetFromTooltipLeft));
+    const arrowLeft = `${(clampedArrowOffset / tooltipWidth) * 100}%`;
+
     return {
       top,
       left,
       flipVertically,
+      arrowLeft,
     };
   }, []);
 
-  const [tooltipPosition, setTooltipPosition] = useState({ top: 0, left: 0, flipVertically: false });
+  const [tooltipPosition, setTooltipPosition] = useState({ top: 0, left: 0, flipVertically: false, arrowLeft: '50%' });
   const [isPositioned, setIsPositioned] = useState(false);
 
   // Reset positioning state when closed
@@ -242,7 +251,7 @@ export default function InfoPopup({
           className="absolute pointer-events-none"
           style={{
             top: tooltipPosition.flipVertically ? '100%' : '-6px',
-            left: '50%',
+            left: tooltipPosition.arrowLeft,
             transform: tooltipPosition.flipVertically
               ? 'translateX(-50%) rotate(45deg)'
               : 'translateX(-50%) rotate(45deg)',
