@@ -1,3 +1,13 @@
+## [2.12.223] - 2026-12-06
+
+### Added
+- **Food Images Database**: Added 244 food images to `public/food-images/` with corresponding metadata in `src/utils/foodImagesData.ts`
+- **Image Download Scripts**: Added comprehensive scripts for downloading and managing food images from Unsplash API and other sources
+- **Image Utilities**: Added utility files for food image data management and metadata tracking
+
+### Fixed
+- **ESLint**: Fixed 17 linting errors in food image download scripts by properly typing Playwright Page objects and removing unused variable declarations in catch blocks
+
 ## [2.12.222] - 2026-12-06
 
 ### Fixed
