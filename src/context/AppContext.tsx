@@ -44,6 +44,10 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
     return !!calcStorage.get();
   });
 
+  // Diet/Workout enablement toggles
+  const [isDietEnabled, setIsDietEnabled] = useState(true);
+  const [isWorkoutEnabled, setIsWorkoutEnabled] = useState(true);
+
   // Track language changes to reset disclaimer state when language changes.
   // When language-changed event is received, reset the disclaimer to force it
   // to appear for the new language.
@@ -139,6 +143,7 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
       );
     }
   }, []);
+
   return (
    <AppContext.Provider value={{
       calcResults,
@@ -154,17 +159,21 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
       onAcceptDisclaimer: handleAcceptDisclaimer,
       hasCalculatedBefore,
       weeklyBurnedCalories,
+      isDietEnabled,
+      setDietEnabled: setIsDietEnabled,
+      isWorkoutEnabled,
+      setWorkoutEnabled: setIsWorkoutEnabled,
     }}>
-     {children}
-     {/* Toast Container - renders toasts from useToast hook */}
-     {toasts.map((toast) => (
-       <Toast
-         key={toast.id}
-         message={toast.message}
-         type={toast.type}
-         onClose={() => removeToast(toast.id)}
-       />
-     ))}
-     </AppContext.Provider>
+    {children}
+    {/* Toast Container - renders toasts from useToast hook */}
+    {toasts.map((toast) => (
+      <Toast
+        key={toast.id}
+        message={toast.message}
+        type={toast.type}
+        onClose={() => removeToast(toast.id)}
+      />
+    ))}
+    </AppContext.Provider>
   );
 }

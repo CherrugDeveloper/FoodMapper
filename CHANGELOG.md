@@ -1,3 +1,24 @@
+## [2.12.227] - 2026-12-07
+
+### Added
+- **Workout Settings**: Added diet and workout enablement toggle controls in WorkoutSettingsPanel, allowing users to independently enable/disable diet and workout functionality
+- **Fitness App Integration**: Added fitness app integration panel button (replacing the show/hide settings toggle) to integrate with external fitness applications
+- **AppContext**: Added `isDietEnabled`, `setDietEnabled`, `isWorkoutEnabled`, and `setWorkoutEnabled` state and setters to context for global toggle management
+
+### Fixed
+- **App.tsx**: Diet and Workout tabs now hidden when disabled, with navigation redirect to fallback
+- **WorkoutPlan**: Header section and WorkoutSummary now conditionally rendered based on `isWorkoutEnabled`
+- **Route Protection**: Diet and Workout routes redirect to home when feature is disabled
+- **WorkoutSettingsPanel**: Removed redundant settings toggle button, replaced with fitness app integration panel
+- **NutritionalCalculator**: Removed duplicate activityLevel select (now managed exclusively by WorkoutSettingsPanel)
+- **Translation Keys**: Added `workout_enable_diet_disabled` and `workout_enable_workout_disabled` Italian translations
+
+### Tests
+- `npx tsc --noEmit`: passes with no errors
+- `npm run lint`: 0 errors, 0 warnings
+- `npx vitest run`: 235 tests passing across 23 test files
+- `npm run build`: successful production build
+
 ## [2.12.226] - 2026-12-07
 
 ### Fixed

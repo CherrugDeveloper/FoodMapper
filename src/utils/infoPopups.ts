@@ -76,6 +76,10 @@ const INFO_KEYS = [
   'workout_preferences',
   'workout_equipment_available',
   'workout_focus_areas',
+  'workout_enable_diet',
+  'workout_enable_workout',
+  'workout_enable_diet_disabled',
+  'workout_enable_workout_disabled',
 
   // Recipes
   'recipe_servings',

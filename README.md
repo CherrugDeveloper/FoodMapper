@@ -4,7 +4,9 @@
 
 - [Overview](#overview)
 - [Features](#features)
-- [Latest Release (v2.12.221)](#v212221)
+- [Latest Release (v2.12.227)](#v212227)
+- [v2.12.226](#v212226)
+- [v2.12.225](#v212225)
 - [v2.12.225](#v212225)
 - [v2.12.224](#v212224)
 - [v2.12.223](#v212223)
@@ -66,6 +68,41 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **Diet Tracking**: Comprehensive meal planning and nutritional tracking
 - **Workout Plans**: Personalized exercise recommendations based on user data
 - **Multi-language Support**: Available in Italian, English, German, French, and Spanish
+
+## Latest Release (v2.12.227)
+
+### Added
+- **Workout Settings**: Added diet and workout enablement toggle controls in WorkoutSettingsPanel, allowing users to independently enable/disable diet and workout functionality
+- **Fitness App Integration**: Added fitness app integration panel button (replacing the show/hide settings toggle) to integrate with external fitness applications
+- **AppContext**: Added `isDietEnabled`, `setDietEnabled`, `isWorkoutEnabled`, and `setWorkoutEnabled` state and setters to context for global toggle management
+
+### Fixed
+- **App.tsx**: Diet and Workout tabs now hidden when disabled, with navigation redirect to fallback
+- **WorkoutPlan**: Header section and WorkoutSummary now conditionally rendered based on `isWorkoutEnabled`
+- **Route Protection**: Diet and Workout routes redirect to home when feature is disabled
+- **WorkoutSettingsPanel**: Removed redundant settings toggle button, replaced with fitness app integration panel
+- **NutritionalCalculator**: Removed duplicate activityLevel select (now managed exclusively by WorkoutSettingsPanel)
+- **Translation Keys**: Added `workout_enable_diet_disabled` and `workout_enable_workout_disabled` Italian translations
+
+### Tests
+- `npx tsc --noEmit`: passes with no errors
+- `npm run lint`: 0 errors, 0 warnings
+- `npx vitest run`: 235 tests passing across 23 test files
+- `npm run build`: successful production build
+
+## v2.12.226
+
+### Fixed
+- **WorkoutSettingsPanel**: Added `data-testid="activity-level-select"` attribute to activity level select for improved E2E testing
+- **NutritionalCalculator**: Removed duplicate activityLevel select from main form (now managed exclusively by WorkoutSettingsPanel)
+- **E2E Tests**: Updated fixtures and i18n tests to use `[data-testid="activity-level-select"]` selector instead of `select[name="activityLevel"]`
+
+### Tests
+- `npx tsc --noEmit`: passes with no errors
+- `npm run lint`: 0 errors, 0 warnings
+- `npx vitest run`: 235 tests passing across 23 test files
+- `npm run test:e2e`: 42 tests passing across 1 test file
+- `npm run build`: successful production build
 
 ## v2.12.225
 

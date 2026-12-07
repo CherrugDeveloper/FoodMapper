@@ -90,6 +90,9 @@ function AppContent() {
   const location = useLocation();
   const { t } = useTranslation();
   
+  // Access enablement toggles from context
+  const { isDietEnabled, isWorkoutEnabled } = useAppContext();
+  
   // State for weekly burned calories from workout plan (for calorie compensation)
   const [weeklyBurnedCalories, setWeeklyBurnedCalories] = useState(0);
   
@@ -178,6 +181,10 @@ function AppContent() {
         <nav className="w-full mx-auto px-4 sm:px-6 md:px-8 mb-4">
           <div className="grid grid-cols-2 sm:grid-cols-4 lg:flex lg:flex-wrap justify-center items-center gap-2 md:gap-4 pb-4">
             {TABS.map(tab => {
+              // Hide diet and workout tabs when disabled
+              if (tab.id === 'diet' && !isDietEnabled) return null;
+              if (tab.id === 'workout' && !isWorkoutEnabled) return null;
+              
               const showBadge = tab.id === 'changelog' && hasNewChangelog;
               const currentPath = location.pathname.replace(/\/+$/, '') || '/';
               const isActive =
@@ -189,6 +196,11 @@ function AppContent() {
                   key={tab.id}
                   type="button"
                   onClick={() => {
+                    // Redirect to fallback if disabled tab is clicked
+                    if ((tab.id === 'diet' && !isDietEnabled) || (tab.id === 'workout' && !isWorkoutEnabled)) {
+                      navigateTo('/', { force: true });
+                      return;
+                    }
                     navigateTo(`/${tab.id}`, { force: true });
                   }}
                   className={`relative flex min-w-0 items-center gap-1.5 sm:gap-2 px-3 sm:px-4 md:px-5 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm md:text-base font-semibold whitespace-nowrap border transition-all cursor-pointer ${
@@ -214,23 +226,24 @@ function AppContent() {
         {/* MedicalDisclaimer must be inside AppProvider to access context */}
         <MedicalDisclaimer key={languageKey} />
 
-        {/* Main content with routes */}
+        {/* Main content with routes - wrap diet/workout in conditional rendering */}
         <main className="w-full">
           <Suspense fallback={<LoadingFallback />}>
             <Routes>
               <Route path="/" element={<Navigate to="/calc" replace />} />
               <Route path="/calc" element={<CalculatorRoutes />} />
               <Route path="/diary" element={<DiaryRoutes />} />
-              <Route path="/diet" element={<DietPlan />} />
               <Route path="/recipes" element={<Recipes />} />
               <Route path="/recipes/:recipeId" element={<RecipeDetail />} />
               <Route path="/shopping" element={<ShoppingList />} />
-              <Route path="/workout" element={<WorkoutPlan />} />
               <Route path="/sleep" element={<SleepTracker />} />
               <Route path="/foods" element={<FoodFilter />} />
               <Route path="/hub" element={<EducationalHub />} />
               <Route path="/changelog" element={<Changelog />} />
               <Route path="/developer" element={<DeveloperCard />} />
+              {/* Diet and Workout routes - conditionally rendered based on enablement */}
+              <Route path="/diet" element={isDietEnabled ? <DietPlan /> : <Navigate to="/" replace />} />
+              <Route path="/workout" element={isWorkoutEnabled ? <WorkoutPlan /> : <Navigate to="/" replace />} />
               <Route path="*" element={<Navigate to="/calc" replace />} />
             </Routes>
           </Suspense>
