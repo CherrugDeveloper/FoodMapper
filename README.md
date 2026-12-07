@@ -4,6 +4,7 @@
 
 - [Overview](#overview)
 - [Features](#features)
+- [Latest Release (v2.12.228)](#v212228)
 - [Latest Release (v2.12.227)](#v212227)
 - [v2.12.226](#v212226)
 - [v2.12.225](#v212225)
@@ -69,7 +70,21 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **Workout Plans**: Personalized exercise recommendations based on user data
 - **Multi-language Support**: Available in Italian, English, German, French, and Spanish
 
-## Latest Release (v2.12.227)
+## Latest Release (v2.12.228)
+
+### Added
+- **Workout Settings Components**: Added reusable `SettingSelect` and `CheckboxGroup` components for consistent form controls with i18n and InfoPopup support
+- **Workout Constants**: Added `src/constants/workout.ts` with workout types (cardio, strength, yoga, mixed), focus areas, activity levels, workout goals, and intensities
+- **SettingSelect Component**: New dropdown component with accessibility attributes (aria-label, aria-describedby), i18n support, and contextual help via InfoPopup
+- **CheckboxGroup Component**: New checkbox group component with accessibility labels, i18n support, and InfoPopup integration
+
+### Tests
+- `npx tsc --noEmit`: passes with no errors
+- `npm run lint`: 0 errors, 0 warnings
+- `npx vitest run`: 235 tests passing across 23 test files
+- `npm run build`: successful production build
+
+### v2.12.227
 
 ### Added
 - **Workout Settings**: Added diet and workout enablement toggle controls in WorkoutSettingsPanel, allowing users to independently enable/disable diet and workout functionality
