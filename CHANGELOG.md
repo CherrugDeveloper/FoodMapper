@@ -1,3 +1,17 @@
+## [2.12.226] - 2026-12-07
+
+### Fixed
+- **WorkoutSettingsPanel**: Added `data-testid="activity-level-select"` attribute to activity level select for improved E2E testing
+- **NutritionalCalculator**: Removed duplicate activityLevel select from main form (now managed exclusively by WorkoutSettingsPanel)
+- **E2E Tests**: Updated fixtures and i18n tests to use `[data-testid="activity-level-select"]` selector instead of `select[name="activityLevel"]`
+
+### Tests
+- `npx tsc --noEmit`: passes with no errors
+- `npm run lint`: 0 errors, 0 warnings
+- `npx vitest run`: 235 tests passing across 23 test files
+- `npm run test:e2e`: 42 tests passing across 1 test file
+- `npm run build`: successful production build
+
 ## [2.12.225] - 2026-12-06
 
 ### Added

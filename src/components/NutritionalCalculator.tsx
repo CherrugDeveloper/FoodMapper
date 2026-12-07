@@ -448,24 +448,6 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
                     <option value="male">{t('calc_sex_m')}</option>
                   </select>
                 </div>
-                <div>
-                  <label className="flex items-center gap-1.5 text-sm font-medium text-(--text) min-h-6 mb-1">
-                    {t('calc_activity')}
-                    <InfoPopup infoKey="calc_activity" className="shrink-0" />
-                  </label>
-                  <select
-                    name="activityLevel"
-                    value={syncedActivityLevel}
-                    onChange={handleChange}
-                    className="w-full min-h-11 p-3 rounded-xl border border-(--border) bg-(--code-bg) text-(--text-h) focus:outline-none focus:border-(--accent) text-base appearance-none pr-10"
-                    disabled={!isDietEnabled}
-                  >
-                    <option value="sedentary">{t('calc_act_sed')}</option>
-                    <option value="lightly_active">{t('calc_act_light')}</option>
-                    <option value="moderately_active">{t('calc_act_mod')}</option>
-                    <option value="very_active">{t('calc_act_very')}</option>
-                  </select>
-                </div>
               </div>
 
               {/* Riga 3: Parametro Clinico Primario - Sottotipo IBS - tutta larghezza */}

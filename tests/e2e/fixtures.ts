@@ -550,7 +550,7 @@ export async function fillCalculatorForm(
   const height = page.locator('input[name="heightCm"]');
   const age = page.locator('input[name="ageYears"]');
   const sex = page.locator('select[name="biologicalSex"]');
-  const activity = page.locator('select[name="activityLevel"]');
+  const activity = page.locator('[data-testid="activity-level-select"]');
   const ibs = page.locator('select[name="ibsType"]');
 
   await weight.waitFor({ state: 'visible', timeout: 20000 });

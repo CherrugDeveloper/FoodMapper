@@ -217,26 +217,28 @@ test.describe('i18n Language Switching', () => {
   });
 
   test('should translate form labels in calculator', async ({ page }) => {
-    test.setTimeout(60000);
-    const run = async (lang: string) => {
-      await prepareApp(page, lang, { disclaimerAccepted: false });
-      await acceptDisclaimer(page, lang);
-      await openCalculator(page);
-      // Use input name selectors since labels don't have htmlFor
-      await expect(page.locator('input[name="weightKg"]')).toBeVisible({ timeout: 15000 });
-      await expect(page.locator('input[name="heightCm"]')).toBeVisible({ timeout: 15000 });
-      await expect(page.locator('input[name="ageYears"]')).toBeVisible({ timeout: 15000 });
-      await expect(page.locator('select[name="biologicalSex"]')).toBeVisible({ timeout: 15000 });
-      await expect(page.locator('select[name="activityLevel"]')).toBeVisible({ timeout: 15000 });
-      await expect(page.locator('select[name="ibsType"]')).toBeVisible({ timeout: 15000 });
-    };
+  test.setTimeout(60000);
+  const run = async (lang: string) => {
+    await prepareApp(page, lang, { disclaimerAccepted: false });
+    await acceptDisclaimer(page, lang);
+    await openCalculator(page);
+    // Use input name selectors since labels don't have htmlFor
+    await expect(page.locator('input[name="weightKg"]')).toBeVisible({ timeout: 15000 });
+    await expect(page.locator('input[name="heightCm"]')).toBeVisible({ timeout: 15000 });
+    await expect(page.locator('input[name="ageYears"]')).toBeVisible({ timeout: 15000 });
+    await expect(page.locator('select[name="biologicalSex"]')).toBeVisible({ timeout: 15000 });
+    // activityLevel is now in WorkoutSettingsPanel, not in the main form
+    // Use data-testid to find the activity level select within the workout settings panel
+    await expect(page.locator('[data-testid="activity-level-select"]')).toBeVisible({ timeout: 15000 });
+    await expect(page.locator('select[name="ibsType"]')).toBeVisible({ timeout: 15000 });
+  };
 
-    await run('it');
-    await run('en');
-    await run('de');
-    await run('es');
-    await run('fr');
-  });
+  await run('it');
+  await run('en');
+  await run('de');
+  await run('es');
+  await run('fr');
+});
 
   const verifyCalculatorResults = async (page: Page, lang: string) => {
     console.log(`[DEBUG E2E] running calculator results translation check for language: ${lang}`);

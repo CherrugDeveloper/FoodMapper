@@ -107,6 +107,7 @@ export default function WorkoutSettingsPanel({
           <InfoPopup infoKey="workout_activity_level" className="shrink-0" />
         </label>
         <select
+          data-testid="activity-level-select"
           value={activityLevel}
           onChange={(e) => onActivityLevelChange(e.target.value as SyncedActivityLevel)}
           className="w-full px-3 py-2 rounded-lg border border-(--border) bg-(--code-bg) text-(--text-h) focus:outline-none focus:ring-2 focus:ring-(--accent) appearance-none pr-10"
