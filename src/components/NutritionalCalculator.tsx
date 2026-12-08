@@ -316,11 +316,11 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
   const visibleConditions = useMemo(() => {
     return ALL_CONDITIONS.filter(condition => {
       if (FEMALE_ONLY_CONDITIONS.includes(condition)) {
-        return (formData?.biologicalSex ?? 'female') === 'female';
+        return formData.biologicalSex === 'female';
       }
       return true;
     });
-  }, [formData?.biologicalSex ?? 'female']);
+  }, [formData.biologicalSex]);
 
   const detectedMedications = useMemo(() => {
     return detectMedicationsWithBrands(formData.medications ?? '');
@@ -331,232 +331,232 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
   const safeDetectedMedications = detectedMedications ?? [];
 
   return (
-    <div data-testid="nutritional-calculator" className="w-full max-w-full mx-auto px-2 sm:px-4 md:px-6 lg:px-8 py-4 sm:py-6 lg:py-8 text-left">
-      {/* Toast Container - renders toasts from useToast hook */}
-      {toasts.map((toast) => (
-        <Toast
-          key={toast.id}
-          message={toast.message}
-          type={toast.type}
-          onClose={() => removeToast(toast.id)}
-        />
-      ))}
-      
-      {/* Success Banner */}
-      {showSuccessBanner && (
-        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 animate-fade-in">
-          <div className="px-6 py-3 rounded-xl bg-emerald-500 text-white shadow-2xl flex items-center gap-3">
-            <span className="text-xl">✓</span>
-            <span className="font-semibold text-sm sm:text-base">{t('calc_success', { defaultValue: 'Calcolo completato con successo!' })}</span>
-          </div>
-        </div>
-      )}
-
-      {/* Recalculate Warning Modal */}
-      {showRecalculateWarning && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 animate-fade-in" role="dialog" aria-modal="true" aria-labelledby="recalc-warning-title">
-          <div className="w-full max-w-md bg-(--bg) border border-(--border) rounded-2xl shadow-2xl p-6 animate-slide-up">
-            <h3 id="recalc-warning-title" className="text-lg font-bold text-(--text-h) mb-3">{t('calc_recalc_warning_title')}</h3>
-            <p className="text-(--text) mb-6 leading-relaxed">{t('calc_recalc_warning_text')}</p>
-            <div className="flex gap-3 justify-end">
-              <button
-                type="button"
-                onClick={handleCancelRecalculate}
-                className="px-4 py-2 rounded-xl bg-(--code-bg) border border-(--border) text-(--text) font-medium hover:bg-(--accent)/10 hover:border-(--accent) transition-all min-h-11"
-              >
-                {t('calc_recalc_cancel')}
-              </button>
-              <button
-                type="button"
-                onClick={handleConfirmRecalculate}
-                className="px-4 py-2 rounded-xl bg-(--accent) text-white font-medium hover:opacity-90 active:scale-[0.99] transition-all min-h-11"
-              >
-                {t('calc_recalc_confirm')}
-              </button>
+      <div data-testid="nutritional-calculator" className="w-full max-w-full mx-auto px-2 sm:px-4 md:px-6 lg:px-8 py-4 sm:py-6 lg:py-8 text-left">
+        {/* Toast Container - renders toasts from useToast hook */}
+        {toasts.map((toast) => (
+          <Toast
+            key={toast.id}
+            message={toast.message}
+            type={toast.type}
+            onClose={() => removeToast(toast.id)}
+          />
+        ))}
+        
+        {/* Success Banner */}
+        {showSuccessBanner && (
+          <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 animate-fade-in">
+            <div className="px-6 py-3 rounded-xl bg-emerald-500 text-white shadow-2xl flex items-center gap-3">
+              <span className="text-xl">✓</span>
+              <span className="font-semibold text-sm sm:text-base">{t('calc_success', { defaultValue: 'Calcolo completato con successo!' })}</span>
             </div>
           </div>
-        </div>
-      )}
-      
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 md:gap-8 lg:gap-10 xl:gap-12 min-w-0">
+        )}
 
-        {/* COLONNA FORM */}
-        <div className="min-w-0 p-4 sm:p-6 md:p-7 rounded-2xl bg-(--bg) border border-(--border) shadow-sm">
-          <h2 className="text-lg sm:text-xl font-bold text-(--text-h) mb-5 md:mb-7">{t('calc_title')}</h2>
-
-          <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
-            {/* Riga 1: Dati Biometrici Numerici - 3 colonne su sm+ */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
-              <div>
-                <label className="flex items-center gap-1.5 text-sm font-medium text-(--text) min-h-6 mb-1">
-                  {t('calc_weight')}
-                  <InfoPopup infoKey="calc_weight" className="shrink-0" />
-                </label>
-                <input
-                  type="number"
-                  name="weightKg"
-                  value={formData.weightKg}
-                  onChange={handleChange}
-                  className="w-full min-h-11 p-3 rounded-xl border border-(--border) bg-(--code-bg) text-(--text-h) focus:outline-none focus:border-(--accent) text-base"
-                  required
-                />
-              </div>
-              <div>
-                <label className="flex items-center gap-1.5 text-sm font-medium text-(--text) min-h-6 mb-1">
-                  {t('calc_height')}
-                  <InfoPopup infoKey="calc_height" className="shrink-0" />
-                </label>
-                <input
-                  type="number"
-                  name="heightCm"
-                  value={formData.heightCm}
-                  onChange={handleChange}
-                  className="w-full min-h-11 p-3 rounded-xl border border-(--border) bg-(--code-bg) text-(--text-h) focus:outline-none focus:border-(--accent) text-base"
-                  required
-                />
-              </div>
-              <div>
-                <label className="flex items-center gap-1.5 text-sm font-medium text-(--text) min-h-6 mb-1">
-                  {t('calc_age')}
-                  <InfoPopup infoKey="calc_age" className="shrink-0" />
-                </label>
-                <input
-                  type="number"
-                  name="ageYears"
-                  value={formData.ageYears}
-                  onChange={handleChange}
-                  className="w-full min-h-11 p-3 rounded-xl border border-(--border) bg-(--code-bg) text-(--text-h) focus:outline-none focus:border-(--accent) text-base"
-                  required
-                />
+        {/* Recalculate Warning Modal */}
+        {showRecalculateWarning && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 animate-fade-in" role="dialog" aria-modal="true" aria-labelledby="recalc-warning-title">
+            <div className="w-full max-w-md bg-(--bg) border border-(--border) rounded-2xl shadow-2xl p-6 animate-slide-up">
+              <h3 id="recalc-warning-title" className="text-lg font-bold text-(--text-h) mb-3">{t('calc_recalc_warning_title')}</h3>
+              <p className="text-(--text) mb-6 leading-relaxed">{t('calc_recalc_warning_text')}</p>
+              <div className="flex gap-3 justify-end">
+                <button
+                  type="button"
+                  onClick={handleCancelRecalculate}
+                  className="px-4 py-2 rounded-xl bg-(--code-bg) border border-(--border) text-(--text) font-medium hover:bg-(--accent)/10 hover:border-(--accent) transition-all min-h-11"
+                >
+                  {t('calc_recalc_cancel')}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleConfirmRecalculate}
+                  className="px-4 py-2 rounded-xl bg-(--accent) text-white font-medium hover:opacity-90 active:scale-[0.99] transition-all min-h-11"
+                >
+                  {t('calc_recalc_confirm')}
+                </button>
               </div>
             </div>
+          </div>
+        )}
+      
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 md:gap-8 lg:gap-10 xl:gap-12 min-w-0">
 
-            {/* Riga 2: Dati Anagrafici e Stile di Vita - 2 colonne su sm+ */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
-              <div>
+          {/* COLONNA FORM */}
+          <div className="min-w-0 p-4 sm:p-6 md:p-7 rounded-2xl bg-(--bg) border border-(--border) shadow-sm">
+            <h2 className="text-lg sm:text-xl font-bold text-(--text-h) mb-5 md:mb-7">{t('calc_title')}</h2>
+
+            <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
+              {/* Riga 1: Dati Biometrici Numerici - 3 colonne su sm+ */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
+                <div>
+                  <label className="flex items-center gap-1.5 text-sm font-medium text-(--text) min-h-6 mb-1">
+                    {t('calc_weight')}
+                    <InfoPopup infoKey="calc_weight" className="shrink-0" />
+                  </label>
+                  <input
+                    type="number"
+                    name="weightKg"
+                    value={formData.weightKg}
+                    onChange={handleChange}
+                    className="w-full min-h-11 p-3 rounded-xl border border-(--border) bg-(--code-bg) text-(--text-h) focus:outline-none focus:border-(--accent) text-base"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="flex items-center gap-1.5 text-sm font-medium text-(--text) min-h-6 mb-1">
+                    {t('calc_height')}
+                    <InfoPopup infoKey="calc_height" className="shrink-0" />
+                  </label>
+                  <input
+                    type="number"
+                    name="heightCm"
+                    value={formData.heightCm}
+                    onChange={handleChange}
+                    className="w-full min-h-11 p-3 rounded-xl border border-(--border) bg-(--code-bg) text-(--text-h) focus:outline-none focus:border-(--accent) text-base"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="flex items-center gap-1.5 text-sm font-medium text-(--text) min-h-6 mb-1">
+                    {t('calc_age')}
+                    <InfoPopup infoKey="calc_age" className="shrink-0" />
+                  </label>
+                  <input
+                    type="number"
+                    name="ageYears"
+                    value={formData.ageYears}
+                    onChange={handleChange}
+                    className="w-full min-h-11 p-3 rounded-xl border border-(--border) bg-(--code-bg) text-(--text-h) focus:outline-none focus:border-(--accent) text-base"
+                    required
+                  />
+                </div>
+              </div>
+
+              {/* Riga 2: Dati Anagrafici e Stile di Vita - 2 colonne su sm+ */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+                <div>
+                  <label className="flex items-center gap-1.5 text-sm font-medium text-(--text) min-h-6 mb-1">
+                    {t('calc_sex')}
+                    <InfoPopup infoKey="calc_sex" className="shrink-0" />
+                  </label>
+                  <select
+                    name="biologicalSex"
+                    value={formData.biologicalSex}
+                    onChange={handleSexChange}
+                    className="w-full min-h-11 p-3 rounded-xl border border-(--border) bg-(--code-bg) text-(--text-h) focus:outline-none focus:border-(--accent) text-base appearance-none pr-10"
+                  >
+                    <option value="female">{t('calc_sex_f')}</option>
+                    <option value="male">{t('calc_sex_m')}</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* Riga 3: Parametro Clinico Primario - Sottotipo IBS - tutta larghezza */}
+              <div className="w-full">
                 <label className="flex items-center gap-1.5 text-sm font-medium text-(--text) min-h-6 mb-1">
-                  {t('calc_sex')}
-                  <InfoPopup infoKey="calc_sex" className="shrink-0" />
+                  {t('calc_ibs')}
+                  <InfoPopup infoKey="calc_ibs" className="shrink-0" />
                 </label>
                 <select
-                  name="biologicalSex"
-                  value={formData.biologicalSex}
-                  onChange={handleSexChange}
-                  className="w-full min-h-11 p-3 rounded-xl border border-(--border) bg-(--code-bg) text-(--text-h) focus:outline-none focus:border-(--accent) text-base appearance-none pr-10"
+                  name="ibsType"
+                  value={formData.ibsType}
+                  onChange={handleChange}
+                  className="w-full min-h-11 p-3 rounded-xl border border-(--border) bg-(--code-bg) focus:outline-none focus:border-(--accent) font-semibold text-(--accent) text-base appearance-none pr-10"
+                  disabled={!isDietEnabled}
                 >
-                  <option value="female">{t('calc_sex_f')}</option>
-                  <option value="male">{t('calc_sex_m')}</option>
+                  <option value="none">{t('calc_ibs_none')}</option>
+                  <option value="unknown">{t('calc_ibs_unknown')}</option>
+                  <option value="IBS-D">{t('calc_ibs_d')}</option>
+                  <option value="IBS-C">{t('calc_ibs_c')}</option>
+                  <option value="IBS-M">{t('calc_ibs_m')}</option>
                 </select>
+                {!isDietEnabled && (
+                  <p className="text-xs text-(--text)/50 mt-1" aria-hidden="true">Disabilitato: attiva la dieta per modificare</p>
+                )}
               </div>
-            </div>
 
-            {/* Riga 3: Parametro Clinico Primario - Sottotipo IBS - tutta larghezza */}
-            <div className="w-full">
-              <label className="flex items-center gap-1.5 text-sm font-medium text-(--text) min-h-6 mb-1">
-                {t('calc_ibs')}
-                <InfoPopup infoKey="calc_ibs" className="shrink-0" />
-              </label>
-              <select
-                name="ibsType"
-                value={formData.ibsType}
-                onChange={handleChange}
-                className="w-full min-h-11 p-3 rounded-xl border border-(--border) bg-(--code-bg) focus:outline-none focus:border-(--accent) font-semibold text-(--accent) text-base appearance-none pr-10"
-                disabled={!isDietEnabled}
-              >
-                <option value="none">{t('calc_ibs_none')}</option>
-                <option value="unknown">{t('calc_ibs_unknown')}</option>
-                <option value="IBS-D">{t('calc_ibs_d')}</option>
-                <option value="IBS-C">{t('calc_ibs_c')}</option>
-                <option value="IBS-M">{t('calc_ibs_m')}</option>
-              </select>
-              {!isDietEnabled && (
-                <p className="text-xs text-(--text)/50 mt-1" aria-hidden="true">Disabilitato: attiva la dieta per modificare</p>
-              )}
-            </div>
+                <div className="w-full">
+                  <label className="flex items-center gap-1 text-sm font-medium text-(--text) min-h-6 mb-2">
+                    {t('calc_diet_goal')}
+                    <InfoPopup infoKey="diet_goal" className="ml-1 shrink-0" buttonClassName="text-(--accent) hover:text-(--accent-hover) transition-colors" />
+                  </label>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    {dietGoals.map(goal => {
+                      const isSelected = formData.dietGoal === goal;
+                      return (
+                        <button
+                          type="button"
+                          key={goal}
+                          onClick={() => handleDietGoalChange(goal)}
+                          aria-pressed={isSelected}
+                          disabled={!isDietEnabled}
+                          className={`px-3 py-3 rounded-xl text-sm font-semibold text-center border transition-all cursor-pointer min-h-11 ${
+                            isSelected
+                              ? 'bg-(--accent-bg) border-(--accent) text-(--accent)'
+                              : !isDietEnabled
+                              ? 'bg-(--surface) border-(--border) text-(--text)/50 cursor-not-allowed'
+                              : 'bg-(--code-bg) border-(--border) text-(--text) hover:text-(--text-h)'
+                          }`}
+                        >
+                          {t(`calc_diet_goal_${goal}`)}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {!isDietEnabled && (
+                    <p className="text-xs text-(--text)/50 mt-1" aria-hidden="true">Disabilitato: attiva la dieta per modificare</p>
+                  )}
+                </div>
 
-            <div className="w-full">
-              <label className="flex items-center gap-1 text-sm font-medium text-(--text) min-h-6 mb-2">
-                {t('calc_diet_goal')}
-                <InfoPopup infoKey="diet_goal" className="ml-1 shrink-0" buttonClassName="text-(--accent) hover:text-(--accent-hover) transition-colors" />
-              </label>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                {dietGoals.map(goal => {
-                  const isSelected = formData.dietGoal === goal;
-                  return (
-                    <button
-                      type="button"
-                      key={goal}
-                      onClick={() => handleDietGoalChange(goal)}
-                      aria-pressed={isSelected}
-                      disabled={!isDietEnabled}
-                      className={`px-3 py-3 rounded-xl text-sm font-semibold text-center border transition-all cursor-pointer min-h-11 ${
-                        isSelected
-                          ? 'bg-(--accent-bg) border-(--accent) text-(--accent)'
-                          : !isDietEnabled
-                          ? 'bg-(--surface) border-(--border) text-(--text)/50 cursor-not-allowed'
-                          : 'bg-(--code-bg) border-(--border) text-(--text) hover:text-(--text-h)'
-                      }`}
-                    >
-                      {t(`calc_diet_goal_${goal}`)}
-                    </button>
-                  );
-                })}
-              </div>
-              {!isDietEnabled && (
-                <p className="text-xs text-(--text)/50 mt-1" aria-hidden="true">Disabilitato: attiva la dieta per modificare</p>
-              )}
-            </div>
+                <div className="w-full">
+                  <label className="flex items-center gap-1 text-sm font-medium text-(--text) min-h-6 mb-2">
+                    {t('diet_meal_count', { defaultValue: 'Pasti/giorno' })}
+                    <InfoPopup infoKey="diet_meal_count" className="ml-1 shrink-0" buttonClassName="text-(--accent) hover:text-(--accent-hover) transition-colors" />
+                  </label>
+                  <div className="grid grid-cols-7 sm:grid-cols-7 gap-2">
+                    {[
+                      { count: 1, label: t('diet_meal_count_1_label'), warning: t('diet_meal_count_1_warning'), severity: 'critical' },
+                      { count: 2, label: t('diet_meal_count_2_label'), warning: t('diet_meal_count_2_warning'), severity: 'high' },
+                      { count: 3, label: t('diet_meal_count_3_label'), warning: t('diet_meal_count_3_warning'), severity: 'medium' },
+                      { count: 4, label: t('diet_meal_count_4_label'), recommended: true },
+                      { count: 5, label: t('diet_meal_count_5_label'), warning: t('diet_meal_count_5_warning'), severity: 'medium' },
+                      { count: 6, label: t('diet_meal_count_6_label'), warning: t('diet_meal_count_6_warning'), severity: 'high' },
+                      { count: 7, label: t('diet_meal_count_7_label'), warning: t('diet_meal_count_7_warning'), severity: 'critical' },
+                    ].map(item => {
+                      const isSelected = (formData.mealCount ?? 3) === item.count;
+                      const isRecommended = item.recommended === true;
+                      return (
+                        <button
+                          type="button"
+                          key={item.count}
+                          onClick={() => handleMealCountChange(item.count)}
+                          aria-pressed={isSelected}
+                          disabled={!isDietEnabled}
+                          className={`px-3 py-3 rounded-xl text-xs sm:text-sm font-semibold transition-all border cursor-pointer flex flex-col items-center justify-center text-center min-h-12 relative ${
+                            isSelected
+                              ? 'bg-(--accent) text-white border-(--accent) shadow-md'
+                              : !isDietEnabled
+                              ? 'bg-(--surface) border-(--border) text-(--text)/50 cursor-not-allowed'
+                              : 'bg-(--code-bg) border-(--border) text-(--text) hover:text-(--text-h)'
+                          }`}
+                        >
+                          <span className="flex items-center gap-1">{item.label}</span>
+                          {item.warning && !isSelected && (
+                            <span className={`absolute top-1 right-1 text-[10px] ${item.severity === 'critical' ? 'text-red-500 dark:text-red-400' : item.severity === 'high' ? 'text-orange-500 dark:text-orange-400' : item.severity === 'medium' ? 'text-amber-500 dark:text-amber-400' : 'text-yellow-500 dark:text-yellow-400'}`} title={item.warning}>
+                              {item.severity === 'critical' ? '🔴' : item.severity === 'high' ? '🟠' : '🟡'}
+                            </span>
+                          )}
+                          {isRecommended && !isSelected && (
+                            <span className="text-[10px] font-medium text-amber-600 dark:text-amber-400 mt-0.5">✨ {t('common.recommended', { defaultValue: 'Consigliato' })}</span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
 
-            <div className="w-full">
-              <label className="flex items-center gap-1 text-sm font-medium text-(--text) min-h-6 mb-2">
-                {t('diet_meal_count', { defaultValue: 'Pasti/giorno' })}
-                <InfoPopup infoKey="diet_meal_count" className="ml-1 shrink-0" buttonClassName="text-(--accent) hover:text-(--accent-hover) transition-colors" />
-              </label>
-              <div className="grid grid-cols-7 sm:grid-cols-7 gap-2">
-                {[
-                  { count: 1, label: t('diet_meal_count_1_label'), warning: t('diet_meal_count_1_warning'), severity: 'critical' },
-                  { count: 2, label: t('diet_meal_count_2_label'), warning: t('diet_meal_count_2_warning'), severity: 'high' },
-                  { count: 3, label: t('diet_meal_count_3_label'), warning: t('diet_meal_count_3_warning'), severity: 'medium' },
-                  { count: 4, label: t('diet_meal_count_4_label'), recommended: true },
-                  { count: 5, label: t('diet_meal_count_5_label'), warning: t('diet_meal_count_5_warning'), severity: 'medium' },
-                  { count: 6, label: t('diet_meal_count_6_label'), warning: t('diet_meal_count_6_warning'), severity: 'high' },
-                  { count: 7, label: t('diet_meal_count_7_label'), warning: t('diet_meal_count_7_warning'), severity: 'critical' },
-                ].map(item => {
-                  const isSelected = (formData.mealCount ?? 3) === item.count;
-                  const isRecommended = item.recommended === true;
-                  return (
-                    <button
-                      type="button"
-                      key={item.count}
-                      onClick={() => handleMealCountChange(item.count)}
-                      aria-pressed={isSelected}
-                      disabled={!isDietEnabled}
-                      className={`px-3 py-3 rounded-xl text-xs sm:text-sm font-semibold transition-all border cursor-pointer flex flex-col items-center justify-center text-center min-h-12 relative ${
-                        isSelected
-                          ? 'bg-(--accent) text-white border-(--accent) shadow-md'
-                          : !isDietEnabled
-                          ? 'bg-(--surface) border-(--border) text-(--text)/50 cursor-not-allowed'
-                          : 'bg-(--code-bg) border-(--border) text-(--text) hover:text-(--text-h)'
-                      }`}
-                    >
-                      <span className="flex items-center gap-1">{item.label}</span>
-                      {item.warning && !isSelected && (
-                        <span className={`absolute top-1 right-1 text-[10px] ${item.severity === 'critical' ? 'text-red-500 dark:text-red-400' : item.severity === 'high' ? 'text-orange-500 dark:text-orange-400' : item.severity === 'medium' ? 'text-amber-500 dark:text-amber-400' : 'text-yellow-500 dark:text-yellow-400'}`} title={item.warning}>
-                          {item.severity === 'critical' ? '🔴' : item.severity === 'high' ? '🟠' : '🟡'}
-                        </span>
-                      )}
-                      {isRecommended && !isSelected && (
-                        <span className="text-[10px] font-medium text-amber-600 dark:text-amber-400 mt-0.5">✨ {t('common.recommended', { defaultValue: 'Consigliato' })}</span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {!isDietEnabled && (
-              <p className="text-xs text-(--text)/50 mt-1" aria-hidden="true">Disabilitato: attiva la dieta per modificare</p>
-            )}
+                {!isDietEnabled && (
+                  <p className="text-xs text-(--text)/50 mt-1" aria-hidden="true">Disabilitato: attiva la dieta per modificare</p>
+                )}
 
             <div>
               <label className="flex items-center gap-1 text-sm font-medium text-(--text) min-h-6 mb-2">
@@ -564,356 +564,362 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
                 <InfoPopup infoKey="calc_conditions" className="ml-1 shrink-0" buttonClassName="text-(--accent) hover:text-(--accent-hover) transition-colors" />
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-2.5 max-w-full">
-                {visibleConditions.map(condition => {
-                                  const isChecked = formData.conditions?.includes(condition) ?? false;
-                                  return (
-                                    <button
-                                      type="button"
-                                      key={condition}
-                                      onClick={() => toggleCondition(condition)}
-                                      aria-pressed={isChecked}
-                                      disabled={!isDietEnabled}
-                                      className={`px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all text-center justify-center flex items-center gap-2 border cursor-pointer ${
-                                        isChecked
-                                          ? 'bg-(--accent-bg) border-(--accent) text-(--accent) font-semibold shadow-xs'
-                                          : !isDietEnabled
-                                          ? 'bg-(--surface) border-(--border) text-(--text)/50 cursor-not-allowed'
-                                          : 'bg-(--surface) border-(--border) text-(--text) hover:border-(--accent)'
-                                      }`}
-                                   >
-                                    <span className="min-w-0">{t(`conditions.${condition}`)}</span>
-                                    <span onClick={(e) => { e.stopPropagation(); }} onPointerDown={(e) => { e.stopPropagation(); }} className="inline-flex shrink-0">
-                                      <InfoPopup infoKey={`condition_${condition}`} className="shrink-0" buttonClassName={isChecked ? 'bg-(--accent) text-white rounded-full p-0.5' : 'bg-(--accent-bg)/50 text-(--accent) hover:bg-(--accent-bg) rounded-full p-0.5'} />
-                                    </span>
-                                  </button>
-                                )}
+              {visibleConditions.map(condition => {
+                                const isChecked = formData.conditions.includes(condition);
+                                return (
+                                  <button
+                                    type="button"
+                                    key={condition}
+                                    onClick={() => toggleCondition(condition)}
+                                    aria-pressed={isChecked}
+                                    disabled={!isDietEnabled}
+                                    className={`px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all text-center justify-center flex items-center gap-2 border cursor-pointer ${
+                                      isChecked
+                                        ? 'bg-(--accent-bg) border-(--accent) text-(--accent) font-semibold shadow-xs'
+                                        : !isDietEnabled
+                                        ? 'bg-(--surface) border-(--border) text-(--text)/50 cursor-not-allowed'
+                                        : 'bg-(--surface) border-(--border) text-(--text) hover:border-(--accent)'
+                                    }`}
+                                 >
+                                  <span className="min-w-0">{t(`conditions.${condition}`)}</span>
+                                  <span onClick={(e) => { e.stopPropagation(); }} onPointerDown={(e) => { e.stopPropagation(); }} className="inline-flex shrink-0">
+                                    <InfoPopup infoKey={`condition_${condition}`} className="shrink-0" buttonClassName={isChecked ? 'bg-(--accent) text-white rounded-full p-0.5' : 'bg-(--accent-bg)/50 text-(--accent) hover:bg-(--accent-bg) rounded-full p-0.5'} />
+                                  </span>
+                                </button>
                               )}
-              </div>
+                            )}
             </div>
+          </div>
 
-            {!isDietEnabled && (
-              <p className="text-xs text-(--text)/50 mt-1" aria-hidden="true">Disabilitato: attiva la dieta per modificare</p>
-            )}
-
-            <div>
-              <label className="flex items-center gap-1 text-sm font-medium text-(--text) min-h-6 mb-2">
-                {t('calc_allergens_title')}
-                <InfoPopup infoKey="calc_allergens_title" className="ml-1 shrink-0" buttonClassName="text-(--accent) hover:text-(--accent-hover) transition-colors" />
-              </label>
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-2.5 max-w-full">
-                {ALLERGENS.map(allergen => {
-                  const isChecked = formData.allergens?.includes(allergen) ?? false;
-                  return (
-                    <button
-                      type="button"
-                      key={allergen}
-                      onClick={() => toggleAllergen(allergen)}
-                      aria-pressed={isChecked}
-                      disabled={!isDietEnabled}
-                      className={`px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all text-center justify-center flex items-center gap-2 border cursor-pointer min-h-11 ${
-                        isChecked
-                          ? 'bg-(--accent-bg) border-(--accent) text-(--accent) font-semibold shadow-lg hover:bg-(--accent-bg) ring-2 ring-(--accent)/50'
-                          : !isDietEnabled
-                          ? 'bg-(--surface) border-2 border-(--border) text-(--text)/50 cursor-not-allowed'
-                          : 'bg-(--surface) border-2 border-(--border) text-(--text-h) hover:border-(--accent) hover:bg-(--accent-bg)/20 dark:hover:bg-(--accent-bg)/10 focus:ring-2 focus:ring-(--accent)/50 focus:border-(--accent)'
-                      }`}
-                    >
-                      <span className="min-w-0">{t(`allergens.${allergen}`)}</span>
-                      <span onClick={(e) => { e.stopPropagation(); }} onPointerDown={(e) => { e.stopPropagation(); }} className="inline-flex shrink-0">
-                        <InfoPopup infoKey={`allergen_${allergen}`} className="shrink-0" buttonClassName={isChecked ? 'bg-(--accent) text-white rounded-full p-0.5' : 'bg-(--accent-bg)/50 text-(--accent) hover:bg-(--accent-bg) rounded-full p-0.5'} />
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Workout Settings Panel - Posizionato prima MedicationSelector */}
-            <div className="mb-4">
-              <WorkoutSettingsPanel
-                settings={workoutSettings}
-                filter={filter}
-                equipmentOptions={equipmentOptions}
-                onFilterChange={setFilter}
-                onSettingChange={handleSettingChange}
-                onGeneratePersonalized={generatePersonalizedPlan}
-                onGenerateSuggested={generateSuggestedPlan}
-                onReset={resetPlan}
-                activityLevel={syncedActivityLevel}
-                onActivityLevelChange={setSyncedActivityLevel}
-                isDietEnabled={isDietEnabled}
-                onDietEnabledChange={setIsDietEnabled}
-                isWorkoutEnabled={isWorkoutEnabled}
-                onWorkoutEnabledChange={setIsWorkoutEnabled}
-              />
-            </div>
-
-            <div>
-              <MedicationSelector
-                formData={formData}
-                onChange={(partialData) => setFormData(prev => ({ ...prev, ...partialData }))}
-              />
-            </div>
-
-            <div>
-              <button
-                type="button"
-                onClick={toggleBioHacking}
-                aria-pressed={formData.bioHacking}
-                className={`w-full px-3 py-3 rounded-xl text-sm font-semibold text-left border transition-all cursor-pointer flex items-center gap-2 min-h-11 ${
-                  formData.bioHacking
-                    ? 'bg-purple-500/10 border-purple-500 text-purple-600 dark:text-purple-300'
-                    : 'bg-(--code-bg) border-(--border) text-(--text) hover:text-(--text-h)'
-                }`}
-              >
-                <span className={`w-4 h-4 rounded border flex items-center justify-center text-[10px] shrink-0 ${
-                  formData.bioHacking ? 'bg-purple-500 border-purple-500 text-white' : 'border-(--border)'
-                }`}>
-                  {formData.bioHacking && '✓'}
-                </span>
-                <span className="flex items-center gap-2 min-w-0 flex-1">
-                  <span className="truncate min-w-0">{t('calc_bio_hacking')}</span>
-                  <span onClick={(e) => { e.stopPropagation(); }} onPointerDown={(e) => { e.stopPropagation(); }} className="inline-flex shrink-0">
-                    <InfoPopup infoKey="bio_hacking" className="shrink-0" />
-                  </span>
-                </span>
-              </button>
-            </div>
-
-            <button
-              type="submit"
-              className="w-full mt-2 py-3.5 sm:py-3 px-4 font-semibold rounded-xl text-white bg-(--accent) hover:opacity-90 active:scale-[0.99] transition-all cursor-pointer shadow-md text-center text-base min-h-11"
-              disabled={!isDietEnabled}
-            >
-              {t('calc_btn')}
-            </button>
-            <button
-              type="button"
-              id="copy-userdata-btn"
-              onClick={handleCopyUserData}
-              className="w-full mt-2 py-3.5 sm:py-3 px-4 font-semibold rounded-xl text-(--text) bg-(--code-bg) border border-(--border) hover:bg-(--accent)/10 transition-all cursor-pointer text-sm sm:text-sm"
-              aria-label={t('copy_userdata', { defaultValue: 'Copia UserData' })}
-            >
-              📋 {t('copy_userdata', { defaultValue: 'Copia UserData' })}
-            </button>
-          </form>
-        </div>
-
-        {/* COLONNA RISULTATI */}
-        <div className="min-w-0 p-4 sm:p-6 md:p-7 rounded-2xl bg-(--bg) border border-(--border) shadow-sm">
-
-          {/* Banner condizioni attive */}
-          {formData.conditions?.length > 0 && (
-            <div className="mb-4 p-4 rounded-xl bg-blue-500/5 border border-blue-500/20 shrink-0">
-              <h4 className="text-sm font-bold text-blue-700 dark:text-blue-300 mb-2">📋 {t('calc_conditions_active_title')}</h4>
-              <ul className="space-y-1.5">
-                {formData.conditions?.map(condition => (
-                  <li key={condition} className="text-sm text-(--text) leading-relaxed">
-                    <strong className="text-(--text-h)">{t(`conditions.${condition}`)}:</strong>{' '}
-                    {t(`conditions.${condition}_effect`)}
-                  </li>
-                ))}
-              </ul>
-            </div>
+          {!isDietEnabled && (
+            <p className="text-xs text-(--text)/50 mt-1" aria-hidden="true">Disabilitato: attiva la dieta per modificare</p>
           )}
 
-          {/* Banner FODMAP/Lattosio permanente */}
-          <div className="mb-4 p-4 rounded-xl bg-amber-500/5 border border-amber-500/20 shrink-0">
-            <h4 className="text-sm font-bold text-amber-700 dark:text-amber-300 mb-2">{t('fodmap_lactose_banner_title')}</h4>
-            <p className="text-sm text-(--text) leading-relaxed">{t('fodmap_lactose_banner_text')}</p>
-          </div>
-
           <div>
-            <h2 className="text-lg sm:text-xl font-bold text-(--text-h) mb-5 md:mb-7">{t('report_title')}</h2>
-
-            {computedResults ? (
-              <div className="space-y-4 sm:space-y-5 animate-fade-in">
-                <div className="grid grid-cols-3 gap-2 sm:gap-3 text-center items-stretch">
-                  <div className="p-3 sm:p-4 rounded-xl bg-(--code-bg) border border-(--border) min-w-0 flex flex-col justify-center items-center">
-                    <span className="block text-[10px] sm:text-xs uppercase text-(--text) max-w-full">{t('report_proteins')}</span>
-                    <strong className="text-base sm:text-xl text-(--text-h) wrap-break-word">{computedResults.proteins}g</strong>
-                  </div>
-                  <div className="p-3 sm:p-4 rounded-xl bg-(--code-bg) border border-(--border) min-w-0 flex flex-col justify-center items-center">
-                    <span className="block text-[10px] sm:text-xs uppercase text-(--text) max-w-full">{t('report_fats')}</span>
-                    <strong className="text-base sm:text-xl text-(--text-h) wrap-break-word">{computedResults.fats}g</strong>
-                  </div>
-                  <div className="p-3 sm:p-4 rounded-xl bg-(--code-bg) border border-(--border) min-w-0 flex flex-col justify-center items-center">
-                    <span className="block text-[10px] sm:text-xs uppercase text-(--text) max-w-full">{t('report_carbs_short')}</span>
-                    <strong className="text-base sm:text-xl text-(--text-h) wrap-break-word">{computedResults.carbs}g</strong>
-                  </div>
-                </div>
-
-                <div className="p-4 sm:p-5 rounded-xl bg-(--code-bg) border border-(--border) space-y-3">
-                  <div className="flex justify-between items-center gap-2">
-                    <span className="text-sm sm:text-base font-medium text-(--text)">🎯 {t('report_fiber_target')}</span>
-                    <strong className="text-base sm:text-lg text-(--text-h)">{computedResults.fiber} {t('report_g_day')}</strong>
-                  </div>
-                  <div className="flex justify-between items-center gap-2">
-                    <span className="text-sm sm:text-base font-medium text-(--text)">💧 {t('report_water_min')}</span>
-                    <strong className="text-base sm:text-lg text-(--text-h)">{computedResults.waterLiters} {t('report_liters')}</strong>
-                  </div>
-                </div>
-
-                <div className="p-5 rounded-xl bg-purple-500/5 border border-purple-500/20">
-                  <h4 className="text-sm font-bold text-purple-600 dark:text-purple-300 mb-2">🧬 {t('calc_bio_hacking_active')}</h4>
-                  <ul className="list-disc pl-5 space-y-1 text-xs md:text-sm text-(--text)">
-                    <li className="wrap-break-word">{t('bio_hacking_effect.protein')}</li>
-                    <li className="wrap-break-word">{t('bio_hacking_effect.meal_window')}</li>
-                    <li className="wrap-break-word">{t('bio_hacking_effect.micros')}</li>
-                  </ul>
-                </div>
-
-                {safeDetectedMedications.length > 0 && safeDetectedMedications.some(m => m.key !== 'other') && (
-                  <div className="p-5 rounded-xl bg-blue-500/5 border border-blue-500/20">
-                    <h4 className="text-sm font-bold text-blue-700 dark:text-blue-300 mb-2">💊 {t('calc_medications_warnings_title')}</h4>
-                    <ul className="list-disc pl-5 space-y-1.5">
-                      {safeDetectedMedications.filter(m => m.key !== 'other').map(med => (
-                        <li key={med.key} className="text-xs md:text-sm text-(--text) leading-relaxed wrap-break-word">
-                          <strong className="text-(--text-h)">{formatDetectedMedication(med, key => t(key, { defaultValue: undefined }))}:</strong>{' '}
-                          {t(`medications.${med.key}_warning`)}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-
-
-                {/* Scientific Safe Caffeine Limit & Equivalent Counter */}
-                {(() => {
-                  const conditions = formData.conditions ?? [];
-                  const isSensitive = conditions.includes('hypertension') || conditions.includes('pregnancy');
-                  const weightMg = Math.round((formData.weightKg || 70) * (isSensitive ? 2.5 : 3.5));
-                  const safeCaffeineMg = Math.min(isSensitive ? 200 : 400, Math.max(50, weightMg));
-                  const espressoCups = Math.round(safeCaffeineMg / 80);
-                  const teaCups = Math.round(safeCaffeineMg / 30);
-                  const darkChocolateGrams = Math.round((safeCaffeineMg / 80) * 100);
-                  const darkChocolateBars = Math.max(1, Math.round(darkChocolateGrams / 100));
-                  const currentLang = i18n?.language ?? 'en';
-                  const groupText = isSensitive
-                    ? (conditions.includes('pregnancy')
-                        ? (currentLang === 'it' ? 'donne in gravidanza' : 'pregnant individuals')
-                        : (currentLang === 'it' ? 'soggetti ipertesi' : 'hypertensive individuals'))
-                    : (currentLang === 'it' ? 'adulti sani' : 'healthy adults');
-                  return (
-                    <div className="p-5 rounded-xl bg-amber-500/5 border border-amber-500/20 space-y-3">
-                      <h4 className="text-sm font-bold text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
-                        ☕ {t('caffeine_scientific_title')}
-                      </h4>
-                      <div className="space-y-2 text-xs sm:text-sm text-(--text) leading-relaxed">
-                        <p>
-                          {t('caffeine_plain_explanation', {
-                            mg: safeCaffeineMg,
-                            group: groupText
-                          })}
-                        </p>
-                      </div>
-                      <div className="grid grid-cols-3 gap-2 pt-2 border-t border-amber-500/25 text-center">
-                        <div className="p-2.5 rounded-lg bg-(--code-bg) border border-(--border)">
-                          <span className="block text-[10px] sm:text-xs text-(--text) uppercase font-semibold">☕ {t('caffeine_espresso', { defaultValue: 'Espresso' })}</span>
-                          <strong className="text-sm sm:text-base text-(--text-h)">~{espressoCups}</strong>
-                          <span className="block text-[10px] text-(--text)">({t('unit_cups', { defaultValue: 'tazzine' })})</span>
-                        </div>
-                        <div className="p-2.5 rounded-lg bg-(--code-bg) border border-(--border)">
-                          <span className="block text-[10px] sm:text-xs text-(--text) uppercase font-semibold">🍵 {t('caffeine_tea', { defaultValue: 'Tè' })}</span>
-                          <strong className="text-sm sm:text-base text-(--text-h)">~{teaCups}</strong>
-                          <span className="block text-[10px] text-(--text)">({t('unit_cups', { defaultValue: 'tazze' })})</span>
-                        </div>
-                        <div className="p-2.5 rounded-lg bg-(--code-bg) border border-(--border)">
-                          <span className="block text-[10px] sm:text-xs text-(--text) uppercase font-semibold">🍫 {t('caffeine_chocolate', { defaultValue: 'Cioccolato 70%' })}</span>
-                          <strong className="text-sm sm:text-base text-(--text-h)">~{darkChocolateBars}</strong>
-                          <span className="block text-[10px] text-(--text)">({t('unit_chocolate_bars', { defaultValue: 'tavolette da 100g' })})</span>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })()}
-
-                <p className="text-sm text-(--text) italic mt-3 text-center shrink-0">
-                  {t('report_energy_note', { kcal: computedResults.estimatedTotalEnergyKcal })}
-                </p>
-
-                {computedResults.targetCaloriesKcal !== computedResults.estimatedTotalEnergyKcal && (
-                  <p className="text-sm text-(--accent) font-medium italic text-center shrink-0">
-                    {t('report_target_calories_note', { kcal: computedResults.targetCaloriesKcal })}
-                  </p>
-                )}
-
-                <div className="pt-4 border-t border-(--border) flex flex-col sm:flex-row gap-3 mt-auto">
+            <label className="flex items-center gap-1 text-sm font-medium text-(--text) min-h-6 mb-2">
+              {t('calc_allergens_title')}
+              <InfoPopup infoKey="calc_allergens_title" className="ml-1 shrink-0" buttonClassName="text-(--accent) hover:text-(--accent-hover) transition-colors" />
+            </label>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-2.5 max-w-full">
+              {ALLERGENS.map(allergen => {
+                const isChecked = formData.allergens?.includes(allergen) ?? false;
+                return (
                   <button
                     type="button"
-                    onClick={() => navigateTo('/diet')}
-                    className="flex-1 px-4 py-3 rounded-xl bg-(--accent) text-white font-semibold text-sm hover:opacity-90 active:scale-[0.99] transition-all cursor-pointer text-center min-h-11"
+                    key={allergen}
+                    onClick={() => toggleAllergen(allergen)}
+                    aria-pressed={isChecked}
                     disabled={!isDietEnabled}
-                  >
-                    {t('calc_go_to_diet')}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => navigateTo('/workout')}
-                    className={`flex-1 px-4 py-3 rounded-xl font-semibold text-sm hover:opacity-90 active:scale-[0.99] transition-all cursor-pointer text-center min-h-11 ${
-                      isWorkoutEnabled
-                        ? 'bg-(--code-bg) border border-(--border) text-(--text-h) hover:border-(--accent) hover:text-(--accent)'
-                        : 'bg-(--code-bg)/50 border border-(--border) text-(--text)/50 cursor-not-allowed'
+                    className={`px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all text-center justify-center flex items-center gap-2 border cursor-pointer min-h-11 ${
+                      isChecked
+                        ? 'bg-(--accent-bg) border-(--accent) text-(--accent) font-semibold shadow-lg hover:bg-(--accent-bg) ring-2 ring-(--accent)/50'
+                        : !isDietEnabled
+                        ? 'bg-(--surface) border-2 border-(--border) text-(--text)/50 cursor-not-allowed'
+                        : 'bg-(--surface) border-2 border-(--border) text-(--text-h) hover:border-(--accent) hover:bg-(--accent-bg)/20 dark:hover:bg-(--accent-bg)/10 focus:ring-2 focus:ring-(--accent)/50 focus:border-(--accent)'
                     }`}
-                    disabled={!isWorkoutEnabled}
                   >
-                    {t('calc_go_to_workout')}
+                    <span className="min-w-0">{t(`allergens.${allergen}`)}</span>
+                    <span onClick={(e) => { e.stopPropagation(); }} onPointerDown={(e) => { e.stopPropagation(); }} className="inline-flex shrink-0">
+                      <InfoPopup infoKey={`allergen_${allergen}`} className="shrink-0" buttonClassName={isChecked ? 'bg-(--accent) text-white rounded-full p-0.5' : 'bg-(--accent-bg)/50 text-(--accent) hover:bg-(--accent-bg) rounded-full p-0.5'} />
+                    </span>
                   </button>
-                </div>
-
-                {/* Workout Settings Panel Expansion Toggle - integrated into results column */}
-                {showWorkoutPanel && isWorkoutEnabled && (
-                  <div className="mt-6 p-4 rounded-xl border border-(--border) bg-(--code-bg) animate-slide-down">
-                    <button
-                      onClick={() => setShowWorkoutPanel(false)}
-                      className="mb-3 w-full sm:w-auto px-4 py-2 rounded-lg bg-(--code-bg) border border-(--border) text-(--text-h) font-medium hover:border-(--accent) hover:text-(--accent) transition flex items-center gap-2"
-                    >
-                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94 1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                      </svg>
-                      {t('workout_hide_settings')}
-                    </button>
-                    <WorkoutSettingsPanel
-                      settings={workoutSettings}
-                      filter={filter}
-                      equipmentOptions={equipmentOptions}
-                      onFilterChange={setFilter}
-                      onSettingChange={handleSettingChange}
-                      onGeneratePersonalized={generatePersonalizedPlan}
-                      onGenerateSuggested={generateSuggestedPlan}
-                      onReset={resetPlan}
-                      activityLevel={syncedActivityLevel}
-                      onActivityLevelChange={setSyncedActivityLevel}
-                      isDietEnabled={isDietEnabled}
-                      onDietEnabledChange={setIsDietEnabled}
-                      isWorkoutEnabled={isWorkoutEnabled}
-                      onWorkoutEnabledChange={setIsWorkoutEnabled}
-                    />
-                  </div>
-                )}
-              </div>
-            ) : (
-              <div className="min-h-40 sm:h-45 flex items-center justify-center border border-dashed border-(--border) rounded-xl text-(--text) italic text-center p-4 sm:p-5 text-sm sm:text-base">
-                {t('report_placeholder')}
-              </div>
-            )}
+                );
+              })}
+            </div>
           </div>
+
+          {!isDietEnabled && (
+            <p className="text-xs text-(--text)/50 mt-1" aria-hidden="true">Disabilitato: attiva la dieta per modificare</p>
+          )}
+
+      {/* Workout Settings Panel - Posizionato prima MedicationSelector */}
+      <div className="mb-4">
+          <WorkoutSettingsPanel
+            settings={workoutSettings}
+            filter={filter}
+            equipmentOptions={equipmentOptions}
+            onFilterChange={setFilter}
+            onSettingChange={handleSettingChange}
+            onGeneratePersonalized={generatePersonalizedPlan}
+            onGenerateSuggested={generateSuggestedPlan}
+            onReset={resetPlan}
+            activityLevel={syncedActivityLevel}
+            onActivityLevelChange={setSyncedActivityLevel}
+            isDietEnabled={isDietEnabled}
+            onDietEnabledChange={setIsDietEnabled}
+            isWorkoutEnabled={isWorkoutEnabled}
+            onWorkoutEnabledChange={setIsWorkoutEnabled}
+          />
         </div>
+
+        <div>
+          <MedicationSelector
+            formData={formData}
+            onChange={(partialData) => setFormData(prev => ({ ...prev, ...partialData }))}
+          />
+        </div>
+
+        <div>
+                      <button
+                        type="button"
+                        onClick={toggleBioHacking}
+                        aria-pressed={formData.bioHacking}
+                        className={`w-full px-3 py-3 rounded-xl text-sm font-semibold text-left border transition-all cursor-pointer flex items-center gap-2 min-h-11 ${
+                          formData.bioHacking
+                            ? 'bg-purple-500/10 border-purple-500 text-purple-600 dark:text-purple-300'
+                            : 'bg-(--code-bg) border-(--border) text-(--text) hover:text-(--text-h)'
+                        }`}
+                        >
+                          <span className={`w-4 h-4 rounded border flex items-center justify-center text-[10px] shrink-0 ${
+                            formData.bioHacking ? 'bg-purple-500 border-purple-500 text-white' : 'border-(--border)'
+                          }`}>
+                            {formData.bioHacking && '✓'}
+                          </span>
+                          <span className="flex items-center gap-2 min-w-0 flex-1">
+                            <span className="truncate min-w-0">{t('calc_bio_hacking')}</span>
+                            <span onClick={(e) => { e.stopPropagation(); }} onPointerDown={(e) => { e.stopPropagation(); }} className="inline-flex shrink-0">
+                              <InfoPopup infoKey="bio_hacking" className="shrink-0" />
+                            </span>
+                          </span>
+                        </button>
+                        </div>
+
+          <button
+            type="submit"
+            className="w-full mt-2 py-3.5 sm:py-3 px-4 font-semibold rounded-xl text-white bg-(--accent) hover:opacity-90 active:scale-[0.99] transition-all cursor-pointer shadow-md text-center text-base min-h-11"
+            disabled={!isDietEnabled}
+          >
+            {t('calc_btn')}
+          </button>
+          <button
+            type="button"
+            id="copy-userdata-btn"
+            onClick={handleCopyUserData}
+            className="w-full mt-2 py-3.5 sm:py-3 px-4 font-semibold rounded-xl text-(--text) bg-(--code-bg) border border-(--border) hover:bg-(--accent)/10 transition-all cursor-pointer text-sm sm:text-sm"
+            aria-label={t('copy_userdata', { defaultValue: 'Copia UserData' })}
+          >
+            📋 {t('copy_userdata', { defaultValue: 'Copia UserData' })}
+          </button>
+        </form>
       </div>
 
-      {/* Workout Settings Toggle Button - at the bottom of results column when results exist and workout is enabled */}
-      {computedResults && isWorkoutEnabled && (
-        <div className="mt-4 flex justify-center">
-          <button
-            onClick={() => setShowWorkoutPanel(!showWorkoutPanel)}
-            className="px-4 py-2 rounded-lg bg-(--accent) text-white font-medium hover:bg-(--accent-hover) transition flex items-center gap-2"
-          >
-            {showWorkoutPanel ? t('workout_hide_settings') : t('workout_show_settings')}
-          </button>
-        </div>
-      )}
+      {/* COLONNA RISULTATI */}
+      <div className="min-w-0 p-4 sm:p-6 md:p-7 rounded-2xl bg-(--bg) border border-(--border) shadow-sm">
 
+        {/* Banner condizioni attive */}
+        {formData.conditions?.length > 0 && (
+          <div className="mb-4 p-4 rounded-xl bg-blue-500/5 border border-blue-500/20 shrink-0">
+            <h4 className="text-sm font-bold text-blue-700 dark:text-blue-300 mb-2">📋 {t('calc_conditions_active_title')}</h4>
+            <ul className="space-y-1.5">
+              {formData.conditions.map(condition => (
+                <li key={condition} className="text-sm text-(--text) leading-relaxed">
+                  <strong className="text-(--text-h)">{t(`conditions.${condition}`)}:</strong>{' '}
+                  {t(`conditions.${condition}_effect`)}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {/* Banner FODMAP/Lattosio permanente */}
+        <div className="mb-4 p-4 rounded-xl bg-amber-500/5 border border-amber-500/20 shrink-0">
+          <h4 className="text-sm font-bold text-amber-700 dark:text-amber-300 mb-2">{t('fodmap_lactose_banner_title')}</h4>
+          <p className="text-sm text-(--text) leading-relaxed">{t('fodmap_lactose_banner_text')}</p>
+        </div>
+
+
+        <div>
+          <h2 className="text-lg sm:text-xl font-bold text-(--text-h) mb-5 md:mb-7">{t('report_title')}</h2>
+
+          {computedResults ? (
+            <div className="space-y-4 sm:space-y-5 animate-fade-in">
+              <div className="grid grid-cols-3 gap-2 sm:gap-3 text-center items-stretch">
+                <div className="p-3 sm:p-4 rounded-xl bg-(--code-bg) border border-(--border) min-w-0 flex flex-col justify-center items-center">
+                  <span className="block text-[10px] sm:text-xs uppercase text-(--text) max-w-full">{t('report_proteins')}</span>
+                  <strong className="text-base sm:text-xl text-(--text-h) wrap-break-word">{computedResults.proteins}g</strong>
+                </div>
+                <div className="p-3 sm:p-4 rounded-xl bg-(--code-bg) border border-(--border) min-w-0 flex flex-col justify-center items-center">
+                  <span className="block text-[10px] sm:text-xs uppercase text-(--text) max-w-full">{t('report_fats')}</span>
+                  <strong className="text-base sm:text-xl text-(--text-h) wrap-break-word">{computedResults.fats}g</strong>
+                </div>
+                <div className="p-3 sm:p-4 rounded-xl bg-(--code-bg) border border-(--border) min-w-0 flex flex-col justify-center items-center">
+                  <span className="block text-[10px] sm:text-xs uppercase text-(--text) max-w-full">{t('report_carbs_short')}</span>
+                  <strong className="text-base sm:text-xl text-(--text-h) wrap-break-word">{computedResults.carbs}g</strong>
+                </div>
+              </div>
+
+              <div className="p-4 sm:p-5 rounded-xl bg-(--code-bg) border border-(--border) space-y-3">
+                <div className="flex justify-between items-center gap-2">
+                  <span className="text-sm sm:text-base font-medium text-(--text)">🎯 {t('report_fiber_target')}</span>
+                  <strong className="text-base sm:text-lg text-(--text-h)">{computedResults.fiber} {t('report_g_day')}</strong>
+                </div>
+                <div className="flex justify-between items-center gap-2">
+                  <span className="text-sm sm:text-base font-medium text-(--text)">💧 {t('report_water_min')}</span>
+                  <strong className="text-base sm:text-lg text-(--text-h)">{computedResults.waterLiters} {t('report_liters')}</strong>
+                </div>
+              </div>
+
+              <div className="p-5 rounded-xl bg-purple-500/5 border border-purple-500/20">
+                <h4 className="text-sm font-bold text-purple-600 dark:text-purple-300 mb-2">🧬 {t('calc_bio_hacking_active')}</h4>
+                <ul className="list-disc pl-5 space-y-1 text-xs md:text-sm text-(--text)">
+                  <li className="wrap-break-word">{t('bio_hacking_effect.protein')}</li>
+                  <li className="wrap-break-word">{t('bio_hacking_effect.meal_window')}</li>
+                  <li className="wrap-break-word">{t('bio_hacking_effect.micros')}</li>
+                </ul>
+              </div>
+
+              {safeDetectedMedications.length > 0 && safeDetectedMedications.some(m => m.key !== 'other') && (
+                <div className="p-5 rounded-xl bg-blue-500/5 border border-blue-500/20">
+                  <h4 className="text-sm font-bold text-blue-700 dark:text-blue-300 mb-2">💊 {t('calc_medications_warnings_title')}</h4>
+                  <ul className="list-disc pl-5 space-y-1.5">
+                    {safeDetectedMedications.filter(m => m.key !== 'other').map(med => (
+                      <li key={med.key} className="text-xs md:text-sm text-(--text) leading-relaxed wrap-break-word">
+                        <strong className="text-(--text-h)">{formatDetectedMedication(med, key => t(key, { defaultValue: undefined }))}:</strong>{' '}
+                        {t(`medications.${med.key}_warning`)}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+
+              {/* Scientific Safe Caffeine Limit & Equivalent Counter */}
+              {(() => {
+                const conditions = formData.conditions ?? [];
+                const isSensitive = conditions.includes('hypertension') || conditions.includes('pregnancy');
+                const weightMg = Math.round((formData.weightKg || 70) * (isSensitive ? 2.5 : 3.5));
+                const safeCaffeineMg = Math.min(isSensitive ? 200 : 400, Math.max(50, weightMg));
+                const espressoCups = Math.round(safeCaffeineMg / 80);
+                const teaCups = Math.round(safeCaffeineMg / 30);
+                const darkChocolateGrams = Math.round((safeCaffeineMg / 80) * 100);
+                const darkChocolateBars = Math.max(1, Math.round(darkChocolateGrams / 100));
+                const currentLang = i18n?.language ?? 'en';
+                const groupText = isSensitive
+                  ? (conditions.includes('pregnancy')
+                      ? (currentLang === 'it' ? 'donne in gravidanza' : 'pregnant individuals')
+                      : (currentLang === 'it' ? 'soggetti ipertesi' : 'hypertensive individuals'))
+                  : (currentLang === 'it' ? 'adulti sani' : 'healthy adults');
+                return (
+                  <div className="p-5 rounded-xl bg-amber-500/5 border border-amber-500/20 space-y-3">
+                    <h4 className="text-sm font-bold text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
+                      ☕ {t('caffeine_scientific_title')}
+                    </h4>
+                    <div className="space-y-2 text-xs sm:text-sm text-(--text) leading-relaxed">
+                      <p>
+                        {t('caffeine_plain_explanation', {
+                          mg: safeCaffeineMg,
+                          group: groupText
+                        })}
+                      </p>
+                    </div>
+                    <div className="grid grid-cols-3 gap-2 pt-2 border-t border-amber-500/25 text-center">
+                      <div className="p-2.5 rounded-lg bg-(--code-bg) border border-(--border)">
+                        <span className="block text-[10px] sm:text-xs text-(--text) uppercase font-semibold">☕ {t('caffeine_espresso', { defaultValue: 'Espresso' })}</span>
+                        <strong className="text-sm sm:text-base text-(--text-h)">~{espressoCups}</strong>
+                        <span className="block text-[10px] text-(--text)">({t('unit_cups', { defaultValue: 'tazzine' })})</span>
+                      </div>
+                      <div className="p-2.5 rounded-lg bg-(--code-bg) border border-(--border)">
+                        <span className="block text-[10px] sm:text-xs text-(--text) uppercase font-semibold">🍵 {t('caffeine_tea', { defaultValue: 'Tè' })}</span>
+                        <strong className="text-sm sm:text-base text-(--text-h)">~{teaCups}</strong>
+                        <span className="block text-[10px] text-(--text)">({t('unit_cups', { defaultValue: 'tazze' })})</span>
+                      </div>
+                      <div className="p-2.5 rounded-lg bg-(--code-bg) border border-(--border)">
+                        <span className="block text-[10px] sm:text-xs text-(--text) uppercase font-semibold">🍫 {t('caffeine_chocolate', { defaultValue: 'Cioccolato 70%' })}</span>
+                        <strong className="text-sm sm:text-base text-(--text-h)">~{darkChocolateBars}</strong>
+                        <span className="block text-[10px] text-(--text)">({t('unit_chocolate_bars', { defaultValue: 'tavolette da 100g' })})</span>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()}
+
+              <p className="text-sm text-(--text) italic mt-3 text-center shrink-0">
+                {t('report_energy_note', { kcal: computedResults.estimatedTotalEnergyKcal })}
+              </p>
+
+              {computedResults.targetCaloriesKcal !== computedResults.estimatedTotalEnergyKcal && (
+                <p className="text-sm text-(--accent) font-medium italic text-center shrink-0">
+                  {t('report_target_calories_note', { kcal: computedResults.targetCaloriesKcal })}
+                </p>
+              )}
+
+
+              <div className="pt-4 border-t border-(--border) flex flex-col sm:flex-row gap-3 mt-auto">
+                <button
+                  type="button"
+                  onClick={() => navigateTo('/diet')}
+                  className="flex-1 px-4 py-3 rounded-xl bg-(--accent) text-white font-semibold text-sm hover:opacity-90 active:scale-[0.99] transition-all cursor-pointer text-center min-h-11"
+                  disabled={!isDietEnabled}
+                >
+                  {t('calc_go_to_diet')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigateTo('/workout')}
+                  className={`flex-1 px-4 py-3 rounded-xl font-semibold text-sm hover:opacity-90 active:scale-[0.99] transition-all cursor-pointer text-center min-h-11 ${
+                    isWorkoutEnabled
+                      ? 'bg-(--code-bg) border border-(--border) text-(--text-h) hover:border-(--accent) hover:text-(--accent)'
+                      : 'bg-(--code-bg)/50 border border-(--border) text-(--text)/50 cursor-not-allowed'
+                  }`}
+                  disabled={!isWorkoutEnabled}
+                >
+                  {t('calc_go_to_workout')}
+                </button>
+              </div>
+
+              {/* Workout Settings Panel - Expanded */}
+              {showWorkoutPanel && isWorkoutEnabled && (
+                <div className="mt-6 p-4 rounded-xl border border-(--border) bg-(--code-bg) animate-slide-down">
+                  <button
+                    onClick={() => setShowWorkoutPanel(false)}
+                    className="mb-3 w-full sm:w-auto px-4 py-2 rounded-lg bg-(--code-bg) border border-(--border) text-(--text-h) font-medium hover:border-(--accent) hover:text-(--accent) transition flex items-center gap-2"
+                  >
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94 1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                    {t('workout_hide_settings')}
+                  </button>
+                  <WorkoutSettingsPanel
+                    settings={workoutSettings}
+                    filter={filter}
+                    equipmentOptions={equipmentOptions}
+                    onFilterChange={setFilter}
+                    onSettingChange={handleSettingChange}
+                    onGeneratePersonalized={generatePersonalizedPlan}
+                    onGenerateSuggested={generateSuggestedPlan}
+                    onReset={resetPlan}
+                    activityLevel={syncedActivityLevel}
+                    onActivityLevelChange={setSyncedActivityLevel}
+                    isDietEnabled={isDietEnabled}
+                    onDietEnabledChange={setIsDietEnabled}
+                    isWorkoutEnabled={isWorkoutEnabled}
+                    onWorkoutEnabledChange={setIsWorkoutEnabled}
+                  />
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="min-h-40 sm:h-45 flex items-center justify-center border border-dashed border-(--border) rounded-xl text-(--text) italic text-center p-4 sm:p-5 text-sm sm:text-base">
+              {t('report_placeholder')}
+            </div>
+          )}
+        </div>
+        </div>
+
+        {/* Workout Settings Panel Toggle Button */}
+        {computedResults && isWorkoutEnabled && (
+          <div className="mt-4 flex justify-center">
+            <button
+              onClick={() => setShowWorkoutPanel(!showWorkoutPanel)}
+              className="px-4 py-2 rounded-lg bg-(--accent) text-white font-medium hover:bg-(--accent-hover) transition flex items-center gap-2"
+            >
+              {showWorkoutPanel ? t('workout_hide_settings') : t('workout_show_settings')}
+            </button>
+          </div>
+        )}
+
+      </div>
     </div>
   );
 }
