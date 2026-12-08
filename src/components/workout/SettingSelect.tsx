@@ -1,4 +1,4 @@
-import { useTranslation } from 'react-i18next';
+import { useSafeTranslation } from '../../hooks/useSafeTranslation';
 import InfoPopup from '../InfoPopup';
 import type { InfoPopupKey } from '../InfoPopup';
 
@@ -33,7 +33,7 @@ export function SettingSelect({
   'aria-describedby': ariaDescribedBy,
   dataTestId
 }: SettingSelectProps) {
-  const { t } = useTranslation();
+  const { t } = useSafeTranslation();
 
   const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     onChange(e.target.value);

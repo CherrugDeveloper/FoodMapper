@@ -2,13 +2,14 @@ import { test, expect } from '@playwright/test';
 import {
   prepareApp,
   waitForAppReady,
-  DISCLAIMER_STORAGE_KEY,
-  DISCLAIMER_SEED_LATCH,
 } from './fixtures';
+
+test.describe.configure({ mode: 'serial' });
 
 test.describe('Diet Plan CRUD Operations', () => {
   test.beforeEach(async ({ page }) => {
-    await prepareApp(page);
+    // Always prepare with disclaimer accepted to ensure app is unlocked
+    await prepareApp(page, 'it', { disclaimerAccepted: true });
   });
 
   test('should display diet plan tab', async ({ page }) => {
@@ -16,26 +17,16 @@ test.describe('Diet Plan CRUD Operations', () => {
   });
 
   test('should show calculator prompt when no calculation exists', async ({ page }) => {
-    // The beforeEach already called prepareApp with disclaimer accepted
-    // Clear only the calculator draft
+    // Clear calculator draft storage
     await page.evaluate(() => {
-      localStorage.removeItem('foodmapper_calculator_draft');
+      localStorage.removeItem('foodmapper_calc_results');
       localStorage.setItem('foodmapper_calculator_draft', '{}');
     });
     
-    // Add init script to re-assert disclaimer acceptance after reload
-    await page.addInitScript(
-      ({ key, value, latch }) => {
-        if (window.sessionStorage.getItem(latch)) return;
-        window.sessionStorage.setItem(latch, 'true');
-        window.localStorage.setItem(key, value);
-      },
-      {
-        key: DISCLAIMER_STORAGE_KEY,
-        value: 'true',
-        latch: DISCLAIMER_SEED_LATCH
-      }
-    );
+    // Ensure disclaimer acceptance is persisted for reload
+    await page.evaluate((key) => {
+      localStorage.setItem(key, 'true');
+    }, 'ibs_disclaimer_accepted');
     
     await page.reload();
     await waitForAppReady(page);
@@ -78,7 +69,8 @@ test.describe('Diet Plan Navigation Button Behavior', () => {
    * - Added touchNavigationTime() to synchronize throttle state
    */
   test.beforeEach(async ({ page }) => {
-    await prepareApp(page);
+    // Always prepare with disclaimer accepted to ensure app is unlocked
+    await prepareApp(page, 'it', { disclaimerAccepted: true });
   });
 
   test('should allow navigation between tabs after visiting DietPlan', async ({ page }) => {

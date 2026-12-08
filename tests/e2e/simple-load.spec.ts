@@ -1,4 +1,7 @@
 import { test, expect } from '@playwright/test';
+import { prepareApp } from './fixtures';
+
+test.describe.configure({ mode: 'serial' });
 
 test('should load the app without JS errors', async ({ page }) => {
   const errors: string[] = [];
@@ -15,9 +18,8 @@ test('should load the app without JS errors', async ({ page }) => {
     }
   });
   
-  await page.goto('/');
-  await page.waitForLoadState('networkidle');
-  await page.waitForTimeout(1000);
+  // Use prepareApp to ensure disclaimer is handled and app is ready
+  await prepareApp(page, 'it', { disclaimerAccepted: true });
   
   // Get the full HTML content to see what's rendered
   const html = await page.evaluate(() => document.documentElement.innerHTML);

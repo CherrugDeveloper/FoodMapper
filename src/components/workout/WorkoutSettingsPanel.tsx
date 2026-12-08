@@ -1,4 +1,4 @@
-import { useTranslation } from 'react-i18next';
+import { useSafeTranslation } from '../../hooks/useSafeTranslation';
 import InfoPopup from '../InfoPopup';
 import type { InfoPopupKey } from '../InfoPopup';
 import { CheckboxGroup } from './CheckboxGroup';
@@ -51,10 +51,10 @@ const EnableToggle = ({
   label: string;
   infoKey: InfoPopupKey;
 }) => {
-  const { t } = useTranslation();
-  
-  return (
-    <label className="flex items-center gap-2 cursor-pointer">
+  const { t } = useSafeTranslation();
+    
+    return (
+      <label className="flex items-center gap-2 cursor-pointer">
       <input
         type="checkbox"
         checked={checked}
@@ -84,7 +84,7 @@ export default function WorkoutSettingsPanel({
   isWorkoutEnabled,
   onWorkoutEnabledChange,
 }: WorkoutSettingsPanelProps) {
-  const { t } = useTranslation();
+  const { t } = useSafeTranslation();
 
   // Opzioni per il filtro attrezzatura
   const equipmentFilterOptions = [
@@ -156,8 +156,8 @@ export default function WorkoutSettingsPanel({
   const handlePreferenceChange = (value: string, checked: boolean) => {
     handleSettingChange('preferences',
       checked
-        ? [...settings.preferences, value as WorkoutType]
-        : settings.preferences.filter(p => p !== value)
+        ? [...(settings.preferences ?? []), value as WorkoutType]
+        : (settings.preferences ?? []).filter(p => p !== value)
     );
   };
 
@@ -165,13 +165,13 @@ export default function WorkoutSettingsPanel({
   const handleFocusAreaChange = (value: string, checked: boolean) => {
     handleSettingChange('focusAreas',
       checked
-        ? [...settings.focusAreas, value as FocusArea]
-        : settings.focusAreas.filter(f => f !== value)
+        ? [...(settings.focusAreas ?? []), value as FocusArea]
+        : (settings.focusAreas ?? []).filter(f => f !== value)
     );
   };
 
   // Validazione: almeno un'area di focus deve essere selezionata
-  const hasFocusAreas = settings.focusAreas.length > 0;
+  const hasFocusAreas = (settings.focusAreas?.length ?? 0) > 0;
 
   return (
     <div className="p-4 rounded-xl border border-(--border) bg-(--code-bg) mb-6 space-y-4 animate-slide-down">
@@ -323,24 +323,28 @@ export default function WorkoutSettingsPanel({
             <InfoPopup infoKey="workout_equipment_available" className="shrink-0" />
           </label>
           <div className="flex flex-wrap gap-2 max-h-40 overflow-y-auto" data-testid="equipment-options">
-            {equipmentOptions.map(opt => (
-              <label key={opt.value} className="flex items-center gap-1.5 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={settings.equipment.includes(opt.value)}
-                  onChange={(e) => {
-                    if (e.target.checked) {
-                      onSettingChange('equipment', [...settings.equipment, opt.value]);
-                    } else {
-                      onSettingChange('equipment', settings.equipment.filter(e => e !== opt.value));
-                    }
-                  }}
-                  className="rounded border-(--border) text-(--accent) focus:ring-(--accent) w-4 h-4"
-                  aria-label={opt.label}
-                />
-                <span className="text-sm text-(--text)">{opt.label}</span>
-              </label>
-            ))}
+            {equipmentOptions.map(opt => {
+              const equipment = settings.equipment ?? [];
+              const isChecked = equipment.includes(opt.value);
+              return (
+                <label key={opt.value} className="flex items-center gap-1.5 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={isChecked}
+                    onChange={(e) => {
+                      if (e.target.checked) {
+                        onSettingChange('equipment', [...equipment, opt.value]);
+                      } else {
+                        onSettingChange('equipment', equipment.filter(e => e !== opt.value));
+                      }
+                    }}
+                    className="rounded border-(--border) text-(--accent) focus:ring-(--accent) w-4 h-4"
+                    aria-label={opt.label}
+                  />
+                  <span className="text-sm text-(--text)">{opt.label}</span>
+                </label>
+              );
+            })}
           </div>
         </div>
       )}

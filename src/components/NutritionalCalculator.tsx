@@ -316,11 +316,11 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
   const visibleConditions = useMemo(() => {
     return ALL_CONDITIONS.filter(condition => {
       if (FEMALE_ONLY_CONDITIONS.includes(condition)) {
-        return formData.biologicalSex === 'female';
+        return (formData?.biologicalSex ?? 'female') === 'female';
       }
       return true;
     });
-  }, [formData.biologicalSex]);
+  }, [formData?.biologicalSex ?? 'female']);
 
   const detectedMedications = useMemo(() => {
     return detectMedicationsWithBrands(formData.medications ?? '');
@@ -565,7 +565,7 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-2.5 max-w-full">
                 {visibleConditions.map(condition => {
-                                  const isChecked = formData.conditions.includes(condition);
+                                  const isChecked = formData.conditions?.includes(condition) ?? false;
                                   return (
                                     <button
                                       type="button"
@@ -707,7 +707,7 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
             <div className="mb-4 p-4 rounded-xl bg-blue-500/5 border border-blue-500/20 shrink-0">
               <h4 className="text-sm font-bold text-blue-700 dark:text-blue-300 mb-2">📋 {t('calc_conditions_active_title')}</h4>
               <ul className="space-y-1.5">
-                {formData.conditions.map(condition => (
+                {formData.conditions?.map(condition => (
                   <li key={condition} className="text-sm text-(--text) leading-relaxed">
                     <strong className="text-(--text-h)">{t(`conditions.${condition}`)}:</strong>{' '}
                     {t(`conditions.${condition}_effect`)}

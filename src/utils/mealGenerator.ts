@@ -1355,8 +1355,20 @@ export function generateDayPlan(
    * Skips foods that are in the avoided list.
    */
   const pickRotating = (pool: string[], index: number, currentMealKey: MealKey): FoodItem => {
-    if (pool.length === 0) {
-      throw new Error(`Empty food pool provided to pickRotating`);
+    // Guard against undefined or null pool (can happen when FODMAP/allergen filtering excludes all foods)
+    if (!Array.isArray(pool) || pool.length === 0) {
+      // Fallback: try to get at least one food from a base pool
+      const basePool = POOLS.protein ?? POOLS.carb ?? POOLS.veg ?? POOLS.fat ?? POOLS.fruit;
+      if (!basePool || basePool.length === 0) {
+        throw new Error(`Empty or invalid food pool provided to pickRotating`);
+      }
+      const fallbackFoodId = basePool[0];
+      const fallbackFood = foodById(fallbackFoodId);
+      if (fallbackFood) {
+        usedFoodIds.add(fallbackFoodId);
+        usedFoodTypes.add(getFoodType(fallbackFood.name));
+        return fallbackFood;
+      }
     }
     
     // Sort pool by sustainability (cost, then seasonality)
@@ -1413,7 +1425,19 @@ export function generateDayPlan(
     
     const food = foodById(foodId);
     if (!food) {
-      throw new Error(`Food not found for ID: ${foodId}`);
+      // Final fallback: try any food from POOLS that's not used and not avoided
+      const allPoolIds = [...(POOLS.protein ?? []), ...(POOLS.carb ?? []), ...(POOLS.veg ?? []), ...(POOLS.fat ?? []), ...(POOLS.fruit ?? [])];
+      for (const id of allPoolIds) {
+        if (!usedFoodIds.has(id) && !isFoodAvoided(id, { avoidedFoods }, dayIndex, currentMealKey)) {
+          const fallbackFood = foodById(id);
+          if (fallbackFood) {
+            usedFoodIds.add(id);
+            usedFoodTypes.add(getFoodType(fallbackFood.name));
+            return fallbackFood;
+          }
+        }
+      }
+      throw new Error(`No valid food found in any pool`);
     }
     // Mark this food as used for the rest of the day
     usedFoodIds.add(foodId);

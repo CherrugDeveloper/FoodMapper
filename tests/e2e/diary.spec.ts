@@ -1,9 +1,14 @@
 import { test, expect } from '@playwright/test';
 import { prepareApp } from './fixtures';
 
+test.describe.configure({ mode: 'serial' });
+
 test.describe('Diary Entry Persistence', () => {
   test.beforeEach(async ({ page }) => {
-    await prepareApp(page);
+    // Always prepare with disclaimer accepted to ensure app is unlocked
+    // This ensures each test starts from a known state
+    await prepareApp(page, 'it', { disclaimerAccepted: true });
+    
     const diaryButton = page.getByRole('button', { name: 'Diario' });
     if (await diaryButton.isHidden()) {
       // If mobile view wraps or hides text, click by icon/test id or locator
@@ -15,10 +20,15 @@ test.describe('Diary Entry Persistence', () => {
   });
 
   test.afterEach(async ({ page }) => {
+    // Clean up test-specific state
     try {
-      await page.evaluate(() => localStorage.clear());
+      await page.evaluate(() => {
+        localStorage.removeItem('foodmapper_calc_results');
+        localStorage.removeItem('foodmapper_user_data');
+        localStorage.removeItem('foodmapper_diet_start_date');
+      });
     } catch {
-      // Ignora se la pagina è in navigazione o distrutta
+      // Ignori se la pagina è in navigazione o distrutta
     }
   });
 
@@ -32,10 +42,14 @@ test.describe('Diary Entry Persistence', () => {
   });
 
   test('should show calculator prompt when no calculation exists', async ({ page }) => {
+    // Clear calculator draft storage
     await page.evaluate(() => {
       localStorage.removeItem('foodmapper_calc_results');
-      localStorage.setItem('ibs_disclaimer_accepted', 'true');
     });
+    // Accept disclaimer before reload to ensure app unlocks
+    await page.evaluate((key) => {
+      localStorage.setItem(key, 'true');
+    }, 'ibs_disclaimer_accepted');
     await page.reload();
     await expect(page.locator('header')).toBeVisible();
     // After reload while on /FoodMapper/diary, the diary view is restored directly.

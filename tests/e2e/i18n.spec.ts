@@ -177,7 +177,7 @@ test.describe('i18n Language Switching', () => {
     expect(storedLang).toBe('it');
   });
 
-  const supportedCalculatorLangs: Array<keyof typeof translations> = ['en', 'de', 'es', 'fr'];
+  const supportedCalculatorLangs: Array<keyof typeof translations> = ['it', 'en', 'de', 'es', 'fr'];
   for (const lang of supportedCalculatorLangs) {
     test(`should translate calculator tab (${lang})`, async ({ page }) => {
       test.setTimeout(30000);
@@ -190,7 +190,7 @@ test.describe('i18n Language Switching', () => {
     });
   }
 
-  for (const lang of (['en', 'de'] as const)) {
+  for (const lang of (['it', 'en', 'de'] as const)) {
     test(`should translate diary tab to ${lang}`, async ({ page }) => {
       await prepareApp(page, lang, { disclaimerAccepted: false });
       await acceptDisclaimer(page, lang);
@@ -217,28 +217,28 @@ test.describe('i18n Language Switching', () => {
   });
 
   test('should translate form labels in calculator', async ({ page }) => {
-  test.setTimeout(60000);
-  const run = async (lang: string) => {
-    await prepareApp(page, lang, { disclaimerAccepted: false });
-    await acceptDisclaimer(page, lang);
-    await openCalculator(page);
-    // Use input name selectors since labels don't have htmlFor
-    await expect(page.locator('input[name="weightKg"]')).toBeVisible({ timeout: 15000 });
-    await expect(page.locator('input[name="heightCm"]')).toBeVisible({ timeout: 15000 });
-    await expect(page.locator('input[name="ageYears"]')).toBeVisible({ timeout: 15000 });
-    await expect(page.locator('select[name="biologicalSex"]')).toBeVisible({ timeout: 15000 });
-    // activityLevel is now in WorkoutSettingsPanel, not in the main form
-    // Use data-testid to find the activity level select within the workout settings panel
-    await expect(page.locator('[data-testid="activity-level-select"]')).toBeVisible({ timeout: 15000 });
-    await expect(page.locator('select[name="ibsType"]')).toBeVisible({ timeout: 15000 });
-  };
+    test.setTimeout(60000);
+    const run = async (lang: string) => {
+      await prepareApp(page, lang, { disclaimerAccepted: false });
+      await acceptDisclaimer(page, lang);
+      await openCalculator(page, lang);
+      // Use input name selectors since labels don't have htmlFor
+      await expect(page.locator('input[name="weightKg"]')).toBeVisible({ timeout: 15000 });
+      await expect(page.locator('input[name="heightCm"]')).toBeVisible({ timeout: 15000 });
+      await expect(page.locator('input[name="ageYears"]')).toBeVisible({ timeout: 15000 });
+      await expect(page.locator('select[name="biologicalSex"]')).toBeVisible({ timeout: 15000 });
+      // activityLevel is now in WorkoutSettingsPanel, not in the main form
+      // Use data-testid to find the activity level select within the workout settings panel
+      await expect(page.locator('[data-testid="activity-level-select"]')).toBeVisible({ timeout: 15000 });
+      await expect(page.locator('select[name="ibsType"]')).toBeVisible({ timeout: 15000 });
+    };
 
-  await run('it');
-  await run('en');
-  await run('de');
-  await run('es');
-  await run('fr');
-});
+    await run('it');
+    await run('en');
+    await run('de');
+    await run('es');
+    await run('fr');
+  });
 
   const verifyCalculatorResults = async (page: Page, lang: string) => {
     console.log(`[DEBUG E2E] running calculator results translation check for language: ${lang}`);
@@ -267,19 +267,28 @@ test.describe('i18n Language Switching', () => {
     await page.evaluate((args: { lng: string; storageKey: string }) => {
       window.localStorage.setItem(args.storageKey, args.lng);
     }, { lng: lang, storageKey: LANGUAGE_STORAGE_KEY });
-    // Actively change i18next language to force resolution after calculator remount.
-    // This is necessary because passive localStorage detection is async and doesn't complete
-    // in time when the calculator remounts inside startTransition.
-    await page.evaluate((lng: string) => {
+    // Actively change i18next language ONLY if the current language is different from the target.
+    // Calling changeLanguage with the same language can trigger unnecessary remounts and
+    // cause React 19 Concurrent Mode issues with translation hooks.
+    // IMPORTANT: The page.evaluate function must be async and await changeLanguage to ensure
+    // the language switch completes before proceeding.
+    await page.evaluate(async (lng: string) => {
       const scope = window as unknown as {
         appReady?: { i18n: { changeLanguage: (l: string) => Promise<unknown>; language?: unknown } };
         i18n?: { changeLanguage: (l: string) => Promise<unknown>; language?: unknown };
       };
       const instance = scope.appReady?.i18n ?? scope.i18n;
       if (instance) {
-        instance.changeLanguage(lng);
+        const currentLang = instance.language;
+        // Only change language if different from current to avoid remount issues
+        if (currentLang !== lng) {
+          await instance.changeLanguage(lng);
+        }
+        // If already on target language, no change needed
       }
     }, lang);
+    // Poll with interval: 200ms during the 5s timeout so the predicate is evaluated repeatedly
+    // instead of only once at the end of the timeout.
     // Poll with interval: 200ms during the 5s timeout so the predicate is evaluated repeatedly
     // instead of only once at the end of the timeout.
     await page.waitForFunction(
@@ -316,7 +325,7 @@ test.describe('i18n Language Switching', () => {
     // Using networkidle ensures all state updates and async operations are complete
     await page.waitForLoadState('networkidle');
     // DEBUG: Log language state after first wait cycle
-    const langAfterFirst = page.evaluate((storageKey) => {
+    const langAfterFirst = await page.evaluate((storageKey) => {
       return {
         localStorage: window.localStorage.getItem(storageKey),
         appReadyI18nLanguage: (window as unknown as { appReady: { i18n: { language?: string } } }).appReady?.i18n?.language,

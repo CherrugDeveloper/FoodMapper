@@ -1,5 +1,5 @@
 import { useState, useEffect, useLayoutEffect, useRef, Suspense, lazy } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useSafeTranslation } from './hooks/useSafeTranslation';
 import { BrowserRouter, Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom';
 import Header from './components/Header';
 import MedicalDisclaimer from './components/MedicalDisclaimer';
@@ -13,7 +13,6 @@ import { Toast } from './components/Toast';
 import { getBasePath, navigateTo, navigateRef } from './utils/navigation';
 import { TutorialProvider } from './context/TutorialContext';
 import { TUTORIALS } from './utils/tutorialData';
-import TutorialModal from './components/TutorialModal';
 
 const SEEN_VERSION_KEY = 'foodmapper_seen_changelog_version';
 
@@ -85,13 +84,9 @@ export default function App() {
 }
 
 function AppContent() {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useSafeTranslation();
   const navigate = useNavigate();
   const location = useLocation();
-  const { t } = useTranslation();
-  
-  // Access enablement toggles from context
-  const { isDietEnabled, isWorkoutEnabled } = useAppContext();
   
   // State for weekly burned calories from workout plan (for calorie compensation)
   const [weeklyBurnedCalories, setWeeklyBurnedCalories] = useState(0);
@@ -159,101 +154,160 @@ function AppContent() {
     <div className="flex flex-col p-2 sm:p-4 md:p-6 lg:p-8 max-w-full" data-testid="app-root">
       {/* AppProvider with key based on language change counter to force remount when language changes */}
       <TutorialProvider tutorials={TUTORIALS}>
-      <AppProvider 
-        key={languageKey} 
-        setActiveTab={(tab) => {
-          navigateTo(`/${tab}`, { force: true });
-        }} 
-        currentLanguage={i18n.language} 
-        languageKey={languageKey} 
+      <LanguageAwareApp
+        languageKey={languageKey}
         weeklyBurnedCalories={weeklyBurnedCalories}
-      >
-        {/* Header must be first inside AppProvider for proper layout */}
-        <Header />
-        
-        {/* Workout calories sync - calculates and provides weekly burned calories */}
-        <WorkoutCaloriesSync onCaloriesUpdate={setWeeklyBurnedCalories} />
-        
-        {/* Toast notifications container - positioned fixed at bottom-right */}
-        <ToastContainer />
-        
-        {/* Desktop navigation tabs: fixed alignment and style */}
-        <nav className="w-full mx-auto px-4 sm:px-6 md:px-8 mb-4">
-          <div className="grid grid-cols-2 sm:grid-cols-4 lg:flex lg:flex-wrap justify-center items-center gap-2 md:gap-4 pb-4">
-            {TABS.map(tab => {
-              // Hide diet and workout tabs when disabled
-              if (tab.id === 'diet' && !isDietEnabled) return null;
-              if (tab.id === 'workout' && !isWorkoutEnabled) return null;
-              
-              const showBadge = tab.id === 'changelog' && hasNewChangelog;
-              const currentPath = location.pathname.replace(/\/+$/, '') || '/';
-              const isActive =
-                currentPath === `/${tab.id}` ||
-                currentPath.startsWith(`/${tab.id}/`) ||
-                (tab.id === 'calc' && (currentPath === '/' || currentPath === ''));
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => {
-                    // Redirect to fallback if disabled tab is clicked
-                    if ((tab.id === 'diet' && !isDietEnabled) || (tab.id === 'workout' && !isWorkoutEnabled)) {
-                      navigateTo('/', { force: true });
-                      return;
-                    }
-                    navigateTo(`/${tab.id}`, { force: true });
-                  }}
-                  className={`relative flex min-w-0 items-center gap-1.5 sm:gap-2 px-3 sm:px-4 md:px-5 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm md:text-base font-semibold whitespace-nowrap border transition-all cursor-pointer ${
-                    isActive
-                      ? 'bg-(--accent) text-white border-(--accent) shadow-md'
-                      : 'bg-(--bg) border-(--border) text-(--text) hover:text-(--text-h) hover:border-(--accent-border)'
-                  }`}
-                >
-                  <span aria-hidden="true">{tab.icon}</span>
-                  {t(tab.labelKey)}
-                  {showBadge && (
-                    <span
-                      className="w-2.5 h-2.5 bg-red-500 rounded-full inline-block animate-pulse ml-1"
-                      aria-label="Nuova versione disponibile"
-                    />
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        </nav>
-
-        {/* MedicalDisclaimer must be inside AppProvider to access context */}
-        <MedicalDisclaimer key={languageKey} />
-
-        {/* Main content with routes - wrap diet/workout in conditional rendering */}
-        <main className="w-full">
-          <Suspense fallback={<LoadingFallback />}>
-            <Routes>
-              <Route path="/" element={<Navigate to="/calc" replace />} />
-              <Route path="/calc" element={<CalculatorRoutes />} />
-              <Route path="/diary" element={<DiaryRoutes />} />
-              <Route path="/recipes" element={<Recipes />} />
-              <Route path="/recipes/:recipeId" element={<RecipeDetail />} />
-              <Route path="/shopping" element={<ShoppingList />} />
-              <Route path="/sleep" element={<SleepTracker />} />
-              <Route path="/foods" element={<FoodFilter />} />
-              <Route path="/hub" element={<EducationalHub />} />
-              <Route path="/changelog" element={<Changelog />} />
-              <Route path="/developer" element={<DeveloperCard />} />
-              {/* Diet and Workout routes - conditionally rendered based on enablement */}
-              <Route path="/diet" element={isDietEnabled ? <DietPlan /> : <Navigate to="/" replace />} />
-              <Route path="/workout" element={isWorkoutEnabled ? <WorkoutPlan /> : <Navigate to="/" replace />} />
-              <Route path="*" element={<Navigate to="/calc" replace />} />
-            </Routes>
-          </Suspense>
-        </main>
-      </AppProvider>
-      {TUTORIALS.map(t => (
-        <TutorialModal key={t.id} tutorialId={t.id} />
-      ))}
+        setWeeklyBurnedCalories={setWeeklyBurnedCalories}
+        hasNewChangelog={hasNewChangelog}
+        location={location}
+        t={t}
+        i18n={i18n}
+      />
       </TutorialProvider>
     </div>
+  );
+}
+
+/**
+ * Inner app component that accesses AppContext for enablement toggles.
+ * This component must be inside AppProvider to use useAppContext.
+ */
+function LanguageAwareApp({
+  languageKey,
+  weeklyBurnedCalories,
+  setWeeklyBurnedCalories,
+  hasNewChangelog,
+  location,
+  t,
+  i18n
+}: {
+  languageKey: number;
+  weeklyBurnedCalories: number;
+  setWeeklyBurnedCalories: (calories: number) => void;
+  hasNewChangelog: boolean;
+  location: ReturnType<typeof useLocation>;
+  t: (key: string, options?: any) => string;
+  i18n: { language: string };
+}) {
+  return (
+    <AppProvider
+      key={languageKey}
+      setActiveTab={(tab) => navigateTo(`/${tab}`, { force: true })}
+      currentLanguage={i18n.language}
+      weeklyBurnedCalories={weeklyBurnedCalories}
+    >
+      <AppContentInner
+        languageKey={languageKey}
+        hasNewChangelog={hasNewChangelog}
+        location={location}
+        t={t}
+        setWeeklyBurnedCalories={setWeeklyBurnedCalories}
+      />
+    </AppProvider>
+  );
+}
+
+/**
+ * Inner content that uses AppContext. Must be inside AppProvider.
+ */
+function AppContentInner({
+  languageKey,
+  hasNewChangelog,
+  location,
+  t,
+  setWeeklyBurnedCalories
+}: {
+  languageKey: number;
+  hasNewChangelog: boolean;
+  location: ReturnType<typeof useLocation>;
+  t: (key: string, options?: any) => string;
+  setWeeklyBurnedCalories: (calories: number) => void;
+}) {
+  const { isDietEnabled, isWorkoutEnabled } = useAppContext();
+  
+  return (
+    <>
+      {/* Header must be first inside AppProvider for proper layout */}
+      <Header />
+      
+      {/* Workout calories sync - calculates and provides weekly burned calories */}
+      <WorkoutCaloriesSync onCaloriesUpdate={setWeeklyBurnedCalories} />
+      
+      {/* Toast notifications container - positioned fixed at bottom-right */}
+      <ToastContainer />
+      
+      {/* Desktop navigation tabs: fixed alignment and style */}
+      <nav className="w-full mx-auto px-4 sm:px-6 md:px-8 mb-4">
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:flex lg:flex-wrap justify-center items-center gap-2 md:gap-4 pb-4">
+          {TABS.map(tab => {
+            // Hide diet and workout tabs when disabled
+            if (tab.id === 'diet' && !isDietEnabled) return null;
+            if (tab.id === 'workout' && !isWorkoutEnabled) return null;
+            
+            const showBadge = tab.id === 'changelog' && hasNewChangelog;
+            const currentPath = location.pathname.replace(/\/+$/, '') || '/';
+            const isActive =
+              currentPath === `/${tab.id}` ||
+              currentPath.startsWith(`/${tab.id}/`) ||
+              (tab.id === 'calc' && (currentPath === '/' || currentPath === ''));
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => {
+                  // Redirect to fallback if disabled tab is clicked
+                  if ((tab.id === 'diet' && !isDietEnabled) || (tab.id === 'workout' && !isWorkoutEnabled)) {
+                    navigateTo('/', { force: true });
+                    return;
+                  }
+                  navigateTo(`/${tab.id}`, { force: true });
+                }}
+                className={`relative flex min-w-0 items-center gap-1.5 sm:gap-2 px-3 sm:px-4 md:px-5 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm md:text-base font-semibold whitespace-nowrap border transition-all cursor-pointer ${
+                  isActive
+                    ? 'bg-(--accent) text-white border-(--accent) shadow-md'
+                    : 'bg-(--bg) border-(--border) text-(--text) hover:text-(--text-h) hover:border-(--accent-border)'
+                }`}
+              >
+                <span aria-hidden="true">{tab.icon}</span>
+                {t(tab.labelKey)}
+                {showBadge && (
+                  <span
+                    className="w-2.5 h-2.5 bg-red-500 rounded-full inline-block animate-pulse ml-1"
+                    aria-label="Nuova versione disponibile"
+                  />
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+
+      {/* MedicalDisclaimer must be inside AppProvider to access context */}
+      <MedicalDisclaimer key={languageKey} />
+
+      {/* Main content with routes - wrap diet/workout in conditional rendering */}
+      <main className="w-full">
+        <Suspense fallback={<LoadingFallback />}>
+          <Routes>
+            <Route path="/" element={<Navigate to="/calc" replace />} />
+            <Route path="/calc" element={<CalculatorRoutes />} />
+            <Route path="/diary" element={<DiaryRoutes />} />
+            <Route path="/recipes" element={<Recipes />} />
+            <Route path="/recipes/:recipeId" element={<RecipeDetail />} />
+            <Route path="/shopping" element={<ShoppingList />} />
+            <Route path="/sleep" element={<SleepTracker />} />
+            <Route path="/foods" element={<FoodFilter />} />
+            <Route path="/hub" element={<EducationalHub />} />
+            <Route path="/changelog" element={<Changelog />} />
+            <Route path="/developer" element={<DeveloperCard />} />
+            {/* Diet and Workout routes - conditionally rendered based on enablement */}
+            <Route path="/diet" element={isDietEnabled ? <DietPlan /> : <Navigate to="/" replace />} />
+            <Route path="/workout" element={isWorkoutEnabled ? <WorkoutPlan /> : <Navigate to="/" replace />} />
+            <Route path="*" element={<Navigate to="/calc" replace />} />
+          </Routes>
+        </Suspense>
+      </main>
+    </>
   );
 }
 

@@ -1,4 +1,4 @@
-import { useTranslation } from 'react-i18next';
+import { useSafeTranslation } from '../../hooks/useSafeTranslation';
 import InfoPopup from '../InfoPopup';
 import type { InfoPopupKey } from '../InfoPopup';
 
@@ -33,13 +33,13 @@ export function CheckboxGroup({
   'aria-describedby': ariaDescribedBy,
   dataTestId
 }: CheckboxGroupProps) {
-  const { t } = useTranslation();
+  const { t } = useSafeTranslation();
 
   const handleChange = (value: string, checked: boolean) => {
     onChange(value, checked);
   };
 
-  const isSelected = (value: string) => selected.includes(value);
+  const isSelected = (value: string) => (selected ?? []).includes(value);
 
   return (
     <div className={`checkbox-group ${className}`}>

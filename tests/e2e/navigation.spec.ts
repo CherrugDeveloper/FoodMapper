@@ -1,9 +1,11 @@
 import { test, expect } from '@playwright/test';
 import { prepareApp, waitForCalculator, waitForAppReady } from './fixtures';
 
+test.describe.configure({ mode: 'serial' });
+
 test.describe('Navigation Between Routes', () => {
   test.beforeEach(async ({ page }) => {
-    await prepareApp(page);
+    await prepareApp(page, 'it', { disclaimerAccepted: true });
   });
 
   test('should navigate to calculator tab', async ({ page }) => {

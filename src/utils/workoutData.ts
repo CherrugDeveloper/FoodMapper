@@ -1853,9 +1853,10 @@ export function buildPersonalizedPlan(
     }
     
     // Applica focus areas se specificati
-    if (focusAreas.length > 0 && dayExercises.length > 0) {
+    const hasFocusAreas = focusAreas?.length > 0;
+    if (hasFocusAreas && dayExercises.length > 0) {
       const focusExercises = suitableExercises.filter(ex =>
-        focusAreas.some(fa =>
+        (focusAreas || []).some(fa =>
           ex.targetMuscles.some(m => m.toLowerCase().includes(fa.toLowerCase())) ||
           ex.secondaryMuscles?.some(m => m.toLowerCase().includes(fa.toLowerCase()))
         )

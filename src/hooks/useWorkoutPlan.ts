@@ -1,4 +1,4 @@
-import { useTranslation } from 'react-i18next';
+import { useSafeTranslation } from './useSafeTranslation';
 import { useNavigate } from 'react-router-dom';
 import { useAppContext } from '../context/useAppContext';
 import type { NutritionalResults, UserData } from '../utils/nutritionEngine';
@@ -321,7 +321,7 @@ interface UseWorkoutPlanReturn {
 }
 
 export function useWorkoutPlan(options: UseWorkoutPlanOptions = {}): UseWorkoutPlanReturn {
-  const { t } = useTranslation();
+  const { t } = useSafeTranslation();
   const navigate = useNavigate();
   const { calcResults, userData } = useAppContext();
   const fitness = useFitnessIntegration();
@@ -517,11 +517,15 @@ export function useWorkoutPlan(options: UseWorkoutPlanOptions = {}): UseWorkoutP
   // Calculate calories burned for current plan
   const weeklyCaloriesBurned = useMemo(() => {
     if (!userData) return 0;
-    const exercises: PlannedExercise[] = DAYS.map(day => ({
-      exerciseId: workoutPlan[day].exerciseId,
-      durationMin: parseDuration(workoutPlan[day].duration),
-      order: DAYS.indexOf(day),
-    }));
+    const exercises: PlannedExercise[] = DAYS.map(day => {
+      const dayPlan = workoutPlan?.[day];
+      if (!dayPlan) return { exerciseId: 'rest', durationMin: 15, order: DAYS.indexOf(day) };
+      return {
+        exerciseId: dayPlan.exerciseId,
+        durationMin: parseDuration(dayPlan.duration),
+        order: DAYS.indexOf(day),
+      };
+    });
     return calculateWorkoutCalories(exercises, userData.weightKg);
   }, [workoutPlan, userData]);
 
