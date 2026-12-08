@@ -1,5 +1,5 @@
-import { useTranslation } from 'react-i18next';
 import type { WeeklyWorkoutPlan } from '../../utils/workoutData';
+import { useSafeTranslation } from '../../hooks/useSafeTranslation';
 
 interface WorkoutSummaryProps {
   generatedPlan: WeeklyWorkoutPlan | null;
@@ -29,7 +29,7 @@ export default function WorkoutSummary({
   userData,
   weeklyCaloriesBurned = 0,
 }: WorkoutSummaryProps) {
-  const { t } = useTranslation();
+  const { t } = useSafeTranslation();
 
   return (
     <div className="mt-8 p-4 rounded-xl border border-(--accent) bg-(--accent)/5">

@@ -1,4 +1,3 @@
-import { useTranslation } from 'react-i18next';
 import { useEffect } from 'react';
 import ExerciseFigure from '../ExerciseFigure';
 import { getExerciseGifUrl, getVideoEmbedUrl } from '../../utils/exerciseGifHelpers';
@@ -7,6 +6,7 @@ import type { DayKey, DayPlan } from '../../hooks/useWorkoutPlan';
 import { EXERCISES, calculateExerciseCalories, type EquipmentType } from '../../utils/workoutData';
 import { EDUCATIONAL_ARTICLES } from '../../utils/educationalData';
 import { getExerciseAttribution, ensureExerciseMetadataLoaded } from '../../utils/exerciseImageMetadata';
+import { useSafeTranslation } from '../../hooks/useSafeTranslation';
 
 interface WorkoutDayCardProps {
   day: DayKey;
@@ -29,7 +29,7 @@ export default function WorkoutDayCard({
   onDurationChange,
   onNoteChange,
 }: WorkoutDayCardProps) {
-  const { t } = useTranslation();
+  const { t } = useSafeTranslation();
 
   const exerciseId = plan.exerciseId;
   const exercise = EXERCISES[exerciseId];

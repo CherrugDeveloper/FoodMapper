@@ -340,6 +340,23 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
 
   const safeDetectedMedications = detectedMedications ?? [];
 
+  // Memoizza l'array delle opzioni di pasti per evitare errori quando t è undefined
+  // (React 19 Concurrent Mode può ri-renderizzare prima che le traduzioni siano pronte)
+  const mealCountOptions = useMemo(() => {
+    const getLabel = (key: string, defaultVal: string) => t ? t(key, { defaultValue: defaultVal }) : defaultVal;
+    const getWarning = (key: string, defaultVal: string) => t ? t(key, { defaultValue: defaultVal }) : defaultVal;
+    
+    return [
+      { count: 1, label: getLabel('diet_meal_count_1_label', '1 Pasto'), warning: getWarning('diet_meal_count_1_warning', 'Non consigliato'), severity: 'critical' as const },
+      { count: 2, label: getLabel('diet_meal_count_2_label', '2 Pasti'), warning: getWarning('diet_meal_count_2_warning', 'Meno saturo'), severity: 'high' as const },
+      { count: 3, label: getLabel('diet_meal_count_3_label', '3 Pasti'), warning: getWarning('diet_meal_count_3_warning', 'standard'), severity: 'medium' as const },
+      { count: 4, label: getLabel('diet_meal_count_4_label', '4 Pasti'), recommended: true },
+      { count: 5, label: getLabel('diet_meal_count_5_label', '5 Pasti'), warning: getWarning('diet_meal_count_5_warning', 'Molti pasti'), severity: 'medium' as const },
+      { count: 6, label: getLabel('diet_meal_count_6_label', '6 Pasti'), warning: getWarning('diet_meal_count_6_warning', 'Molti pasti'), severity: 'high' as const },
+      { count: 7, label: getLabel('diet_meal_count_7_label', '7 Pasti'), warning: getWarning('diet_meal_count_7_warning', 'Eccessivo'), severity: 'critical' as const },
+    ];
+  }, [t]);
+
   return (
       <div data-testid="nutritional-calculator" className="w-full max-w-full mx-auto px-2 sm:px-4 md:px-6 lg:px-8 py-4 sm:py-6 lg:py-8 text-left">
         {/* Toast Container - renders toasts from useToast hook */}
@@ -518,20 +535,12 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
                 </div>
 
                 <div className="w-full">
-                  <label className="flex items-center gap-1 text-sm font-medium text-(--text) min-h-6 mb-2">
-                    {t('diet_meal_count', { defaultValue: 'Pasti/giorno' })}
-                    <InfoPopup infoKey="diet_meal_count" className="ml-1 shrink-0" buttonClassName="text-(--accent) hover:text-(--accent-hover) transition-colors" />
-                  </label>
-                  <div className="grid grid-cols-7 sm:grid-cols-7 gap-2">
-                    {[
-                      { count: 1, label: t('diet_meal_count_1_label'), warning: t('diet_meal_count_1_warning'), severity: 'critical' },
-                      { count: 2, label: t('diet_meal_count_2_label'), warning: t('diet_meal_count_2_warning'), severity: 'high' },
-                      { count: 3, label: t('diet_meal_count_3_label'), warning: t('diet_meal_count_3_warning'), severity: 'medium' },
-                      { count: 4, label: t('diet_meal_count_4_label'), recommended: true },
-                      { count: 5, label: t('diet_meal_count_5_label'), warning: t('diet_meal_count_5_warning'), severity: 'medium' },
-                      { count: 6, label: t('diet_meal_count_6_label'), warning: t('diet_meal_count_6_warning'), severity: 'high' },
-                      { count: 7, label: t('diet_meal_count_7_label'), warning: t('diet_meal_count_7_warning'), severity: 'critical' },
-                    ].map(item => {
+                <label className="flex items-center gap-1 text-sm font-medium text-(--text) min-h-6 mb-2">
+                  {t('diet_meal_count', { defaultValue: 'Pasti/giorno' })}
+                  <InfoPopup infoKey="diet_meal_count" className="ml-1 shrink-0" buttonClassName="text-(--accent) hover:text-(--accent-hover) transition-colors" />
+                </label>
+                <div className="grid grid-cols-7 sm:grid-cols-7 gap-2">
+                  {mealCountOptions.map(item => {
                       const isSelected = (formData.mealCount ?? 3) === item.count;
                       const isRecommended = item.recommended === true;
                       return (

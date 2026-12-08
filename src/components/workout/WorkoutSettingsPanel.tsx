@@ -323,7 +323,7 @@ export default function WorkoutSettingsPanel({
             <InfoPopup infoKey="workout_equipment_available" className="shrink-0" />
           </label>
           <div className="flex flex-wrap gap-2 max-h-40 overflow-y-auto" data-testid="equipment-options">
-            {equipmentOptions.map(opt => {
+            {equipmentOptions?.map(opt => {
               const equipment = settings.equipment ?? [];
               const isChecked = equipment.includes(opt.value);
               return (

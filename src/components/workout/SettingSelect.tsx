@@ -65,13 +65,13 @@ export function SettingSelect({
         aria-describedby={ariaDescribedBy}
       >
         {options.map(option => (
-          <option 
-            key={option.value} 
+          <option
+            key={option.value}
             value={option.value}
             disabled={option.disabled}
           >
             {t(option.label, { defaultValue: option.label })}
-            {option.label.includes('min') && ' min'}
+            {typeof option.label === 'string' && option.label.includes('min') && ' min'}
           </option>
         ))}
       </select>

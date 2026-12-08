@@ -14,6 +14,7 @@ import { changelogEntries } from './utils/changelogData';
 import { AppProvider } from './context/AppContext.tsx';
 import { BrowserRouter, Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom';
 import type { TFunction, i18n } from 'i18next';
+import Diary from './components/Diary';
 
 const SEEN_VERSION_KEY = 'foodmapper_seen_changelog_version';
 
@@ -47,7 +48,6 @@ const NutritionalCalculator = lazy(() => import('./components/NutritionalCalcula
 const EducationalHub = lazy(() => import('./components/EducationalHub'));
 const FoodFilter = lazy(() => import('./components/FoodFilter'));
 const DietPlan = lazy(() => import('./components/DietPlan'));
-const Diary = lazy(() => import('./components/Diary'));
 const WorkoutPlan = lazy(() => import('./components/WorkoutPlan'));
 const Recipes = lazy(() => import('./components/Recipes'));
 const ShoppingList = lazy(() => import('./components/ShoppingList'));
@@ -170,6 +170,27 @@ function AppContent() {
 }
 
 /**
+ * Toast container component that renders toasts at fixed position.
+ * Uses createPortal to render outside the main container for proper fixed positioning.
+ */
+function ToastContainer() {
+  const { toasts, removeToast } = useToast();
+  
+  return (
+    <div className="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none">
+      {toasts.map(toast => (
+        <Toast
+          key={toast.id}
+          message={toast.message}
+          type={toast.type}
+          onClose={() => removeToast(toast.id)}
+        />
+      ))}
+    </div>
+  );
+}
+
+/**
  * Inner app component that accesses AppContext for enablement toggles.
  * This component must be inside AppProvider to use useAppContext.
  */
@@ -225,6 +246,19 @@ function AppContentInner({
   setWeeklyBurnedCalories: (calories: number) => void;
 }) {
   const { isDietEnabled, isWorkoutEnabled } = useAppContext();
+  
+  // Route components that need access to AppContext
+  function CalculatorRoutes() {
+    const { handleCalculate, calcResults } = useAppContext();
+    return <NutritionalCalculator onCalculate={handleCalculate} initialResults={calcResults} />;
+  }
+
+  function DiaryRoutes() {
+    const { calcResults, dietPlan } = useAppContext();
+    // Read mealCount from dietPlan.state.userPreferences.mealCount for consistency with stored state
+    const mealCount = dietPlan.state.userPreferences.mealCount ?? 5;
+    return <Diary waterTargetLiters={calcResults?.waterLiters ?? null} nutritionalResults={calcResults} mealCount={mealCount} />;
+  }
   
   return (
     <>
@@ -310,38 +344,4 @@ function AppContentInner({
       </main>
     </>
   );
-}
-
-/**
- * Toast container component that renders toasts at fixed position.
- * Uses createPortal to render outside the main container for proper fixed positioning.
- */
-function ToastContainer() {
-  const { toasts, removeToast } = useToast();
-  
-  return (
-    <div className="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none">
-      {toasts.map(toast => (
-        <Toast
-          key={toast.id}
-          message={toast.message}
-          type={toast.type}
-          onClose={() => removeToast(toast.id)}
-        />
-      ))}
-    </div>
-  );
-}
-
-// Helper components to access app context for calculator and diary routes
-function CalculatorRoutes() {
-  const { handleCalculate, calcResults } = useAppContext();
-  return <NutritionalCalculator onCalculate={handleCalculate} initialResults={calcResults} />;
-}
-
-function DiaryRoutes() {
-  const { calcResults, dietPlan } = useAppContext();
-  // Read mealCount from dietPlan.state.userPreferences.mealCount for consistency with stored state
-  const mealCount = dietPlan.state.userPreferences.mealCount ?? 5;
-  return <Diary waterTargetLiters={calcResults?.waterLiters ?? null} nutritionalResults={calcResults} mealCount={mealCount} />;
 }

@@ -359,7 +359,12 @@ export function useWorkoutPlan(options: UseWorkoutPlanOptions = {}): UseWorkoutP
 
   // Auto-regenerate workout plan when calcResults or userData update
   const isWorkoutInitialMountRef = useRef(true);
+
+  // State for generated workout plan (for personalized/suggested plans)
   const [generatedPlan, setGeneratedPlan] = useState<WeeklyWorkoutPlan | null>(null);
+  
+  // Initialize workoutPlan with safe defaults, handling t being undefined during hydration
+  // This prevents "Cannot read properties of undefined (reading 'length')" errors in React 19 Concurrent Mode
   const [workoutPlan, setWorkoutPlan] = useState<Record<DayKey, DayPlan>>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -372,6 +377,11 @@ export function useWorkoutPlan(options: UseWorkoutPlanOptions = {}): UseWorkoutP
     } catch {
       // ignore
     }
+    // Safe fallback: use untranslated defaults if t is undefined during hydration
+    if (!t) {
+      return getDefaultPlan((key) => key);
+    }
+    // Return default plan with translations
     return getDefaultPlan(t);
   });
 
@@ -612,17 +622,33 @@ export function useWorkoutPlan(options: UseWorkoutPlanOptions = {}): UseWorkoutP
 
   const dayLabel = (day: DayKey): string => t(`days.${day}`);
 
-  const equipmentOptions: { value: EquipmentType; label: string }[] = [
-    { value: 'bodyweight', label: t('workout_equip_bodyweight') },
-    { value: 'dumbbells', label: t('workout_equip_dumbbells') },
-    { value: 'bands', label: t('workout_equip_bands') },
-    { value: 'barbell', label: t('workout_equip_barbell') },
-    { value: 'kettlebell', label: t('workout_equip_kettlebell') },
-    { value: 'pullup_bar', label: t('workout_equip_pullup_bar') },
-    { value: 'bench', label: t('workout_equip_bench') },
-    { value: 'machine', label: t('workout_equip_machine') },
-    { value: 'cardio_machine', label: t('workout_equip_cardio_machine') },
-  ];
+  const equipmentOptions: { value: EquipmentType; label: string }[] = useMemo(() => {
+    // Safe fallback when t is undefined during React 19 Concurrent Mode rerenders
+    if (!t) {
+      return [
+        { value: 'bodyweight', label: 'Bodyweight' },
+        { value: 'dumbbells', label: 'Dumbbells' },
+        { value: 'bands', label: 'Bands' },
+        { value: 'barbell', label: 'Barbell' },
+        { value: 'kettlebell', label: 'Kettlebell' },
+        { value: 'pullup_bar', label: 'Pull-up bar' },
+        { value: 'bench', label: 'Bench' },
+        { value: 'machine', label: 'Machine' },
+        { value: 'cardio_machine', label: 'Cardio machine' },
+      ];
+    }
+    return [
+      { value: 'bodyweight', label: t('workout_equip_bodyweight') },
+      { value: 'dumbbells', label: t('workout_equip_dumbbells') },
+      { value: 'bands', label: t('workout_equip_bands') },
+      { value: 'barbell', label: t('workout_equip_barbell') },
+      { value: 'kettlebell', label: t('workout_equip_kettlebell') },
+      { value: 'pullup_bar', label: t('workout_equip_pullup_bar') },
+      { value: 'bench', label: t('workout_equip_bench') },
+      { value: 'machine', label: t('workout_equip_machine') },
+      { value: 'cardio_machine', label: t('workout_equip_cardio_machine') },
+    ];
+  }, [t]);
 
   return {
     settings,

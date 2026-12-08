@@ -1,11 +1,11 @@
-import { useTranslation } from 'react-i18next';
 import { useWorkoutPlan } from '../hooks/useWorkoutPlan';
 import WorkoutDayCard from './workout/WorkoutDayCard';
 import WorkoutSummary from './workout/WorkoutSummary';
 import { FitnessConnectionButton, type FitnessProvider } from '../hooks/useFitnessIntegration';
+import { useSafeTranslation } from '../hooks/useSafeTranslation';
 
 export default function WorkoutPlan() {
-  const { t } = useTranslation();
+  const { t } = useSafeTranslation();
   const {
     settings,
     filter,
