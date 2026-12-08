@@ -209,6 +209,52 @@ export function calculatorSubmitButton(page: Page, language?: string): Locator {
 }
 
 // --------------------------------------------------------------------------
+// Diet enablement helpers
+// --------------------------------------------------------------------------
+
+/**
+ * Translation labels for the diet enable toggle checkbox
+ * Note: The translation keys workout_enable_diet only exist in Italian and English.
+ * For German, Spanish, and French, the app falls back to displaying the key itself.
+ */
+const DIET_ENABLE_LABEL: Record<SupportedLanguage, string> = {
+  it: 'Abilita piano di dieta',
+  en: 'Enable diet plan',
+  de: 'workout_enable_diet',
+  es: 'workout_enable_diet',
+  fr: 'workout_enable_diet',
+};
+
+/**
+ * Ensures the diet is enabled by checking if the diet toggle checkbox is checked.
+ * If not checked, clicks the checkbox to enable it.
+ * This is needed because the calculate button is disabled when isDietEnabled is false.
+ */
+export async function ensureDietEnabled(page: Page, language?: string): Promise<void> {
+  const lang = normalizeLanguage(language);
+  const dietToggleCheckbox = page.getByRole('checkbox', {
+    name: DIET_ENABLE_LABEL[lang],
+    exact: true,
+  });
+
+  // Wait for the checkbox to be visible
+  await dietToggleCheckbox.waitFor({ state: 'visible', timeout: 15000 });
+
+  // Check if it's already checked
+  const isChecked = await dietToggleCheckbox.isChecked();
+  if (!isChecked) {
+    console.log('[DEBUG E2E] Dieta non abilitata, attendo WorkoutSettingsPanel...');
+    // Wait for WorkoutSettingsPanel to be present
+    await page.waitForSelector('[data-testid="nutritional-calculator"]', { timeout: 15000 });
+    // Click the checkbox to enable diet
+    await dietToggleCheckbox.check({ timeout: 10000 });
+    console.log('[DEBUG E2E] Dieta abilitata tramite click sul checkbox');
+  } else {
+    console.log('[DEBUG E2E] Dieta già abilitata');
+  }
+}
+
+// --------------------------------------------------------------------------
 // Runtime language switching
 // --------------------------------------------------------------------------
 
@@ -339,7 +385,7 @@ export interface CalculatorFormValues {
   ageYears?: string | number;
   biologicalSex?: 'male' | 'female';
   activityLevel?: 'sedentary' | 'lightly_active' | 'moderately_active' | 'very_active';
-  ibsType?: 'unknown' | 'IBS-D' | 'IBS-C' | 'IBS-M';
+  ibsType?: 'none' | 'unknown' | 'IBS-D' | 'IBS-C' | 'IBS-M';
 }
 
 const DEFAULT_FORM_VALUES: Required<
@@ -353,7 +399,7 @@ const DEFAULT_FORM_VALUES: Required<
   ageYears: '30',
   biologicalSex: 'male',
   activityLevel: 'moderately_active',
-  ibsType: 'unknown',
+  ibsType: 'none',
 };
 
 export async function fillCalculatorForm(

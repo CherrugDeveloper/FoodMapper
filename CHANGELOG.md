@@ -1,3 +1,25 @@
+## [2.12.230] - 2026-12-08
+
+### Fixed
+- **i18n**: Fixed TypeScript lint warnings in `App.tsx` by using proper `TFunction` and `i18n` types from i18next instead of inline type definitions. This resolves ESLint warnings about `{ [key: string]: unknown }` and `{ language: string }` type usage.
+
+### Tests
+- `npx tsc --noEmit`: passes with no errors
+- `npm run lint`: 0 errors, 0 warnings
+- `npx vitest run`: 235 tests passing across 23 test files
+- `npm run build`: successful production build
+
+## [2.12.229] - 2026-12-08
+
+### Fixed
+- **i18n**: Added missing `workout_focus_*` translation keys for Italian and English locales that were used in workout plan generation but not defined in translation files
+
+### Tests
+- `npx tsc --noEmit`: passes with no errors
+- `npm run lint`: 0 errors, 0 warnings
+- `npx vitest run`: 235 tests passing across 23 test files
+- `npm run build`: successful production build
+
 ## [2.12.228] - 2026-12-07
 
 ### Added

@@ -1752,24 +1752,24 @@ export function buildPersonalizedPlan(
       if (dayIndex === 0) { // Cardio leggero
         const ex = byCategory.cardio.find(e => e.intensity === 'low') || byCategory.cardio[0] || EXERCISES.walk;
         dayExercises = [{ exerciseId: ex.id, durationMin: sessionDurationMin, order: 0 }];
-        dayFocus = t('workout_focus_cardio_light');
+        dayFocus = t('workout_focus_cardio_light', { defaultValue: 'Cardio leggero' });
       } else if (dayIndex === 1) { // Mobilità/Yoga
         const ex = byCategory.mobility[0] || byCategory.yoga[0] || EXERCISES.yoga;
         dayExercises = [{ exerciseId: ex.id, durationMin: sessionDurationMin, order: 0 }];
-        dayFocus = t('workout_focus_mobility');
+        dayFocus = t('workout_focus_mobility', { defaultValue: 'Mobilità' });
       } else { // Core + stretching
         const ex = byCategory.strength_core[0] || EXERCISES.plank;
         dayExercises = [{ exerciseId: ex.id, durationMin: Math.min(sessionDurationMin, 20), order: 0 }];
         const stretchEx = byCategory.stretching[0] || EXERCISES.hamstring_stretch;
         dayExercises.push({ exerciseId: stretchEx.id, durationMin: 10, order: 1 });
-        dayFocus = t('workout_focus_core_stretch');
+        dayFocus = t('workout_focus_core_stretch', { defaultValue: 'Core e stretching' });
       }
     } else if (activityLevel === 'lightly_active') {
       // Leggero: 3-4 giorni - mix cardio/forza
       if (dayIndex % 2 === 0) { // Cardio
         const ex = byCategory.cardio.find(e => e.intensity !== 'very_high') || byCategory.cardio[0] || EXERCISES.walk;
         dayExercises = [{ exerciseId: ex.id, durationMin: sessionDurationMin, order: 0 }];
-        dayFocus = t('workout_focus_cardio');
+        dayFocus = t('workout_focus_cardio', { defaultValue: 'Cardio' });
       } else { // Forza full body
         const upper = byCategory.strength_upper[0] || EXERCISES.pushup;
         const lower = byCategory.strength_lower[0] || EXERCISES.squat;
@@ -1777,7 +1777,7 @@ export function buildPersonalizedPlan(
           { exerciseId: upper.id, durationMin: Math.floor(sessionDurationMin / 2), order: 0 },
           { exerciseId: lower.id, durationMin: Math.floor(sessionDurationMin / 2), order: 1 },
         ];
-        dayFocus = t('workout_focus_strength_fullbody');
+        dayFocus = t('workout_focus_strength_fullbody', { defaultValue: 'Forza full body' });
       }
     } else if (activityLevel === 'moderately_active') {
       // Moderato: 4 giorni - split upper/lower
@@ -1791,7 +1791,7 @@ export function buildPersonalizedPlan(
           { exerciseId: pull.id, durationMin: Math.floor(sessionDurationMin / 3), order: 1 },
           { exerciseId: shoulder.id, durationMin: Math.floor(sessionDurationMin / 3), order: 2 },
         ];
-        dayFocus = t('workout_focus_upper_body');
+        dayFocus = t('workout_focus_upper_body', { defaultValue: 'Parte superiore' });
       } else {
         const squat = byCategory.strength_lower.find(e => e.targetMuscles.some(m => m.includes('quads'))) || byCategory.strength_lower[0] || EXERCISES.squat;
         const hinge = byCategory.strength_lower.find(e => e.targetMuscles.some(m => m.includes('hamstrings') || m.includes('glutes'))) || EXERCISES.romanian_deadlift;
@@ -1801,7 +1801,7 @@ export function buildPersonalizedPlan(
           { exerciseId: hinge.id, durationMin: Math.floor(sessionDurationMin / 3), order: 1 },
           { exerciseId: core.id, durationMin: Math.floor(sessionDurationMin / 3), order: 2 },
         ];
-        dayFocus = t('workout_focus_lower_body');
+        dayFocus = t('workout_focus_lower_body', { defaultValue: 'Parte inferiore' });
       }
     } else if (activityLevel === 'very_active') {
       // Attivo: 5 giorni - split specifico + HIIT
@@ -1811,13 +1811,13 @@ export function buildPersonalizedPlan(
           e.targetMuscles.some(m => m.includes('chest') || m.includes('shoulder') || m.includes('triceps'))
         ).slice(0, 3);
         dayExercises = exercises.map((ex, i) => ({ exerciseId: ex.id, durationMin: Math.floor(sessionDurationMin / exercises.length), order: i }));
-        dayFocus = t('workout_focus_push');
+        dayFocus = t('workout_focus_push', { defaultValue: 'Push' });
       } else if (splitType === 1) { // Pull
         const exercises = byCategory.strength_upper.filter(e =>
           e.targetMuscles.some(m => m.includes('back') || m.includes('biceps') || m.includes('rear_delts'))
         ).slice(0, 3);
         dayExercises = exercises.map((ex, i) => ({ exerciseId: ex.id, durationMin: Math.floor(sessionDurationMin / exercises.length), order: i }));
-        dayFocus = t('workout_focus_pull');
+        dayFocus = t('workout_focus_pull', { defaultValue: 'Pull' });
       } else { // Legs + HIIT
         const legEx = byCategory.strength_lower.slice(0, 2);
         const hiitEx = byCategory.hiit[0] || EXERCISES.burpees;
@@ -1825,7 +1825,7 @@ export function buildPersonalizedPlan(
           ...legEx.map((ex, i) => ({ exerciseId: ex.id, durationMin: Math.floor(sessionDurationMin * 0.6 / legEx.length), order: i })),
           { exerciseId: hiitEx.id, durationMin: Math.floor(sessionDurationMin * 0.4), order: legEx.length },
         ];
-        dayFocus = t('workout_focus_legs_hiit');
+        dayFocus = t('workout_focus_legs_hiit', { defaultValue: 'Gambe e HIIT' });
       }
     } else { // extremely_active
       // Molto attivo: 5-6 giorni - periodizzazione
@@ -1835,11 +1835,11 @@ export function buildPersonalizedPlan(
       if (phase === 'recovery') {
         const ex = byCategory.mobility[0] || byCategory.yoga[0] || EXERCISES.yoga;
         dayExercises = [{ exerciseId: ex.id, durationMin: sessionDurationMin, order: 0 }];
-        dayFocus = t('workout_focus_recovery');
+        dayFocus = t('workout_focus_recovery', { defaultValue: 'Recupero' });
       } else if (phase === 'endurance') {
         const ex = byCategory.cardio.find(e => e.intensity === 'high') || byCategory.hiit[0] || EXERCISES.run;
         dayExercises = [{ exerciseId: ex.id, durationMin: sessionDurationMin, order: 0 }];
-        dayFocus = t('workout_focus_endurance');
+        dayFocus = t('workout_focus_endurance', { defaultValue: 'Resistenza' });
       } else {
         // Strength/Hypertrophy/Power - full body compound
         const compound = [
@@ -1848,7 +1848,7 @@ export function buildPersonalizedPlan(
           byCategory.strength_core[0] || EXERCISES.plank,
         ];
         dayExercises = compound.map((ex, i) => ({ exerciseId: ex.id, durationMin: Math.floor(sessionDurationMin / compound.length), order: i }));
-        dayFocus = t(`workout_focus_${phase}`);
+        dayFocus = t(`workout_focus_${phase}`, { defaultValue: phase.charAt(0).toUpperCase() + phase.slice(1) });
       }
     }
     
@@ -1891,7 +1891,7 @@ export function buildPersonalizedPlan(
       exercises: [{ exerciseId: 'rest', durationMin: 15, order: 0 }],
       totalDurationMin: 15,
       estimatedCaloriesBurned: weightKg ? calculateExerciseCalories('rest', weightKg, 15) : 0,
-      focus: t('workout_focus_rest'),
+      focus: t('workout_focus_rest', { defaultValue: 'Riposo' }),
     });
   });
   

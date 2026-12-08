@@ -1,10 +1,5 @@
 import { useState, useEffect, useLayoutEffect, useRef, Suspense, lazy } from 'react';
 import { useSafeTranslation } from './hooks/useSafeTranslation';
-import { BrowserRouter, Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom';
-import Header from './components/Header';
-import MedicalDisclaimer from './components/MedicalDisclaimer';
-import { changelogEntries } from './utils/changelogData';
-import { AppProvider } from './context/AppContext.tsx';
 import type { TabId } from './context/AppContextTypes';
 import { useAppContext } from './context/useAppContext';
 import { useWorkoutPlan } from './hooks/useWorkoutPlan';
@@ -13,6 +8,12 @@ import { Toast } from './components/Toast';
 import { getBasePath, navigateTo, navigateRef } from './utils/navigation';
 import { TutorialProvider } from './context/TutorialContext';
 import { TUTORIALS } from './utils/tutorialData';
+import Header from './components/Header';
+import MedicalDisclaimer from './components/MedicalDisclaimer';
+import { changelogEntries } from './utils/changelogData';
+import { AppProvider } from './context/AppContext.tsx';
+import { BrowserRouter, Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom';
+import type { TFunction, i18n } from 'i18next';
 
 const SEEN_VERSION_KEY = 'foodmapper_seen_changelog_version';
 
@@ -186,8 +187,8 @@ function LanguageAwareApp({
   setWeeklyBurnedCalories: (calories: number) => void;
   hasNewChangelog: boolean;
   location: ReturnType<typeof useLocation>;
-  t: (key: string, options?: any) => string;
-  i18n: { language: string };
+  t: TFunction;
+  i18n: i18n;
 }) {
   return (
     <AppProvider
@@ -220,7 +221,7 @@ function AppContentInner({
   languageKey: number;
   hasNewChangelog: boolean;
   location: ReturnType<typeof useLocation>;
-  t: (key: string, options?: any) => string;
+  t: TFunction;
   setWeeklyBurnedCalories: (calories: number) => void;
 }) {
   const { isDietEnabled, isWorkoutEnabled } = useAppContext();

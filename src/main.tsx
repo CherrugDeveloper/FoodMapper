@@ -72,22 +72,61 @@ if (typeof window !== 'undefined') {
   window.i18n = i18n
 }
 
-// Render app once i18next is initialized (primary language ready)
-// Additional language bundles load asynchronously in background
-// FIX: Check if i18n is already initialized to avoid race condition
-// where the 'initialized' event was already emitted before this listener was added.
-if (i18n.isInitialized) {
-  window.i18n = i18n
-  setI18nReady()
-} else {
-  i18n.on('initialized', () => {
-    window.i18n = i18n
-    setI18nReady()
+/**
+ * Helper function to wait for all preloaded language bundles to be loaded.
+ * i18next may report isInitialized as true before all preload bundles are ready.
+ * We need to wait for the languageResources to be populated for all supported languages.
+ */
+function waitForPreloadedLanguages(): Promise<void> {
+  return new Promise((resolve) => {
+    const supportedLngs = ['it', 'en', 'de', 'es', 'fr']
+    
+    const checkAllLoaded = () => {
+      const allLoaded = supportedLngs.every(lng => 
+        i18n.hasResourceBundle(lng, 'translation')
+      )
+      
+      if (allLoaded) {
+        resolve()
+      } else {
+        // Check again in 50ms
+        setTimeout(checkAllLoaded, 50)
+      }
+    }
+    
+    checkAllLoaded()
   })
 }
 
-i18n.on('failedLoading', handleFailedLoading)
+/**
+ * Sets up i18n ready callback with proper waiting for preloaded languages.
+ * This fixes the race condition where React renders before all language bundles are loaded.
+ */
+function setupI18nReady() {
+  // Create a one-time callback that waits for preloaded languages
+  let i18nInitialized = false
+  
+  const onReady = async () => {
+    if (i18nInitialized) return
+    i18nInitialized = true
+    
+    // Wait for all preloaded language bundles to be loaded
+    // This ensures translations are available before React renders
+    await waitForPreloadedLanguages()
+    
+    console.log('[i18n] All preloaded languages ready, rendering app')
+    setI18nReady()
+  }
+  
+  if (i18n.isInitialized) {
+    onReady()
+  } else {
+    i18n.on('initialized', onReady)
+  }
+  i18n.on('failedLoading', handleFailedLoading)
+}
 
 // Show loading state and start fallback timer
 renderLoading()
 startFallbackTimer()
+setupI18nReady()

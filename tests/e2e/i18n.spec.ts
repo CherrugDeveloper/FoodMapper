@@ -1,5 +1,5 @@
 import { test as baseTest, expect, Page } from '@playwright/test';
-import { waitForCalculator, openCalculator, setLanguage, acceptDisclaimer, prepareApp, fillCalculatorForm, calculatorSubmitButton, REPORT_TITLE, getCurrentLanguage, LANGUAGE_STORAGE_KEY } from './fixtures';
+import { waitForCalculator, openCalculator, setLanguage, acceptDisclaimer, prepareApp, fillCalculatorForm, calculatorSubmitButton, REPORT_TITLE, getCurrentLanguage, LANGUAGE_STORAGE_KEY, ensureDietEnabled } from './fixtures';
 
 // Extend test with language parameter
 type I18nTestOptions = {
@@ -261,6 +261,9 @@ test.describe('i18n Language Switching', () => {
     await waitForCalculator(page);
     await fillCalculatorForm(page);
     
+    // Ensure diet is enabled - the calculate button is disabled when isDietEnabled is false
+    await ensureDietEnabled(page, lang);
+    
     // CRITICAL: Set the language in localStorage BEFORE clicking calculate.
     // This ensures that when the NutritionalCalculator remounts after setResults inside startTransition,
     // the i18next language detector will pick up the language from localStorage first (per detection order: localStorage, navigator, htmlTag).
@@ -318,6 +321,22 @@ test.describe('i18n Language Switching', () => {
     const calculateButton = calculatorSubmitButton(page, lang);
     await expect(calculateButton).toBeVisible({ timeout: 15000 });
     await expect(calculateButton).toBeEnabled({ timeout: 15000 });
+    
+    // CRITICAL: Wait for i18n to be ready before clicking calculate.
+    // This ensures translations are fully loaded and the calculator can render results.
+    // Without this, the calculator's useMemo hooks may fail with "Cannot read properties of undefined (reading 'length')"
+    // when trying to access translation strings that haven't loaded yet.
+    console.log(`[DEBUG E2E] Waiting for i18n to be ready before clicking calculate...`);
+    await page.waitForFunction((lng: string) => {
+      const scope = window as unknown as {
+        appReady?: { i18n: { language?: string; isInitialized?: boolean } };
+        i18n?: { language?: string; isInitialized?: boolean };
+      };
+      const instance = scope.appReady?.i18n ?? scope.i18n;
+      return instance?.isInitialized === true && instance?.language === lng;
+    }, lang, { timeout: 10000 });
+    console.log(`[DEBUG E2E] i18n is initialized and language is ${lang}`);
+    
     await calculateButton.click();
     console.log(`[DEBUG E2E] clicking calculate button for ${lang}`);
     
