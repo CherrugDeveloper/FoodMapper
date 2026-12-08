@@ -7,6 +7,7 @@ import {
   getExercisesByCategory,
   getExercisesByEquipment,
   getExercisesByDifficulty,
+  buildPersonalizedPlan,
 } from '../src/utils/workoutData';
 
 // Mock react-i18next
@@ -115,5 +116,97 @@ describe('Workout Data & Calculations', () => {
     EXERCISE_ORDER.forEach(id => {
       expect(EXERCISES[id]).toBeDefined();
     });
+  });
+});
+
+describe('buildPersonalizedPlan', () => {
+  const defaultOptions = {
+    activityLevel: 'moderately_active' as const,
+    goal: 'maintenance' as const,
+    equipment: ['bodyweight', 'dumbbells'],
+    daysPerWeek: 3,
+    sessionDurationMin: 30,
+  };
+
+  it('should generate a valid workout plan without translation function (t undefined)', () => {
+    const plan = buildPersonalizedPlan(defaultOptions, undefined, 70);
+    
+    expect(plan).toBeDefined();
+    expect(plan.days).toBeDefined();
+    expect(plan.totalSessionsPerWeek).toBe(3);
+    expect(plan.notes).toBeDefined();
+    expect(plan.notes.length).toBeGreaterThan(0);
+  });
+
+  it('should generate a valid workout plan with translation function', () => {
+    const mockT = (key: string, options?: { defaultValue?: string }) => {
+      const translations: Record<string, string> = {
+        workout_focus_cardio_light: 'Cardio Leggero',
+        workout_focus_mobility: 'Mobilità',
+        workout_focus_core_stretch: 'Core e Stretching',
+        workout_plan_generated_note: 'Piano generato!',
+      };
+      return translations[key] || (options?.defaultValue as string) || key;
+    };
+
+    const plan = buildPersonalizedPlan({ 
+      activityLevel: 'sedentary',
+      goal: 'maintenance',
+      equipment: ['bodyweight'],
+      daysPerWeek: 3,
+      sessionDurationMin: 30,
+    }, mockT, 70);
+
+    expect(plan).toBeDefined();
+  });
+
+  it('should include daily calories when weightKg is provided', () => {
+    const plan = buildPersonalizedPlan(defaultOptions, undefined, 70);
+    
+    Object.values(plan.days).forEach(day => {
+      if (day.exercises.length > 0) {
+        expect(day.estimatedCaloriesBurned).toBeGreaterThan(0);
+      }
+    });
+  });
+
+  it('should generate all 7 days including rest days', () => {
+    const plan4Days = buildPersonalizedPlan({
+      ...defaultOptions,
+      daysPerWeek: 4
+    }, undefined, 70);
+    expect(Object.keys(plan4Days.days)).toHaveLength(7);
+
+    const plan5Days = buildPersonalizedPlan({
+      ...defaultOptions,
+      daysPerWeek: 5
+    }, undefined, 70);
+    expect(Object.keys(plan5Days.days)).toHaveLength(7);
+  });
+
+  it('should respect sedentary activity level restrictions', () => {
+    const plan = buildPersonalizedPlan({
+      activityLevel: 'sedentary',
+      goal: 'maintenance',
+      equipment: ['bodyweight'],
+      daysPerWeek: 3,
+      sessionDurationMin: 30,
+    }, undefined, 70);
+
+    const days = Object.values(plan.days);
+    days.forEach(day => {
+      day.exercises.forEach(ex => {
+        const exercise = EXERCISES[ex.exerciseId];
+        if (exercise) {
+          expect(['beginner']).toContain(exercise.difficulty);
+        }
+      });
+    });
+  });
+
+  it('should generate proper weekly calorie estimate', () => {
+    const plan = buildPersonalizedPlan(defaultOptions, undefined, 70);
+    
+    expect(plan.estimatedWeeklyCaloriesBurned).toBeGreaterThan(0);
   });
 });

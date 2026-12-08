@@ -101,6 +101,18 @@ export interface PlannedExercise {
   notes?: string;
 }
 
+// Interface per le opzioni di input del piano
+export interface BuildPlanOptions {
+  activityLevel: WorkoutPlanInput['activityLevel'];
+  goal: WorkoutPlanInput['goal'];
+  equipment: EquipmentType[];
+  daysPerWeek: number;
+  sessionDurationMin: number;
+  focusAreas?: string[];
+  intensity?: WorkoutPlanInput['intensity'];
+  preferences?: WorkoutPlanInput['preferences'];
+}
+
 // ============================================
 // DATABASE ESERCIZI ESPANSO (50+ esercizi)
 // ============================================
@@ -1684,23 +1696,27 @@ export function calculateWorkoutCalories(exercises: PlannedExercise[], weightKg:
 // GENERATORE PIANO PERSONALIZZATO (funzione pura)
 // ============================================
 
-export interface BuildPlanOptions {
-  activityLevel: WorkoutPlanInput['activityLevel'];
-  goal: WorkoutPlanInput['goal'];
-  equipment: EquipmentType[];
-  daysPerWeek: number;
-  sessionDurationMin: number;
-  focusAreas?: string[];
-  intensity?: WorkoutPlanInput['intensity'];
-  preferences?: WorkoutPlanInput['preferences'];
-}
+// Tipo per la funzione di traduzione
+type TranslationFunction = (key: string, options?: Record<string, unknown>) => string;
 
+/**
+ * Genera un piano Allenamento personalizzato in base a input e preferenze
+ * @param options - Opzioni per generare il piano
+ * @param t - Funzione di traduzione i18n (opzionale)
+ * @param weightKg - Peso in kg per calcolo calorie (opzionale)
+ * @returns Piano settimanale di allenamento
+ */
 export function buildPersonalizedPlan(
   options: BuildPlanOptions,
-  t: (key: string, options?: Record<string, unknown>) => string,
+  t?: TranslationFunction,
   weightKg?: number
 ): WeeklyWorkoutPlan {
   const { activityLevel, goal, equipment, daysPerWeek, sessionDurationMin, focusAreas = [] } = options;
+  
+  // Helper per traduzione sicura
+  const safeT = (key: string, defaultText: string): string => {
+    return t?.(key, { defaultValue: defaultText }) ?? defaultText;
+  };
   
   // Filtra esercizi per attrezzatura disponibile
   const availableExercises = Object.values(EXERCISES).filter(ex =>
@@ -1752,24 +1768,24 @@ export function buildPersonalizedPlan(
       if (dayIndex === 0) { // Cardio leggero
         const ex = byCategory.cardio.find(e => e.intensity === 'low') || byCategory.cardio[0] || EXERCISES.walk;
         dayExercises = [{ exerciseId: ex.id, durationMin: sessionDurationMin, order: 0 }];
-        dayFocus = t('workout_focus_cardio_light', { defaultValue: 'Cardio leggero' });
+        dayFocus = safeT('workout_focus_cardio_light', 'Cardio leggero');
       } else if (dayIndex === 1) { // Mobilità/Yoga
         const ex = byCategory.mobility[0] || byCategory.yoga[0] || EXERCISES.yoga;
         dayExercises = [{ exerciseId: ex.id, durationMin: sessionDurationMin, order: 0 }];
-        dayFocus = t('workout_focus_mobility', { defaultValue: 'Mobilità' });
+        dayFocus = safeT('workout_focus_mobility', 'Mobilità');
       } else { // Core + stretching
         const ex = byCategory.strength_core[0] || EXERCISES.plank;
         dayExercises = [{ exerciseId: ex.id, durationMin: Math.min(sessionDurationMin, 20), order: 0 }];
         const stretchEx = byCategory.stretching[0] || EXERCISES.hamstring_stretch;
         dayExercises.push({ exerciseId: stretchEx.id, durationMin: 10, order: 1 });
-        dayFocus = t('workout_focus_core_stretch', { defaultValue: 'Core e stretching' });
+        dayFocus = safeT('workout_focus_core_stretch', 'Core e stretching');
       }
     } else if (activityLevel === 'lightly_active') {
       // Leggero: 3-4 giorni - mix cardio/forza
       if (dayIndex % 2 === 0) { // Cardio
         const ex = byCategory.cardio.find(e => e.intensity !== 'very_high') || byCategory.cardio[0] || EXERCISES.walk;
         dayExercises = [{ exerciseId: ex.id, durationMin: sessionDurationMin, order: 0 }];
-        dayFocus = t('workout_focus_cardio', { defaultValue: 'Cardio' });
+        dayFocus = safeT('workout_focus_cardio', 'Cardio');
       } else { // Forza full body
         const upper = byCategory.strength_upper[0] || EXERCISES.pushup;
         const lower = byCategory.strength_lower[0] || EXERCISES.squat;
@@ -1777,7 +1793,7 @@ export function buildPersonalizedPlan(
           { exerciseId: upper.id, durationMin: Math.floor(sessionDurationMin / 2), order: 0 },
           { exerciseId: lower.id, durationMin: Math.floor(sessionDurationMin / 2), order: 1 },
         ];
-        dayFocus = t('workout_focus_strength_fullbody', { defaultValue: 'Forza full body' });
+        dayFocus = safeT('workout_focus_strength_fullbody', 'Forza full body');
       }
     } else if (activityLevel === 'moderately_active') {
       // Moderato: 4 giorni - split upper/lower
@@ -1791,7 +1807,7 @@ export function buildPersonalizedPlan(
           { exerciseId: pull.id, durationMin: Math.floor(sessionDurationMin / 3), order: 1 },
           { exerciseId: shoulder.id, durationMin: Math.floor(sessionDurationMin / 3), order: 2 },
         ];
-        dayFocus = t('workout_focus_upper_body', { defaultValue: 'Parte superiore' });
+        dayFocus = safeT('workout_focus_upper_body', 'Parte superiore');
       } else {
         const squat = byCategory.strength_lower.find(e => e.targetMuscles.some(m => m.includes('quads'))) || byCategory.strength_lower[0] || EXERCISES.squat;
         const hinge = byCategory.strength_lower.find(e => e.targetMuscles.some(m => m.includes('hamstrings') || m.includes('glutes'))) || EXERCISES.romanian_deadlift;
@@ -1801,7 +1817,7 @@ export function buildPersonalizedPlan(
           { exerciseId: hinge.id, durationMin: Math.floor(sessionDurationMin / 3), order: 1 },
           { exerciseId: core.id, durationMin: Math.floor(sessionDurationMin / 3), order: 2 },
         ];
-        dayFocus = t('workout_focus_lower_body', { defaultValue: 'Parte inferiore' });
+        dayFocus = safeT('workout_focus_lower_body', 'Parte inferiore');
       }
     } else if (activityLevel === 'very_active') {
       // Attivo: 5 giorni - split specifico + HIIT
@@ -1811,13 +1827,13 @@ export function buildPersonalizedPlan(
           e.targetMuscles.some(m => m.includes('chest') || m.includes('shoulder') || m.includes('triceps'))
         ).slice(0, 3);
         dayExercises = exercises.map((ex, i) => ({ exerciseId: ex.id, durationMin: Math.floor(sessionDurationMin / exercises.length), order: i }));
-        dayFocus = t('workout_focus_push', { defaultValue: 'Push' });
+        dayFocus = safeT('workout_focus_push', 'Push');
       } else if (splitType === 1) { // Pull
         const exercises = byCategory.strength_upper.filter(e =>
           e.targetMuscles.some(m => m.includes('back') || m.includes('biceps') || m.includes('rear_delts'))
         ).slice(0, 3);
         dayExercises = exercises.map((ex, i) => ({ exerciseId: ex.id, durationMin: Math.floor(sessionDurationMin / exercises.length), order: i }));
-        dayFocus = t('workout_focus_pull', { defaultValue: 'Pull' });
+        dayFocus = safeT('workout_focus_pull', 'Pull');
       } else { // Legs + HIIT
         const legEx = byCategory.strength_lower.slice(0, 2);
         const hiitEx = byCategory.hiit[0] || EXERCISES.burpees;
@@ -1825,7 +1841,7 @@ export function buildPersonalizedPlan(
           ...legEx.map((ex, i) => ({ exerciseId: ex.id, durationMin: Math.floor(sessionDurationMin * 0.6 / legEx.length), order: i })),
           { exerciseId: hiitEx.id, durationMin: Math.floor(sessionDurationMin * 0.4), order: legEx.length },
         ];
-        dayFocus = t('workout_focus_legs_hiit', { defaultValue: 'Gambe e HIIT' });
+        dayFocus = safeT('workout_focus_legs_hiit', 'Gambe e HIIT');
       }
     } else { // extremely_active
       // Molto attivo: 5-6 giorni - periodizzazione
@@ -1835,11 +1851,11 @@ export function buildPersonalizedPlan(
       if (phase === 'recovery') {
         const ex = byCategory.mobility[0] || byCategory.yoga[0] || EXERCISES.yoga;
         dayExercises = [{ exerciseId: ex.id, durationMin: sessionDurationMin, order: 0 }];
-        dayFocus = t('workout_focus_recovery', { defaultValue: 'Recupero' });
+        dayFocus = safeT('workout_focus_recovery', 'Recupero');
       } else if (phase === 'endurance') {
         const ex = byCategory.cardio.find(e => e.intensity === 'high') || byCategory.hiit[0] || EXERCISES.run;
         dayExercises = [{ exerciseId: ex.id, durationMin: sessionDurationMin, order: 0 }];
-        dayFocus = t('workout_focus_endurance', { defaultValue: 'Resistenza' });
+        dayFocus = safeT('workout_focus_endurance', 'Resistenza');
       } else {
         // Strength/Hypertrophy/Power - full body compound
         const compound = [
@@ -1848,7 +1864,7 @@ export function buildPersonalizedPlan(
           byCategory.strength_core[0] || EXERCISES.plank,
         ];
         dayExercises = compound.map((ex, i) => ({ exerciseId: ex.id, durationMin: Math.floor(sessionDurationMin / compound.length), order: i }));
-        dayFocus = t(`workout_focus_${phase}`, { defaultValue: phase.charAt(0).toUpperCase() + phase.slice(1) });
+        dayFocus = safeT(`workout_focus_${phase}`, phase.charAt(0).toUpperCase() + phase.slice(1));
       }
     }
     
@@ -1891,7 +1907,7 @@ export function buildPersonalizedPlan(
       exercises: [{ exerciseId: 'rest', durationMin: 15, order: 0 }],
       totalDurationMin: 15,
       estimatedCaloriesBurned: weightKg ? calculateExerciseCalories('rest', weightKg, 15) : 0,
-      focus: t('workout_focus_rest', { defaultValue: 'Riposo' }),
+      focus: safeT('workout_focus_rest', 'Riposo'),
     });
   });
   
@@ -1899,8 +1915,6 @@ export function buildPersonalizedPlan(
     days: Object.fromEntries(planDays.map(d => [d.day, d])),
     totalSessionsPerWeek: daysPerWeek,
     estimatedWeeklyCaloriesBurned: totalWeeklyCalories,
-    notes: t('workout_plan_generated_note', {
-      defaultValue: `Piano generato per ${activityLevel}, obiettivo ${goal}, ${daysPerWeek} giorni/settimana`
-    }),
+    notes: safeT('workout_plan_generated_note', `Piano generato per ${activityLevel}, obiettivo ${goal}, ${daysPerWeek} giorni/settimana`),
   };
 }
