@@ -77,9 +77,15 @@ const GOAL_ADJUSTMENTS: Record<DietGoal, number> = {
 };
 
 export function calculateNutritionalNeeds(data: UserData, burnedCalories: number = 0): NutritionalResults {
+  console.log('[DEBUG NUTRITION ENGINE] calculateNutritionalNeeds called');
+  console.log('[DEBUG NUTRITION ENGINE] data:', JSON.stringify(data, null, 2));
+  console.log('[DEBUG NUTRITION ENGINE] burnedCalories:', burnedCalories);
   const { weightKg, heightCm, ageYears, biologicalSex, activityLevel, ibsType } = data;
+  console.log('[DEBUG NUTRITION ENGINE] Extracted - weightKg:', weightKg, 'heightCm:', heightCm, 'ageYears:', ageYears, 'biologicalSex:', biologicalSex, 'activityLevel:', activityLevel, 'ibsType:', ibsType);
   const conditions = data.conditions ?? [];
+  console.log('[DEBUG NUTRITION ENGINE] conditions:', conditions);
   const dietGoal: DietGoal = data.dietGoal ?? 'maintenance';
+  console.log('[DEBUG NUTRITION ENGINE] dietGoal:', dietGoal);
 
   // Calcolo del Metabolismo Basale (Mifflin-St Jeor)
   const bmr = biologicalSex === 'male'

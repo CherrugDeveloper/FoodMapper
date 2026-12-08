@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, useTransition, useCallback } from 'react';
+import { useState, useMemo, useEffect, useCallback } from 'react';
 import { useSafeTranslation } from '../hooks/useSafeTranslation';
 import { navigateTo } from '../utils/navigation';
 import { calculateNutritionalNeeds } from '../utils/nutritionEngine';
@@ -247,8 +247,6 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
     setFormData(prev => ({ ...prev, dietGoal: goal }));
   };
 
-  const [, startTransition] = useTransition();
-
   // Combina formData con le impostazioni workout per il calcolo
   // Questo permette di sincronizzare activityLevel e le calorie bruciate
   const combinedUserData = useMemo(() => ({
@@ -261,10 +259,18 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
   const burnedCaloriesForCalc = shouldCompensateCalories ? weeklyCaloriesBurned : 0;
 
   // Esegue il calcolo effettivo (usato sia dal submit diretto che dalla conferma del warning)
+  // NOTA: Non usiamo startTransition() perché i calcoli nutrizionali sono operazioni sincrone leggere
+  // e l'uso di Concurrent Mode causava race condition con i componenti figli che dipendono da hook memoizzati.
   const performCalculation = useCallback((data: UserData) => {
-    startTransition(() => {
+    console.log('[DEBUG CALC] performCalculation called with data:', JSON.stringify(data, null, 2));
+    console.log('[DEBUG CALC] burnedCaloriesForCalc:', burnedCaloriesForCalc);
+    console.log('[DEBUG CALC] shouldCompensateCalories:', shouldCompensateCalories);
+    console.log('[DEBUG CALC] weeklyCaloriesBurned:', weeklyCaloriesBurned);
+    try {
+      console.log('[DEBUG CALC] Calling calculateNutritionalNeeds');
       // Usa le calorie bruciate calcolate dal piano di allenamento se la compensazione è attiva
       const nutritionalNeeds = calculateNutritionalNeeds(data, burnedCaloriesForCalc);
+      console.log('[DEBUG CALC] nutritionalNeeds result:', JSON.stringify(nutritionalNeeds, null, 2));
       onCalculate(nutritionalNeeds, data, burnedCaloriesForCalc);
 
       // Mostra success banner solo se l'utente ha già calcolato prima (sovrascrittura)
@@ -273,7 +279,11 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
         setShowSuccessBanner(true);
         setTimeout(() => setShowSuccessBanner(false), 3000);
       }
-    });
+    } catch (error) {
+      console.error('[DEBUG CALC] Error in calculateNutritionalNeeds:', error);
+      console.error('[DEBUG CALC] Error stack:', (error as Error).stack);
+      throw error;
+    }
   }, [shouldCompensateCalories, weeklyCaloriesBurned, onCalculate, hasCalculatedBefore, burnedCaloriesForCalc]);
 
   const handleSubmit = (e: React.FormEvent) => {

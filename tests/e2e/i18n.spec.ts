@@ -259,14 +259,15 @@ test.describe('i18n Language Switching', () => {
     await page.click('button:has-text("⚙️")');
     await page.waitForLoadState('networkidle');
     await waitForCalculator(page);
+    
+    // Ensure diet is enabled FIRST - the activityLevel select is only visible when isDietEnabled is true
+    // fillCalculatorForm requires [data-testid="activity-level-select"] which is conditionally rendered
+    await ensureDietEnabled(page, lang);
     await fillCalculatorForm(page);
     
-    // Ensure diet is enabled - the calculate button is disabled when isDietEnabled is false
-    await ensureDietEnabled(page, lang);
-    
     // CRITICAL: Set the language in localStorage BEFORE clicking calculate.
-    // This ensures that when the NutritionalCalculator remounts after setResults inside startTransition,
-    // the i18next language detector will pick up the language from localStorage first (per detection order: localStorage, navigator, htmlTag).
+        // This ensures that when the NutritionalCalculator remounts after setResults,
+        // the i18next language detector will pick up the language from localStorage first (per detection order: localStorage, navigator, htmlTag).
     await page.evaluate((args: { lng: string; storageKey: string }) => {
       window.localStorage.setItem(args.storageKey, args.lng);
     }, { lng: lang, storageKey: LANGUAGE_STORAGE_KEY });

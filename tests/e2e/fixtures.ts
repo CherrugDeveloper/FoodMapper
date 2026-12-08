@@ -213,41 +213,54 @@ export function calculatorSubmitButton(page: Page, language?: string): Locator {
 // --------------------------------------------------------------------------
 
 /**
- * Translation labels for the diet enable toggle checkbox
- * Note: The translation keys workout_enable_diet only exist in Italian and English.
- * For German, Spanish, and French, the app falls back to displaying the key itself.
- */
-const DIET_ENABLE_LABEL: Record<SupportedLanguage, string> = {
-  it: 'Abilita piano di dieta',
-  en: 'Enable diet plan',
-  de: 'workout_enable_diet',
-  es: 'workout_enable_diet',
-  fr: 'workout_enable_diet',
-};
-
-/**
  * Ensures the diet is enabled by checking if the diet toggle checkbox is checked.
  * If not checked, clicks the checkbox to enable it.
  * This is needed because the calculate button is disabled when isDietEnabled is false.
  */
 export async function ensureDietEnabled(page: Page, language?: string): Promise<void> {
   const lang = normalizeLanguage(language);
-  const dietToggleCheckbox = page.getByRole('checkbox', {
-    name: DIET_ENABLE_LABEL[lang],
-    exact: true,
-  });
+  
+  // CRITICAL: Wait for the calculator to be rendered first - WorkoutSettingsPanel is inside it
+  await page.waitForSelector('[data-testid="nutritional-calculator"]', { state: 'visible', timeout: 15000 });
+  console.log('[DEBUG E2E] NutritionalCalculator found, waiting for WorkoutSettingsPanel...');
+  
+  // Wait for i18n to be initialized and language to be set
+  await page.waitForFunction((lng: string) => {
+    const scope = window as unknown as {
+      appReady?: { i18n: { language?: string; isInitialized?: boolean } };
+      i18n?: { language?: string; isInitialized?: boolean };
+    };
+    const instance = scope.appReady?.i18n ?? scope.i18n;
+    return instance?.isInitialized === true && instance?.language === lng;
+  }, lang, { timeout: 15000 });
+  console.log(`[DEBUG E2E] i18n initialized with language: ${lang}`);
+  
+  // Wait a bit for React to fully render the WorkoutSettingsPanel
+  // The checkbox aria-label is dynamically translated, so we need to wait for it
+  await page.waitForTimeout(500);
 
+  // Use waitForSelector with a generic checkbox selector within the calculator
+  // The diet toggle checkbox is the first checkbox in the calculator
+  const dietCheckbox = page.locator('[data-testid="nutritional-calculator"] input[type="checkbox"]').first();
+  
   // Wait for the checkbox to be visible
-  await dietToggleCheckbox.waitFor({ state: 'visible', timeout: 15000 });
+  await expect(dietCheckbox).toBeVisible({ timeout: 15000 });
+  console.log('[DEBUG E2E] Checkbox is visible');
+
+  // Debug: log all checkboxes in calculator
+  const allCheckboxes = await page.locator('[data-testid="nutritional-calculator"] input[type="checkbox"]').all();
+  console.log(`[DEBUG E2E] Found ${allCheckboxes.length} checkboxes in calculator`);
+  for (let i = 0; i < allCheckboxes.length; i++) {
+    const label = await allCheckboxes[i].getAttribute('aria-label');
+    console.log(`[DEBUG E2E] Checkbox ${i} aria-label: ${label}`);
+  }
 
   // Check if it's already checked
-  const isChecked = await dietToggleCheckbox.isChecked();
+  const isChecked = await dietCheckbox.isChecked({ timeout: 5000 });
   if (!isChecked) {
-    console.log('[DEBUG E2E] Dieta non abilitata, attendo WorkoutSettingsPanel...');
-    // Wait for WorkoutSettingsPanel to be present
-    await page.waitForSelector('[data-testid="nutritional-calculator"]', { timeout: 15000 });
+    console.log('[DEBUG E2E] Dieta non abilitata, click sul checkbox...');
     // Click the checkbox to enable diet
-    await dietToggleCheckbox.check({ timeout: 10000 });
+    await dietCheckbox.check({ timeout: 10000 });
     console.log('[DEBUG E2E] Dieta abilitata tramite click sul checkbox');
   } else {
     console.log('[DEBUG E2E] Dieta già abilitata');
