@@ -179,6 +179,7 @@ export default function WorkoutSettingsPanel({
   const safeT = (key: string, options?: SafeTOptions) => {
     if (!t) return options?.defaultValue ?? key;
     // Cast to any to avoid i18next's branded TFunction type issues
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     return (t as any)(key, options);
   };
 
