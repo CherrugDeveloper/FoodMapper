@@ -4,7 +4,7 @@ import type { TabId } from './AppContextTypes';
 import type { NutritionalResults, UserData } from '../utils/nutritionEngine';
 import { useDietPlan } from '../hooks/useDietPlan';
 import { useToast } from '../hooks/useToast';
-import { useTranslation } from 'react-i18next';
+import { useSafeTranslation } from '../hooks/useSafeTranslation';
 import { Toast } from '../components/Toast';
 import { calcStorage, userDataStorage, dietStartDateStorage, disclaimerStorage } from '../utils/storage';
 import AppContext from './AppContext.ts';
@@ -81,7 +81,7 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
   const safeStartDate = dietStartDate ?? '';
   
   const dietPlan = useMemo(() => useDietPlan(safeResults, safeUserData, safeStartDate), [safeResults, safeUserData, safeStartDate]);
-  const { t } = useTranslation();
+    const { t } = useSafeTranslation();
 
   // Trigger diet plan generation whenever calculator results become available.
   // We depend on stable dietPlan.regenerateDays to avoid infinite re-render loops.

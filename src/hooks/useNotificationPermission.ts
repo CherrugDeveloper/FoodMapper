@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useSafeTranslation } from './useSafeTranslation';
 
 interface NotificationPermissionState {
   permission: NotificationPermission | 'unsupported';
@@ -10,7 +10,7 @@ interface NotificationPermissionState {
 export const useNotificationPermission = (): NotificationPermissionState => {
   const [permission, setPermission] = useState<NotificationPermission | 'unsupported'>('unsupported');
   const [isLoading, setIsLoading] = useState(true);
-  const { t } = useTranslation();
+  const { t } = useSafeTranslation();
 
   const checkNotificationSupport = useCallback(() => {
     if (!('Notification' in window)) {

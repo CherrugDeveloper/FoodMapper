@@ -247,6 +247,14 @@ function AppContentInner({
 }) {
   const { isDietEnabled, isWorkoutEnabled } = useAppContext();
   
+  // Helper per protezione t() in React 19 Concurrent Mode
+  const safeT = (key: string, options?: { defaultValue?: string; [key: string]: unknown }) => {
+    if (!t) return options?.defaultValue ?? key;
+    // Cast to any to avoid i18next's branded TFunction type issues
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    return (t as any)(key, options);
+  };
+  
   return (
     <>
       {/* Header must be first inside AppProvider for proper layout */}
@@ -291,7 +299,7 @@ function AppContentInner({
                 }`}
               >
                 <span aria-hidden="true">{tab.icon}</span>
-                {t(tab.labelKey)}
+                {safeT(tab.labelKey, { defaultValue: tab.labelKey })}
                 {showBadge && (
                   <span
                     className="w-2.5 h-2.5 bg-red-500 rounded-full inline-block animate-pulse ml-1"

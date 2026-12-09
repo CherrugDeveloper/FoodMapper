@@ -1,4 +1,4 @@
-import { useTranslation } from 'react-i18next';
+import { useSafeTranslation } from '../hooks/useSafeTranslation';
 
 interface ToastProps {
   message: string;
@@ -7,7 +7,7 @@ interface ToastProps {
 }
 
 export function Toast({ message, type, onClose }: ToastProps) {
-  const { t } = useTranslation();
+  const { t } = useSafeTranslation();
 
   const bgColors = {
     success: 'bg-green-500/90',

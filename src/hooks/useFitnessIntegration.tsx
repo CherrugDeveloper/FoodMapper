@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useSafeTranslation } from './useSafeTranslation';
 
 // ============================================
 // TIPI PER INTEGRAZIONE FITNESS APP
@@ -180,7 +180,7 @@ const DEFAULT_PREFERENCES: FitnessPreferences = {
 // ============================================
 
 export function useFitnessIntegration() {
-  const { t } = useTranslation();
+  const { t } = useSafeTranslation();
   const [connections, setConnections] = useState<Record<FitnessProvider, ConnectionStatus>>(() => {
     try {
       const saved = localStorage.getItem(CONNECTIONS_KEY);
@@ -608,7 +608,7 @@ export function FitnessConnectionButton({
   className = '',
 }: FitnessConnectionButtonProps) {
   const config = FITNESS_PROVIDERS[provider];
-  const { t } = useTranslation();
+  const { t } = useSafeTranslation();
   
   const handleClick = async () => {
     if (isConnected) {

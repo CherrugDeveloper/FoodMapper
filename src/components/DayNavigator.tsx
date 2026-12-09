@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect, useCallback, useRef, memo } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useSafeTranslation } from '../hooks/useSafeTranslation';
 import type { DietPlanState, DateKey, DayPlan } from '../types/dietPlan';
 import { getSaintOfDay, getMoonPhase } from '../utils/calendarHelpers';
 import { getDateFromDayIndex } from '../utils/mealGenerator';
@@ -57,7 +57,7 @@ export default function DayNavigator({
   onNavigateToDate,
   onUpdateStartDate,
 }: DayNavigatorProps) {
-  const { t, i18n } = useTranslation();
+  const { t, i18n } = useSafeTranslation();
 
   // Refs for callback props to avoid stale closure issues in React 19
   const onNavigateToDateRef = useRef(onNavigateToDate);

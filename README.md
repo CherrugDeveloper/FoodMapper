@@ -4,7 +4,7 @@
 
 - [Overview](#overview)
 - [Features](#features)
-- [Latest Release (v2.12.228)](#v212228)
+- [Latest Release (v2.12.232)](#latest-release-v212232)
 - [Latest Release (v2.12.227)](#v212227)
 - [v2.12.226](#v212226)
 - [v2.12.225](#v212225)
@@ -70,7 +70,19 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **Workout Plans**: Personalized exercise recommendations based on user data
 - **Multi-language Support**: Available in Italian, English, German, French, and Spanish
 
-## Latest Release (v2.12.228)
+## Latest Release (v2.12.232)
+
+### Fixed
+- **i18n**: Added `safeT` wrapper function in `NutritionalCalculator.tsx` to protect `t()` calls for React 19 Concurrent Mode compatibility. Updated 30+ translation calls with proper `defaultValue` fallbacks to prevent race conditions when translations load asynchronously.
+- **TypeScript**: Fixed compilation error caused by unescaped apostrophe in template literal default value for `calc_go_to_workout` translation key.
+
+### Tests
+- `npx tsc --noEmit`: passes with no errors
+- `npm run lint`: 0 errors, 0 warnings
+- `npx vitest run`: 241 tests passing across 23 test files
+- `npm run build`: successful production build
+
+### v2.12.228
 
 ### Added
 - **Workout Settings Components**: Added reusable `SettingSelect` and `CheckboxGroup` components for consistent form controls with i18n and InfoPopup support

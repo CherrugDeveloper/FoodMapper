@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useSafeTranslation } from '../hooks/useSafeTranslation';
 import { useNavigate } from 'react-router-dom';
 import { useShoppingList, type WeeklyShoppingTrip } from '../hooks/useShoppingList';
 import InfoPopup from './InfoPopup';
@@ -54,7 +54,7 @@ const emptyForm: FormData = {
 };
 
 export default function ShoppingList() {
-  const { t } = useTranslation();
+  const { t } = useSafeTranslation();
   const navigate = useNavigate();
   const { dietPlan } = useAppContext();
 

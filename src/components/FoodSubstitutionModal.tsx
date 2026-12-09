@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useSafeTranslation } from '../hooks/useSafeTranslation';
 import type { AvoidedFood } from '../types/foodSubstitution';
 import { FOODS_DATABASE } from '../utils/foodsData';
 
@@ -29,7 +29,7 @@ export function FoodSubstitutionModal({
   onRemoveAvoided,
   avoidedFoodIds,
 }: FoodSubstitutionModalProps) {
-  const { t } = useTranslation();
+  const { t } = useSafeTranslation();
   const [showSubstituteFor, setShowSubstituteFor] = useState<string | null>(null);
   
   // Modal state for avoiding foods

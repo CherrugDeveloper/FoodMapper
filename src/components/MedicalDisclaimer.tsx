@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
-import { useTranslation, Trans } from 'react-i18next';
+import { useSafeTranslation } from '../hooks/useSafeTranslation';
+import { Trans } from 'react-i18next';
 import { useAppContext } from '../context/useAppContext';
 
 interface MedicalDisclaimerProps {
@@ -9,7 +10,7 @@ interface MedicalDisclaimerProps {
 
 export default function MedicalDisclaimer({ forceShow = false }: MedicalDisclaimerProps) {
   const { isDisclaimerAccepted, onAcceptDisclaimer } = useAppContext();
-  const { t } = useTranslation();
+  const { t } = useSafeTranslation();
   
   const hasAcceptedRef = useRef<boolean>(isDisclaimerAccepted);
 
@@ -24,6 +25,14 @@ export default function MedicalDisclaimer({ forceShow = false }: MedicalDisclaim
   const isVisible = !isDisclaimerAccepted || forceShow;
 
   if (!isVisible) return null;
+  
+  // Helper per protezione t() in React 19 Concurrent Mode
+  const safeT = (key: string, options?: { defaultValue?: string; [key: string]: unknown }) => {
+    if (!t) return options?.defaultValue ?? key;
+    // Cast to any to avoid i18next's branded TFunction type issues
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    return (t as any)(key, options);
+  };
 
   // Show the disclaimer with t fallback (t returns the key if no translation found).
   // We don't wait for i18n.isInitialized during language changes because the
@@ -43,7 +52,7 @@ export default function MedicalDisclaimer({ forceShow = false }: MedicalDisclaim
 
         {/* Titolo */}
         <h2 id="medical-disclaimer-title" className="m-0 text-base sm:text-xl font-semibold text-(--text-h) leading-snug">
-          ⚠️ {t('disclaimer.title')}
+          ⚠️ {safeT('disclaimer.title', { defaultValue: 'Disclaimer medico' })}
         </h2>
 
         {/* AI-generated text disclosure - card/box prominente */}
@@ -78,7 +87,7 @@ export default function MedicalDisclaimer({ forceShow = false }: MedicalDisclaim
             onClick={handleAccept}
             className="w-full sm:w-auto px-8 py-3 font-semibold rounded-xl text-white bg-(--accent) hover:opacity-90 active:scale-[0.98] transition-all cursor-pointer shadow-lg text-center text-sm min-w-45"
           >
-            {t('disclaimer.accept')}
+            {safeT('disclaimer.accept', { defaultValue: 'Accetto' })}
           </button>
         </div>
 

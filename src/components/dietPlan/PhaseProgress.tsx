@@ -1,5 +1,5 @@
 import { memo, useMemo } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useSafeTranslation } from '../../hooks/useSafeTranslation';
 import type { DietPhase, DayPlan } from '../../types/dietPlan';
 
 interface PhaseProgressProps {
@@ -42,7 +42,7 @@ const DEFAULT_DAY: DayPlan = {
 };
 
 export const PhaseProgress = memo(function PhaseProgress({ day }: PhaseProgressProps) {
-  const { t } = useTranslation();
+  const { t } = useSafeTranslation();
 
   const activeDay = day || DEFAULT_DAY;
   const dayIndex = activeDay.dayIndex;

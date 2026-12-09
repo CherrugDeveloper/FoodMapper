@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useSafeTranslation } from './useSafeTranslation';
 import type { FoodItem } from '../utils/foodsData';
 
 interface FoodSearchResult {
@@ -7,7 +7,7 @@ interface FoodSearchResult {
 }
 
 export const useFoodSearch = (foods: FoodItem[]): FoodSearchResult => {
-  const { t } = useTranslation();
+  const { t } = useSafeTranslation();
 
   const isFoodNameMatch = (foodName: string, query: string): boolean => {
     return foodName.toLowerCase().includes(query.toLowerCase());

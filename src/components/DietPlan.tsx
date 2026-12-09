@@ -1,6 +1,6 @@
 import { useEffect, useCallback, useRef } from 'react';
-import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
+import { useSafeTranslation } from '../hooks/useSafeTranslation';
 import { useAppContext } from '../context/useAppContext';
 import DayNavigator from './DayNavigator';
 import { MealCard } from './dietPlan/MealCard';
@@ -16,7 +16,7 @@ import { formatAllMealsForCopy } from '../utils/mealCopyFormatter';
 import type { DietPhase } from '../types/dietPlan';
 
 export default function DietPlan() {
-  const { t } = useTranslation();
+  const { t } = useSafeTranslation();
   const location = useLocation();
 
   useEffect(() => {

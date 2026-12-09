@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useSafeTranslation } from '../hooks/useSafeTranslation';
 
+// STORAGE_KEY stays the same
 const STORAGE_KEY = 'foodmapper_measurements_v1';
 
 type MeasurementField = 'weight' | 'waist' | 'hip' | 'bodyFat';
@@ -36,7 +37,7 @@ const loadMeasurements = (): MeasurementEntry[] => {
 const toISODate = (d: Date) => d.toISOString().slice(0, 10);
 
 export default function Devices() {
-  const { t, i18n } = useTranslation();
+  const { t, i18n } = useSafeTranslation();
   const [entries, setEntries] = useState<MeasurementEntry[]>(loadMeasurements);
   const [draft, setDraft] = useState<Record<MeasurementField, string>>({ weight: '', waist: '', hip: '', bodyFat: '' });
 

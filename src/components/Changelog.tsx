@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useSafeTranslation } from '../hooks/useSafeTranslation';
 
 // Import changelog content directly from CHANGELOG.md so every version is shown
 import changelogRaw from '../../CHANGELOG.md?raw';
@@ -86,7 +86,7 @@ function renderMarkdown(text: string): React.ReactNode {
 }
 
 export default function Changelog() {
-  const { t, i18n } = useTranslation();
+  const { t, i18n } = useSafeTranslation();
   const [changelogContent, setChangelogContent] = useState<string>(changelogRaw);
 
   // Load language-specific changelog if available

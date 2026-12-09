@@ -83,7 +83,7 @@
   "calc_diet_goal_info": "Mantenimento: mantieni il peso. Deficit: -500 kcal/giorno per perdere peso. Surplus: +300 kcal/giorno per aumentare massa muscolare",
   "calc_effects_title": "Effetti sul calcolo",
   "report_target_calories_note": "Obiettivo calorico scelto: {{kcal}} kcal/giorno",
-  "report_title": "📊 Rapporto dei Requisiti",
+  "report_title": "Rapporto dei Requisiti",
   "report_placeholder": "Inserisci i tuoi dati biometrici e premi \"Calcola\" per visualizzare i requisiti strutturali personalizzati.",
   "report_proteins": "Proteine",
   "report_fats": "Grassi",

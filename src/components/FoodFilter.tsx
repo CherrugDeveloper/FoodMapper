@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState, useEffect } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useSafeTranslation } from '../hooks/useSafeTranslation';
 import { FOODS_DATABASE, FOOD_IMAGES } from '../utils/foodsData';
 import InfoPopup from './InfoPopup';
 import type { FoodItem, Micro, AllergenKey } from '../utils/foodsData';
@@ -35,7 +35,7 @@ function isSupportedLocale(locale: string): locale is SupportedLocale {
 }
 
 function FoodFilter({ className = '' }: { className?: string }) {
-  const { t, i18n } = useTranslation();
+  const { t, i18n } = useSafeTranslation();
   const { userData } = useAppContext();
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [selectedCategory, setSelectedCategory] = useState<string>('All');

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useSafeTranslation } from '../hooks/useSafeTranslation';
 import ReactMarkdown from 'react-markdown';
 import type { Components } from 'react-markdown';
 import { EDUCATIONAL_ARTICLES } from '../utils/educationalData';
@@ -20,7 +20,7 @@ const markdownComponents: Components = {
 
 export default function EducationalHub() {
   const [selectedArticleId, setSelectedArticleId] = useState<string | null>(null);
-  const { t, i18n } = useTranslation();
+  const { t, i18n } = useSafeTranslation();
 
   const supportedLangs: SupportedLang[] = ['it', 'en', 'de', 'es', 'fr'];
   const rawLang = i18n.language.split('-')[0].toLowerCase() as SupportedLang;

@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useSafeTranslation } from '../hooks/useSafeTranslation';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAppContext } from '../context/useAppContext';
 import { useRecipes } from '../hooks/useRecipes';
@@ -44,7 +44,7 @@ interface RecipeDetailProps {
 }
 
 export default function RecipeDetail({ recipeId: propRecipeId }: RecipeDetailProps) {
-  const { t } = useTranslation();
+  const { t } = useSafeTranslation();
   const navigate = useNavigate();
   const { userData } = useAppContext();
   const { recipes: userRecipes } = useRecipes({ userData });

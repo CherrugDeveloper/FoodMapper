@@ -1,4 +1,4 @@
-import { useTranslation } from 'react-i18next';
+import { useSafeTranslation } from '../../hooks/useSafeTranslation';
 import type { DayPlan } from '../../types/dietPlan';
 import type { NutritionalResults } from '../../utils/nutritionEngine';
 
@@ -20,7 +20,7 @@ export function DaySummary({
   compensateCalories = false,
   onUnconfirmDay
 }: DaySummaryProps) {
-  const { t } = useTranslation();
+  const { t } = useSafeTranslation();
 
   if (!day) {
     return null;

@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useSafeTranslation } from '../hooks/useSafeTranslation';
 import { useTutorial } from '../context/TutorialContext';
 
 interface TutorialModalProps {
@@ -9,7 +9,7 @@ interface TutorialModalProps {
 }
 
 export default function TutorialModal({ tutorialId, onClose, onTabNavigate }: TutorialModalProps) {
-  const { t } = useTranslation();
+  const { t } = useSafeTranslation();
   const { currentTutorial, showTutorial, startTutorial, completeTutorialStep, dismissTutorial, updateCurrentStep } = useTutorial();
   
   const [activeTutorial, setActiveTutorial] = useState<typeof currentTutorial>(null);

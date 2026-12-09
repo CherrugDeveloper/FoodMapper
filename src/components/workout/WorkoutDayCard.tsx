@@ -40,6 +40,18 @@ export default function WorkoutDayCard({
     return (t as any)(key, options);
   };
 
+  // Helper sicuro per fallback annidati - evita la valutazione eager del defaultValue
+  const getTranslationWithFallback = (keys: string[], staticFallback: string) => {
+    if (!t) return staticFallback;
+    for (const key of keys) {
+      // Cast to any to avoid i18next's branded TFunction type issues
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const result = (t as any)(key);
+      if (result && result !== key) return result;
+    }
+    return staticFallback;
+  };
+
   const exerciseId = plan.exerciseId;
   const exercise = EXERCISES[exerciseId];
   const isCompatible = filter === 'all' || exercise?.equipment?.includes(filter);
@@ -61,7 +73,7 @@ export default function WorkoutDayCard({
           <h3 className="text-base sm:text-lg font-semibold text-(--text-h)">{safeT(`days.${day}`)}</h3>
                   <p className="text-sm text-(--text)">{safeT(`workout_activity_${plan.activity}`, { defaultValue: plan.activity })}</p>
                   {!isCompatible && (
-                    <p className="text-xs text-(--accent) mt-1">{safeT('workout_incompatible_filter')}</p>
+                    <p className="text-xs text-(--accent) mt-1">{safeT('workout_incompatible_filter', { defaultValue: 'Esercizio non compatibile' })}</p>
                   )}
                   {userData && (
                     <p className="text-xs text-(--accent) font-medium mt-1">
@@ -147,17 +159,28 @@ export default function WorkoutDayCard({
       <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="text-sm text-(--text)">
               <p className="font-medium text-(--text-h) mb-1">{safeT('workout_description')}</p>
-              <p>{safeT(`workout_${exerciseId}_desc`, { defaultValue: safeT(`workout_${exerciseId}_instructions`, { defaultValue: safeT('workout_no_instructions', { defaultValue: 'No instructions available' }) }) })}</p>
+              <p>{getTranslationWithFallback(
+                [`workout_${exerciseId}_desc`, `workout_${exerciseId}_instructions`, `workout_no_instructions`
+              ], 'No instructions available')}</p>
               {exercise && (
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   <span className="px-2 py-0.5 text-xs rounded bg-(--accent) text-white">
-                    {safeT(`workout_category_${exercise.category}`, { defaultValue: safeT(`workout_category_${exercise.category}_label`, { defaultValue: exercise.category }) })}
+                    {getTranslationWithFallback(
+                      [`workout_category_${exercise.category}`, `workout_category_${exercise.category}_label`],
+                      exercise.category
+                    )}
                   </span>
                   <span className="px-2 py-0.5 text-xs rounded bg-(--code-bg) border border-(--border) text-(--text)">
-                    {safeT(`workout_difficulty_${exercise.difficulty}`, { defaultValue: safeT(`workout_difficulty_${exercise.difficulty}_label`, { defaultValue: exercise.difficulty }) })}
+                    {getTranslationWithFallback(
+                      [`workout_difficulty_${exercise.difficulty}`, `workout_difficulty_${exercise.difficulty}_label`],
+                      exercise.difficulty
+                    )}
                   </span>
                   <span className="px-2 py-0.5 text-xs rounded bg-(--code-bg) border border-(--border) text-(--text)">
-                    {safeT(`workout_intensity_${exercise.intensity}`, { defaultValue: safeT(`workout_intensity_${exercise.intensity}_label`, { defaultValue: exercise.intensity }) })}
+                    {getTranslationWithFallback(
+                      [`workout_intensity_${exercise.intensity}`, `workout_intensity_${exercise.intensity}_label`],
+                      exercise.intensity
+                    )}
                   </span>
                   <span className="px-2 py-0.5 text-xs rounded bg-gradient-to-r from-green-500 to-emerald-600 text-white">
                     {safeT(`workout_type_${exercise.type}`, { defaultValue: exercise.type.toUpperCase() })}
@@ -184,11 +207,11 @@ export default function WorkoutDayCard({
               {safeT('workout_note')}
             </label>
             <textarea
-              value={plan.note || ''}
-              onChange={(e) => onNoteChange(day, e.target.value)}
-              className="w-full px-3 py-2 rounded-lg border border-(--border) bg-(--bg) text-(--text-h) focus:outline-none focus:ring-2 focus:ring-(--accent) h-20 resize-none"
-              placeholder={safeT('workout_note_placeholder')}
-            />
+            value={plan.note || ''}
+            onChange={(e) => onNoteChange(day, e.target.value)}
+            className="w-full px-3 py-2 rounded-lg border border-(--border) bg-(--bg) text-(--text-h) focus:outline-none focus:ring-2 focus:ring-(--accent) h-20 resize-none"
+            placeholder={safeT('workout_note_placeholder', { defaultValue: 'Note...' })}
+          />
           </div>
     
           {/* Scientific Info Integration */}

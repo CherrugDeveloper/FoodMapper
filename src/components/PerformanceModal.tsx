@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useSafeTranslation } from '../hooks/useSafeTranslation';
 import { measurePerformance } from '../utils/performance';
 
 interface PerformanceModalProps {
@@ -27,7 +27,7 @@ interface PerformanceStats {
 }
 
 export default function PerformanceModal({ isOpen, onClose }: PerformanceModalProps) {
-  const { t } = useTranslation();
+  const { t } = useSafeTranslation();
   const [stats, setStats] = useState<PerformanceStats>({});
   const [isLoading, setIsLoading] = useState(true);
   const closeButtonRef = useRef<HTMLButtonElement>(null);

@@ -1,5 +1,5 @@
 import { useState, useCallback, useMemo } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useSafeTranslation } from '../../hooks/useSafeTranslation';
 import { useToast } from '../../hooks/useToast';
 import { navigateTo } from '../../utils/navigation';
 import { RECIPES_DATABASE, RECIPE_IMAGES } from '../../utils/recipesData';
@@ -231,7 +231,7 @@ export function MealCard({
   phase,
   id
 }: MealCardProps) {
-  const { t } = useTranslation();
+  const { t } = useSafeTranslation();
   const { showToast } = useToast();
   const [isEditing, setIsEditing] = useState(false);
   const [editedPortions, setEditedPortions] = useState<Partial<MealPortion>[]>([]);

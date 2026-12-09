@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useSafeTranslation } from '../hooks/useSafeTranslation';
 
 interface ExerciseGifProps {
   exerciseId: string;
@@ -25,8 +25,8 @@ export default function ExerciseGif({
   width,
   height,
 }: ExerciseGifProps) {
-  // useTranslation moved to top level — before any early returns or conditionals
-  const { t } = useTranslation();
+  // useSafeTranslation moved to top level — before any early returns or conditionals
+  const { t } = useSafeTranslation();
 
   const [imageSrc, setImageSrc] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);

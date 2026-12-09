@@ -1,5 +1,5 @@
 import { useState, useCallback, useRef, useEffect, useMemo } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useSafeTranslation } from '../hooks/useSafeTranslation';
 import { useNavigate } from 'react-router-dom';
 import { useAppContext } from '../context/useAppContext';
 import InfoPopup from './InfoPopup';
@@ -41,7 +41,7 @@ const blankFormRecipe = (): Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'> => ({
 });
 
 export default function Recipes() {
-  const { t } = useTranslation();
+  const { t } = useSafeTranslation();
   const navigate = useNavigate();
   const { userData } = useAppContext();
   const { recipes: userRecipes, addCustomRecipe, updateRecipe, deleteRecipe, getRecipeCompatibility } = useRecipes({ userData, showOnlyCompatible: false });

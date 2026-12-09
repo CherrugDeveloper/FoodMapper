@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useSafeTranslation } from '../hooks/useSafeTranslation';
 import { useSleepTracking, type SleepSession, type SleepAlarm } from '../hooks/useSleepTracking';
 import { useSleepSounds } from '../hooks/useSleepSounds';
 import { useSleepAdvice, type SleepAdvice, type PersonalizedRecommendations } from '../hooks/useSleepAdvice';
@@ -27,7 +27,7 @@ const PRIORITY_ICONS = {
 };
 
 export default function SleepTracker({ className = '' }: SleepTrackerProps) {
-  const { t } = useTranslation();
+  const { t } = useSafeTranslation();
   const { userData, calcResults } = useAppContext();
   
   const sleepTracking = useSleepTracking();

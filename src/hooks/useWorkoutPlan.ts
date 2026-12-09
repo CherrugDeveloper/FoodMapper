@@ -562,13 +562,19 @@ export function useWorkoutPlan(options: UseWorkoutPlanOptions = {}): UseWorkoutP
     setFilter(nextFilter);
   };
 
+  // Safe helper for translation functions in React 19 Concurrent Mode
+  const safeGetExerciseActivity = (exerciseId: string): string => {
+    if (!t) return DEFAULT_ACTIVITIES[exerciseId] ?? exerciseId;
+    return getExerciseActivity(t, exerciseId);
+  };
+
   const handleExerciseChange = (day: DayKey, exerciseId: string) => {
     updatePlan(prev => ({
       ...prev,
       [day]: {
         ...prev[day],
         exerciseId,
-        activity: getExerciseActivity(t, exerciseId),
+        activity: safeGetExerciseActivity(exerciseId),
         duration: suggestedDuration(exerciseId),
         exercises: [{ exerciseId, durationMin: parseDuration(suggestedDuration(exerciseId)), order: 0 }]
       }
@@ -607,16 +613,19 @@ export function useWorkoutPlan(options: UseWorkoutPlanOptions = {}): UseWorkoutP
 
     const plan = buildPersonalizedPlan(options, t, userData?.weightKg);
     setGeneratedPlan(plan);
-    updatePlan(() => planToDayPlans(plan, t));
+    // Safe version that handles t being undefined in React 19 Concurrent Mode
+    updatePlan(() => planToDayPlans(plan, t ?? ((key: string) => key)));
   };
 
   const generateSuggestedPlan = () => {
-    const plan = buildSuggestedPlan(suggestion, t);
+    // Safe version that handles t being undefined in React 19 Concurrent Mode
+    const plan = buildSuggestedPlan(suggestion, t ?? ((key: string) => key));
     updatePlan(() => plan);
   };
 
   const resetPlan = () => {
-    updatePlan(() => getDefaultPlan(t));
+    // Safe version that handles t being undefined in React 19 Concurrent Mode
+    updatePlan(() => getDefaultPlan(t ?? ((key: string) => key)));
     setGeneratedPlan(null);
   };
 

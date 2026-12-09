@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useSafeTranslation } from '../hooks/useSafeTranslation';
 import { useSleepSounds, type SleepSound, type SleepSoundType } from '../hooks/useSleepSounds';
 
 interface SleepSoundsProps {
@@ -8,7 +8,7 @@ interface SleepSoundsProps {
 }
 
 export default function SleepSounds({ className = '', compact = false }: SleepSoundsProps) {
-  const { t } = useTranslation();
+  const { t } = useSafeTranslation();
   const {
     settings,
     isPlaying,

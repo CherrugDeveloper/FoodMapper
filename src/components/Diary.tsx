@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useMemo, useCallback, type FC } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useSafeTranslation } from '../hooks/useSafeTranslation';
 import type { FoodItem, Micro } from '../utils/foodsData';
 import type { MealKey } from '../types/dietPlan';
 import InfoPopup from './InfoPopup';
@@ -176,7 +176,7 @@ interface DiaryProps {
 }
 
 export const Diary: FC<DiaryProps> = ({ waterTargetLiters, nutritionalResults, onGoToCalculator, mealCount = 4 }) => {
-  const { t, i18n } = useTranslation();
+  const { t, i18n } = useSafeTranslation();
   
   // Generate MEAL_FIELDS dynamically based on mealCount
   const mealFields = useMemo(() => getMealFields(mealCount), [mealCount]);

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useSafeTranslation } from '../hooks/useSafeTranslation';
 import heroImage from '../assets/hero.png';
 
 interface DonationLink {
@@ -20,7 +20,7 @@ const REPO_NAME = 'FoodMapper';
 const REPO_URL = `https://github.com/${REPO_OWNER}/${REPO_NAME}`;
 
 export default function DeveloperCard() {
-  const { t } = useTranslation();
+  const { t } = useSafeTranslation();
   const paypalContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {

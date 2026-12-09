@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useSafeTranslation } from '../hooks/useSafeTranslation';
 import { useAppContext } from '../context/useAppContext';
 import type { StructuredMedication } from '../utils/medicationWarnings';
 
@@ -91,7 +91,7 @@ function shouldNotifyByFrequency(
 }
 
 export default function MedicationReminder() {
-  const { t } = useTranslation();
+  const { t } = useSafeTranslation();
   const { userData } = useAppContext();
   const [reminderData, setReminderData] = useState<MedicationReminderData>(getInitialReminderData);
   const [notificationHistory, setNotificationHistory] = useState<NotificationHistory>(getNotificationHistory);

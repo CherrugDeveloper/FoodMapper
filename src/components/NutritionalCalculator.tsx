@@ -399,14 +399,14 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
                   className="px-4 py-2 rounded-xl bg-(--code-bg) border border-(--border) text-(--text) font-medium hover:bg-(--accent)/10 hover:border-(--accent) transition-all min-h-11"
                 >
                   {safeT('calc_recalc_cancel', { defaultValue: 'Annulla' })}
-              </button>
-              <button
-                type="button"
-                onClick={handleConfirmRecalculate}
-                className="px-4 py-2 rounded-xl bg-(--accent) text-white font-medium hover:opacity-90 active:scale-[0.99] transition-all min-h-11"
-              >
-                {safeT('calc_recalc_confirm', { defaultValue: 'Conferma' })}
-              </button>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleConfirmRecalculate}
+                  className="px-4 py-2 rounded-xl bg-(--accent) text-white font-medium hover:opacity-90 active:scale-[0.99] transition-all min-h-11"
+                >
+                  {safeT('calc_recalc_confirm', { defaultValue: 'Conferma' })}
+                </button>
               </div>
             </div>
           </div>
@@ -612,8 +612,8 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
                                     <InfoPopup infoKey={`condition_${condition}`} className="shrink-0" buttonClassName={isChecked ? 'bg-(--accent) text-white rounded-full p-0.5' : 'bg-(--accent-bg)/50 text-(--accent) hover:bg-(--accent-bg) rounded-full p-0.5'} />
                                   </span>
                                 </button>
+                                )}
                               )}
-                            )}
             </div>
           </div>
 
@@ -658,24 +658,24 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
             <p className="text-xs text-(--text)/50 mt-1" aria-hidden="true">Disabilitato: attiva la dieta per modificare</p>
           )}
 
-      {/* Workout Settings Panel - Posizionato prima MedicationSelector */}
-      <div className="mb-4">
-          <WorkoutSettingsPanel
-            settings={workoutSettings}
-            filter={filter}
-            equipmentOptions={equipmentOptions}
-            onFilterChange={setFilter}
-            onSettingChange={handleSettingChange}
-            onGeneratePersonalized={generatePersonalizedPlan}
-            onGenerateSuggested={generateSuggestedPlan}
-            onReset={resetPlan}
-            activityLevel={syncedActivityLevel}
-            onActivityLevelChange={setSyncedActivityLevel}
-            isDietEnabled={isDietEnabled}
-            onDietEnabledChange={setIsDietEnabled}
-            isWorkoutEnabled={isWorkoutEnabled}
-            onWorkoutEnabledChange={setIsWorkoutEnabled}
-          />
+        {/* Workout Settings Panel - Posizionato prima MedicationSelector */}
+        <div className="mb-4">
+            <WorkoutSettingsPanel
+              settings={workoutSettings}
+              filter={filter}
+              equipmentOptions={equipmentOptions}
+              onFilterChange={setFilter}
+              onSettingChange={handleSettingChange}
+              onGeneratePersonalized={generatePersonalizedPlan}
+              onGenerateSuggested={generateSuggestedPlan}
+              onReset={resetPlan}
+              activityLevel={syncedActivityLevel}
+              onActivityLevelChange={setSyncedActivityLevel}
+              isDietEnabled={isDietEnabled}
+              onDietEnabledChange={setIsDietEnabled}
+              isWorkoutEnabled={isWorkoutEnabled}
+              onWorkoutEnabledChange={setIsWorkoutEnabled}
+            />
         </div>
 
         <div>
@@ -800,7 +800,7 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
                   <ul className="list-disc pl-5 space-y-1.5">
                     {safeDetectedMedications.filter(m => m.key !== 'other').map(med => (
                       <li key={med.key} className="text-xs md:text-sm text-(--text) leading-relaxed wrap-break-word">
-                        <strong className="text-(--text-h)">{formatDetectedMedication(med, key => safeT(key, { defaultValue: undefined }))}:</strong>{' '}
+                        <strong className="text-(--text-h)">{formatDetectedMedication(med, key => safeT(key, { defaultValue: key }))}:</strong>{' '}
                         {safeT(`medications.${med.key}_warning`, { defaultValue: '' })}
                       </li>
                     ))}
@@ -841,7 +841,7 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
                     <div className="grid grid-cols-3 gap-2 pt-2 border-t border-amber-500/25 text-center">
                       <div className="p-2.5 rounded-lg bg-(--code-bg) border border-(--border)">
                         <span className="block text-[10px] sm:text-xs text-(--text) uppercase font-semibold">☕ {safeT('caffeine_espresso', { defaultValue: 'Espresso' })}</span>
-                        <strong className="text-sm sm:text-base text-(--text-h)">~{espressoCups}</strong>
+                        <strong className="text-sm sm:text:base text-(--text-h)">~{espressoCups}</strong>
                         <span className="block text-[10px] text-(--text)">({safeT('unit_cups', { defaultValue: 'tazzine' })})</span>
                       </div>
                       <div className="p-2.5 rounded-lg bg-(--code-bg) border border-(--border)">
