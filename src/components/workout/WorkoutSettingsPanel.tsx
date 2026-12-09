@@ -23,7 +23,7 @@ type SyncedActivityLevel = 'sedentary' | 'lightly_active' | 'moderately_active' 
 interface WorkoutSettingsPanelProps {
   settings: WorkoutPlanSettings;
   filter: EquipmentFilter;
-  equipmentOptions: { value: EquipmentType; label: string }[];
+  equipmentOptions?: { value: EquipmentType; label: string }[];
   onFilterChange: (filter: EquipmentFilter) => void;
   onSettingChange: <K extends keyof WorkoutPlanSettings>(key: K, value: WorkoutPlanSettings[K]) => void;
   onGeneratePersonalized: () => void;
@@ -52,7 +52,9 @@ const EnableToggle = ({
   infoKey: InfoPopupKey;
 }) => {
   const { t } = useSafeTranslation();
-    
+  // Protezione per t() in React 19 Concurrent Mode
+  const safeLabel = t ? (t(label, { defaultValue: label }) ?? label) : label;
+  
     return (
       <label className="flex items-center gap-2 cursor-pointer">
       <input
@@ -60,9 +62,9 @@ const EnableToggle = ({
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
         className="rounded border-(--border) text-(--accent) focus:ring-(--accent) w-4 h-4"
-        aria-label={t(label, { defaultValue: label })}
+        aria-label={safeLabel}
       />
-      <span className="text-sm text-(--text)">{t(label, { defaultValue: label })}</span>
+      <span className="text-sm text-(--text)">{safeLabel}</span>
       <InfoPopup infoKey={infoKey as InfoPopupKey} className="shrink-0 ml-1" />
     </label>
   );
@@ -71,7 +73,6 @@ const EnableToggle = ({
 export default function WorkoutSettingsPanel({
   settings,
   filter,
-  equipmentOptions,
   onFilterChange,
   onSettingChange,
   onGeneratePersonalized,
@@ -173,10 +174,18 @@ export default function WorkoutSettingsPanel({
   // Validazione: almeno un'area di focus deve essere selezionata
   const hasFocusAreas = (settings.focusAreas?.length ?? 0) > 0;
 
+  // Helper per protezione t() in React 19 Concurrent Mode
+  type SafeTOptions = { defaultValue?: string; returnObjects?: boolean; [key: string]: unknown };
+  const safeT = (key: string, options?: SafeTOptions) => {
+    if (!t) return options?.defaultValue ?? key;
+    // Cast to any to avoid i18next's branded TFunction type issues
+    return (t as any)(key, options);
+  };
+
   return (
     <div className="p-4 rounded-xl border border-(--border) bg-(--code-bg) mb-6 space-y-4 animate-slide-down">
       <h3 className="font-semibold text-(--text-h) flex items-center gap-2">
-        {t('workout_plan_settings')}
+        {safeT('workout_plan_settings')}
         <InfoPopup infoKey="workout_plan_settings" className="shrink-0" />
       </h3>
 
@@ -267,10 +276,10 @@ export default function WorkoutSettingsPanel({
             value={String(settings.daysPerWeek)}
             onChange={(value) => onSettingChange('daysPerWeek', parseInt(value, 10))}
             options={[
-              { value: '3', label: '3', disabled: true },
-              { value: '4', label: '4', disabled: true },
-              { value: '5', label: '5', disabled: true },
-              { value: '6', label: '6', disabled: true }
+              { value: '3', label: '3' },
+              { value: '4', label: '4' },
+              { value: '5', label: '5' },
+              { value: '6', label: '6' }
             ]}
           />
 
@@ -280,11 +289,11 @@ export default function WorkoutSettingsPanel({
             value={String(settings.sessionDurationMin)}
             onChange={(value) => onSettingChange('sessionDurationMin', parseInt(value, 10))}
             options={[
-              { value: '20', label: '20', disabled: true },
-              { value: '30', label: '30', disabled: true },
-              { value: '40', label: '40', disabled: true },
-              { value: '45', label: '45', disabled: true },
-              { value: '60', label: '60', disabled: true }
+              { value: '20', label: '20' },
+              { value: '30', label: '30' },
+              { value: '40', label: '40' },
+              { value: '45', label: '45' },
+              { value: '60', label: '60' }
             ]}
           />
 
@@ -302,7 +311,7 @@ export default function WorkoutSettingsPanel({
       {isWorkoutEnabled && (
         <div>
           <label className="flex items-center gap-2 text-sm font-medium text-(--text) min-h-6 mb-1">
-            {t('workout_preferences')}
+            {safeT('workout_preferences')}
             <InfoPopup infoKey="workout_preferences" className="shrink-0" />
           </label>
           <CheckboxGroup
@@ -319,40 +328,7 @@ export default function WorkoutSettingsPanel({
       {isWorkoutEnabled && (
         <div>
           <label className="flex items-center gap-2 text-sm font-medium text-(--text) min-h-6 mb-1">
-            {t('workout_equipment_available')}
-            <InfoPopup infoKey="workout_equipment_available" className="shrink-0" />
-          </label>
-          <div className="flex flex-wrap gap-2 max-h-40 overflow-y-auto" data-testid="equipment-options">
-            {equipmentOptions?.map(opt => {
-              const equipment = settings.equipment ?? [];
-              const isChecked = equipment.includes(opt.value);
-              return (
-                <label key={opt.value} className="flex items-center gap-1.5 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={isChecked}
-                    onChange={(e) => {
-                      if (e.target.checked) {
-                        onSettingChange('equipment', [...equipment, opt.value]);
-                      } else {
-                        onSettingChange('equipment', equipment.filter(e => e !== opt.value));
-                      }
-                    }}
-                    className="rounded border-(--border) text-(--accent) focus:ring-(--accent) w-4 h-4"
-                    aria-label={opt.label}
-                  />
-                  <span className="text-sm text-(--text)">{opt.label}</span>
-                </label>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {isWorkoutEnabled && (
-        <div>
-          <label className="flex items-center gap-2 text-sm font-medium text-(--text) min-h-6 mb-1">
-            {t('workout_focus_areas')}
+            {safeT('workout_focus_areas')}
             <InfoPopup infoKey="workout_focus_areas" className="shrink-0" />
           </label>
           <CheckboxGroup
@@ -365,7 +341,7 @@ export default function WorkoutSettingsPanel({
           />
           {!hasFocusAreas && isWorkoutEnabled && (
             <p className="text-xs text-(--text)/50 mt-1" aria-hidden="true">
-              {t('workout_focus_areas_warning')}
+              {safeT('workout_focus_areas_warning')}
             </p>
           )}
         </div>
@@ -379,9 +355,9 @@ export default function WorkoutSettingsPanel({
               checked={settings.compensateCalories}
               onChange={(e) => onSettingChange('compensateCalories', e.target.checked)}
               className="rounded border-(--border) text-(--accent) focus:ring-(--accent) w-4 h-4"
-              aria-label={t('workout_compensate_calories', { defaultValue: 'workout_compensate_calories' })}
+              aria-label={safeT('workout_compensate_calories', { defaultValue: 'workout_compensate_calories' })}
             />
-            <span className="text-sm text-(--text)">{t('workout_compensate_calories', { defaultValue: 'workout_compensate_calories' })}</span>
+            <span className="text-sm text-(--text)">{safeT('workout_compensate_calories', { defaultValue: 'workout_compensate_calories' })}</span>
             <InfoPopup infoKey="workout_compensate_calories" className="ml-1" />
           </label>
         </div>
@@ -393,19 +369,19 @@ export default function WorkoutSettingsPanel({
             onClick={onGeneratePersonalized}
             className="px-4 py-2 rounded-lg bg-(--accent) text-white font-medium hover:bg-(--accent-hover) transition"
           >
-            {t('workout_generate_personalized')}
+            {safeT('workout_generate_personalized')}
           </button>
           <button
             onClick={onGenerateSuggested}
             className="px-4 py-2 rounded-lg bg-(--code-bg) border border-(--border) text-(--text-h) font-medium hover:border-(--accent) hover:text-(--accent) transition"
           >
-            {t('workout_generate_suggested')}
+            {safeT('workout_generate_suggested')}
           </button>
           <button
             onClick={onReset}
             className="px-4 py-2 rounded-lg border border-(--border) text-(--text-h) font-medium hover:bg-(--bg) transition"
           >
-            {t('workout_reset')}
+            {safeT('workout_reset')}
           </button>
         </div>
       )}

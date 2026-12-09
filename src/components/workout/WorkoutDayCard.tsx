@@ -31,6 +31,14 @@ export default function WorkoutDayCard({
 }: WorkoutDayCardProps) {
   const { t } = useSafeTranslation();
 
+  // Helper per protezione t() in React 19 Concurrent Mode
+  type SafeTOptions = { defaultValue?: string; returnObjects?: boolean; [key: string]: unknown };
+  const safeT = (key: string, options?: SafeTOptions) => {
+    if (!t) return options?.defaultValue ?? key;
+    // Cast to any to avoid i18next's branded TFunction type issues
+    return (t as any)(key, options);
+  };
+
   const exerciseId = plan.exerciseId;
   const exercise = EXERCISES[exerciseId];
   const isCompatible = filter === 'all' || exercise?.equipment?.includes(filter);
@@ -49,16 +57,16 @@ export default function WorkoutDayCard({
     <div className="p-4 sm:p-5 rounded-xl border border-(--border) bg-(--code-bg)">
       <div className="flex flex-col sm:flex-row justify-between items-start gap-4 mb-4">
         <div className="min-w-0">
-          <h3 className="text-base sm:text-lg font-semibold text-(--text-h)">{t(`days.${day}`)}</h3>
-          <p className="text-sm text-(--text)">{t(`workout_activity_${plan.activity}`, { defaultValue: plan.activity })}</p>
-          {!isCompatible && (
-            <p className="text-xs text-(--accent) mt-1">{t('workout_incompatible_filter')}</p>
-          )}
-          {userData && (
-            <p className="text-xs text-(--accent) font-medium mt-1">
-              {t('workout_calories_burned', { defaultValue: '🔥 ~{calories} kcal', calories: caloriesBurned })}
-            </p>
-          )}
+          <h3 className="text-base sm:text-lg font-semibold text-(--text-h)">{safeT(`days.${day}`)}</h3>
+                  <p className="text-sm text-(--text)">{safeT(`workout_activity_${plan.activity}`, { defaultValue: plan.activity })}</p>
+                  {!isCompatible && (
+                    <p className="text-xs text-(--accent) mt-1">{safeT('workout_incompatible_filter')}</p>
+                  )}
+                  {userData && (
+                    <p className="text-xs text-(--accent) font-medium mt-1">
+                      {safeT('workout_calories_burned', { defaultValue: '🔥 ~{calories} kcal', calories: caloriesBurned })}
+                    </p>
+                  )}
         </div>
         <div className="flex flex-col sm:flex-row w-full sm:w-auto gap-2 sm:gap-3">
           <div className="flex items-center gap-2 w-full sm:w-auto">
@@ -69,7 +77,7 @@ export default function WorkoutDayCard({
             >
               {filteredExerciseIds.map(id => (
                 <option key={id} value={id}>
-                  {t(`workout_${id}_name`, { defaultValue: id })}
+                  {safeT(`workout_${id}_name`, { defaultValue: id })}
                 </option>
               ))}
             </select>
@@ -79,39 +87,39 @@ export default function WorkoutDayCard({
             value={plan.duration}
             onChange={(e) => onDurationChange(day, e.target.value)}
             className="w-full sm:w-auto px-3 py-2 rounded-lg border border-(--border) bg-(--bg) text-(--text-h) focus:outline-none focus:ring-2 focus:ring-(--accent) text-sm"
-            placeholder={t('workout_duration_placeholder', { defaultValue: '30 min' })}
+            placeholder={safeT('workout_duration_placeholder', { defaultValue: '30 min' })}
           />
         </div>
       </div>
 
       <div className="relative h-64 sm:h-72 lg:h-80 w-full overflow-hidden rounded-lg bg-(--bg) mb-4">
-              {embedUrl ? (
-                <iframe
-                  src={embedUrl}
-                  title={t(`workout_${exerciseId}_name`, { defaultValue: exerciseId })}
-                  className="w-full h-full object-contain"
-                  frameBorder={0}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-                  allowFullScreen
-                  loading="lazy"
-                />
-              ) : gifUrls ? (
-                <img
-                  src={gifUrls.gif}
-                  alt={t(`workout_${exerciseId}_name`, { defaultValue: exerciseId })}
-                  className="w-full h-full object-contain"
-                  onError={(e) => {
-                    (e.target as HTMLImageElement).src = gifUrls.fallback;
-                  }}
-                />
-              ) : (
-                <ExerciseFigure
-                  anim={exercise?.anim ?? 'free'}
-                  className="h-full w-full object-contain"
-                  useGif={false}
-                />
-              )}
-            </div>
+                  {embedUrl ? (
+                    <iframe
+                      src={embedUrl}
+                      title={safeT(`workout_${exerciseId}_name`, { defaultValue: exerciseId })}
+                      className="w-full h-full object-contain"
+                      frameBorder={0}
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                      allowFullScreen
+                      loading="lazy"
+                    />
+                  ) : gifUrls ? (
+                    <img
+                      src={gifUrls.gif}
+                      alt={safeT(`workout_${exerciseId}_name`, { defaultValue: exerciseId })}
+                      className="w-full h-full object-contain"
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).src = gifUrls.fallback;
+                      }}
+                    />
+                  ) : (
+                    <ExerciseFigure
+                      anim={exercise?.anim ?? 'free'}
+                      className="h-full w-full object-contain"
+                      useGif={false}
+                    />
+                  )}
+                </div>
 
             {/* Image Attribution */}
             {exerciseAttribution && (
@@ -122,92 +130,92 @@ export default function WorkoutDayCard({
             )}
 
       {plan.exercises && plan.exercises.length > 1 && (
-        <div className="mt-2 p-3 rounded-lg border border-(--border)/50 bg-(--bg)/50">
-          <p className="text-xs font-medium text-(--text-h) mb-2">{t('workout_exercises_list', { defaultValue: 'Esercizi:' })}</p>
-          <ul className="text-sm text-(--text) space-y-1">
-            {plan.exercises.map((ex, idx) => (
-              <li key={idx} className="flex justify-between items-center">
-                <span>{t(`workout_${ex.exerciseId}_name`, { defaultValue: ex.exerciseId })}</span>
-                <span className="text-xs opacity-70">{ex.durationMin} min</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="text-sm text-(--text)">
-          <p className="font-medium text-(--text-h) mb-1">{t('workout_description')}</p>
-          <p>{t(`workout_${exerciseId}_desc`, { defaultValue: t(`workout_${exerciseId}_instructions`, { defaultValue: t('workout_no_instructions', { defaultValue: 'No instructions available' }) }) })}</p>
-          {exercise && (
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              <span className="px-2 py-0.5 text-xs rounded bg-(--accent) text-white">
-                {t(`workout_category_${exercise.category}`, { defaultValue: t(`workout_category_${exercise.category}_label`, { defaultValue: exercise.category }) })}
-              </span>
-              <span className="px-2 py-0.5 text-xs rounded bg-(--code-bg) border border-(--border) text-(--text)">
-                {t(`workout_difficulty_${exercise.difficulty}`, { defaultValue: t(`workout_difficulty_${exercise.difficulty}_label`, { defaultValue: exercise.difficulty }) })}
-              </span>
-              <span className="px-2 py-0.5 text-xs rounded bg-(--code-bg) border border-(--border) text-(--text)">
-                {t(`workout_intensity_${exercise.intensity}`, { defaultValue: t(`workout_intensity_${exercise.intensity}_label`, { defaultValue: exercise.intensity }) })}
-              </span>
-              <span className="px-2 py-0.5 text-xs rounded bg-gradient-to-r from-green-500 to-emerald-600 text-white">
-                {t(`workout_type_${exercise.type}`, { defaultValue: exercise.type.toUpperCase() })}
-              </span>
+            <div className="mt-2 p-3 rounded-lg border border-(--border)/50 bg-(--bg)/50">
+              <p className="text-xs font-medium text-(--text-h) mb-2">{safeT('workout_exercises_list', { defaultValue: 'Esercizi:' })}</p>
+              <ul className="text-sm text-(--text) space-y-1">
+                {plan.exercises.map((ex, idx) => (
+                  <li key={idx} className="flex justify-between items-center">
+                    <span>{safeT(`workout_${ex.exerciseId}_name`, { defaultValue: ex.exerciseId })}</span>
+                    <span className="text-xs opacity-70">{ex.durationMin} min</span>
+                  </li>
+                ))}
+              </ul>
             </div>
           )}
-        </div>
-        <div className="text-sm text-(--text)">
-          <p className="font-medium text-(--text-h) mb-1">{t('workout_steps')}</p>
-          <ol className="list-decimal list-inside space-y-1">
-            {(() => {
-              const steps = t(`workout_${exerciseId}_steps`, { returnObjects: true }) as unknown;
-              if (Array.isArray(steps)) {
-                return steps.map((step, i) => <li key={i}>{step}</li>);
-              }
-              return null;
-            })()}
-          </ol>
-        </div>
+
+      <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="text-sm text-(--text)">
+              <p className="font-medium text-(--text-h) mb-1">{safeT('workout_description')}</p>
+              <p>{safeT(`workout_${exerciseId}_desc`, { defaultValue: safeT(`workout_${exerciseId}_instructions`, { defaultValue: safeT('workout_no_instructions', { defaultValue: 'No instructions available' }) }) })}</p>
+              {exercise && (
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  <span className="px-2 py-0.5 text-xs rounded bg-(--accent) text-white">
+                    {safeT(`workout_category_${exercise.category}`, { defaultValue: safeT(`workout_category_${exercise.category}_label`, { defaultValue: exercise.category }) })}
+                  </span>
+                  <span className="px-2 py-0.5 text-xs rounded bg-(--code-bg) border border-(--border) text-(--text)">
+                    {safeT(`workout_difficulty_${exercise.difficulty}`, { defaultValue: safeT(`workout_difficulty_${exercise.difficulty}_label`, { defaultValue: exercise.difficulty }) })}
+                  </span>
+                  <span className="px-2 py-0.5 text-xs rounded bg-(--code-bg) border border-(--border) text-(--text)">
+                    {safeT(`workout_intensity_${exercise.intensity}`, { defaultValue: safeT(`workout_intensity_${exercise.intensity}_label`, { defaultValue: exercise.intensity }) })}
+                  </span>
+                  <span className="px-2 py-0.5 text-xs rounded bg-gradient-to-r from-green-500 to-emerald-600 text-white">
+                    {safeT(`workout_type_${exercise.type}`, { defaultValue: exercise.type.toUpperCase() })}
+                  </span>
+                </div>
+              )}
+            </div>
+            <div className="text-sm text-(--text)">
+              <p className="font-medium text-(--text-h) mb-1">{safeT('workout_steps')}</p>
+              <ol className="list-decimal list-inside space-y-1">
+                {(() => {
+                  const steps = safeT(`workout_${exerciseId}_steps`, { returnObjects: true }) as unknown;
+                  if (Array.isArray(steps)) {
+                    return steps.map((step, i) => <li key={i}>{step}</li>);
+                  }
+                  return null;
+                })()}
+              </ol>
+            </div>
       </div>
 
       <div className="mt-4">
-        <label className="block text-sm font-medium text-(--text) mb-2">
-          {t('workout_note')}
-        </label>
-        <textarea
-          value={plan.note || ''}
-          onChange={(e) => onNoteChange(day, e.target.value)}
-          className="w-full px-3 py-2 rounded-lg border border-(--border) bg-(--bg) text-(--text-h) focus:outline-none focus:ring-2 focus:ring-(--accent) h-20 resize-none"
-          placeholder={t('workout_note_placeholder')}
-        />
-      </div>
-
-      {/* Scientific Info Integration */}
-      {exercise && (
-        <div className="mt-3 p-3 rounded-xl bg-(--code-bg) border border-(--border) animate-fade-in">
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => {
-                const articleId = `workout_${exercise.id}_info`;
-                const foundArticle = EDUCATIONAL_ARTICLES.find(a => a.id === articleId);
-                if (foundArticle) {
-                  window.open(`/educational/${articleId}`, '_blank');
-                }
-              }}
-              className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm font-medium text-(--accent) hover:bg-(--accent)/10 transition-all cursor-pointer"
-              aria-label="Visualizza informazioni scientifiche"
-            >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-5h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 7.5l3.134 5.318m0 0-3.134 5.318m0-10.636 3.134 5.318" />
-              </svg>
-              {t('hub_info')}
-            </button>
-            <span className="text-xs text-(--text) opacity-70">
-              {t(`workout_${exercise.id}_info_desc`, { defaultValue: 'Informazioni scientifiche sull\'esercizio' })}</span>
+            <label className="block text-sm font-medium text-(--text) mb-2">
+              {safeT('workout_note')}
+            </label>
+            <textarea
+              value={plan.note || ''}
+              onChange={(e) => onNoteChange(day, e.target.value)}
+              className="w-full px-3 py-2 rounded-lg border border-(--border) bg-(--bg) text-(--text-h) focus:outline-none focus:ring-2 focus:ring-(--accent) h-20 resize-none"
+              placeholder={safeT('workout_note_placeholder')}
+            />
           </div>
-        </div>
-      )}
+    
+          {/* Scientific Info Integration */}
+          {exercise && (
+            <div className="mt-3 p-3 rounded-xl bg-(--code-bg) border border-(--border) animate-fade-in">
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => {
+                    const articleId = `workout_${exercise.id}_info`;
+                    const foundArticle = EDUCATIONAL_ARTICLES.find(a => a.id === articleId);
+                    if (foundArticle) {
+                      window.open(`/educational/${articleId}`, '_blank');
+                    }
+                  }}
+                  className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm font-medium text-(--accent) hover:bg-(--accent)/10 transition-all cursor-pointer"
+                  aria-label="Visualizza informazioni scientifiche"
+                >
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-5h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 7.5l3.134 5.318m0 0-3.134 5.318m0-10.636 3.134 5.318" />
+                  </svg>
+                  {safeT('hub_info')}
+                </button>
+                <span className="text-xs text-(--text) opacity-70">
+                  {safeT(`workout_${exercise.id}_info_desc`, { defaultValue: 'Informazioni scientifiche sull\'esercizio' })}</span>
+              </div>
+            </div>
+          )}
     </div>
   );
 }

@@ -35,6 +35,14 @@ export function CheckboxGroup({
 }: CheckboxGroupProps) {
   const { t } = useSafeTranslation();
 
+  // Helper per protezione t() in React 19 Concurrent Mode
+  type SafeTOptions = { defaultValue?: string; returnObjects?: boolean; [key: string]: unknown };
+  const safeT = (key: string, options?: SafeTOptions) => {
+    if (!t) return options?.defaultValue ?? key;
+    // Cast to any to avoid i18next's branded TFunction type issues
+    return (t as any)(key, options);
+  };
+
   const handleChange = (value: string, checked: boolean) => {
     onChange(value, checked);
   };
@@ -44,12 +52,12 @@ export function CheckboxGroup({
   return (
     <div className={`checkbox-group ${className}`}>
       <label className="flex items-center gap-2 text-sm font-medium text-(--text) min-h-6 mb-1" htmlFor={id}>
-        {t(label, { defaultValue: label })}
+        {safeT(label, { defaultValue: label })}
         {infoKey && (
           <InfoPopup 
             infoKey={infoKey as InfoPopupKey}
             className="shrink-0 ml-1" 
-            ariaLabel={t('info_popup_label', { defaultValue: 'Maggiori informazioni' })}
+            ariaLabel={safeT('info_popup_label', { defaultValue: 'Maggiori informazioni' })}
           />
         )}
       </label>
@@ -65,7 +73,7 @@ export function CheckboxGroup({
             <label 
               key={option.value} 
               className="flex items-center gap-1.5 cursor-pointer"
-              aria-label={t(option.label, { defaultValue: option.label })}
+              aria-label={safeT(option.label, { defaultValue: option.label })}
             >
               <input
                 type="checkbox"
@@ -76,7 +84,7 @@ export function CheckboxGroup({
                 aria-describedby={ariaDescribedBy}
               />
               <span className="text-sm text-(--text)">
-                {t(option.label, { defaultValue: option.label })}
+                {safeT(option.label, { defaultValue: option.label })}
               </span>
             </label>
           );

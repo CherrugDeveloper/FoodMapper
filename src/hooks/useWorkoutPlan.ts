@@ -182,7 +182,7 @@ function planToDayPlans(
   const newPlan: Record<DayKey, DayPlan> = {} as Record<DayKey, DayPlan>;
   DAYS.forEach(day => {
     const dayWorkout = plan.days[day];
-    if (dayWorkout && dayWorkout.exercises.length > 0) {
+    if (dayWorkout?.exercises?.length > 0) {
       const mainEx = dayWorkout.exercises[0];
       newPlan[day] = {
         day,
@@ -620,7 +620,8 @@ export function useWorkoutPlan(options: UseWorkoutPlanOptions = {}): UseWorkoutP
     setGeneratedPlan(null);
   };
 
-  const dayLabel = (day: DayKey): string => t(`days.${day}`);
+  // Safe dayLabel function for React 19 Concurrent Mode
+  const dayLabel = (day: DayKey): string => t ? t(`days.${day}`, { defaultValue: day }) : day;
 
   const equipmentOptions: { value: EquipmentType; label: string }[] = useMemo(() => {
     // Safe fallback when t is undefined during React 19 Concurrent Mode rerenders
