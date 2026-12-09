@@ -1,4 +1,5 @@
-import { useTranslation } from 'react-i18next';
+import { useSafeTranslation } from '../hooks/useSafeTranslation';
+import type { TFunction } from 'i18next';
 import { FOODS_DATABASE } from '../utils/foodsData';
 import type { FoodItem, Micro } from '../utils/foodsData';
 import InfoPopup from './InfoPopup';
@@ -118,6 +119,12 @@ const STANDARD_PORTIONS: Record<string, { amount: number; unit: string }> = {
   '90': { amount: 15, unit: 'g' },  // Zucchero
 };
 
+type SafeTOptions = { defaultValue?: string; returnObjects?: boolean; [key: string]: unknown };
+const safeT = (key: string, options?: SafeTOptions, t?: TFunction) => {
+  if (!t) return options?.defaultValue ?? key;
+  return t(key, options);
+};
+
 function getFodmapContent(food: FoodItem) {
   const triggerGroup = food.triggerGroup;
   const fodmapLevel = food.fodmapLevel;
@@ -170,8 +177,8 @@ const MICRO_LABEL_MAP: Record<Micro, string> = {
   phosphorus: 'fosforo',
 };
 
-export default function FodmapDetails({ foodId, isOpen, onClose }: FodmapDetailsProps) {
-  const { t } = useTranslation();
+function FodmapDetails({ foodId, isOpen, onClose }: FodmapDetailsProps) {
+  const { t } = useSafeTranslation();
   
   if (!isOpen || !foodId) return null;
 
@@ -192,12 +199,12 @@ export default function FodmapDetails({ foodId, isOpen, onClose }: FodmapDetails
       <div className="bg-(--bg) border border-(--border) rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-xl mx-0 sm:mx-4">
         <div className="flex justify-between items-start p-4 sm:p-6 border-b border-(--border)">
           <h2 id="fodmap-details-title" className="text-xl sm:text-2xl font-bold text-(--text-h)">
-            {t('fodmap_details.title', { defaultValue: 'Dettagli' })}: {t(`foods.${food.id}.name`)}
+            {safeT('fodmap_details.title', { defaultValue: 'Dettagli' }, t)}: {safeT(`foods.${food.id}.name`, {}, t)}
           </h2>
           <button
             onClick={onClose}
             className="text-(--text) hover:text-(--text-h) text-2xl leading-none p-1"
-            aria-label={t('fodmap_details.close', { defaultValue: 'Chiudi' })}
+            aria-label={safeT('fodmap_details.close', { defaultValue: 'Chiudi' }, t)}
           >
             ×
           </button>
@@ -214,10 +221,10 @@ export default function FodmapDetails({ foodId, isOpen, onClose }: FodmapDetails
                   : 'bg-emerald-500/20 text-emerald-500'
             }`}>
               {content.fodmapLevel === 'high'
-                ? t('fodmap_details.high_fodmap', { defaultValue: 'FODMAP Alto' })
+                ? safeT('fodmap_details.high_fodmap', { defaultValue: 'FODMAP Alto' }, t)
                 : content.fodmapLevel === 'medium'
-                  ? t('fodmap_details.medium_fodmap', { defaultValue: 'FODMAP Medio' })
-                  : t('fodmap_details.low_fodmap', { defaultValue: 'FODMAP Basso' })}
+                  ? safeT('fodmap_details.medium_fodmap', { defaultValue: 'FODMAP Medio' }, t)
+                  : safeT('fodmap_details.low_fodmap', { defaultValue: 'FODMAP Basso' }, t)}
             </span>
             <InfoPopup infoKey={content.fodmapLevel === 'high' ? 'fodmap_high' : content.fodmapLevel === 'medium' ? 'fodmap_medium' : 'fodmap_low'} className="ml-2" />
           </div>
@@ -226,13 +233,13 @@ export default function FodmapDetails({ foodId, isOpen, onClose }: FodmapDetails
           <div className="p-4 rounded-xl bg-(--code-bg) border border-(--border)">
             <h3 className="text-sm font-medium text-(--text-h) mb-2 flex items-center gap-2">
               <span aria-hidden="true">📏</span>
-              {t('fodmap_details.standard_portion', { defaultValue: 'Porzione standard di riferimento' })}
+              {safeT('fodmap_details.standard_portion', { defaultValue: 'Porzione standard di riferimento' }, t)}
             </h3>
             <p className="text-lg font-bold text-(--text-h)">
               {content.standardPortion.amount} {content.standardPortion.unit}
             </p>
             <p className="text-xs text-(--text) mt-1">
-              {t('fodmap_details.portion_note', { defaultValue: 'I valori FODMAP si riferiscono a questa porzione. Porzioni diverse possono cambiare il livello di tolleranza. La tolleranza è strettamente individuale.' })}
+              {safeT('fodmap_details.portion_note', { defaultValue: 'I valori FODMAP si riferiscono a questa porzione. Porzioni diverse possono cambiare il livello di tolleranza. La tolleranza è strettamente individuale.' }, t)}
             </p>
           </div>
 
@@ -241,7 +248,7 @@ export default function FodmapDetails({ foodId, isOpen, onClose }: FodmapDetails
             <div>
               <h3 className="text-sm font-medium text-(--text-h) mb-3 flex items-center gap-2">
                 <span aria-hidden="true">⚛️</span>
-                {t('fodmap_details.micronutrients', { defaultValue: 'Micronutrienti' })}
+                {safeT('fodmap_details.micronutrients', { defaultValue: 'Micronutrienti' }, t)}
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {food.micros!.map(micro => {
@@ -260,7 +267,7 @@ export default function FodmapDetails({ foodId, isOpen, onClose }: FodmapDetails
                     >
                       <div className="flex items-center gap-3">
                         <div className="flex-1">
-                          <p className="font-medium text-(--text-h)">{t(`micros.${micro}`, { defaultValue: label })}</p>
+                          <p className="font-medium text-(--text-h)">{safeT(`micros.${micro}`, { defaultValue: label }, t)}</p>
                           <p className="text-xs text-(--text)">{value} {unitDisplay}</p>
                         </div>
                         {info && (
@@ -284,7 +291,7 @@ export default function FodmapDetails({ foodId, isOpen, onClose }: FodmapDetails
           <div>
             <h3 className="text-sm font-medium text-(--text-h) mb-3 flex items-center gap-2">
               <span aria-hidden="true">🧪</span>
-              {t('fodmap_details.types_present', { defaultValue: 'Tipi di FODMAP presenti' })}
+              {safeT('fodmap_details.types_present', { defaultValue: 'Tipi di FODMAP presenti' }, t)}
             </h3>
             <div className="space-y-2">
               {content.presentFodmaps.map((fodmap) => {
@@ -292,30 +299,30 @@ export default function FodmapDetails({ foodId, isOpen, onClose }: FodmapDetails
                 return (
                 <div key={fodmap.key} className="p-3 rounded-lg bg-(--code-bg) border border-(--border)">
                   <div className="flex items-start gap-3">
-                    <span className="font-medium text-(--text-h) min-w-30">{t(`fodmap_details.${fodmap.key}`, { defaultValue: fodmap.label })}</span>
+                    <span className="font-medium text-(--text-h) min-w-30">{safeT(`fodmap_details.${fodmap.key}`, { defaultValue: fodmap.label }, t)}</span>
                     <div className="flex-1">
                       <p className="text-sm text-(--text)">{fodmap.description}</p>
                       {groupDetail && (
                         <p className="text-xs text-(--text-h) font-medium mt-1.5">
-                          {t('fodmap_details.group_level', { defaultValue: 'Contributo di questo alimento' })}:{' '}
+                          {safeT('fodmap_details.group_level', { defaultValue: 'Contributo di questo alimento' }, t)}:{' '}
                           <span className={groupDetail.level === 'high' ? 'text-red-500' : groupDetail.level === 'medium' ? 'text-amber-500' : 'text-emerald-500'}>
-                            {t(`fodmap_details.tolerance_${groupDetail.level}`, { defaultValue: groupDetail.level })}
+                            {safeT(`fodmap_details.tolerance_${groupDetail.level}`, { defaultValue: groupDetail.level }, t)}
                           </span>
                           {groupDetail.thresholdGrams !== undefined && (
                             <span className="text-(--text)">
-                              {' · '}{t('fodmap_details.threshold_value', { defaultValue: 'soglia' })} {groupDetail.thresholdGrams} g
+                              {' · '}{safeT('fodmap_details.threshold_value', { defaultValue: 'soglia' }, t)} {groupDetail.thresholdGrams} g
                             </span>
                           )}
                         </p>
                       )}
                       {groupDetail?.portionDependent && (
                         <p className="text-[11px] text-(--text) italic mt-1">
-                          {t('fodmap_details.portion_dependent', { defaultValue: 'Valore dipendente dalla porzione: la classificazione può cambiare aumentando o riducendo la quantità.' })}
+                          {safeT('fodmap_details.portion_dependent', { defaultValue: 'Valore dipendente dalla porzione: la classificazione può cambiare aumentando o riducendo la quantità.' }, t)}
                         </p>
                       )}
                       {food.triggerGroup && fodmap.key === (food.triggerGroup === 'Fruttani' ? 'fructans' : food.triggerGroup === 'Galattani' ? 'galactans' : food.triggerGroup === 'Lattosio' ? 'lactose' : food.triggerGroup === 'Fruttosio' ? 'fructose' : 'sorbitol') && (
                         <span className="inline-block mt-1 px-2 py-0.5 text-xs font-medium bg-(--accent)/10 text-(--accent) rounded">
-                          {t('fodmap_details.primary_trigger', { defaultValue: 'Trigger principale per questo alimento' })}
+                          {safeT('fodmap_details.primary_trigger', { defaultValue: 'Trigger principale per questo alimento' }, t)}
                         </span>
                       )}
                     </div>
@@ -330,7 +337,7 @@ export default function FodmapDetails({ foodId, isOpen, onClose }: FodmapDetails
           <div className="p-4 rounded-xl border border-(--border) bg-(--code-bg)">
             <h3 className="text-sm font-medium text-(--text-h) mb-3 flex items-center gap-2">
               <span aria-hidden="true">⚖️</span>
-              {t('fodmap_details.tolerance_level', { defaultValue: 'Livello di tolleranza' })}
+              {safeT('fodmap_details.tolerance_level', { defaultValue: 'Livello di tolleranza' }, t)}
             </h3>
             <div className="flex flex-wrap items-center gap-3">
               <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold ${
@@ -340,12 +347,12 @@ export default function FodmapDetails({ foodId, isOpen, onClose }: FodmapDetails
                     ? 'bg-amber-500/20 text-amber-500'
                     : 'bg-emerald-500/20 text-emerald-500'
               }`}>
-                {t(`fodmap_details.tolerance_${content.toleranceLevel.level}`, { defaultValue: content.toleranceLevel.label })}
+                {safeT(`fodmap_details.tolerance_${content.toleranceLevel.level}`, { defaultValue: content.toleranceLevel.label }, t)}
               </span>
               <span className="text-sm text-(--text)">{content.toleranceLevel.description}</span>
             </div>
             <p className="text-xs text-(--text) mt-3">
-              {t('fodmap_details.individual_tolerance', { defaultValue: 'La tolleranza è individuale: anche fra persone con lo stesso IBS la reazione può essere diversa. La porzione può cambiare la classificazione.' })}
+              {safeT('fodmap_details.individual_tolerance', { defaultValue: 'La tolleranza è individuale: anche fra persone con lo stesso IBS la reazione può essere diversa. La porzione può cambiare la classificazione.' }, t)}
             </p>
           </div>
 
@@ -354,7 +361,7 @@ export default function FodmapDetails({ foodId, isOpen, onClose }: FodmapDetails
             <div>
               <h3 className="text-sm font-medium text-(--text-h) mb-3 flex items-center gap-2">
                 <span aria-hidden="true">📊</span>
-                {t('fodmap_details.quantities', { defaultValue: 'Quantità per porzione standard' })}
+                {safeT('fodmap_details.quantities', { defaultValue: 'Quantità per porzione standard' }, t)}
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {content.presentFodmaps.map((fodmap) => {
@@ -365,7 +372,7 @@ export default function FodmapDetails({ foodId, isOpen, onClose }: FodmapDetails
                   return (
                     <div key={fodmap.key} className="p-3 rounded-lg bg-(--bg) border border-(--border)">
                       <div className="flex justify-between items-center">
-                        <span className="font-medium text-(--text-h)">{t(`fodmap_details.${fodmap.key}`, { defaultValue: fodmap.label })}</span>
+                        <span className="font-medium text-(--text-h)">{safeT(`fodmap_details.${fodmap.key}`, { defaultValue: fodmap.label }, t)}</span>
                         <span className="text-lg font-bold text-(--accent)">{estimatedAmount} g</span>
                       </div>
                       <div className="mt-1 h-2 bg-(--border) rounded-full overflow-hidden">
@@ -394,9 +401,9 @@ export default function FodmapDetails({ foodId, isOpen, onClose }: FodmapDetails
             <div className="p-4 rounded-xl bg-emerald-500/5 border border-emerald-500/20">
               <h3 className="text-sm font-medium text-emerald-600 dark:text-emerald-400 mb-2 flex items-center gap-2">
                 <span aria-hidden="true">💡</span>
-                {t('fodmap_details.alternatives', { defaultValue: 'Alternative a basso FODMAP' })}
+                {safeT('fodmap_details.alternatives', { defaultValue: 'Alternative a basso FODMAP' }, t)}
               </h3>
-              <p className="text-sm text-(--text)">{t(`foods.${food.id}.alt`)}</p>
+              <p className="text-sm text-(--text)">{safeT(`foods.${food.id}.alt`, {}, t)}</p>
             </div>
           )}
 
@@ -405,11 +412,11 @@ export default function FodmapDetails({ foodId, isOpen, onClose }: FodmapDetails
             <div className="p-4 rounded-xl bg-(--code-bg) border border-(--border)">
               <h3 className="text-sm font-medium text-(--text-h) mb-2 flex items-center gap-2">
                 <span aria-hidden="true">📅</span>
-                {t('fodmap_details.seasonality', { defaultValue: 'Stagionalità' })}
+                {safeT('fodmap_details.seasonality', { defaultValue: 'Stagionalità' }, t)}
               </h3>
               <p className="text-sm text-(--text)">
-                {t('fodmap_details.available_months', { defaultValue: 'Disponibile fresco nei mesi:' })} 
-                {food.months.map(m => t(`months.${['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'][m-1]}`)).join(', ')}
+                {safeT('fodmap_details.available_months', { defaultValue: 'Disponibile fresco nei mesi:' }, t)} 
+                {food.months.map(m => safeT(`months.${['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'][m-1]}`, { defaultValue: m === 1 ? 'gen' : m === 2 ? 'feb' : m === 3 ? 'mar' : m === 4 ? 'apr' : m === 5 ? 'mag' : m === 6 ? 'giu' : m === 7 ? 'lug' : m === 8 ? 'ago' : m === 9 ? 'set' : m === 10 ? 'ott' : m === 11 ? 'nov' : 'dic' }, t)).join(', ')}
               </p>
             </div>
           )}
@@ -418,27 +425,27 @@ export default function FodmapDetails({ foodId, isOpen, onClose }: FodmapDetails
           <div className="p-4 rounded-xl bg-(--code-bg) border border-(--border)">
             <h3 className="text-sm font-medium text-(--text-h) mb-3 flex items-center gap-2">
               <span aria-hidden="true">🥗</span>
-              {t('fodmap_details.nutrition_per_portion', { defaultValue: 'Valori nutrizionali per porzione standard' })}
+              {safeT('fodmap_details.nutrition_per_portion', { defaultValue: 'Valori nutrizionali per porzione standard' }, t)}
             </h3>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-center">
               <div className="p-2 rounded bg-(--bg) border border-(--border)">
-                <p className="text-xs text-(--text)">{t('macro_calories', { defaultValue: 'kcal' })}</p>
+                <p className="text-xs text-(--text)">{safeT('macro_calories', { defaultValue: 'kcal' }, t)}</p>
                 <p className="font-bold text-(--text-h)">{Math.round(food.nutrition.calories * content.standardPortion.amount / 100)}</p>
               </div>
               <div className="p-2 rounded bg-(--bg) border border-(--border)">
-                <p className="text-xs text-(--text)">{t('macro_p', { defaultValue: 'Proteine' })}</p>
+                <p className="text-xs text-(--text)">{safeT('macro_p', { defaultValue: 'Proteine' }, t)}</p>
                 <p className="font-bold text-(--text-h)">{Math.round(food.nutrition.protein * content.standardPortion.amount / 100 * 10) / 10}g</p>
               </div>
               <div className="p-2 rounded bg-(--bg) border border-(--border)">
-                <p className="text-xs text-(--text)">{t('macro_c', { defaultValue: 'Carboidrati' })}</p>
+                <p className="text-xs text-(--text)">{safeT('macro_c', { defaultValue: 'Carboidrati' }, t)}</p>
                 <p className="font-bold text-(--text-h)">{Math.round(food.nutrition.carbs * content.standardPortion.amount / 100 * 10) / 10}g</p>
               </div>
               <div className="p-2 rounded bg-(--bg) border border-(--border)">
-                <p className="text-xs text-(--text)">{t('macro_f', { defaultValue: 'Grassi' })}</p>
+                <p className="text-xs text-(--text)">{safeT('macro_f', { defaultValue: 'Grassi' }, t)}</p>
                 <p className="font-bold text-(--text-h)">{Math.round(food.nutrition.fat * content.standardPortion.amount / 100 * 10) / 10}g</p>
               </div>
               <div className="p-2 rounded bg-(--bg) border border-(--border)">
-                <p className="text-xs text-(--text)">{t('macro_fib', { defaultValue: 'Fibre' })}</p>
+                <p className="text-xs text-(--text)">{safeT('macro_fib', { defaultValue: 'Fibre' }, t)}</p>
                 <p className="font-bold text-(--text-h)">{Math.round(food.nutrition.fiber * content.standardPortion.amount / 100 * 10) / 10}g</p>
               </div>
             </div>
@@ -539,7 +546,7 @@ function estimateFodmapAmount(food: FoodItem, fodmapKey: string, portionAmount: 
   return Math.round(baseAmount * portionAmount / basePortion * 10) / 10;
 }
 
-function getFodmapThresholdNote(fodmapKey: string, amount: number, t: (key: string, options?: { defaultValue?: string }) => string): string {
+function getFodmapThresholdNote(fodmapKey: string, amount: number, t?: TFunction): string {
   const thresholds: Record<string, { low: number; medium: number }> = {
     fructans: { low: 0.3, medium: 1.0 },
     galactans: { low: 0.3, medium: 1.0 },
@@ -553,10 +560,12 @@ function getFodmapThresholdNote(fodmapKey: string, amount: number, t: (key: stri
   if (!threshold) return '';
 
   if (amount <= threshold.low) {
-    return t('fodmap_details.threshold_low', { defaultValue: 'Sotto la soglia di tolleranza per la maggior parte delle persone' });
+    return safeT('fodmap_details.threshold_low', { defaultValue: 'Sotto la soglia di tolleranza per la maggior parte delle persone' }, t);
   } else if (amount <= threshold.medium) {
-    return t('fodmap_details.threshold_medium', { defaultValue: 'Nella fascia media - testare tolleranza individuale' });
+    return safeT('fodmap_details.threshold_medium', { defaultValue: 'Nella fascia media - testare tolleranza individuale' }, t);
   } else {
-    return t('fodmap_details.threshold_high', { defaultValue: 'Sopra la soglia - probabile scatenante sintomi' });
+    return safeT('fodmap_details.threshold_high', { defaultValue: 'Sopra la soglia - probabile scatenante sintomi' }, t);
   }
 }
+
+export default FodmapDetails;

@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useSafeTranslation } from '../hooks/useSafeTranslation';
 import { getInfoText } from '../utils/infoPopups';
 
 export type InfoPopupKey = string;
@@ -21,7 +21,7 @@ export default function InfoPopup({
   buttonClassName = '',
   ariaLabel,
 }: InfoPopupProps) {
-  const { t, i18n } = useTranslation();
+  const { t, i18n } = useSafeTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const [isTouchDevice, setIsTouchDevice] = useState(false);
 
@@ -30,8 +30,19 @@ export default function InfoPopup({
   const tooltipRef = useRef<HTMLDivElement>(null);
   const isTouchActiveRef = useRef(false);
 
+  // Safe helper to handle undefined t during Concurrent Mode transitions
+  const safeGetInfoText = (key: string, locale: string): string => {
+    if (!t) return '';
+    // Cast to any to avoid i18next's branded TFunction type issues
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    return getInfoText(t as any, key as InfoPopupKey, locale);
+  };
+
   const activeInfoKey = isPreStart && infoKeyPreStart ? infoKeyPreStart : infoKey;
-  const text = getInfoText(t, activeInfoKey, i18n.language);
+  const text = safeGetInfoText(activeInfoKey, i18n.language);
+  
+  // Safe aria-label text with fallback
+  const ariaLabelText = t ? (t as any)('info_popup_label', { defaultValue: 'Maggiori informazioni' }) : 'Maggiori informazioni';
 
   useEffect(() => {
     const checkTouchDevice = () => {
@@ -228,7 +239,7 @@ export default function InfoPopup({
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
         aria-expanded={isOpen}
-        aria-label={ariaLabel || t('info_popup_label', { defaultValue: 'Maggiori informazioni' })}
+        aria-label={ariaLabel || ariaLabelText}
         className={`inline-flex items-center justify-center w-5 h-5 min-w-5 min-h-5 shrink-0 aspect-square rounded text-inherit bg-transparent hover:opacity-80 transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-(--accent) focus:ring-offset-1 touch-manipulation p-0 ${buttonClassName}`}
         style={{ flexShrink: 0, flexGrow: 0, width: '20px', height: '20px' }}
       >

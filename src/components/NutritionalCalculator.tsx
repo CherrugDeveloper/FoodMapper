@@ -330,7 +330,7 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
     }).catch(() => {
       showToast(safeT('copy_userdata_error', { defaultValue: 'Errore nella copia' }), 'error');
     });
-  }, [formData, showToast, t]);
+  }, [formData, showToast]);
 
   const visibleConditions = useMemo(() => {
     return ALL_CONDITIONS.filter(condition => {
@@ -351,6 +351,7 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
 
   // Memoizza l'array delle opzioni di pasti per evitare errori quando t è undefined
   // (React 19 Concurrent Mode può ri-renderizzare prima che le traduzioni siano pronte)
+  // NOTA: safeT gestisce già il caso in cui t è undefined, quindi non aggiungere [t] alle dipendenze
   const mealCountOptions = useMemo(() => {
     return [
       { count: 1, label: safeT('diet_meal_count_1_label', { defaultValue: '1 Pasto' }), warning: safeT('diet_meal_count_1_warning', { defaultValue: 'Non consigliato' }), severity: 'critical' as const },
@@ -361,7 +362,7 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
       { count: 6, label: safeT('diet_meal_count_6_label', { defaultValue: '6 Pasti' }), warning: safeT('diet_meal_count_6_warning', { defaultValue: 'Molti pasti' }), severity: 'high' as const },
       { count: 7, label: safeT('diet_meal_count_7_label', { defaultValue: '7 Pasti' }), warning: safeT('diet_meal_count_7_warning', { defaultValue: 'Eccessivo' }), severity: 'critical' as const },
     ];
-  }, [t]);
+  }, []);
 
   return (
       <div data-testid="nutritional-calculator" className="w-full max-w-full mx-auto px-2 sm:px-4 md:px-6 lg:px-8 py-4 sm:py-6 lg:py-8 text-left">
@@ -380,7 +381,7 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
           <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 animate-fade-in">
             <div className="px-6 py-3 rounded-xl bg-emerald-500 text-white shadow-2xl flex items-center gap-3">
               <span className="text-xl">✓</span>
-              <span className="font-semibold text-sm sm:text-base">{t('calc_success', { defaultValue: 'Calcolo completato con successo!' })}</span>
+              <span className="font-semibold text-sm sm:text-base">{safeT('calc_success', { defaultValue: 'Calcolo completato con successo!' })}</span>
             </div>
           </div>
         )}
