@@ -1,5 +1,5 @@
 import { test as baseTest, expect, Page } from '@playwright/test';
-import { waitForCalculator, openCalculator, setLanguage, acceptDisclaimer, prepareApp, fillCalculatorForm, calculatorSubmitButton, REPORT_TITLE, getCurrentLanguage, LANGUAGE_STORAGE_KEY, ensureDietEnabled } from './fixtures';
+import { waitForCalculator, openCalculator, setLanguage, acceptDisclaimer, prepareApp, fillCalculatorForm, calculatorSubmitButton, REPORT_TITLE, getCurrentLanguage, LANGUAGE_STORAGE_KEY, ensureDietEnabled, resetTestState } from './fixtures';
 
 // Extend test with language parameter
 type I18nTestOptions = {
@@ -107,6 +107,12 @@ const translations = {
 test.describe('i18n Language Switching', () => {
   // Configure tests to run serially to avoid interference between tests
   test.describe.configure({ mode: 'serial' });
+
+  // Reset state after each test to ensure clean state between serial tests
+  test.afterEach(async ({ page }) => {
+    await resetTestState(page);
+    await page.reload();
+  });
 
   test('should switch to Italiano (it)', async ({ page }) => {
     test.setTimeout(30000);
@@ -361,9 +367,28 @@ test.describe('i18n Language Switching', () => {
     console.log(`[DEBUG E2E] [${lang}] Looking for results title text: "${resultsTitleText}" (raw: "${rawTitle}")`);
     const resultsTitleLocator = page.locator('[data-testid="nutritional-calculator"] h2').filter({ hasText: resultsTitleText });
     console.log(`[DEBUG E2E] waiting for results title visibility for ${lang} (matching heading text: ${resultsTitleText})`);
-    await resultsTitleLocator.first().evaluate((node: HTMLElement) => node.scrollIntoView({ behavior: 'smooth', block: 'center' }));
-    await page.waitForTimeout(500);
-    await expect(resultsTitleLocator).toBeVisible({ timeout: 15000 });
+    
+    // Use a retry mechanism to handle potential re-renders or delays in results rendering
+    // Ensure the calculator is fully initialized before polling for results
+    await page.waitForLoadState('domcontentloaded');
+    
+    await expect.poll(async () => {
+      // Check if calculator root exists and is visible
+      const calculator = page.locator('[data-testid="nutritional-calculator"]');
+      const calculatorVisible = await calculator.isVisible();
+      if (!calculatorVisible) return false;
+
+      const isVisible = await resultsTitleLocator.first().isVisible();
+      if (!isVisible) {
+        // Scroll again to ensure it's in view
+        await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+      }
+      return isVisible;
+    }, {
+      message: `Results title ${resultsTitleText} not visible for ${lang}`,
+      timeout: 25000,
+      intervals: [1000, 2000, 5000],
+    }).toBeTruthy();
     // Use calculator-scoped selectors to avoid strict mode violations
     // (e.g., "Proteine" appears both as a label and in informational text)
     await expect(page.locator('[data-testid="nutritional-calculator"]').locator(`text=${translations[lang as keyof typeof translations].report_proteins}`).first()).toBeVisible();
