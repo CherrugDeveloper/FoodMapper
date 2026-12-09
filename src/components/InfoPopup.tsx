@@ -42,6 +42,7 @@ export default function InfoPopup({
   const text = safeGetInfoText(activeInfoKey, i18n.language);
   
   // Safe aria-label text with fallback
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const ariaLabelText = t ? (t as any)('info_popup_label', { defaultValue: 'Maggiori informazioni' }) : 'Maggiori informazioni';
 
   useEffect(() => {
