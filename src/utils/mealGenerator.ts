@@ -1414,11 +1414,23 @@ export function generateDayPlan(
     // This prevents duplicate ingredients (e.g., gallette di riso in both snacks)
     // when the pool contains mostly foods of the same type.
     if (attempts >= maxAttempts) {
+      let foundInPool = false;
       for (let i = 0; i < sortedPool.length; i++) {
         const candidateId = sortedPool[(safeIndex + i) % sortedPool.length];
         if (!usedFoodIds.has(candidateId) && !isFoodAvoided(candidateId, { avoidedFoods }, dayIndex, currentMealKey)) {
           foodId = candidateId;
+          foundInPool = true;
           break;
+        }
+      }
+      // Se non abbiamo trovato nulla nel pool corrente, prova tutti i pool disponibili
+      if (!foundInPool) {
+        const allPoolIds = [...(POOLS.protein ?? []), ...(POOLS.carb ?? []), ...(POOLS.veg ?? []), ...(POOLS.fat ?? []), ...(POOLS.fruit ?? [])];
+        for (const id of allPoolIds) {
+          if (!usedFoodIds.has(id) && !isFoodAvoided(id, { avoidedFoods }, dayIndex, currentMealKey)) {
+            foodId = id;
+            break;
+          }
         }
       }
     }
@@ -2268,7 +2280,13 @@ if (phase === 'phase3' && isMainMealType(mealKey) && reintroPool.length > 0) {
   // This ensures no portion has awkward decimal values (e.g., 29.68g of pumpkin)
   // and all portions are at least 30g (minimum practical serving size)
   meals = meals.map(meal => {
-    const sanitizedPortions = (meal.portions ?? []).map(portion => {
+    const sanitizedPortions = (meal.portions ?? []).filter(portion => {
+      const food = FOODS_DATABASE.find(f => f.id === portion.foodId);
+      if (food?.allergens && food.allergens.some(a => userAllergens.includes(a))) {
+        return false;
+      }
+      return true;
+    }).map(portion => {
       const roundedGrams = roundPortionAmount(portion.grams, portion.foodId);
       const finalGrams = applyMinPortionSize(roundedGrams);
       

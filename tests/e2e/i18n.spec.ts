@@ -331,9 +331,6 @@ test.describe('i18n Language Switching', () => {
     
     // CRITICAL: Wait for i18n to be ready before clicking calculate.
     // This ensures translations are fully loaded and the calculator can render results.
-    // Without this, the calculator's useMemo hooks may fail with "Cannot read properties of undefined (reading 'length')"
-    // when trying to access translation strings that haven't loaded yet.
-    console.log(`[DEBUG E2E] Waiting for i18n to be ready before clicking calculate...`);
     await page.waitForFunction((lng: string) => {
       const scope = window as unknown as {
         appReady?: { i18n: { language?: string; isInitialized?: boolean } };
@@ -342,51 +339,36 @@ test.describe('i18n Language Switching', () => {
       const instance = scope.appReady?.i18n ?? scope.i18n;
       return instance?.isInitialized === true && instance?.language === lng;
     }, lang, { timeout: 10000 });
-    console.log(`[DEBUG E2E] i18n is initialized and language is ${lang}`);
+    
+    // ADDITIONAL WAIT: allow the calculator form to settle after i18n initialization
+    // before interacting with it (React 19 concurrent rendering safety).
+    await expect(page.locator('[data-testid="nutritional-calculator"] input[name="weightKg"]')).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('[data-testid="nutritional-calculator"] input[name="heightCm"]')).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('[data-testid="nutritional-calculator"] select[name="ibsType"]')).toBeVisible({ timeout: 10000 });
     
     await calculateButton.click();
-    console.log(`[DEBUG E2E] clicking calculate button for ${lang}`);
     
     // Wait for calculation to complete and results to render
     // Using networkidle ensures all state updates and async operations are complete
     await page.waitForLoadState('networkidle');
-    // DEBUG: Log language state after first wait cycle
-    const langAfterFirst = await page.evaluate((storageKey) => {
-      return {
-        localStorage: window.localStorage.getItem(storageKey),
-        appReadyI18nLanguage: (window as unknown as { appReady: { i18n: { language?: string } } }).appReady?.i18n?.language,
-      };
-    }, LANGUAGE_STORAGE_KEY);
-    console.log(`[DEBUG E2E] Language state AFTER first wait cycle [${lang}]:`, langAfterFirst);
     // Scroll down to ensure results column is in viewport using standard DOM scrollIntoView
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     const rawTitle = translations[lang as keyof typeof translations].resultsTitle;
     const resultsTitleText = rawTitle.replace(/^[^a-zA-ZÀ-ÿ]+/, '').trim();
-    const allH2Texts = await page.locator('[data-testid="nutritional-calculator"] h2').allInnerTexts();
-    console.log(`[DEBUG E2E] [${lang}] All calculator h2 texts:`, allH2Texts);
-    console.log(`[DEBUG E2E] [${lang}] Looking for results title text: "${resultsTitleText}" (raw: "${rawTitle}")`);
     const resultsTitleLocator = page.locator('[data-testid="nutritional-calculator"] h2').filter({ hasText: resultsTitleText });
-    console.log(`[DEBUG E2E] waiting for results title visibility for ${lang} (matching heading text: ${resultsTitleText})`);
     
     // Use a retry mechanism to handle potential re-renders or delays in results rendering
-    // Ensure the calculator is fully initialized before polling for results
-    await page.waitForLoadState('domcontentloaded');
-    
     await expect.poll(async () => {
-      // Check if calculator root exists and is visible
-      const calculator = page.locator('[data-testid="nutritional-calculator"]');
-      const calculatorVisible = await calculator.isVisible();
-      if (!calculatorVisible) return false;
-
       const isVisible = await resultsTitleLocator.first().isVisible();
       if (!isVisible) {
         // Scroll again to ensure it's in view
         await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+        await resultsTitleLocator.first().scrollIntoViewIfNeeded();
       }
       return isVisible;
     }, {
       message: `Results title ${resultsTitleText} not visible for ${lang}`,
-      timeout: 25000,
+      timeout: 20000,
       intervals: [1000, 2000, 5000],
     }).toBeTruthy();
     // Use calculator-scoped selectors to avoid strict mode violations

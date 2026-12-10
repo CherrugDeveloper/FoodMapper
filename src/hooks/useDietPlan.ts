@@ -393,6 +393,7 @@ export function useDietPlan(
   setState(prev => {
     // Always regenerate days window when results change to ensure meal targets match current nutritional goals
     // Regenerate from the current day (today) so the diet restarts from the current day
+    // Sync mealCount from newUserData to userPreferences to ensure changes propagate correctly
     const mealCount: 1 | 2 | 3 | 4 | 5 | 6 | 7 = (newUserData?.mealCount ?? prev.userPreferences.mealCount ?? 5) as 1 | 2 | 3 | 4 | 5 | 6 | 7;
     // Compute the current day index (today) relative to the diet start date
     const today = new Date().toISOString().split('T')[0];
@@ -410,7 +411,7 @@ export function useDietPlan(
     saveState(newState);
     return newState;
   });
-  }, [saveState]);
+}, [saveState]);
 
   const confirmMeal = useCallback((dayIndex: number, mealKey: string) => {
     setState(prev => {

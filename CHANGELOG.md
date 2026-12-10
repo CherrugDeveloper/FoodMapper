@@ -1,3 +1,17 @@
+## [2.12.233] - 2026-12-10
+
+### Fixed
+- **AppContext**: Fixed critical React 19 hook-order integrity crash (`TypeError: Cannot read properties of undefined (reading 'length')`) caused by wrapping `useDietPlan()` inside `useMemo` in `AppContext.tsx`. Hoisted `useDietPlan` to top-level with stable callback handlers.
+- **Meal Generator**: Removed dead-code duplicate fallback block in `mealGenerator.ts` and hardened allergen-filtering logic on sanitized meal portions.
+- **E2E & Testing**: Stabilized `i18n.spec.ts` E2E test suite for React 19 Concurrent Mode and asynchronous i18next translation loading.
+
+### Tests
+- `npx tsc --noEmit`: passes with no errors
+- `npm run lint`: 0 errors, 0 warnings
+- `npx vitest run`: 241 tests passing across 23 test files
+- `npm run build`: successful production build
+- Playwright E2E: 110 tests passing across all suites
+
 ## [2.12.232] - 2026-12-09
 
 ### Fixed

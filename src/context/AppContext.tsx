@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect, useRef, useMemo } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import type { TabId } from './AppContextTypes';
 import type { NutritionalResults, UserData } from '../utils/nutritionEngine';
@@ -73,15 +73,20 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
     prevLanguageRef.current = currentLanguage;
   }, [currentLanguage]);
 
-  // useDietPlan must be wrapped in useMemo to prevent infinite re-render loops
-  // via regenerateDays() -> setState -> new dietPlan identity
-  // Pass empty objects as fallbacks during initial render when values are null
-  const safeResults = calcResults ?? {} as NutritionalResults;
-  const safeUserData = userData ?? {} as UserData;
-  const safeStartDate = dietStartDate ?? '';
-  
-  const dietPlan = useMemo(() => useDietPlan(safeResults, safeUserData, safeStartDate), [safeResults, safeUserData, safeStartDate]);
-    const { t } = useSafeTranslation();
+  // useDietPlan MUST be called as a top-level hook. Wrapping a hook in useMemo
+  // breaks React's hook order whenever memo dependencies do not change.
+  const handleDietPlanStartDateChange = useCallback((newStartDate: string) => {
+    setDietStartDate(newStartDate);
+    dietStartDateStorage.set(newStartDate);
+  }, []);
+
+  const dietPlan = useDietPlan(
+    calcResults,
+    userData,
+    dietStartDate ?? '',
+    handleDietPlanStartDateChange
+  );
+  const { t } = useSafeTranslation();
 
   // Trigger diet plan generation whenever calculator results become available.
   // We depend on stable dietPlan.regenerateDays to avoid infinite re-render loops.
