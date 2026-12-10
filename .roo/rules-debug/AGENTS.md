@@ -13,3 +13,5 @@
 - IBS-D sodium total cap: implement daily cap at 2000mg/giorno with accumulation tracking, NOT exclusion of foods >400mg/100g; use `SODIUM_DAILY_TARGET = 2000` constant with `Math.min(rawSodium, SODIUM_DAILY_TARGET)` normalization
 - Users without IBS getting FODMAP restrictions: `ibsType` type didn't include `'none'` — fixed by adding `'none'` to `UserData.ibsType` and `getMealPool` options (v2.12.188)
 - IBS select missing "No IBS" option: `NutritionalCalculator.tsx` only had unknown/IBS-D/IBS-C/IBS-M — fixed by adding `<option value="none">{t('calc_ibs_none')}</option>` as first option
+- Stale workout calories after plan regeneration: memoized `weeklyCaloriesBurned` reflects the previous render during the same submit handler; use the synchronous value returned by `computePersonalizedPlan()`
+- Raw strings in workout option controls: `SettingSelect`, `MultiSelect`, and `CheckboxGroup` translate `option.label`; labels must be translation keys, not display text

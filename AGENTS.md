@@ -32,6 +32,9 @@ This file provides guidance to agents when working with FoodMapper codebase.
 - `WorkoutDayCard.tsx` media display fallback chain: embed video (`iframe`) → animated GIF `<img>` (onError swaps to `gifUrls.fallback`) → `ExerciseFigure` SVG (v2.12.217 deprecated the `ExerciseGif` wrapper)
 - `exerciseGifHelpers.ts` `getVideoEmbedUrl()` converts YouTube/Vimeo URLs to embed URLs — supports `watch?v=`, `youtu.be/`, `embed/`, and `vimeo.com/` formats
 - `NutritionalCalculator.tsx` recalculation warning uses `showRecalculateWarning`, `pendingFormData`, `hasPreviousResults` state with modal confirmation dialog
+- `SettingSelect`, `MultiSelect`, and `CheckboxGroup` treat `option.label` as an i18n translation key rendered through `safeT`; never put raw display text in `label`.
+- `NutritionalCalculator.tsx` submit unifies workout and nutrition calculation: when workout is enabled it calls `computePersonalizedPlan()` before `calculateNutritionalNeeds()` and uses the returned fresh `weeklyCaloriesBurned`.
+- Do not read the memoized `weeklyCaloriesBurned` immediately after regenerating a plan in the same submit handler; it still reflects the previous render. Use `computePersonalizedPlan()`'s synchronous return value.
 
 ## Testing Conventions
 - Test files must be in same directory as source for vitest to work (not in separate test folder).

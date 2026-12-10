@@ -79,9 +79,7 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
     setFilter,
     equipmentOptions,
     handleSettingChange,
-    generatePersonalizedPlan,
-    generateSuggestedPlan,
-    resetPlan,
+    computePersonalizedPlan,
     weeklyCaloriesBurned,
     isDietEnabled,
     setIsDietEnabled,
@@ -90,8 +88,6 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
     syncedActivityLevel,
     setSyncedActivityLevel,
   } = useWorkoutPlanHook();
-
-  const [showWorkoutPanel, setShowWorkoutPanel] = useState(false);
 
   // Carica draft da localStorage se disponibile
   const [formData, setFormData] = useState<UserData>(() => {
@@ -270,17 +266,31 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
   // Esegue il calcolo effettivo (usato sia dal submit diretto che dalla conferma del warning)
   // NOTA: Non usiamo startTransition() perché i calcoli nutrizionali sono operazioni sincrone leggere
   // e l'uso di Concurrent Mode causava race condition con i componenti figli che dipendono da hook memoizzati.
+  //
+  // UNIFICAZIONE: il tasto "calcola requisiti strutturali" rigenera anche il piano di
+  // allenamento personalizzato (se il workout è abilitato) così che le calorie bruciate
+  // usate nel calcolo siano sempre allineate alle spunte correnti, senza bisogno dei
+  // 3 bottoni separati nel pannello impostazioni.
   const performCalculation = useCallback((data: UserData) => {
+    // Rigenera il piano workout personalizzato se il workout è abilitato
+    let freshBurnedCalories = burnedCaloriesForCalc;
+    if (isWorkoutEnabled) {
+      const computed = computePersonalizedPlan();
+      if (computed) {
+        freshBurnedCalories = shouldCompensateCalories ? computed.weeklyCaloriesBurned : 0;
+      }
+    }
+
     console.log('[DEBUG CALC] performCalculation called with data:', JSON.stringify(data, null, 2));
-    console.log('[DEBUG CALC] burnedCaloriesForCalc:', burnedCaloriesForCalc);
+    console.log('[DEBUG CALC] burnedCaloriesForCalc:', freshBurnedCalories);
     console.log('[DEBUG CALC] shouldCompensateCalories:', shouldCompensateCalories);
     console.log('[DEBUG CALC] weeklyCaloriesBurned:', weeklyCaloriesBurned);
     try {
       console.log('[DEBUG CALC] Calling calculateNutritionalNeeds');
       // Usa le calorie bruciate calcolate dal piano di allenamento se la compensazione è attiva
-      const nutritionalNeeds = calculateNutritionalNeeds(data, burnedCaloriesForCalc);
+      const nutritionalNeeds = calculateNutritionalNeeds(data, freshBurnedCalories);
       console.log('[DEBUG CALC] nutritionalNeeds result:', JSON.stringify(nutritionalNeeds, null, 2));
-      onCalculate(nutritionalNeeds, data, burnedCaloriesForCalc);
+      onCalculate(nutritionalNeeds, data, freshBurnedCalories);
 
       // Mostra success banner solo se l'utente ha già calcolato prima (sovrascrittura)
       // Il primo calcolo non mostra il banner per non creare confusione
@@ -293,7 +303,7 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
       console.error('[DEBUG CALC] Error stack:', (error as Error).stack);
       throw error;
     }
-  }, [shouldCompensateCalories, weeklyCaloriesBurned, onCalculate, hasCalculatedBefore, burnedCaloriesForCalc]);
+  }, [shouldCompensateCalories, weeklyCaloriesBurned, onCalculate, hasCalculatedBefore, burnedCaloriesForCalc, isWorkoutEnabled, computePersonalizedPlan]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -667,9 +677,6 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
               equipmentOptions={equipmentOptions}
               onFilterChange={setFilter}
               onSettingChange={handleSettingChange}
-              onGeneratePersonalized={generatePersonalizedPlan}
-              onGenerateSuggested={generateSuggestedPlan}
-              onReset={resetPlan}
               activityLevel={syncedActivityLevel}
               onActivityLevelChange={setSyncedActivityLevel}
               isDietEnabled={isDietEnabled}
@@ -714,7 +721,7 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
           <button
           type="submit"
           className="w-full mt-2 py-3.5 sm:py-3 px-4 font-semibold rounded-xl text-white bg-(--accent) hover:opacity-90 active:scale-[0.99] transition-all cursor-pointer shadow-md text-center text-base min-h-11"
-          disabled={!isDietEnabled}
+          disabled={!isDietEnabled && !isWorkoutEnabled}
         >
           {safeT('calc_btn', { defaultValue: 'Calcola' })}
         </button>
@@ -894,37 +901,6 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
                 </button>
               </div>
 
-              {/* Workout Settings Panel - Expanded */}
-              {showWorkoutPanel && isWorkoutEnabled && (
-                <div className="mt-6 p-4 rounded-xl border border-(--border) bg-(--code-bg) animate-slide-down">
-                  <button
-                  onClick={() => setShowWorkoutPanel(false)}
-                  className="mb-3 w-full sm:w-auto px-4 py-2 rounded-lg bg-(--code-bg) border border-(--border) text-(--text-h) font-medium hover:border-(--accent) hover:text-(--accent) transition flex items-center gap-2"
-                >
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94 1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                  </svg>
-                  {safeT('workout_hide_settings', { defaultValue: 'Nascondi impostazioni' })}
-                  </button>
-                  <WorkoutSettingsPanel
-                    settings={workoutSettings}
-                    filter={filter}
-                    equipmentOptions={equipmentOptions}
-                    onFilterChange={setFilter}
-                    onSettingChange={handleSettingChange}
-                    onGeneratePersonalized={generatePersonalizedPlan}
-                    onGenerateSuggested={generateSuggestedPlan}
-                    onReset={resetPlan}
-                    activityLevel={syncedActivityLevel}
-                    onActivityLevelChange={setSyncedActivityLevel}
-                    isDietEnabled={isDietEnabled}
-                    onDietEnabledChange={setIsDietEnabled}
-                    isWorkoutEnabled={isWorkoutEnabled}
-                    onWorkoutEnabledChange={setIsWorkoutEnabled}
-                  />
-                </div>
-              )}
             </div>
           ) : (
             <div className="min-h-40 sm:h-45 flex items-center justify-center border border-dashed border-(--border) rounded-xl text-(--text) italic text-center p-4 sm:p-5 text-sm sm:text-base">
@@ -933,18 +909,6 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
           )}
         </div>
         </div>
-
-        {/* Workout Settings Panel Toggle Button */}
-        {computedResults && isWorkoutEnabled && (
-          <div className="mt-4 flex justify-center">
-            <button
-              onClick={() => setShowWorkoutPanel(!showWorkoutPanel)}
-              className="px-4 py-2 rounded-lg bg-(--accent) text-white font-medium hover:bg-(--accent-hover) transition flex items-center gap-2"
-            >
-              {showWorkoutPanel ? safeT('workout_hide_settings', { defaultValue: 'Nascondi impostazioni' }) : safeT('workout_show_settings', { defaultValue: 'Mostra impostazioni' })}
-            </button>
-          </div>
-        )}
 
       </div>
     </div>

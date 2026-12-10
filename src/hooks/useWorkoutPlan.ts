@@ -312,8 +312,7 @@ interface UseWorkoutPlanReturn {
   handleGoToDiet: () => void;
   handleGoToCalculator: () => void;
   generatePersonalizedPlan: () => void;
-  generateSuggestedPlan: () => void;
-  resetPlan: () => void;
+  computePersonalizedPlan: () => { dayPlans: Record<DayKey, DayPlan>; weeklyCaloriesBurned: number } | null;
   // Fitness integration
   fitness: ReturnType<typeof useFitnessIntegration>;
   calcResults: NutritionalResults | null;
@@ -599,7 +598,10 @@ export function useWorkoutPlan(options: UseWorkoutPlanOptions = {}): UseWorkoutP
     setSettings(prev => ({ ...prev, [key]: value }));
   };
 
-  const generatePersonalizedPlan = () => {
+  // Calcola (in modo sincrono) il piano personalizzato dalle impostazioni correnti
+  // e le calorie bruciate associate — usato dal calcolo requisiti per evitare valori stale
+  const computePersonalizedPlan = useCallback((): { dayPlans: Record<DayKey, DayPlan>; weeklyCaloriesBurned: number } | null => {
+    if (!userData?.weightKg) return null;
     const options = {
       activityLevel: settings.activityLevel,
       goal: settings.goal,
@@ -611,22 +613,27 @@ export function useWorkoutPlan(options: UseWorkoutPlanOptions = {}): UseWorkoutP
       focusAreas: settings.focusAreas,
     };
 
-    const plan = buildPersonalizedPlan(options, t, userData?.weightKg);
-    setGeneratedPlan(plan);
-    // Safe version that handles t being undefined in React 19 Concurrent Mode
-    updatePlan(() => planToDayPlans(plan, t ?? ((key: string) => key)));
-  };
+    const plan = buildPersonalizedPlan(options, t ?? ((key: string) => key), userData.weightKg);
+    const dayPlans = planToDayPlans(plan, t ?? ((key: string) => key));
 
-  const generateSuggestedPlan = () => {
-    // Safe version that handles t being undefined in React 19 Concurrent Mode
-    const plan = buildSuggestedPlan(suggestion, t ?? ((key: string) => key));
-    updatePlan(() => plan);
-  };
+    const exercises: PlannedExercise[] = DAYS.map(day => ({
+      exerciseId: dayPlans[day]?.exerciseId ?? 'rest',
+      durationMin: parseDuration(dayPlans[day]?.duration ?? '15 min'),
+      order: DAYS.indexOf(day),
+    }));
 
-  const resetPlan = () => {
-    // Safe version that handles t being undefined in React 19 Concurrent Mode
-    updatePlan(() => getDefaultPlan(t ?? ((key: string) => key)));
-    setGeneratedPlan(null);
+    return {
+      dayPlans,
+      weeklyCaloriesBurned: calculateWorkoutCalories(exercises, userData.weightKg),
+    };
+  }, [settings, t, userData?.weightKg]);
+
+  const generatePersonalizedPlan = () => {
+    const result = computePersonalizedPlan();
+    if (result) {
+      setGeneratedPlan(null);
+      updatePlan(() => result.dayPlans);
+    }
   };
 
   // Safe dayLabel function for React 19 Concurrent Mode
@@ -688,8 +695,7 @@ export function useWorkoutPlan(options: UseWorkoutPlanOptions = {}): UseWorkoutP
     handleGoToDiet,
     handleGoToCalculator,
     generatePersonalizedPlan,
-    generateSuggestedPlan,
-    resetPlan,
+    computePersonalizedPlan,
     fitness,
     calcResults,
     userData,

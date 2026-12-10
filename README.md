@@ -70,7 +70,23 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **Workout Plans**: Personalized exercise recommendations based on user data
 - **Multi-language Support**: Available in Italian, English, German, French, and Spanish
 
-## Latest Release (v2.12.233)
+## Latest Release (v2.12.234)
+
+### Changed
+- **WorkoutSettingsPanel**: Removed the three action buttons (`workout_generate_personalized`, `workout_generate_suggested`, `workout_reset`) and their props (`onGeneratePersonalized`, `onGenerateSuggested`, `onReset`). Plan generation is now unified in the form's "Calcola" button, which regenerates the personalized workout plan and computes nutritional requirements in a single step.
+- **NutritionalCalculator**: Removed the duplicated workout panel and the "Mostra impostazioni" toggle at the bottom of the page (a copy of the panel already integrated before the pharmacological therapy section), along with the unused `showWorkoutPanel` state.
+- **NutritionalCalculator**: The submit button is now enabled with `isDietEnabled || isWorkoutEnabled` instead of `isDietEnabled` alone, so users who only want a workout plan can still calculate.
+
+### Fixed
+- **WorkoutSettingsPanel**: Corrected options whose `label` duplicated `value` (`preferenceOptions`, `focusAreaOptions`) and raw strings in `goalOptions`, `intensityOptions`, `activityLevelOptions` — all labels are now translation keys (`workout_pref_*`, `workout_focus_*`, `workout_goal_*`, `workout_intensity_*`, `workout_activity_*`), consistent with the translation pattern used by `SettingSelect` and `MultiSelect`.
+
+### Tests
+- `npx tsc --noEmit`: passes with no errors
+- `npm run lint`: 0 errors, 0 warnings
+- `npx vitest run`: 241 tests passing across 23 test files
+- `npm run build`: successful production build
+
+## Previous Release (v2.12.233)
 
 ### Fixed
 - **AppContext**: Fixed critical React 19 hook-order integrity crash (`TypeError: Cannot read properties of undefined (reading 'length')`) caused by wrapping `useDietPlan()` inside `useMemo` in `AppContext.tsx`. Hoisted `useDietPlan` to top-level with stable callback handlers.
@@ -84,7 +100,7 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - `npm run build`: successful production build
 - Playwright E2E: 110 tests passing across all suites
 
-## Previous Release (v2.12.232)
+## Earlier Releases (v2.12.232 and older)
 
 ### Fixed
 - **i18n**: Added `safeT` wrapper function in `NutritionalCalculator.tsx` to protect `t()` calls for React 19 Concurrent Mode compatibility. Updated 30+ translation calls with proper `defaultValue` fallbacks to prevent race conditions when translations load asynchronously.

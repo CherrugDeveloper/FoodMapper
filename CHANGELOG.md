@@ -1,3 +1,19 @@
+## [2.12.234] - 2026-12-10
+
+### Changed
+- **WorkoutSettingsPanel**: Rimossi i 3 bottoni di azione (`workout_generate_personalized`, `workout_generate_suggested`, `workout_reset`) e le relative props (`onGeneratePersonalized`, `onGenerateSuggested`, `onReset`). La generazione del piano è ora unificata nel tasto "Calcola" del form, che rigenera il piano workout personalizzato e calcola i requisiti nutrizionali in un solo passaggio.
+- **NutritionalCalculator**: Rimosso il pannello workout duplicato e il tasto "Mostra impostazioni" in fondo alla pagina (copia del pannello già integrato prima della sezione terapia farmacologica) e il relativo state `showWorkoutPanel`.
+- **NutritionalCalculator**: Il tasto submit è abilitato con `isDietEnabled || isWorkoutEnabled` invece del solo `isDietEnabled`, così chi usa solo il piano workout può comunque calcolare.
+
+### Fixed
+- **WorkoutSettingsPanel**: Corrette le opzioni con `label` duplicato/duplicante `value` (`preferenceOptions`, `focusAreaOptions`) e le stringhe grezze in `goalOptions`, `intensityOptions`, `activityLevelOptions`: tutte le label sono ora chiavi di traduzione (`workout_pref_*`, `workout_focus_*`, `workout_goal_*`, `workout_intensity_*`, `workout_activity_*`), coerenti con il pattern di traduzione usato da `SettingSelect` e `MultiSelect`.
+
+### Tests
+- `npx tsc --noEmit`: passes with no errors
+- `npm run lint`: 0 errors, 0 warnings
+- `npx vitest run`: 241 tests passing across 23 test files
+- `npm run build`: successful production build
+
 ## [2.12.233] - 2026-12-10
 
 ### Fixed
