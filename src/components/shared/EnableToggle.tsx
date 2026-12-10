@@ -26,8 +26,8 @@ export const EnableToggle = ({
   const safeLabel = t ? (t(label, { defaultValue: label }) ?? label) : label;
   
   return (
-    <div className={`flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg) ${className}`}>
-      <label className="flex items-center gap-3 cursor-pointer flex-1 min-w-0 group">
+    <div className={`inline-flex items-center gap-4 p-2 px-4 rounded-xl border border-(--border) bg-(--bg) ${className}`}>
+      <label className="flex items-center gap-3 cursor-pointer group">
         <div className="relative inline-flex items-center">
           <input
             type="checkbox"

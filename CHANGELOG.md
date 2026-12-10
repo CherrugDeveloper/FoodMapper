@@ -1,3 +1,15 @@
+## [2.12.236] - 2026-12-10
+
+### Added
+- **InfoPopup Tests**: Aggiunto nuovo file E2E `tests/e2e/infoPopups.spec.ts` per verificare le traduzioni InfoPopup in tutte e 5 le lingue (it, en, de, es, fr)
+- **Translation Verification**: Test verificano che tutte le chiavi info siano tradotte con contenuto significativo e che i riferimenti scientifici (Mifflin-St Jeor, TDEE, ACSM 2011) siano presenti
+
+### Tests
+- `npx tsc --noEmit`: passes with no errors
+- `npm run lint`: 0 errors, 0 warnings
+- `npx vitest run`: 241 tests passing across 23 test files
+- `npm run build`: successful production build
+
 ## [2.12.235] - 2026-12-10
 
 ### Fixed

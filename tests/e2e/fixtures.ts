@@ -305,6 +305,23 @@ export async function getCurrentLanguage(page: Page): Promise<string> {
   );
 }
 
+export async function setCurrentLanguage(page: Page, language: string): Promise<void> {
+  const target = normalizeLanguage(language);
+  await page.evaluate(async (args: { lng: string; storageKey: string }) => {
+    const { lng, storageKey } = args;
+    const scope = window as unknown as {
+      appReady?: { i18n: { changeLanguage: (l: string) => Promise<unknown> } };
+      i18n?: { changeLanguage: (l: string) => Promise<unknown> };
+    };
+    const instance = scope.appReady?.i18n ?? scope.i18n;
+    if (instance) {
+      await instance.changeLanguage(lng);
+      window.dispatchEvent(new Event('language-changed'));
+      window.localStorage.setItem(storageKey, lng);
+    }
+  }, { lng: target, storageKey: LANGUAGE_STORAGE_KEY });
+}
+
 // --------------------------------------------------------------------------
 // Composite flows (each step explicitly awaited)
 // --------------------------------------------------------------------------
