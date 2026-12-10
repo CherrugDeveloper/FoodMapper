@@ -1,3 +1,8 @@
+## [2.12.235] - 2026-12-10
+
+### Fixed
+- **CI**: Risolte annotazioni di tipo e lint in `WorkoutSettingsPanel.tsx` e `NutritionalCalculator.tsx` rimuovendo le props `isDietEnabled` e `onDietEnabledChange` ormai inutilizzate dopo l'estrazione di `EnableToggle`.
+
 ## [2.12.234] - 2026-12-10
 
 ### Changed

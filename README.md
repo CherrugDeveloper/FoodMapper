@@ -71,7 +71,12 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **Multi-language Support**: Available in Italian, English, German, French, and Spanish
 
 
-## Latest Release (v2.12.234)
+## Latest Release (v2.12.235)
+
+### Fixed
+- **CI**: Resolved type and lint annotations in `WorkoutSettingsPanel.tsx` and `NutritionalCalculator.tsx` by removing `isDietEnabled` and `onDietEnabledChange` props rendered unused after `EnableToggle` extraction.
+
+## Previous Release (v2.12.234)
 
 ### Changed
 - **WorkoutSettingsPanel**: Removed the three action buttons (`workout_generate_personalized`, `workout_generate_suggested`, `workout_reset`) and their props (`onGeneratePersonalized`, `onGenerateSuggested`, `onReset`). Plan generation is now unified in the form's "Calcola" button, which regenerates the personalized workout plan and computes nutritional requirements in a single step.

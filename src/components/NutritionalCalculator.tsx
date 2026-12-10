@@ -663,8 +663,6 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
               onSettingChange={handleSettingChange}
               activityLevel={syncedActivityLevel}
               onActivityLevelChange={setSyncedActivityLevel}
-              isDietEnabled={isDietEnabled}
-              onDietEnabledChange={setIsDietEnabled}
               isWorkoutEnabled={isWorkoutEnabled}
               onWorkoutEnabledChange={setIsWorkoutEnabled}
             />

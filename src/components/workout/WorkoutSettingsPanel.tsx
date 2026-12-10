@@ -29,9 +29,6 @@ interface WorkoutSettingsPanelProps {
   // Nuove props per sincronizzazione unica activityLevel
   activityLevel: SyncedActivityLevel;
   onActivityLevelChange: (level: SyncedActivityLevel) => void;
-  // Toggle per abilitare/disabilitare generazione
-  isDietEnabled: boolean;
-  onDietEnabledChange: (enabled: boolean) => void;
   isWorkoutEnabled: boolean;
   onWorkoutEnabledChange: (enabled: boolean) => void;
 }
@@ -43,8 +40,6 @@ export default function WorkoutSettingsPanel({
   onSettingChange,
   activityLevel,
   onActivityLevelChange,
-  isDietEnabled,
-  onDietEnabledChange,
   isWorkoutEnabled,
   onWorkoutEnabledChange,
 }: WorkoutSettingsPanelProps) {
