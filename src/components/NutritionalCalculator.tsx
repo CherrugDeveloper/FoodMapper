@@ -1,5 +1,6 @@
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import { useSafeTranslation } from '../hooks/useSafeTranslation';
+import { EnableToggle } from './shared/EnableToggle';
 import { navigateTo } from '../utils/navigation';
 import { calculateNutritionalNeeds } from '../utils/nutritionEngine';
 import type { UserData, NutritionalResults, HealthCondition, DietGoal, AllergenKey } from '../utils/nutritionEngine';
@@ -495,179 +496,162 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
                 </div>
               </div>
 
+              {/* Toggle Abilitazione Dieta */}
+              <EnableToggle
+                checked={isDietEnabled}
+                onChange={setIsDietEnabled}
+                label="workout_enable_diet"
+                infoKey="workout_enable_diet"
+              />
+
               {/* Riga 3: Parametro Clinico Primario - Sottotipo IBS - tutta larghezza */}
-              <div className="w-full">
-                <label className="flex items-center gap-1.5 text-sm font-medium text-(--text) min-h-6 mb-1">
-                  {safeT('calc_ibs', { defaultValue: 'IBS' })}
-                  <InfoPopup infoKey="calc_ibs" className="shrink-0" />
-                </label>
-                <select
-                  name="ibsType"
-                  value={formData.ibsType}
-                  onChange={handleChange}
-                  className="w-full min-h-11 p-3 rounded-xl border border-(--border) bg-(--code-bg) focus:outline-none focus:border-(--accent) font-semibold text-(--accent) text-base appearance-none pr-10"
-                  disabled={!isDietEnabled}
-                >
-                  <option value="none">{safeT('calc_ibs_none', { defaultValue: 'Nessuno' })}</option>
-                  <option value="unknown">{safeT('calc_ibs_unknown', { defaultValue: 'Sconosciuto' })}</option>
-                  <option value="IBS-D">{safeT('calc_ibs_d', { defaultValue: 'IBS-D' })}</option>
-                  <option value="IBS-C">{safeT('calc_ibs_c', { defaultValue: 'IBS-C' })}</option>
-                  <option value="IBS-M">{safeT('calc_ibs_m', { defaultValue: 'IBS-M' })}</option>
-                </select>
-                {!isDietEnabled && (
-                  <p className="text-xs text-(--text)/50 mt-1" aria-hidden="true">Disabilitato: attiva la dieta per modificare</p>
-                )}
-              </div>
-
+              {isDietEnabled && (
                 <div className="w-full">
-                  <label className="flex items-center gap-1 text-sm font-medium text-(--text) min-h-6 mb-2">
-                    {safeT('calc_diet_goal', { defaultValue: 'Obiettivo dietetico' })}
-                    <InfoPopup infoKey="diet_goal" className="ml-1 shrink-0" buttonClassName="text-(--accent) hover:text-(--accent-hover) transition-colors" />
+                  <label className="flex items-center gap-1.5 text-sm font-medium text-(--text) min-h-6 mb-1">
+                    {safeT('calc_ibs', { defaultValue: 'IBS' })}
+                    <InfoPopup infoKey="calc_ibs" className="shrink-0" />
                   </label>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    {dietGoals.map(goal => {
-                      const isSelected = formData.dietGoal === goal;
-                      return (
-                        <button
-                          type="button"
-                          key={goal}
-                          onClick={() => handleDietGoalChange(goal)}
-                          aria-pressed={isSelected}
-                          disabled={!isDietEnabled}
-                          className={`px-3 py-3 rounded-xl text-sm font-semibold text-center border transition-all cursor-pointer min-h-11 ${
-                            isSelected
-                              ? 'bg-(--accent-bg) border-(--accent) text-(--accent)'
-                              : !isDietEnabled
-                              ? 'bg-(--surface) border-(--border) text-(--text)/50 cursor-not-allowed'
-                              : 'bg-(--code-bg) border-(--border) text-(--text) hover:text-(--text-h)'
-                          }`}
-                        >
-                        {safeT(`calc_diet_goal_${goal}`, { defaultValue: goal.charAt(0).toUpperCase() + goal.slice(1) })}
-                      </button>
-                      );
-                    })}
-                  </div>
-                  {!isDietEnabled && (
-                    <p className="text-xs text-(--text)/50 mt-1" aria-hidden="true">Disabilitato: attiva la dieta per modificare</p>
-                  )}
-                </div>
-
-                <div className="w-full">
-                <label className="flex items-center gap-1 text-sm font-medium text-(--text) min-h-6 mb-2">
-                  {safeT('diet_meal_count', { defaultValue: 'Pasti/giorno' })}
-                  <InfoPopup infoKey="diet_meal_count" className="ml-1 shrink-0" buttonClassName="text-(--accent) hover:text-(--accent-hover) transition-colors" />
-                </label>
-                <div className="grid grid-cols-7 sm:grid-cols-7 gap-2">
-                  {mealCountOptions.map(item => {
-                      const isSelected = (formData.mealCount ?? 3) === item.count;
-                      const isRecommended = item.recommended === true;
-                      return (
-                        <button
-                          type="button"
-                          key={item.count}
-                          onClick={() => handleMealCountChange(item.count)}
-                          aria-pressed={isSelected}
-                          disabled={!isDietEnabled}
-                          className={`px-3 py-3 rounded-xl text-xs sm:text-sm font-semibold transition-all border cursor-pointer flex flex-col items-center justify-center text-center min-h-12 relative ${
-                            isSelected
-                              ? 'bg-(--accent) text-white border-(--accent) shadow-md'
-                              : !isDietEnabled
-                              ? 'bg-(--surface) border-(--border) text-(--text)/50 cursor-not-allowed'
-                              : 'bg-(--code-bg) border-(--border) text-(--text) hover:text-(--text-h)'
-                          }`}
-                        >
-                          <span className="flex items-center gap-1">{item.label}</span>
-                          {item.warning && !isSelected && (
-                            <span className={`absolute top-1 right-1 text-[10px] ${item.severity === 'critical' ? 'text-red-500 dark:text-red-400' : item.severity === 'high' ? 'text-orange-500 dark:text-orange-400' : item.severity === 'medium' ? 'text-amber-500 dark:text-amber-400' : 'text-yellow-500 dark:text-yellow-400'}`} title={item.warning}>
-                              {item.severity === 'critical' ? '🔴' : item.severity === 'high' ? '🟠' : '🟡'}
-                            </span>
-                          )}
-                          {isRecommended && !isSelected && (
-                            <span className="text-[10px] font-medium text-amber-600 dark:text-amber-400 mt-0.5">✨ {safeT('common.recommended', { defaultValue: 'Consigliato' })}</span>
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {!isDietEnabled && (
-                  <p className="text-xs text-(--text)/50 mt-1" aria-hidden="true">Disabilitato: attiva la dieta per modificare</p>
-                )}
-
-            <div>
-              <label className="flex items-center gap-1 text-sm font-medium text-(--text) min-h-6 mb-2">
-                {safeT('calc_conditions', { defaultValue: 'Condizioni' })}
-                <InfoPopup infoKey="calc_conditions" className="ml-1 shrink-0" buttonClassName="text-(--accent) hover:text-(--accent-hover) transition-colors" />
-              </label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-2.5 max-w-full">
-                {visibleConditions.map(condition => {
-                                  const isChecked = formData.conditions.includes(condition);
-                                  return (
-                                    <button
-                                      type="button"
-                                      key={condition}
-                                      onClick={() => toggleCondition(condition)}
-                                      aria-pressed={isChecked}
-                                      disabled={!isDietEnabled}
-                                      className={`px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all text-center justify-center flex items-center gap-2 border cursor-pointer ${
-                                        isChecked
-                                          ? 'bg-(--accent-bg) border-(--accent) text-(--accent) font-semibold shadow-xs'
-                                          : !isDietEnabled
-                                          ? 'bg-(--surface) border-(--border) text-(--text)/50 cursor-not-allowed'
-                                          : 'bg-(--surface) border-(--border) text-(--text) hover:border-(--accent)'
-                                      }`}
-                                   >
-                                    <span className="min-w-0">{safeT(`conditions.${condition}`, { defaultValue: condition })}</span>
-                                  <span onClick={(e) => { e.stopPropagation(); }} onPointerDown={(e) => { e.stopPropagation(); }} className="inline-flex shrink-0">
-                                    <InfoPopup infoKey={`condition_${condition}`} className="shrink-0" buttonClassName={isChecked ? 'bg-(--accent) text-white rounded-full p-0.5' : 'bg-(--accent-bg)/50 text-(--accent) hover:bg-(--accent-bg) rounded-full p-0.5'} />
-                                  </span>
-                                </button>
-                                )}
-                              )}
-            </div>
-          </div>
-
-          {!isDietEnabled && (
-            <p className="text-xs text-(--text)/50 mt-1" aria-hidden="true">Disabilitato: attiva la dieta per modificare</p>
-          )}
-
-          <div>
-            <label className="flex items-center gap-1 text-sm font-medium text-(--text) min-h-6 mb-2">
-              {safeT('calc_allergens_title', { defaultValue: 'Allergeni' })}
-              <InfoPopup infoKey="calc_allergens_title" className="ml-1 shrink-0" buttonClassName="text-(--accent) hover:text-(--accent-hover) transition-colors" />
-            </label>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-2.5 max-w-full">
-              {ALLERGENS.map(allergen => {
-                const isChecked = formData.allergens?.includes(allergen) ?? false;
-                return (
-                  <button
-                    type="button"
-                    key={allergen}
-                    onClick={() => toggleAllergen(allergen)}
-                    aria-pressed={isChecked}
-                    disabled={!isDietEnabled}
-                    className={`px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all text-center justify-center flex items-center gap-2 border cursor-pointer min-h-11 ${
-                      isChecked
-                        ? 'bg-(--accent-bg) border-(--accent) text-(--accent) font-semibold shadow-lg hover:bg-(--accent-bg) ring-2 ring-(--accent)/50'
-                        : !isDietEnabled
-                        ? 'bg-(--surface) border-2 border-(--border) text-(--text)/50 cursor-not-allowed'
-                        : 'bg-(--surface) border-2 border-(--border) text-(--text-h) hover:border-(--accent) hover:bg-(--accent-bg)/20 dark:hover:bg-(--accent-bg)/10 focus:ring-2 focus:ring-(--accent)/50 focus:border-(--accent)'
-                    }`}
+                  <select
+                    name="ibsType"
+                    value={formData.ibsType}
+                    onChange={handleChange}
+                    className="w-full min-h-11 p-3 rounded-xl border border-(--border) bg-(--code-bg) focus:outline-none focus:border-(--accent) font-semibold text-(--accent) text-base appearance-none pr-10"
                   >
-                    <span className="min-w-0">{safeT(`allergens.${allergen}`, { defaultValue: allergen.charAt(0).toUpperCase() + allergen.slice(1) })}</span>
-                    <span onClick={(e) => { e.stopPropagation(); }} onPointerDown={(e) => { e.stopPropagation(); }} className="inline-flex shrink-0">
-                      <InfoPopup infoKey={`allergen_${allergen}`} className="shrink-0" buttonClassName={isChecked ? 'bg-(--accent) text-white rounded-full p-0.5' : 'bg-(--accent-bg)/50 text-(--accent) hover:bg-(--accent-bg) rounded-full p-0.5'} />
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+                    <option value="none">{safeT('calc_ibs_none', { defaultValue: 'Nessuno' })}</option>
+                    <option value="unknown">{safeT('calc_ibs_unknown', { defaultValue: 'Sconosciuto' })}</option>
+                    <option value="IBS-D">{safeT('calc_ibs_d', { defaultValue: 'IBS-D' })}</option>
+                    <option value="IBS-C">{safeT('calc_ibs_c', { defaultValue: 'IBS-C' })}</option>
+                    <option value="IBS-M">{safeT('calc_ibs_m', { defaultValue: 'IBS-M' })}</option>
+                  </select>
+                </div>
+              )}
 
-          {!isDietEnabled && (
-            <p className="text-xs text-(--text)/50 mt-1" aria-hidden="true">Disabilitato: attiva la dieta per modificare</p>
-          )}
+              {isDietEnabled && (
+                <>
+                  <div className="w-full">
+                    <label className="flex items-center gap-1 text-sm font-medium text-(--text) min-h-6 mb-2">
+                      {safeT('calc_diet_goal', { defaultValue: 'Obiettivo dietetico' })}
+                      <InfoPopup infoKey="diet_goal" className="ml-1 shrink-0" buttonClassName="text-(--accent) hover:text-(--accent-hover) transition-colors" />
+                    </label>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      {dietGoals.map(goal => {
+                        const isSelected = formData.dietGoal === goal;
+                        return (
+                          <button
+                            type="button"
+                            key={goal}
+                            onClick={() => handleDietGoalChange(goal)}
+                            aria-pressed={isSelected}
+                            className={`px-3 py-3 rounded-xl text-sm font-semibold text-center border transition-all cursor-pointer min-h-11 ${
+                              isSelected
+                                ? 'bg-(--accent-bg) border-(--accent) text-(--accent)'
+                                : 'bg-(--code-bg) border-(--border) text-(--text) hover:text-(--text-h)'
+                            }`}
+                          >
+                          {safeT(`calc_diet_goal_${goal}`, { defaultValue: goal.charAt(0).toUpperCase() + goal.slice(1) })}
+                        </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="w-full">
+                    <label className="flex items-center gap-1 text-sm font-medium text-(--text) min-h-6 mb-2">
+                      {safeT('diet_meal_count', { defaultValue: 'Pasti/giorno' })}
+                      <InfoPopup infoKey="diet_meal_count" className="ml-1 shrink-0" buttonClassName="text-(--accent) hover:text-(--accent-hover) transition-colors" />
+                    </label>
+                    <div className="grid grid-cols-7 sm:grid-cols-7 gap-2">
+                      {mealCountOptions.map(item => {
+                        const isSelected = (formData.mealCount ?? 3) === item.count;
+                        const isRecommended = item.recommended === true;
+                        return (
+                          <button
+                            type="button"
+                            key={item.count}
+                            onClick={() => handleMealCountChange(item.count)}
+                            aria-pressed={isSelected}
+                            className={`px-3 py-3 rounded-xl text-xs sm:text-sm font-semibold transition-all border cursor-pointer flex flex-col items-center justify-center text-center min-h-12 relative ${
+                              isSelected
+                                ? 'bg-(--accent) text-white border-(--accent) shadow-md'
+                                : 'bg-(--code-bg) border-(--border) text-(--text) hover:text-(--text-h)'
+                            }`}
+                          >
+                            <span className="flex items-center gap-1">{item.label}</span>
+                            {item.warning && !isSelected && (
+                              <span className={`absolute top-1 right-1 text-[10px] ${item.severity === 'critical' ? 'text-red-500 dark:text-red-400' : item.severity === 'high' ? 'text-orange-500 dark:text-orange-400' : item.severity === 'medium' ? 'text-amber-500 dark:text-amber-400' : 'text-yellow-500 dark:text-yellow-400'}`} title={item.warning}>
+                                {item.severity === 'critical' ? '🔴' : item.severity === 'high' ? '🟠' : '🟡'}
+                              </span>
+                            )}
+                            {isRecommended && !isSelected && (
+                              <span className="text-[10px] font-medium text-amber-600 dark:text-amber-400 mt-0.5">✨ {safeT('common.recommended', { defaultValue: 'Consigliato' })}</span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="flex items-center gap-1 text-sm font-medium text-(--text) min-h-6 mb-2">
+                      {safeT('calc_conditions', { defaultValue: 'Condizioni' })}
+                      <InfoPopup infoKey="calc_conditions" className="ml-1 shrink-0" buttonClassName="text-(--accent) hover:text-(--accent-hover) transition-colors" />
+                    </label>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-2.5 max-w-full">
+                      {visibleConditions.map(condition => {
+                        const isChecked = formData.conditions.includes(condition);
+                        return (
+                          <button
+                            type="button"
+                            key={condition}
+                            onClick={() => toggleCondition(condition)}
+                            aria-pressed={isChecked}
+                            className={`px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all text-center justify-center flex items-center gap-2 border cursor-pointer ${
+                              isChecked
+                                ? 'bg-(--accent-bg) border-(--accent) text-(--accent) font-semibold shadow-xs'
+                                : 'bg-(--surface) border-(--border) text-(--text) hover:border-(--accent)'
+                            }`}
+                          >
+                            <span className="min-w-0">{safeT(`conditions.${condition}`, { defaultValue: condition })}</span>
+                            <span onClick={(e) => { e.stopPropagation(); }} onPointerDown={(e) => { e.stopPropagation(); }} className="inline-flex shrink-0">
+                              <InfoPopup infoKey={`condition_${condition}`} className="shrink-0" buttonClassName={isChecked ? 'bg-(--accent) text-white rounded-full p-0.5' : 'bg-(--accent-bg)/50 text-(--accent) hover:bg-(--accent-bg) rounded-full p-0.5'} />
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="flex items-center gap-1 text-sm font-medium text-(--text) min-h-6 mb-2">
+                      {safeT('calc_allergens_title', { defaultValue: 'Allergeni' })}
+                      <InfoPopup infoKey="calc_allergens_title" className="ml-1 shrink-0" buttonClassName="text-(--accent) hover:text-(--accent-hover) transition-colors" />
+                    </label>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-2.5 max-w-full">
+                      {ALLERGENS.map(allergen => {
+                        const isChecked = formData.allergens?.includes(allergen) ?? false;
+                        return (
+                          <button
+                            type="button"
+                            key={allergen}
+                            onClick={() => toggleAllergen(allergen)}
+                            aria-pressed={isChecked}
+                            className={`px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all text-center justify-center flex items-center gap-2 border cursor-pointer min-h-11 ${
+                              isChecked
+                                ? 'bg-(--accent-bg) border-(--accent) text-(--accent) font-semibold shadow-lg hover:bg-(--accent-bg) ring-2 ring-(--accent)/50'
+                                : 'bg-(--surface) border-2 border-(--border) text-(--text-h) hover:border-(--accent) hover:bg-(--accent-bg)/20 dark:hover:bg-(--accent-bg)/10 focus:ring-2 focus:ring-(--accent)/50 focus:border-(--accent)'
+                            }`}
+                          >
+                            <span className="min-w-0">{safeT(`allergens.${allergen}`, { defaultValue: allergen.charAt(0).toUpperCase() + allergen.slice(1) })}</span>
+                            <span onClick={(e) => { e.stopPropagation(); }} onPointerDown={(e) => { e.stopPropagation(); }} className="inline-flex shrink-0">
+                              <InfoPopup infoKey={`allergen_${allergen}`} className="shrink-0" buttonClassName={isChecked ? 'bg-(--accent) text-white rounded-full p-0.5' : 'bg-(--accent-bg)/50 text-(--accent) hover:bg-(--accent-bg) rounded-full p-0.5'} />
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </>
+              )}
 
         {/* Workout Settings Panel - Posizionato prima MedicationSelector */}
         <div className="mb-4">
@@ -693,30 +677,32 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
           />
         </div>
 
-        <div>
-                      <button
-                        type="button"
-                        onClick={toggleBioHacking}
-                        aria-pressed={formData.bioHacking}
-                        className={`w-full px-3 py-3 rounded-xl text-sm font-semibold text-left border transition-all cursor-pointer flex items-center gap-2 min-h-11 ${
-                          formData.bioHacking
-                            ? 'bg-purple-500/10 border-purple-500 text-purple-600 dark:text-purple-300'
-                            : 'bg-(--code-bg) border-(--border) text-(--text) hover:text-(--text-h)'
-                        }`}
-                        >
-                          <span className={`w-4 h-4 rounded border flex items-center justify-center text-[10px] shrink-0 ${
-                            formData.bioHacking ? 'bg-purple-500 border-purple-500 text-white' : 'border-(--border)'
-                          }`}>
-                            {formData.bioHacking && '✓'}
-                          </span>
-                          <span className="flex items-center gap-2 min-w-0 flex-1">
-                            <span className="truncate min-w-0">{safeT('calc_bio_hacking', { defaultValue: 'Biohacking' })}</span>
-                            <span onClick={(e) => { e.stopPropagation(); }} onPointerDown={(e) => { e.stopPropagation(); }} className="inline-flex shrink-0">
-                              <InfoPopup infoKey="bio_hacking" className="shrink-0" />
-                            </span>
-                          </span>
-                        </button>
-                        </div>
+        {isDietEnabled && (
+          <div>
+            <button
+              type="button"
+              onClick={toggleBioHacking}
+              aria-pressed={formData.bioHacking}
+              className={`w-full px-3 py-3 rounded-xl text-sm font-semibold text-left border transition-all cursor-pointer flex items-center gap-2 min-h-11 ${
+                formData.bioHacking
+                  ? 'bg-purple-500/10 border-purple-500 text-purple-600 dark:text-purple-300'
+                  : 'bg-(--code-bg) border-(--border) text-(--text) hover:text-(--text-h)'
+              }`}
+            >
+              <span className={`w-4 h-4 rounded border flex items-center justify-center text-[10px] shrink-0 ${
+                formData.bioHacking ? 'bg-purple-500 border-purple-500 text-white' : 'border-(--border)'
+              }`}>
+                {formData.bioHacking && '✓'}
+              </span>
+              <span className="flex items-center gap-2 min-w-0 flex-1">
+                <span className="truncate min-w-0">{safeT('calc_bio_hacking', { defaultValue: 'Biohacking' })}</span>
+                <span onClick={(e) => { e.stopPropagation(); }} onPointerDown={(e) => { e.stopPropagation(); }} className="inline-flex shrink-0">
+                  <InfoPopup infoKey="bio_hacking" className="shrink-0" />
+                </span>
+              </span>
+            </button>
+          </div>
+        )}
 
           <button
           type="submit"

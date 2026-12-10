@@ -1,7 +1,7 @@
 import { useSafeTranslation } from '../../hooks/useSafeTranslation';
 import InfoPopup from '../InfoPopup';
-import type { InfoPopupKey } from '../InfoPopup';
 import { SettingSelect } from './SettingSelect';
+import { EnableToggle } from '../shared/EnableToggle';
 import { MultiSelect } from './MultiSelect';
 import type { EquipmentType, EquipmentFilter } from '../../utils/workoutData';
 import type { WorkoutPlanSettings } from '../../hooks/useWorkoutPlan';
@@ -35,37 +35,6 @@ interface WorkoutSettingsPanelProps {
   isWorkoutEnabled: boolean;
   onWorkoutEnabledChange: (enabled: boolean) => void;
 }
-
-// Componente Toggle semplice per abilitazione/disabilitazione
-const EnableToggle = ({
-  checked,
-  onChange,
-  label,
-  infoKey
-}: {
-  checked: boolean;
-  onChange: (checked: boolean) => void;
-  label: string;
-  infoKey: InfoPopupKey;
-}) => {
-  const { t } = useSafeTranslation();
-  // Protezione per t() in React 19 Concurrent Mode
-  const safeLabel = t ? (t(label, { defaultValue: label }) ?? label) : label;
-  
-    return (
-      <label className="flex items-center gap-2 cursor-pointer">
-      <input
-        type="checkbox"
-        checked={checked}
-        onChange={(e) => onChange(e.target.checked)}
-        className="rounded border-(--border) text-(--accent) focus:ring-(--accent) w-4 h-4"
-        aria-label={safeLabel}
-      />
-      <span className="text-sm text-(--text)">{safeLabel}</span>
-      <InfoPopup infoKey={infoKey as InfoPopupKey} className="shrink-0 ml-1" />
-    </label>
-  );
-};
 
 export default function WorkoutSettingsPanel({
   settings,
@@ -181,74 +150,38 @@ export default function WorkoutSettingsPanel({
         <InfoPopup infoKey="workout_plan_settings" className="shrink-0" />
       </h3>
 
-      {/* Toggle per abilitare/disabilitare generazione dieta e workout */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
-          <EnableToggle
-            checked={isDietEnabled}
-            onChange={onDietEnabledChange}
-            label="workout_enable_diet"
-            infoKey="workout_enable_diet"
-          />
-          {!isDietEnabled && (
-            <p className="text-xs text-(--text)/50 mt-1" aria-hidden="true">
-              <InfoPopup
-                infoKey="workout_enable_diet_disabled"
-                className="inline-block shrink-0"
-                buttonClassName="text-(--accent) hover:text-(--accent-hover)"
-              />
-            </p>
-          )}
-        </div>
-        <div>
-          <EnableToggle
-            checked={isWorkoutEnabled}
-            onChange={onWorkoutEnabledChange}
-            label="workout_enable_workout"
-            infoKey="workout_enable_workout"
-          />
-          {!isWorkoutEnabled && (
-            <p className="text-xs text-(--text)/50 mt-1" aria-hidden="true">
-              <InfoPopup
-                infoKey="workout_enable_workout_disabled"
-                className="inline-block shrink-0"
-                buttonClassName="text-(--accent) hover:text-(--accent-hover)"
-              />
-            </p>
-          )}
-        </div>
-      </div>
+      {/* Toggle per abilitare/disabilitare generazione workout */}
+      <EnableToggle
+        checked={isWorkoutEnabled}
+        onChange={onWorkoutEnabledChange}
+        label="workout_enable_workout"
+        infoKey="workout_enable_workout"
+      />
 
-      {/* Equipment Filter Dropdown */}
-      <div className="p-3 rounded-lg border border-(--border) bg-(--bg)">
-        <SettingSelect
-          id="equipment-filter"
-          label="workout_filter_label"
-          value={filter}
-          options={equipmentFilterOptions}
-          onChange={handleFilterChange}
-        />
-      </div>
+      {isWorkoutEnabled && (
+        <>
+          {/* Equipment Filter Dropdown */}
+          <div className="p-3 rounded-lg border border-(--border) bg-(--bg)">
+            <SettingSelect
+              id="equipment-filter"
+              label="workout_filter_label"
+              value={filter}
+              options={equipmentFilterOptions}
+              onChange={handleFilterChange}
+            />
+          </div>
 
-      {/* Activity Level - Punti unico per dieta e workout */}
-      {isDietEnabled ? (
-        <SettingSelect
-          id="activity-level-select"
-          dataTestId="activity-level-select"
-          label="workout_activity_level"
-          value={activityLevel}
-          onChange={(value) => onActivityLevelChange(value as SyncedActivityLevel)}
-          options={activityLevelOptions}
-          infoKey="workout_activity_level"
-        />
-      ) : (
-        <div className="text-sm text-(--text)/50 p-3 rounded-lg border border-(--border) bg-(--bg)/50">
-          <InfoPopup
-            infoKey="workout_activity_level_disabled"
-            className="inline-block shrink-0"
-            buttonClassName="text-sm text-(--accent) hover:text-(--accent-hover) font-medium cursor-pointer"
+          {/* Activity Level - Punti unico per dieta e workout */}
+          <SettingSelect
+            id="activity-level-select"
+            dataTestId="activity-level-select"
+            label="workout_activity_level"
+            value={activityLevel}
+            onChange={(value) => onActivityLevelChange(value as SyncedActivityLevel)}
+            options={activityLevelOptions}
+            infoKey="workout_activity_level"
           />
-        </div>
+        </>
       )}
 
       {isWorkoutEnabled && (
