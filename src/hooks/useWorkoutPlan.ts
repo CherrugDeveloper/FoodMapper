@@ -16,6 +16,7 @@ import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 
 const STORAGE_KEY = 'foodmapper_workout_v3';
 const PLAN_STORAGE_KEY = 'foodmapper_workout_plan_v1';
+const TOGGLE_STORAGE_KEY = 'foodmapper_toggles';
 
 type DayKey = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun';
 type EquipmentFilter = 'all' | EquipmentType;
@@ -434,8 +435,29 @@ export function useWorkoutPlan(options: UseWorkoutPlanOptions = {}): UseWorkoutP
   const [showFitnessApps, setShowFitnessApps] = useState(true);
 
   // Nuovi stati per toggle abilitazione diet/workout
-  const [isDietEnabled, setIsDietEnabled] = useState(true);
-  const [isWorkoutEnabled, setIsWorkoutEnabled] = useState(true);
+  const [isDietEnabled, setIsDietEnabled] = useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem(TOGGLE_STORAGE_KEY);
+      if (saved) return JSON.parse(saved).isDietEnabled;
+    } catch {}
+    return false;
+  });
+  const [isWorkoutEnabled, setIsWorkoutEnabled] = useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem(TOGGLE_STORAGE_KEY);
+      if (saved) return JSON.parse(saved).isWorkoutEnabled;
+    } catch {}
+    return false;
+  });
+
+  // Persist toggles
+  useEffect(() => {
+    try {
+      localStorage.setItem(TOGGLE_STORAGE_KEY, JSON.stringify({ isDietEnabled, isWorkoutEnabled }));
+    } catch (error) {
+      console.error('Failed to save toggles:', error);
+    }
+  }, [isDietEnabled, isWorkoutEnabled]);
 
   // ActivityLevel sincronizzato (punto unico per dieta e workout)
   const [syncedActivityLevel, setSyncedActivityLevel] = useState<SyncedActivityLevel>(() => {

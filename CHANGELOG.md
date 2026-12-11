@@ -1,9 +1,10 @@
-## [2.12.238] - 2026-12-11
+## [2.12.239] - 2026-12-11
 
 ### Fixed
 - **NutritionalCalculator**: Rimosso toggle `workout_enable_diet` duplicato.
 - **WorkoutSettingsPanel**: Rimosso titolo "Impostazioni piano".
 - **WorkoutSettingsPanel**: Spostato `activityLevel` prima del toggle `workout_enable_workout` per garantirne la visibilità costante.
+- **WorkoutSettingsPanel**: Risolti errori TS di import inutilizzati (`SyncedActivityLevel`, `ACTIVITY_LEVELS`, `ActivityLevel`).
 
 ### Tests
 - `npx tsc --noEmit`: passes with no errors

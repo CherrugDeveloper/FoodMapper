@@ -8,17 +8,13 @@ import type { WorkoutPlanSettings } from '../../hooks/useWorkoutPlan';
 import {
   WORKOUT_TYPES,
   FOCUS_AREAS,
-  ACTIVITY_LEVELS,
   WORKOUT_GOALS,
   INTENSITIES,
   type WorkoutType,
   type FocusArea,
-  type ActivityLevel,
   type WorkoutGoal,
   type Intensity
 } from '../../constants/workout';
-
-type SyncedActivityLevel = 'sedentary' | 'lightly_active' | 'moderately_active' | 'very_active';
 
 interface WorkoutSettingsPanelProps {
   settings: WorkoutPlanSettings;
@@ -26,9 +22,6 @@ interface WorkoutSettingsPanelProps {
   equipmentOptions?: { value: EquipmentType; label: string }[];
   onFilterChange: (filter: EquipmentFilter) => void;
   onSettingChange: <K extends keyof WorkoutPlanSettings>(key: K, value: WorkoutPlanSettings[K]) => void;
-  // Nuove props per sincronizzazione unica activityLevel
-  activityLevel: SyncedActivityLevel;
-  onActivityLevelChange: (level: SyncedActivityLevel) => void;
   isWorkoutEnabled: boolean;
   onWorkoutEnabledChange: (enabled: boolean) => void;
 }
@@ -38,8 +31,6 @@ export default function WorkoutSettingsPanel({
   filter,
   onFilterChange,
   onSettingChange,
-  activityLevel,
-  onActivityLevelChange,
   isWorkoutEnabled,
   onWorkoutEnabledChange,
 }: WorkoutSettingsPanelProps) {
@@ -93,14 +84,6 @@ export default function WorkoutSettingsPanel({
     { value: INTENSITIES.HIGH, label: 'workout_intensity_high' }
   ];
 
-  // Opzioni per livelli di attività
-  const activityLevelOptions: { value: ActivityLevel; label: string }[] = [
-    { value: ACTIVITY_LEVELS.SEDENTARY, label: 'workout_activity_sedentary' },
-    { value: ACTIVITY_LEVELS.LIGHTLY_ACTIVE, label: 'workout_activity_light' },
-    { value: ACTIVITY_LEVELS.MODERATELY_ACTIVE, label: 'workout_activity_moderate' },
-    { value: ACTIVITY_LEVELS.VERY_ACTIVE, label: 'workout_activity_very' }
-  ];
-
   // Gestione filtro attrezzatura
   const handleFilterChange = (value: string) => {
     onFilterChange(value as EquipmentFilter);
@@ -139,37 +122,27 @@ export default function WorkoutSettingsPanel({
   };
 
   return (
-  <div className="p-4 rounded-xl border border-(--border) bg-(--code-bg) mb-6 space-y-4 animate-slide-down">
-    {/* Activity Level - Sempre visibile, prima dei toggle */}
-    <SettingSelect
-      id="activity-level-select"
-      dataTestId="activity-level-select"
-      label="workout_activity_level"
-      value={activityLevel}
-      onChange={(value) => onActivityLevelChange(value as SyncedActivityLevel)}
-      options={activityLevelOptions}
-      infoKey="workout_activity_level"
-    />
+    <div className="p-4 rounded-xl border border-(--border) bg-(--code-bg) mb-6 space-y-4">
+      {/* Toggle per abilitare/disabilitare generazione workout */}
+      <EnableToggle
+        checked={isWorkoutEnabled}
+        onChange={onWorkoutEnabledChange}
+        label="workout_enable_workout"
+        infoKey="workout_enable_workout"
+      />
 
-    {/* Toggle per abilitare/disabilitare generazione workout */}
-    <EnableToggle
-      checked={isWorkoutEnabled}
-      onChange={onWorkoutEnabledChange}
-      label="workout_enable_workout"
-      infoKey="workout_enable_workout"
-    />
-    {/* Equipment Filter Dropdown */}
-    {isWorkoutEnabled && (
-      <div className="p-3 rounded-lg border border-(--border) bg-(--bg)">
-        <SettingSelect
-          id="equipment-filter"
-          label="workout_filter_label"
-          value={filter}
-          options={equipmentFilterOptions}
-          onChange={handleFilterChange}
-        />
-      </div>
-    )}
+      {/* Equipment Filter Dropdown */}
+      {isWorkoutEnabled && (
+        <div className="p-3 rounded-lg border border-(--border) bg-(--bg)">
+          <SettingSelect
+            id="equipment-filter"
+            label="workout_filter_label"
+            value={filter}
+            options={equipmentFilterOptions}
+            onChange={handleFilterChange}
+          />
+        </div>
+      )}
 
 
       {isWorkoutEnabled && (

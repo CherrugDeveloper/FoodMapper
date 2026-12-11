@@ -2,7 +2,9 @@ import { useMemo } from 'react';
 import { useSafeTranslation } from '../../hooks/useSafeTranslation';
 import InfoPopup from '../InfoPopup';
 import { EnableToggle } from './EnableToggle';
+import { SettingSelect } from '../workout/SettingSelect';
 import type { DietGoal, AllergenKey } from '../../utils/nutritionEngine';
+import type { SyncedActivityLevel } from '../../hooks/useWorkoutPlan';
 
 const ALL_CONDITIONS = [
   'celiac',
@@ -36,9 +38,20 @@ const ALLERGENS: AllergenKey[] = [
   'sulphites'
 ];
 
+// Options for activity level dropdown
+const activityLevelOptions: { value: SyncedActivityLevel; label: string }[] = [
+  { value: 'sedentary', label: 'workout_activity_sedentary' },
+  { value: 'lightly_active', label: 'workout_activity_light' },
+  { value: 'moderately_active', label: 'workout_activity_moderate' },
+  { value: 'very_active', label: 'workout_activity_very' },
+];
+
 interface DietSettingsPanelProps {
   isDietEnabled: boolean;
   setIsDietEnabled: (enabled: boolean) => void;
+  // Nuove props per activityLevel sincronizzato
+  activityLevel: SyncedActivityLevel;
+  onActivityLevelChange: (level: SyncedActivityLevel) => void;
   ibsType: 'none' | 'unknown' | 'IBS-D' | 'IBS-C' | 'IBS-M';
   onIbsTypeChange: (ibsType: 'none' | 'unknown' | 'IBS-D' | 'IBS-C' | 'IBS-M') => void;
   dietGoal: DietGoal;
@@ -57,6 +70,8 @@ interface DietSettingsPanelProps {
 export default function DietSettingsPanel({
   isDietEnabled,
   setIsDietEnabled,
+  activityLevel,
+  onActivityLevelChange,
   ibsType,
   onIbsTypeChange,
   dietGoal,
@@ -103,7 +118,18 @@ export default function DietSettingsPanel({
   }, [biologicalSex]);
 
   return (
-    <div className="space-y-4 sm:space-y-5">
+    <div className="p-4 rounded-xl border border-(--border) bg-(--code-bg) mb-6 space-y-4">
+      {/* Activity Level - Sempre visibile, prima del toggle */}
+      <SettingSelect
+        id="activity-level-select"
+        dataTestId="activity-level-select"
+        label="workout_activity_level"
+        value={activityLevel}
+        onChange={(value) => onActivityLevelChange(value as SyncedActivityLevel)}
+        options={activityLevelOptions}
+        infoKey="workout_activity_level"
+      />
+
       {/* Toggle Abilitazione Dieta */}
       <EnableToggle
         checked={isDietEnabled}
@@ -125,7 +151,7 @@ export default function DietSettingsPanel({
               name="ibsType"
               value={ibsType}
               onChange={(e) => onIbsTypeChange(e.target.value as typeof ibsType)}
-              className="w-full min-h-11 p-3 rounded-xl border border-(--border) bg-(--code-bg) focus:outline-none focus:border-(--accent) font-semibold text-(--accent) text-base appearance-none pr-10"
+              className="w-full min-h-11 p-3 rounded-xl border border-(--border) bg-(--code-bg) text-(--text-h) focus:outline-none focus:border-(--accent) text-base appearance-none pr-10"
             >
               <option value="none">{safeT('calc_ibs_none', { defaultValue: 'Nessuno' })}</option>
               <option value="unknown">{safeT('calc_ibs_unknown', { defaultValue: 'Sconosciuto' })}</option>
@@ -218,7 +244,7 @@ export default function DietSettingsPanel({
                       let nextConditions: string[] = isChecked
                         ? conditions.filter(c => c !== condition)
                         : [...conditions, condition];
-  
+      
                       // Ipertiroidismo e ipotiroidismo sono mutuamente esclusivi
                       if (!isChecked && (THYROID_CONDITIONS as readonly string[]).includes(condition)) {
                         const otherThyroid = THYROID_CONDITIONS.find(c => c !== condition);
@@ -226,7 +252,7 @@ export default function DietSettingsPanel({
                           nextConditions = nextConditions.filter(c => c !== otherThyroid);
                         }
                       }
-  
+      
                       // Diabete tipo 1 e tipo 2 sono mutuamente esclusivi
                       if (!isChecked && (DIABETES_CONDITIONS as readonly string[]).includes(condition)) {
                         const otherDiabetes = DIABETES_CONDITIONS.find(c => c !== condition);

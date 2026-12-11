@@ -415,6 +415,8 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
               <DietSettingsPanel
                 isDietEnabled={isDietEnabled}
                 setIsDietEnabled={setIsDietEnabled}
+                activityLevel={syncedActivityLevel}
+                onActivityLevelChange={setSyncedActivityLevel}
                 ibsType={formData.ibsType}
                 onIbsTypeChange={(ibsType) => setFormData(prev => ({ ...prev, ibsType }))}
                 dietGoal={formData.dietGoal}
@@ -438,8 +440,6 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
               equipmentOptions={equipmentOptions}
               onFilterChange={setFilter}
               onSettingChange={handleSettingChange}
-              activityLevel={syncedActivityLevel}
-              onActivityLevelChange={setSyncedActivityLevel}
               isWorkoutEnabled={isWorkoutEnabled}
               onWorkoutEnabledChange={setIsWorkoutEnabled}
             />
