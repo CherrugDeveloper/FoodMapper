@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useSafeTranslation } from '../../hooks/useSafeTranslation';
 import InfoPopup from '../InfoPopup';
 import { SettingSelect } from './SettingSelect';
@@ -43,6 +44,7 @@ interface WorkoutSettingsPanelProps {
   onFilterChange: (filter: EquipmentFilter) => void;
   onSettingChange: <K extends WorkoutPlanFieldName>(key: K, value: UserData[K]) => void;
   isWorkoutEnabled: boolean;
+  onValidationChange?: (isValid: boolean) => void;
 }
 
 export default function WorkoutSettingsPanel({
@@ -51,6 +53,7 @@ export default function WorkoutSettingsPanel({
   onFilterChange,
   onSettingChange,
   isWorkoutEnabled,
+  onValidationChange,
 }: WorkoutSettingsPanelProps) {
   const { t } = useSafeTranslation();
 
@@ -115,15 +118,16 @@ export default function WorkoutSettingsPanel({
 
   // Gestione filtro attrezzatura
   // Quando selected è vuoto significa che l'utente ha usato "Deseleziona tutti"
-  // Passiamo direttamente l'array vuoto; useWorkoutPlan lo interpreterà come "all" (nessun filtro)
+  // Passiamo direttamente l'array vuoto; la validazione bloccherà il calcolo
+  // finché non viene selezionata almeno un'attrezzatura
   const handleFilterChange = (selected: string[]) => {
     onFilterChange(selected as EquipmentType[]);
   };
 
   // Helper per determinare quali opzioni sono selezionate nel MultiSelect
   const getEquipmentSelected = (): string[] => {
-    // Quando filter è 'all', seleziona TUTTE le attrezzature disponibili
-    // Questo permette al pulsante "Seleziona tutti" di funzionare correttamente
+    // Quando filter è 'all' (retrocompatibilità), seleziona TUTTE le attrezzature disponibili
+    // Nuovo default: array vuoto = nessuna attrezzatura selezionata (richiede selezione utente)
     if (filter === 'all') {
       return equipmentFilterOptions.map(o => o.value);
     }
@@ -157,6 +161,27 @@ export default function WorkoutSettingsPanel({
     return (t as any)(key, options);
   };
 
+  // Validazione: almeno una preferenza o area di focus deve essere selezionata
+  const hasPreferences = (userData.workoutPreferences ?? []).length > 0;
+  const hasFocusAreas = (userData.workoutFocusAreas ?? []).length > 0;
+  const isSelectionValid = hasPreferences || hasFocusAreas;
+
+  // Validazione attrezzatura: almeno un'attrezzatura deve essere selezionata
+  const equipmentSelected = getEquipmentSelected();
+  const isEquipmentValid = equipmentSelected.length > 0;
+
+  // Notifica il genitore quando lo stato di validazione cambia
+  useEffect(() => {
+    if (onValidationChange) {
+      const isValid = isWorkoutEnabled ? (isSelectionValid && isEquipmentValid) : true;
+      onValidationChange(isValid);
+    }
+  }, [isSelectionValid, isEquipmentValid, isWorkoutEnabled, onValidationChange]);
+
+  // Messaggi di errore di validazione
+  const showSelectionError = !isSelectionValid && isWorkoutEnabled;
+  const showEquipmentError = !isEquipmentValid && isWorkoutEnabled;
+
   return (
     <div className="p-4 rounded-xl border border-(--border) bg-(--code-bg) mb-6 space-y-4">
       {/* Equipment Filter MultiSelect - selezione multipla di attrezzature */}
@@ -169,6 +194,11 @@ export default function WorkoutSettingsPanel({
         onChange={handleFilterChange}
         dataTestId="equipment-filter"
       />
+      {showEquipmentError && (
+        <p className="text-xs text-red-600 dark:text-red-400 mt-1" data-testid="equipment-validation-error">
+          {safeT('workout_equipment_validation', { defaultValue: 'Seleziona almeno un tipo di attrezzatura' })}
+        </p>
+      )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <SettingSelect
@@ -226,6 +256,11 @@ export default function WorkoutSettingsPanel({
         selected={userData.workoutPreferences ?? []}
         onChange={handlePreferenceChange}
       />
+      {showSelectionError && (
+        <p className="text-xs text-red-600 dark:text-red-400 mt-1" data-testid="selection-validation-error">
+          {safeT('workout_selection_validation', { defaultValue: "Seleziona almeno una preferenza o un'area di focus" })}
+        </p>
+      )}
 
       {/* Aree di focus come dropdown multiplo */}
       <MultiSelect

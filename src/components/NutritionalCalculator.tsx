@@ -66,19 +66,8 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
   } = useWorkoutPlanHook();
 
   // Carica draft da localStorage se disponibile
-  // Default workout allineati a quelli mostrati in WorkoutSettingsPanel
-  // (evita che i campi siano undefined e quindi omessi da JSON.stringify)
-  const DEFAULT_WORKOUT_FIELDS = {
-    workoutGoal: 'health' as const,
-    workoutPreferences: [] as UserData['workoutPreferences'],
-    workoutEquipment: [] as UserData['workoutEquipment'],
-    workoutDaysPerWeek: 3,
-    workoutSessionDurationMin: 30,
-    workoutIntensity: 'moderate' as const,
-    workoutFocusAreas: [] as string[],
-    workoutCompensateCalories: false,
-  };
-
+  // Solo i campi obbligatori vengono inizializzati con valori di default
+  // equipment, preferences e focusAreas NON hanno valori di default per consentire la validazione
   const [formData, setFormData] = useState<UserData>(() => {
     try {
       const draft = localStorage.getItem(DRAFT_STORAGE_KEY);
@@ -98,7 +87,11 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
           bioHacking: false,
           dietGoal: 'maintenance',
           mealCount: 3,
-          ...DEFAULT_WORKOUT_FIELDS,
+          workoutGoal: 'health' as const,
+          workoutDaysPerWeek: 3,
+          workoutSessionDurationMin: 30,
+          workoutIntensity: 'moderate' as const,
+          workoutCompensateCalories: false,
           ...parsed
         };
       }
@@ -119,7 +112,11 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
       bioHacking: false,
       dietGoal: 'maintenance',
       mealCount: 3,
-      ...DEFAULT_WORKOUT_FIELDS
+      workoutGoal: 'health' as const,
+      workoutDaysPerWeek: 3,
+      workoutSessionDurationMin: 30,
+      workoutIntensity: 'moderate' as const,
+      workoutCompensateCalories: false,
     };
   });
 
@@ -131,6 +128,7 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
 
   // Gestore per il filtro attrezzatura: mantiene sincronizzato il filtro
   // di useWorkoutPlan con lo stato formData (incluso nel backup UserData)
+  // Nota: 'all' viene convertito in array vuoto nel formData (retrocompatibilità storage)
   const handleFilterChange = (newFilter: EquipmentFilter) => {
     setFilter(newFilter);
     if (newFilter === 'all') {
@@ -166,6 +164,9 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
   
   // Verifica se l'utente ha già calcolato e ha modificato i dati
   const hasPreviousResults = computedResults !== null;
+  
+  // Stato di validazione per il workout (preferences/focus areas/equipment)
+  const [isWorkoutValid, setIsWorkoutValid] = useState(false);
   
   // Determine if we should compensate calories based on workout settings
   // Usa weeklyCaloriesBurned calcolato internamente da useWorkoutPlan
@@ -504,6 +505,7 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
                   onFilterChange={handleFilterChange}
                   onSettingChange={handleWorkoutSettingsChange}
                   isWorkoutEnabled={isWorkoutEnabled}
+                  onValidationChange={setIsWorkoutValid}
                 />
               </div>
 
@@ -527,12 +529,12 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
               )}
 
               <button
-                type="submit"
-                className="w-full mt-2 py-3.5 sm:py-3 px-4 font-semibold rounded-xl text-white bg-(--accent) hover:opacity-90 active:scale-[0.99] transition-all cursor-pointer shadow-md text-center text-base min-h-11"
-                disabled={!isDietEnabled && !isWorkoutEnabled}
-              >
-                {safeT('calc_btn', { defaultValue: 'Calcola' })}
-              </button>
+               type="submit"
+               className="w-full mt-2 py-3.5 sm:py-3 px-4 font-semibold rounded-xl text-white bg-(--accent) hover:opacity-90 active:scale-[0.99] transition-all cursor-pointer shadow-md text-center text-base min-h-11"
+               disabled={!isDietEnabled && !isWorkoutEnabled || (isWorkoutEnabled && !isWorkoutValid)}
+             >
+               {safeT('calc_btn', { defaultValue: 'Calcola' })}
+             </button>
               <button
                 type="button"
                 id="copy-userdata-btn"
