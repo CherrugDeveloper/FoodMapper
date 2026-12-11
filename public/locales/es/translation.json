@@ -478,6 +478,7 @@
   "fodmap_Galattani": "Galactanos",
   "fodmap_Polioli": "Polioles",
   "workout_title": "💪 Plan de entrenamiento dirigido",
+  "workout_disabled_message": "El plan de entrenamiento está desactivado. Habilítalo en la configuración para verlo.",
   "workout_tips_title": "Reglas prácticas",
   "workout_level_label": "Plan calibrado al nivel",
   "workout_show_exercise": "Mostrar el ejercicio y cómo realizarlo",

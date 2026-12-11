@@ -410,6 +410,7 @@
   "fodmap_Galattani": "Galactane",
   "fodmap_Polioli": "Polyole",
   "workout_title": "💪 Zielgerichteter Trainingplan",
+  "workout_disabled_message": "Der Trainingsplan ist deaktiviert. Aktivieren Sie ihn in den Einstellungen, um ihn anzuzeigen.",
   "workout_tips_title": "Praktische Regeln",
   "workout_level_label": "Niveaukalibrierter Plan",
   "workout_show_exercise": "Übung anzeigen und ausführen",

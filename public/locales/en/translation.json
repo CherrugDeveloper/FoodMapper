@@ -410,6 +410,8 @@
   "fodmap_Galattani": "Galactans",
   "fodmap_Polioli": "Polyols",
   "workout_title": "💪 Targeted training plan",
+  "workout_disabled_message": "The workout plan is disabled. Enable it in the settings to view it.",
+  "workout_disabled_message": "The workout plan is disabled. Enable it in settings to view it.",
   "workout_tips_title": "Practical rules",
   "workout_level_label": "Level-calibrated plan",
   "workout_show_exercise": "Show exercise and how to perform it",

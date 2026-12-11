@@ -440,6 +440,7 @@
   "fodmap_Galattani": "Galattani",
   "fodmap_Polioli": "Polioli",
   "workout_title": "💪 Piano di allenamento mirato",
+  "workout_disabled_message": "Il piano di allenamento è disabilitato. Abilitalo nelle impostazioni per visualizzarlo.",
   "workout_tips_title": "Regole pratiche",
   "workout_level_label": "Piano calibrato sul livello",
   "workout_show_exercise": "Mostra esercizio e come eseguirlo",

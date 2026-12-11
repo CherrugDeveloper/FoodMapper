@@ -33,26 +33,28 @@ export default function WorkoutPlan() {
 
   return (
     <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 md:px-8 py-4 sm:py-6 text-left">
-      {isWorkoutEnabled && (
-        <>
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
-            <h2 className="text-xl sm:text-2xl font-bold text-(--text-h)">{t('workout_title')}</h2>
-            <div className="flex flex-wrap gap-2 w-full sm:w-auto">
-              <button
-                onClick={handleGoToCalculator}
-                className="flex-1 sm:flex-none px-3 py-2 rounded-lg bg-(--accent) text-white font-medium hover:bg-(--accent-hover) transition text-xs sm:text-sm"
-              >
-                {t('workout_go_to_calculator')}
-              </button>
-              <button
-                onClick={handleGoToDiet}
-                className="flex-1 sm:flex-none px-3 py-2 rounded-lg bg-(--code-bg) border border-(--border) text-(--text-h) font-medium hover:border-(--accent) hover:text-(--accent) transition text-xs sm:text-sm"
-              >
-                {t('workout_go_to_diet', { defaultValue: 'Vai alla dieta' })}
-              </button>
-            </div>
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+        <h2 className="text-xl sm:text-2xl font-bold text-(--text-h)">{t('workout_title')}</h2>
+        {isWorkoutEnabled && (
+          <div className="flex flex-wrap gap-2 w-full sm:w-auto">
+            <button
+              onClick={handleGoToCalculator}
+              className="flex-1 sm:flex-none px-3 py-2 rounded-lg bg-(--accent) text-white font-medium hover:bg-(--accent-hover) transition text-xs sm:text-sm"
+            >
+              {t('workout_go_to_calculator')}
+            </button>
+            <button
+              onClick={handleGoToDiet}
+              className="flex-1 sm:flex-none px-3 py-2 rounded-lg bg-(--code-bg) border border-(--border) text-(--text-h) font-medium hover:border-(--accent) hover:text-(--accent) transition text-xs sm:text-sm"
+            >
+              {t('workout_go_to_diet', { defaultValue: 'Vai alla dieta' })}
+            </button>
           </div>
+        )}
+      </div>
 
+      {isWorkoutEnabled ? (
+        <>
           {/* WorkoutSummary con suggestion in cima */}
           <WorkoutSummary
             generatedPlan={generatedPlan}
@@ -62,8 +64,6 @@ export default function WorkoutPlan() {
             userData={userData}
             weeklyCaloriesBurned={weeklyCaloriesBurned}
           />
-
-          {/* Settings visibili sempre - showSettings rimosso */}
           
           {/* Fitness App Integration Panel */}
           <div className="mb-6">
@@ -174,6 +174,10 @@ export default function WorkoutPlan() {
             </div>
           </div>
         </>
+      ) : (
+        <div className="p-8 text-center text-(--text)">
+          {t('workout_disabled_message', { defaultValue: 'Il piano di allenamento è disabilitato. Abilitalo nelle impostazioni per visualizzarlo.' })}
+        </div>
       )}
     </div>
   );
