@@ -11,6 +11,7 @@ import { Toast } from './Toast';
 import { useAppContext } from '../context/useAppContext';
 import WorkoutSettingsPanel from './workout/WorkoutSettingsPanel';
 import DietSettingsPanel from './shared/DietSettingsPanel';
+import EnableToggle from './shared/EnableToggle';
 import { useWorkoutPlan as useWorkoutPlanHook } from '../hooks/useWorkoutPlan';
 
 const DRAFT_STORAGE_KEY = 'foodmapper_calculator_draft';
@@ -43,7 +44,10 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
 
   const { toasts, showToast, removeToast } = useToast();
   
-  // Workout settings integration
+  // Get toggles from AppContext (single source of truth)
+  const { isDietEnabled, setIsDietEnabled, isWorkoutEnabled, setIsWorkoutEnabled } = useAppContext();
+  
+  // Workout settings integration (from useWorkoutPlan for workout generation)
   const {
     settings: workoutSettings,
     filter,
@@ -52,10 +56,6 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
     handleSettingChange,
     computePersonalizedPlan,
     weeklyCaloriesBurned,
-    isDietEnabled,
-    setIsDietEnabled,
-    isWorkoutEnabled,
-    setIsWorkoutEnabled,
     syncedActivityLevel,
     setSyncedActivityLevel,
   } = useWorkoutPlanHook();
@@ -345,6 +345,22 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
             <h2 className="text-lg sm:text-xl font-bold text-(--text-h) mb-5 md:mb-7">{safeT('calc_title', { defaultValue: 'Calcolatore Nutrizionale' })}</h2>
 
             <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
+              {/* Toggle Abilitazione Diet e Workout */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                <EnableToggle
+                  checked={isDietEnabled}
+                  onChange={setIsDietEnabled}
+                  label={safeT('diet_enable_label', { defaultValue: 'Abilita Dieta' })}
+                  infoKey="diet_enable"
+                />
+                <EnableToggle
+                  checked={isWorkoutEnabled}
+                  onChange={setIsWorkoutEnabled}
+                  label={safeT('workout_enable_label', { defaultValue: 'Abilita Allenamento' })}
+                  infoKey="workout_enable"
+                />
+              </div>
+
               {/* Riga 1: Dati Biometrici Numerici - 3 colonne su sm+ */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
                 <div>
@@ -414,7 +430,6 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
               {/* Riga 3: Parametro Clinico Primario - Sottotipo IBS - tutta larghezza */}
               <DietSettingsPanel
                 isDietEnabled={isDietEnabled}
-                setIsDietEnabled={setIsDietEnabled}
                 activityLevel={syncedActivityLevel}
                 onActivityLevelChange={setSyncedActivityLevel}
                 ibsType={formData.ibsType}
@@ -432,18 +447,17 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
                 onBioHackingToggle={toggleBioHacking}
               />
 
-        {/* Workout Settings Panel - Posizionato prima MedicationSelector */}
-        <div className="mb-4">
-            <WorkoutSettingsPanel
-              settings={workoutSettings}
-              filter={filter}
-              equipmentOptions={equipmentOptions}
-              onFilterChange={setFilter}
-              onSettingChange={handleSettingChange}
-              isWorkoutEnabled={isWorkoutEnabled}
-              onWorkoutEnabledChange={setIsWorkoutEnabled}
-            />
-        </div>
+              {/* Workout Settings Panel */}
+              <div className="mb-4">
+                <WorkoutSettingsPanel
+                  settings={workoutSettings}
+                  filter={filter}
+                  equipmentOptions={equipmentOptions}
+                  onFilterChange={setFilter}
+                  onSettingChange={handleSettingChange}
+                  isWorkoutEnabled={isWorkoutEnabled}
+                />
+              </div>
 
         <div>
           <MedicationSelector

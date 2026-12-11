@@ -45,8 +45,28 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
   });
 
   // Diet/Workout enablement toggles
-  const [isDietEnabled, setIsDietEnabled] = useState(true);
-  const [isWorkoutEnabled, setIsWorkoutEnabled] = useState(true);
+  const [isDietEnabled, setIsDietEnabled] = useState(() => {
+    try {
+      const saved = localStorage.getItem('foodmapper_toggles');
+      if (saved) return JSON.parse(saved).isDietEnabled;
+    } catch {
+      console.warn('Failed to load diet toggle state');
+    }
+    return true;
+  });
+  const [isWorkoutEnabled, setIsWorkoutEnabled] = useState(() => {
+    try {
+      const saved = localStorage.getItem('foodmapper_toggles');
+      if (saved) return JSON.parse(saved).isWorkoutEnabled;
+    } catch {
+      console.warn('Failed to load workout toggle state');
+    }
+    return true;
+  });
+
+  useEffect(() => {
+    localStorage.setItem('foodmapper_toggles', JSON.stringify({ isDietEnabled, isWorkoutEnabled }));
+  }, [isDietEnabled, isWorkoutEnabled]);
 
   // Track language changes to reset disclaimer state when language changes.
   // When language-changed event is received, reset the disclaimer to force it

@@ -1,7 +1,6 @@
 import { useMemo } from 'react';
 import { useSafeTranslation } from '../../hooks/useSafeTranslation';
 import InfoPopup from '../InfoPopup';
-import { EnableToggle } from './EnableToggle';
 import { SettingSelect } from '../workout/SettingSelect';
 import type { DietGoal, AllergenKey } from '../../utils/nutritionEngine';
 import type { SyncedActivityLevel } from '../../hooks/useWorkoutPlan';
@@ -47,8 +46,6 @@ const activityLevelOptions: { value: SyncedActivityLevel; label: string }[] = [
 ];
 
 interface DietSettingsPanelProps {
-  isDietEnabled: boolean;
-  setIsDietEnabled: (enabled: boolean) => void;
   // Nuove props per activityLevel sincronizzato
   activityLevel: SyncedActivityLevel;
   onActivityLevelChange: (level: SyncedActivityLevel) => void;
@@ -65,11 +62,11 @@ interface DietSettingsPanelProps {
   biologicalSex: 'male' | 'female';
   bioHacking: boolean;
   onBioHackingToggle: () => void;
+  isDietEnabled: boolean;
 }
 
 export default function DietSettingsPanel({
   isDietEnabled,
-  setIsDietEnabled,
   activityLevel,
   onActivityLevelChange,
   ibsType,
@@ -88,6 +85,13 @@ export default function DietSettingsPanel({
 }: DietSettingsPanelProps) {
   const { t } = useSafeTranslation();
   
+  // Se il diet è disabilitato, non mostrare nulla
+  if (!isDietEnabled) {
+    return null;
+  }
+  
+  // L'utente ha già controllato che il diet sia abilitato
+  // Il toggle di abilitazione è ora gestito dal contesto principale
   const safeT = (key: string, options?: { defaultValue?: string; [key: string]: unknown }) => {
     if (!t) return options?.defaultValue ?? key;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -119,7 +123,7 @@ export default function DietSettingsPanel({
 
   return (
     <div className="p-4 rounded-xl border border-(--border) bg-(--code-bg) mb-6 space-y-4">
-      {/* Activity Level - Sempre visibile, prima del toggle */}
+      {/* Activity Level - Sempre visibile */}
       <SettingSelect
         id="activity-level-select"
         dataTestId="activity-level-select"
@@ -128,14 +132,6 @@ export default function DietSettingsPanel({
         onChange={(value) => onActivityLevelChange(value as SyncedActivityLevel)}
         options={activityLevelOptions}
         infoKey="workout_activity_level"
-      />
-
-      {/* Toggle Abilitazione Dieta */}
-      <EnableToggle
-        checked={isDietEnabled}
-        onChange={setIsDietEnabled}
-        label="workout_enable_diet"
-        infoKey="workout_enable_diet"
       />
 
       {/* Sezioni condizionali della dieta */}

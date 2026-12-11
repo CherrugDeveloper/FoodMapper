@@ -1,7 +1,6 @@
 import { useSafeTranslation } from '../../hooks/useSafeTranslation';
 import InfoPopup from '../InfoPopup';
 import { SettingSelect } from './SettingSelect';
-import { EnableToggle } from '../shared/EnableToggle';
 import { MultiSelect } from './MultiSelect';
 import type { EquipmentType, EquipmentFilter } from '../../utils/workoutData';
 import type { WorkoutPlanSettings } from '../../hooks/useWorkoutPlan';
@@ -23,7 +22,6 @@ interface WorkoutSettingsPanelProps {
   onFilterChange: (filter: EquipmentFilter) => void;
   onSettingChange: <K extends keyof WorkoutPlanSettings>(key: K, value: WorkoutPlanSettings[K]) => void;
   isWorkoutEnabled: boolean;
-  onWorkoutEnabledChange: (enabled: boolean) => void;
 }
 
 export default function WorkoutSettingsPanel({
@@ -32,9 +30,13 @@ export default function WorkoutSettingsPanel({
   onFilterChange,
   onSettingChange,
   isWorkoutEnabled,
-  onWorkoutEnabledChange,
 }: WorkoutSettingsPanelProps) {
   const { t } = useSafeTranslation();
+
+  // Se il workout è disabilitato, non mostrare nulla
+  if (!isWorkoutEnabled) {
+    return null;
+  }
 
   // Opzioni per il filtro attrezzatura
   const equipmentFilterOptions = [
@@ -123,117 +125,98 @@ export default function WorkoutSettingsPanel({
 
   return (
     <div className="p-4 rounded-xl border border-(--border) bg-(--code-bg) mb-6 space-y-4">
-      {/* Toggle per abilitare/disabilitare generazione workout */}
-      <EnableToggle
-        checked={isWorkoutEnabled}
-        onChange={onWorkoutEnabledChange}
-        label="workout_enable_workout"
-        infoKey="workout_enable_workout"
-      />
-
       {/* Equipment Filter Dropdown */}
-      {isWorkoutEnabled && (
-        <div className="p-3 rounded-lg border border-(--border) bg-(--bg)">
-          <SettingSelect
-            id="equipment-filter"
-            label="workout_filter_label"
-            value={filter}
-            options={equipmentFilterOptions}
-            onChange={handleFilterChange}
-            dataTestId="equipment-filter"
-          />
-        </div>
-      )}
+      <div className="p-3 rounded-lg border border-(--border) bg-(--bg)">
+        <SettingSelect
+          id="equipment-filter"
+          label="workout_filter_label"
+          value={filter}
+          options={equipmentFilterOptions}
+          onChange={handleFilterChange}
+          dataTestId="equipment-filter"
+        />
+      </div>
 
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <SettingSelect
+          id="workout-goal"
+          label="workout_goal"
+          value={settings.goal}
+          onChange={(value) => onSettingChange('goal', value as WorkoutPlanSettings['goal'])}
+          options={goalOptions}
+          infoKey="workout_goal"
+        />
 
-      {isWorkoutEnabled && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <SettingSelect
-            id="workout-goal"
-            label="workout_goal"
-            value={settings.goal}
-            onChange={(value) => onSettingChange('goal', value as WorkoutPlanSettings['goal'])}
-            options={goalOptions}
-            infoKey="workout_goal"
-          />
+        <SettingSelect
+          id="workout-days-per-week"
+          label="workout_days_per_week"
+          value={String(settings.daysPerWeek)}
+          onChange={(value) => onSettingChange('daysPerWeek', parseInt(value, 10))}
+          options={[
+            { value: '3', label: '3' },
+            { value: '4', label: '4' },
+            { value: '5', label: '5' },
+            { value: '6', label: '6' }
+          ]}
+        />
 
-          <SettingSelect
-            id="workout-days-per-week"
-            label="workout_days_per_week"
-            value={String(settings.daysPerWeek)}
-            onChange={(value) => onSettingChange('daysPerWeek', parseInt(value, 10))}
-            options={[
-              { value: '3', label: '3' },
-              { value: '4', label: '4' },
-              { value: '5', label: '5' },
-              { value: '6', label: '6' }
-            ]}
-          />
+        <SettingSelect
+          id="workout-session-duration"
+          label="workout_session_duration"
+          value={String(settings.sessionDurationMin)}
+          onChange={(value) => onSettingChange('sessionDurationMin', parseInt(value, 10))}
+          options={[
+            { value: '20', label: '20' },
+            { value: '30', label: '30' },
+            { value: '40', label: '40' },
+            { value: '45', label: '45' },
+            { value: '60', label: '60' }
+          ]}
+        />
 
-          <SettingSelect
-            id="workout-session-duration"
-            label="workout_session_duration"
-            value={String(settings.sessionDurationMin)}
-            onChange={(value) => onSettingChange('sessionDurationMin', parseInt(value, 10))}
-            options={[
-              { value: '20', label: '20' },
-              { value: '30', label: '30' },
-              { value: '40', label: '40' },
-              { value: '45', label: '45' },
-              { value: '60', label: '60' }
-            ]}
-          />
-
-          <SettingSelect
-            id="workout-intensity"
-            label="workout_intensity"
-            value={settings.intensity}
-            onChange={(value) => onSettingChange('intensity', value as WorkoutPlanSettings['intensity'])}
-            options={intensityOptions}
-            infoKey="workout_intensity"
-          />
-        </div>
-      )}
+        <SettingSelect
+          id="workout-intensity"
+          label="workout_intensity"
+          value={settings.intensity}
+          onChange={(value) => onSettingChange('intensity', value as WorkoutPlanSettings['intensity'])}
+          options={intensityOptions}
+          infoKey="workout_intensity"
+        />
+      </div>
 
       {/* Preferenze workout come dropdown multiplo */}
-      {isWorkoutEnabled && (
-        <MultiSelect
-          id="workout-preferences"
-          label="workout_preferences"
-          infoKey="workout_preferences"
-          options={preferenceOptions}
-          selected={settings.preferences ?? []}
-          onChange={handlePreferenceChange}
-        />
-      )}
+      <MultiSelect
+        id="workout-preferences"
+        label="workout_preferences"
+        infoKey="workout_preferences"
+        options={preferenceOptions}
+        selected={settings.preferences ?? []}
+        onChange={handlePreferenceChange}
+      />
 
       {/* Aree di focus come dropdown multiplo */}
-      {isWorkoutEnabled && (
-        <MultiSelect
-          id="workout-focus-areas"
-          label="workout_focus_areas"
-          infoKey="workout_focus_areas"
-          options={focusAreaOptions}
-          selected={settings.focusAreas ?? []}
-          onChange={handleFocusAreaChange}
-        />
-      )}
+      <MultiSelect
+        id="workout-focus-areas"
+        label="workout_focus_areas"
+        infoKey="workout_focus_areas"
+        options={focusAreaOptions}
+        selected={settings.focusAreas ?? []}
+        onChange={handleFocusAreaChange}
+      />
 
-      {isWorkoutEnabled && (
-        <div>
-          <label className="flex items-center gap-2 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={settings.compensateCalories}
-              onChange={(e) => onSettingChange('compensateCalories', e.target.checked)}
-              className="rounded border-(--border) text-(--accent) focus:ring-(--accent) w-4 h-4"
-              aria-label={safeT('workout_compensate_calories', { defaultValue: 'workout_compensate_calories' })}
-            />
-            <span className="text-sm text-(--text)">{safeT('workout_compensate_calories', { defaultValue: 'workout_compensate_calories' })}</span>
-            <InfoPopup infoKey="workout_compensate_calories" className="ml-1" />
-          </label>
-        </div>
-      )}
+      <div>
+        <label className="flex items-center gap-2 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={settings.compensateCalories}
+            onChange={(e) => onSettingChange('compensateCalories', e.target.checked)}
+            className="rounded border-(--border) text-(--accent) focus:ring-(--accent) w-4 h-4"
+            aria-label={safeT('workout_compensate_calories', { defaultValue: 'workout_compensate_calories' })}
+          />
+          <span className="text-sm text-(--text)">{safeT('workout_compensate_calories', { defaultValue: 'workout_compensate_calories' })}</span>
+          <InfoPopup infoKey="workout_compensate_calories" className="ml-1" />
+        </label>
+      </div>
 
       {/* Nota: la generazione del piano avviene tramite il tasto "Calcola requisiti
           strutturali" nel form, che unifica piano workout + requisiti nutrizionali */}
