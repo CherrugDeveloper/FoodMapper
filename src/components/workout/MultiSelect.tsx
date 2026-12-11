@@ -53,16 +53,19 @@ export function MultiSelect({
   };
 
   const handleSelectAll = () => {
-    const allSelected = options.every(opt => selected.includes(opt.value));
     const enabledOptions = options.filter(opt => !opt.disabled);
+    const allEnabledSelected = enabledOptions.every(opt => selected.includes(opt.value));
     
-    const newSelected = allSelected
+    const newSelected = allEnabledSelected
       ? []  // Deseleziona tutti
       : enabledOptions.map(opt => opt.value);  // Seleziona tutti gli abilitati
     
     onChange(newSelected);
   };
 
+  const enabledOptionsCount = options.filter(opt => !opt.disabled).length;
+  const isAllEnabledSelected = enabledOptionsCount > 0 &&
+    options.filter(opt => !opt.disabled).every(opt => selected.includes(opt.value));
   const isSelected = (value: string) => (selected ?? []).includes(value);
   const getDisplayLabel = () => {
     if (selected.length === 0) {
@@ -72,7 +75,7 @@ export function MultiSelect({
       const opt = options.find(o => o.value === selected[0]);
       return opt ? safeT(opt.label, { defaultValue: opt.label }) : selected[0];
     }
-    if (selected.length === options.length) {
+    if (isAllEnabledSelected) {
       return safeT('multi_select_all', { defaultValue: 'Tutti' });
     }
     return `${selected.length} selezionati`;
@@ -143,7 +146,7 @@ export function MultiSelect({
                 onClick={handleSelectAll}
                 className="text-xs text-(--accent) hover:text-(--accent-hover) font-medium"
               >
-                {selected.length !== options.length ? 'Seleziona tutti' : 'Deseleziona tutti'}
+                {isAllEnabledSelected ? 'Deseleziona tutti' : 'Seleziona tutti'}
               </button>
             </div>
             <ul role="listbox" aria-multiselectable="true" className="max-h-48 overflow-y-auto">
