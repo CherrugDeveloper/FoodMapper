@@ -140,6 +140,7 @@ export default function WorkoutSettingsPanel({
             value={filter}
             options={equipmentFilterOptions}
             onChange={handleFilterChange}
+            dataTestId="equipment-filter"
           />
         </div>
       )}

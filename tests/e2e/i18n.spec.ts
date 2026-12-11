@@ -233,9 +233,11 @@ test.describe('i18n Language Switching', () => {
       await expect(page.locator('input[name="heightCm"]')).toBeVisible({ timeout: 15000 });
       await expect(page.locator('input[name="ageYears"]')).toBeVisible({ timeout: 15000 });
       await expect(page.locator('select[name="biologicalSex"]')).toBeVisible({ timeout: 15000 });
-      // activityLevel is now in WorkoutSettingsPanel, not in the main form
-      // Use data-testid to find the activity level select within the workout settings panel
+      // activityLevel select is always visible in DietSettingsPanel (before diet toggle)
       await expect(page.locator('[data-testid="activity-level-select"]')).toBeVisible({ timeout: 15000 });
+      // Enable diet to show conditional fields (IBS Type is only visible when diet is enabled)
+      // Use the helper to ensure diet is enabled regardless of language
+      await ensureDietEnabled(page, lang);
       await expect(page.locator('select[name="ibsType"]')).toBeVisible({ timeout: 15000 });
     };
 
@@ -272,8 +274,8 @@ test.describe('i18n Language Switching', () => {
     await fillCalculatorForm(page);
     
     // CRITICAL: Set the language in localStorage BEFORE clicking calculate.
-        // This ensures that when the NutritionalCalculator remounts after setResults,
-        // the i18next language detector will pick up the language from localStorage first (per detection order: localStorage, navigator, htmlTag).
+      // This ensures that when the NutritionalCalculator remounts after setResults,
+      // the i18next language detector will pick up the language from localStorage first (per detection order: localStorage, navigator, htmlTag).
     await page.evaluate((args: { lng: string; storageKey: string }) => {
       window.localStorage.setItem(args.storageKey, args.lng);
     }, { lng: lang, storageKey: LANGUAGE_STORAGE_KEY });

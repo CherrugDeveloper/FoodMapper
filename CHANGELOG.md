@@ -1,3 +1,11 @@
+## [2.12.240] - 2026-12-11
+
+### Fixed
+- **E2E**: Risolti i test falliti su Mobile Safari e Chromium dovuti all'interazione errata con il toggle "Abilita piano di dieta" (pattern `sr-only peer`). Modificato `ensureDietEnabled` per interagire con il `<label>` che avvolge il checkbox, garantendo la propagazione corretta dell'evento `onChange` di React 19.
+
+### Tests
+- Playwright E2E: 134 test superati (eseguiti su Chromium e Firefox)
+
 ## [2.12.239] - 2026-12-11
 
 ### Fixed

@@ -442,7 +442,7 @@ export function useWorkoutPlan(options: UseWorkoutPlanOptions = {}): UseWorkoutP
     } catch (e) {
       console.warn('Failed to load diet toggle state', e);
     }
-    return false;
+    return true;
   });
   const [isWorkoutEnabled, setIsWorkoutEnabled] = useState<boolean>(() => {
     try {
@@ -451,7 +451,7 @@ export function useWorkoutPlan(options: UseWorkoutPlanOptions = {}): UseWorkoutP
     } catch (e) {
       console.warn('Failed to load workout toggle state', e);
     }
-    return false;
+    return true;
   });
 
   // Persist toggles

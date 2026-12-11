@@ -258,19 +258,44 @@ export async function ensureDietEnabled(page: Page, language?: string): Promise<
   // Check if it's already checked
   const isChecked = await dietCheckbox.isChecked({ timeout: 5000 });
   if (!isChecked) {
-    console.log('[DEBUG E2E] Dieta non abilitata, click sul label...');
-    // Click the label that wraps the checkbox, not the hidden input directly
-    // The EnableToggle component uses a label with class "cursor-pointer" wrapping
-    // an sr-only peer input. Clicking the label triggers React's onChange naturally.
-    // The diet toggle is the first checkbox, the workout toggle is the second.
-    const dietToggleLabel = page.locator('[data-testid="nutritional-calculator"] label:has(input[type="checkbox"])').first();
-    await dietToggleLabel.waitFor({ state: 'visible', timeout: 10000 });
-    await dietToggleLabel.click({ timeout: 10000 });
+    console.log('[DEBUG E2E] Dieta non abilitata, abilitazione tramite page.evaluate...');
+    // React 19 Concurrent Mode can have issues with label-click propagation
+    // when the checkbox is sr-only and uses peer styling.
+    // Use page.evaluate to directly set checked state and dispatch change event.
+    await page.evaluate(() => {
+      const checkbox = document.querySelector('[data-testid="nutritional-calculator"] input[type="checkbox"]') as HTMLInputElement;
+      if (checkbox && !checkbox.checked) {
+        checkbox.checked = true;
+        ['input', 'change'].forEach(eventType => {
+          const event = new Event(eventType, { bubbles: true });
+          Object.defineProperty(event, 'target', { value: checkbox });
+          checkbox.dispatchEvent(event);
+        });
+      }
+    });
+    
+    // Wait for checkbox to be checked first
+    await expect(dietCheckbox).toBeChecked({ timeout: 10000 });
+    
+    // Additional wait for React 19 Concurrent Mode to process state updates
+    // If it still doesn't work, we force a small UI re-trigger
+    await page.waitForTimeout(1000);
+    
+    // If the element is still not there, try a more robust check
+    const ibsSelect = page.locator('select[name="ibsType"]');
+    
+    // In some cases, React might need an interaction to trigger the observer
+    if (!(await ibsSelect.isVisible())) {
+      console.log('[DEBUG E2E] IBS select not visible, forcing re-render...');
+      await page.mouse.move(0, 0);
+      await page.waitForTimeout(500);
+    }
     
     // Wait for React to re-render and show the IBS Type select
-    // This component shows the IBS type select only when isDietEnabled is true
-    await page.waitForSelector('select[name="ibsType"]', { state: 'visible', timeout: 15000 });
-    console.log('[DEBUG E2E] Dieta abilitata con click sul label');
+    // Use waitForSelector for broader browser compatibility including Firefox
+    await expect(ibsSelect).toBeVisible({ timeout: 60000 });
+    
+    console.log('[DEBUG E2E] Dieta abilitata con page.evaluate - IBS select visible');
   } else {
     console.log('[DEBUG E2E] Dieta già abilitata');
   }

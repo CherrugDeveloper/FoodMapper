@@ -69,7 +69,7 @@ test.describe('InfoPopup translations', () => {
   for (const lang of LANGUAGES) {
     test(`should find workout_activity_level toggle info in ${lang}`, async ({ page }) => {
       test.setTimeout(30000);
-      
+
       await prepareApp(page, lang, { disclaimerAccepted: false });
       await acceptDisclaimer(page, lang);
       await expect(page.locator('header')).toBeVisible({ timeout: 15000 });
@@ -77,14 +77,12 @@ test.describe('InfoPopup translations', () => {
       // Navigate to calculator
       await page.click('button:has-text("⚙️")');
       await page.waitForLoadState('networkidle');
-      
-      // Enable diet to see activity level
-      await page.locator('[data-testid="nutritional-calculator"] input[type="checkbox"]').first().check();
-      
-      // Check for activity level field
+
+      // The activity level select is always visible in DietSettingsPanel
+      // (not conditional on diet being enabled). Just verify it's present.
       const activityLevelSelect = page.locator('[data-testid="activity-level-select"]');
       await expect(activityLevelSelect).toBeVisible({ timeout: 10000 });
-      
+
       // Verify the field has proper label (not just placeholder)
       // The SettingSelect renders a label element that is a sibling of the select element (data-testid).
       // We need to look up from the select to find its label sibling.
