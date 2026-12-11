@@ -1,18 +1,17 @@
-## [2.12.243] - 2026-12-11
-
-### Changed
-- **UserData**: Refactoring completo per unificare i dati utente (dieta, workout, biometriche) in una singola interfaccia `UserData` (`src/utils/nutritionEngine.ts`), utilizzata come "Single Source of Truth".
-- **NutritionalCalculator**: Rimossa la sincronizzazione ridondante dello stato tra i componenti, ora `formData` (di tipo `UserData`) è l'unico gestore dello stato.
-- **WorkoutSettingsPanel**: Aggiornato per ricevere `userData` direttamente, eliminando il passaggio di `WorkoutPlanSettings` separato.
-- **useWorkoutPlan**: Sincronizzazione bidirezionale implementata per allineare le impostazioni di workout con `UserData` al caricamento e ad ogni modifica.
+## [2.12.244] - 2026-12-11
 
 ### Fixed
-- Risolti conflitti di esportazione TS in `src/hooks/useWorkoutPlan.ts`.
+- **UserData Copy**: I dati workout non vengono più esclusi dal backup. Aggiunti valori di default per tutti i campi workout e implementato un replacer function in `JSON.stringify` che converte `undefined` in `null`, garantendo che tutti i campi siano inclusi nel backup.
+- **UserData Copy**: Implementato fallback robusto per la clipboard usando `document.execCommand` quando `navigator.clipboard` non è disponibile o non funziona.
+- **WorkoutSettingsPanel**: Aggiornati import dei tipi da `constants/workout.ts` invece da `nutritionEngine.ts`.
+
+### Changed
+- **NutritionalCalculator**: Aggiunte costanti di default per i campi workout (`DEFAULT_WORKOUT_FIELDS`) e sincronizzazione del filtro attrezzatura con `workoutEquipment`.
 
 ### Tests
 - `npx tsc --noEmit`: passes with no errors
 - `npm run lint`: 0 errors, 0 warnings
-- `npx vitest run`: 241 tests passing across 23 test files
+- `npx vitest run`: 242 tests passing across 23 test files
 - `npm run build`: successful production build
 
 ## [2.12.242] - 2026-12-11

@@ -15,10 +15,9 @@ import {
   type Intensity
 } from '../../constants/workout';
 
-// Mappa i nomi interni di WorkoutPlanSettings ai nomi di UserData
+// Helper per mappare WorkoutPlanSettings -> UserData (senza prefisso)
 type WorkoutPlanFieldName = keyof UserData;
 
-// Helper per mappare WorkoutPlanSettings -> UserData (senza prefisso)
 const toUserDataKey = (key: string): WorkoutPlanFieldName => {
   const mapping: Record<string, WorkoutPlanFieldName> = {
     'activityLevel': 'activityLevel',
@@ -115,22 +114,22 @@ export default function WorkoutSettingsPanel({
     onSettingChange(toUserDataKey(key), value);
   };
 
-  // Gestione preferenze workout
-  const handlePreferenceChange = (value: string, checked: boolean) => {
+  // Gestione preferenze workout - riceve direttamente il valore corrente come argomento
+  const handlePreferenceChange = (value: WorkoutType, checked: boolean) => {
     const prefs = userData.workoutPreferences ?? [];
     handleSettingChange('preferences',
       checked
-        ? [...prefs, value as WorkoutType]
+        ? [...prefs, value]
         : prefs.filter(p => p !== value)
     );
   };
 
-  // Gestione aree di focus
-  const handleFocusAreaChange = (value: string, checked: boolean) => {
+  // Gestione aree di focus - riceve direttamente il valore corrente come argomento
+  const handleFocusAreaChange = (value: FocusArea, checked: boolean) => {
     const focusAreas = userData.workoutFocusAreas ?? [];
     handleSettingChange('focusAreas',
       checked
-        ? [...focusAreas, value as FocusArea]
+        ? [...focusAreas, value]
         : focusAreas.filter(f => f !== value)
     );
   };

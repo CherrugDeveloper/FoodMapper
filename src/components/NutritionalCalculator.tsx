@@ -14,6 +14,7 @@ import DietSettingsPanel from './shared/DietSettingsPanel';
 import { EnableToggle } from './shared/EnableToggle';
 import { SettingSelect } from './workout/SettingSelect';
 import { useWorkoutPlan as useWorkoutPlanHook } from '../hooks/useWorkoutPlan';
+import type { EquipmentFilter, EquipmentType } from '../utils/workoutData';
 
 const DRAFT_STORAGE_KEY = 'foodmapper_calculator_draft';
 
@@ -65,6 +66,19 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
   } = useWorkoutPlanHook();
 
   // Carica draft da localStorage se disponibile
+  // Default workout allineati a quelli mostrati in WorkoutSettingsPanel
+  // (evita che i campi siano undefined e quindi omessi da JSON.stringify)
+  const DEFAULT_WORKOUT_FIELDS = {
+    workoutGoal: 'health' as const,
+    workoutPreferences: [] as UserData['workoutPreferences'],
+    workoutEquipment: [] as UserData['workoutEquipment'],
+    workoutDaysPerWeek: 3,
+    workoutSessionDurationMin: 30,
+    workoutIntensity: 'moderate' as const,
+    workoutFocusAreas: [] as string[],
+    workoutCompensateCalories: false,
+  };
+
   const [formData, setFormData] = useState<UserData>(() => {
     try {
       const draft = localStorage.getItem(DRAFT_STORAGE_KEY);
@@ -84,6 +98,7 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
           bioHacking: false,
           dietGoal: 'maintenance',
           mealCount: 3,
+          ...DEFAULT_WORKOUT_FIELDS,
           ...parsed
         };
       }
@@ -103,7 +118,8 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
       structuredMedications: [],
       bioHacking: false,
       dietGoal: 'maintenance',
-      mealCount: 3
+      mealCount: 3,
+      ...DEFAULT_WORKOUT_FIELDS
     };
   });
 
@@ -111,6 +127,17 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
   // Aggiorna direttamente formData (Single Source of Truth)
   const handleWorkoutSettingsChange = <K extends keyof UserData>(key: K, value: UserData[K]) => {
     setFormData(prev => ({ ...prev, [key]: value }));
+  };
+
+  // Gestore per il filtro attrezzatura: mantiene sincronizzato il filtro
+  // di useWorkoutPlan con lo stato formData (incluso nel backup UserData)
+  const handleFilterChange = (newFilter: EquipmentFilter) => {
+    setFilter(newFilter);
+    if (newFilter === 'all') {
+      setFormData(prev => ({ ...prev, workoutEquipment: [] }));
+    } else {
+      setFormData(prev => ({ ...prev, workoutEquipment: [newFilter as EquipmentType] }));
+    }
   };
 
   const handleMealCountChange = (newCount: number) => {
@@ -256,12 +283,40 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
   }, []);
 
   const handleCopyUserData = useCallback(() => {
-    const userDataText = JSON.stringify(formData, null, 2);
-    navigator.clipboard.writeText(userDataText).then(() => {
-      showToast(safeT('copy_userdata_success', { defaultValue: 'UserData copiato negli appunti!' }), 'success');
-    }).catch(() => {
-      showToast(safeT('copy_userdata_error', { defaultValue: 'Errore nella copia' }), 'error');
-    });
+    // JSON.stringify omette le chiavi con valore undefined: il replacer le
+    // converte in null così che il backup contenga SEMPRE tutti i campi
+    // (inclusi i workout setting opzionali mai toccati dall'utente)
+    const userDataText = JSON.stringify(
+      formData,
+      (_key: string, value: unknown) => (value === undefined ? null : value),
+      2
+    );
+
+    // Copia di fallback per contesti non sicuri (http) o API clipboard assente
+    const legacyCopy = () => {
+      const textarea = document.createElement('textarea');
+      textarea.value = userDataText;
+      textarea.style.position = 'fixed';
+      textarea.style.left = '-9999px';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        if (!document.execCommand('copy')) throw new Error('execCommand failed');
+        showToast(safeT('copy_userdata_success', { defaultValue: 'UserData copiato negli appunti!' }), 'success');
+      } catch {
+        showToast(safeT('copy_userdata_error', { defaultValue: 'Errore nella copia' }), 'error');
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    };
+
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(userDataText)
+        .then(() => showToast(safeT('copy_userdata_success', { defaultValue: 'UserData copiato negli appunti!' }), 'success'))
+        .catch(legacyCopy);
+    } else {
+      legacyCopy();
+    }
   }, [formData, showToast]);
 
   const detectedMedications = useMemo(() => {
@@ -446,7 +501,7 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
                   userData={formData}
                   filter={filter}
                   equipmentOptions={equipmentOptions}
-                  onFilterChange={setFilter}
+                  onFilterChange={handleFilterChange}
                   onSettingChange={handleWorkoutSettingsChange}
                   isWorkoutEnabled={isWorkoutEnabled}
                 />
