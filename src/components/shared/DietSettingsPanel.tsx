@@ -1,9 +1,7 @@
 import { useMemo } from 'react';
 import { useSafeTranslation } from '../../hooks/useSafeTranslation';
 import InfoPopup from '../InfoPopup';
-import { SettingSelect } from '../workout/SettingSelect';
 import type { DietGoal, AllergenKey } from '../../utils/nutritionEngine';
-import type { SyncedActivityLevel } from '../../hooks/useWorkoutPlan';
 
 const ALL_CONDITIONS = [
   'celiac',
@@ -37,18 +35,7 @@ const ALLERGENS: AllergenKey[] = [
   'sulphites'
 ];
 
-// Options for activity level dropdown
-const activityLevelOptions: { value: SyncedActivityLevel; label: string }[] = [
-  { value: 'sedentary', label: 'workout_activity_sedentary' },
-  { value: 'lightly_active', label: 'workout_activity_light' },
-  { value: 'moderately_active', label: 'workout_activity_moderate' },
-  { value: 'very_active', label: 'workout_activity_very' },
-];
-
 interface DietSettingsPanelProps {
-  // Nuove props per activityLevel sincronizzato
-  activityLevel: SyncedActivityLevel;
-  onActivityLevelChange: (level: SyncedActivityLevel) => void;
   ibsType: 'none' | 'unknown' | 'IBS-D' | 'IBS-C' | 'IBS-M';
   onIbsTypeChange: (ibsType: 'none' | 'unknown' | 'IBS-D' | 'IBS-C' | 'IBS-M') => void;
   dietGoal: DietGoal;
@@ -67,8 +54,6 @@ interface DietSettingsPanelProps {
 
 export default function DietSettingsPanel({
   isDietEnabled,
-  activityLevel,
-  onActivityLevelChange,
   ibsType,
   onIbsTypeChange,
   dietGoal,
@@ -123,17 +108,6 @@ export default function DietSettingsPanel({
 
   return (
     <div className="p-4 rounded-xl border border-(--border) bg-(--code-bg) mb-6 space-y-4">
-      {/* Activity Level - Sempre visibile ma contesto diet */}
-      <SettingSelect
-        id="activity-level-select"
-        dataTestId="activity-level-select"
-        label="workout_activity_level"
-        value={activityLevel}
-        onChange={(value) => onActivityLevelChange(value as SyncedActivityLevel)}
-        options={activityLevelOptions}
-        infoKey="workout_activity_level"
-      />
-
       {/* Sezioni condizionali della dieta */}
       <>
         {/* IBS Type */}

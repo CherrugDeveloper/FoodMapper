@@ -12,6 +12,7 @@ import { useAppContext } from '../context/useAppContext';
 import WorkoutSettingsPanel from './workout/WorkoutSettingsPanel';
 import DietSettingsPanel from './shared/DietSettingsPanel';
 import { EnableToggle } from './shared/EnableToggle';
+import { SettingSelect } from './workout/SettingSelect';
 import { useWorkoutPlan as useWorkoutPlanHook } from '../hooks/useWorkoutPlan';
 
 const DRAFT_STORAGE_KEY = 'foodmapper_calculator_draft';
@@ -47,6 +48,14 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
   // Get toggles from AppContext (single source of truth)
   const { isDietEnabled, setDietEnabled, isWorkoutEnabled, setWorkoutEnabled } = useAppContext();
   
+  // Activity level options (moved from DietSettingsPanel)
+  const activityLevelOptions = [
+    { value: 'sedentary', label: 'workout_activity_sedentary' },
+    { value: 'lightly_active', label: 'workout_activity_light' },
+    { value: 'moderately_active', label: 'workout_activity_moderate' },
+    { value: 'very_active', label: 'workout_activity_very' },
+  ];
+
   // Workout settings integration (from useWorkoutPlan for workout generation)
   const {
     settings: workoutSettings,
@@ -346,7 +355,7 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
 
             <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
               {/* Toggle Abilitazione Diet e Workout */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
                 <EnableToggle
                   checked={isDietEnabled}
                   onChange={setDietEnabled}
@@ -358,6 +367,19 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
                   onChange={setWorkoutEnabled}
                   label={safeT('workout_enable_label', { defaultValue: 'Abilita Allenamento' })}
                   infoKey="workout_enable"
+                />
+              </div>
+
+              {/* Activity Level - Sempre visibile */}
+              <div className="mb-6">
+                <SettingSelect
+                  id="activity-level-select"
+                  dataTestId="activity-level-select"
+                  label="workout_activity_level"
+                  value={syncedActivityLevel}
+                  onChange={(value) => setSyncedActivityLevel(value as SyncedActivityLevel)}
+                  options={activityLevelOptions}
+                  infoKey="workout_activity_level"
                 />
               </div>
 
@@ -430,8 +452,6 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
               {/* Riga 3: Parametro Clinico Primario - Sottotipo IBS - tutta larghezza */}
               <DietSettingsPanel
                 isDietEnabled={isDietEnabled}
-                activityLevel={syncedActivityLevel}
-                onActivityLevelChange={setSyncedActivityLevel}
                 ibsType={formData.ibsType}
                 onIbsTypeChange={(ibsType) => setFormData(prev => ({ ...prev, ibsType }))}
                 dietGoal={formData.dietGoal}
