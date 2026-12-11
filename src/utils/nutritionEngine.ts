@@ -44,6 +44,15 @@ export interface UserData {
   bioHacking?: boolean;
   dietGoal?: DietGoal;
   mealCount?: number;
+  // Workout settings
+  workoutGoal?: 'weight_loss' | 'muscle_gain' | 'maintenance' | 'health' | 'endurance';
+  workoutPreferences?: ('cardio' | 'strength' | 'yoga' | 'mixed')[];
+  workoutEquipment?: import('./workoutData').EquipmentType[];
+  workoutDaysPerWeek?: number;
+  workoutSessionDurationMin?: number;
+  workoutIntensity?: 'low' | 'moderate' | 'high';
+  workoutFocusAreas?: string[];
+  workoutCompensateCalories?: boolean;
 }
 
 export interface StructuredMedication {

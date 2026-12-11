@@ -113,6 +113,16 @@ export function validateUserData(data: unknown): data is UserData {
     return false;
   }
 
+  // Se presenti, i campi workout devono essere validi
+  if (obj.workoutGoal !== undefined && !['weight_loss', 'muscle_gain', 'maintenance', 'health', 'endurance'].includes(obj.workoutGoal as string)) return false;
+  if (obj.workoutPreferences !== undefined && (!Array.isArray(obj.workoutPreferences) || !obj.workoutPreferences.every(p => ['cardio', 'strength', 'yoga', 'mixed'].includes(p)))) return false;
+  if (obj.workoutEquipment !== undefined && (!Array.isArray(obj.workoutEquipment) || !obj.workoutEquipment.every(e => ['bodyweight', 'dumbbells', 'bands', 'machine', 'barbell', 'kettlebell', 'pullup_bar', 'bench', 'cardio_machine'].includes(e)))) return false;
+  if (obj.workoutDaysPerWeek !== undefined && (typeof obj.workoutDaysPerWeek !== 'number' || obj.workoutDaysPerWeek < 1 || obj.workoutDaysPerWeek > 7)) return false;
+  if (obj.workoutSessionDurationMin !== undefined && (typeof obj.workoutSessionDurationMin !== 'number' || obj.workoutSessionDurationMin < 1)) return false;
+  if (obj.workoutIntensity !== undefined && !['low', 'moderate', 'high'].includes(obj.workoutIntensity as string)) return false;
+  if (obj.workoutFocusAreas !== undefined && (!Array.isArray(obj.workoutFocusAreas) || !obj.workoutFocusAreas.every(f => typeof f === 'string'))) return false;
+  if (obj.workoutCompensateCalories !== undefined && typeof obj.workoutCompensateCalories !== 'boolean') return false;
+
   return true;
 }
 

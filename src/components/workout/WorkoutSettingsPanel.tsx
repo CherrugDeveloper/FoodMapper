@@ -3,7 +3,7 @@ import InfoPopup from '../InfoPopup';
 import { SettingSelect } from './SettingSelect';
 import { MultiSelect } from './MultiSelect';
 import type { EquipmentType, EquipmentFilter } from '../../utils/workoutData';
-import type { WorkoutPlanSettings } from '../../hooks/useWorkoutPlan';
+import type { UserData } from '../../utils/nutritionEngine';
 import {
   WORKOUT_TYPES,
   FOCUS_AREAS,
@@ -15,17 +15,36 @@ import {
   type Intensity
 } from '../../constants/workout';
 
+// Mappa i nomi interni di WorkoutPlanSettings ai nomi di UserData
+type WorkoutPlanFieldName = keyof UserData;
+
+// Helper per mappare WorkoutPlanSettings -> UserData (senza prefisso)
+const toUserDataKey = (key: string): WorkoutPlanFieldName => {
+  const mapping: Record<string, WorkoutPlanFieldName> = {
+    'activityLevel': 'activityLevel',
+    'goal': 'workoutGoal',
+    'preferences': 'workoutPreferences',
+    'equipment': 'workoutEquipment',
+    'daysPerWeek': 'workoutDaysPerWeek',
+    'sessionDurationMin': 'workoutSessionDurationMin',
+    'intensity': 'workoutIntensity',
+    'focusAreas': 'workoutFocusAreas',
+    'compensateCalories': 'workoutCompensateCalories',
+  };
+  return mapping[key] as WorkoutPlanFieldName;
+};
+
 interface WorkoutSettingsPanelProps {
-  settings: WorkoutPlanSettings;
+  userData: UserData;
   filter: EquipmentFilter;
   equipmentOptions?: { value: EquipmentType; label: string }[];
   onFilterChange: (filter: EquipmentFilter) => void;
-  onSettingChange: <K extends keyof WorkoutPlanSettings>(key: K, value: WorkoutPlanSettings[K]) => void;
+  onSettingChange: <K extends WorkoutPlanFieldName>(key: K, value: UserData[K]) => void;
   isWorkoutEnabled: boolean;
 }
 
 export default function WorkoutSettingsPanel({
-  settings,
+  userData,
   filter,
   onFilterChange,
   onSettingChange,
@@ -91,26 +110,28 @@ export default function WorkoutSettingsPanel({
     onFilterChange(value as EquipmentFilter);
   };
 
-  // Gestione modifica impostazioni
-  const handleSettingChange = <K extends keyof WorkoutPlanSettings>(key: K, value: WorkoutPlanSettings[K]) => {
-    onSettingChange(key, value);
+  // Gestione modifica impostazioni - converte i nomi interni ai nomi di UserData
+  const handleSettingChange = <K extends WorkoutPlanFieldName>(key: string, value: UserData[K]) => {
+    onSettingChange(toUserDataKey(key), value);
   };
 
   // Gestione preferenze workout
   const handlePreferenceChange = (value: string, checked: boolean) => {
+    const prefs = userData.workoutPreferences ?? [];
     handleSettingChange('preferences',
       checked
-        ? [...(settings.preferences ?? []), value as WorkoutType]
-        : (settings.preferences ?? []).filter(p => p !== value)
+        ? [...prefs, value as WorkoutType]
+        : prefs.filter(p => p !== value)
     );
   };
 
   // Gestione aree di focus
   const handleFocusAreaChange = (value: string, checked: boolean) => {
+    const focusAreas = userData.workoutFocusAreas ?? [];
     handleSettingChange('focusAreas',
       checked
-        ? [...(settings.focusAreas ?? []), value as FocusArea]
-        : (settings.focusAreas ?? []).filter(f => f !== value)
+        ? [...focusAreas, value as FocusArea]
+        : focusAreas.filter(f => f !== value)
     );
   };
 
@@ -141,8 +162,8 @@ export default function WorkoutSettingsPanel({
         <SettingSelect
           id="workout-goal"
           label="workout_goal"
-          value={settings.goal}
-          onChange={(value) => onSettingChange('goal', value as WorkoutPlanSettings['goal'])}
+          value={userData.workoutGoal ?? 'health'}
+          onChange={(value) => onSettingChange('workoutGoal', value as UserData['workoutGoal'])}
           options={goalOptions}
           infoKey="workout_goal"
         />
@@ -150,8 +171,8 @@ export default function WorkoutSettingsPanel({
         <SettingSelect
           id="workout-days-per-week"
           label="workout_days_per_week"
-          value={String(settings.daysPerWeek)}
-          onChange={(value) => onSettingChange('daysPerWeek', parseInt(value, 10))}
+          value={String(userData.workoutDaysPerWeek ?? 3)}
+          onChange={(value) => onSettingChange('workoutDaysPerWeek', parseInt(value, 10))}
           options={[
             { value: '3', label: '3' },
             { value: '4', label: '4' },
@@ -163,8 +184,8 @@ export default function WorkoutSettingsPanel({
         <SettingSelect
           id="workout-session-duration"
           label="workout_session_duration"
-          value={String(settings.sessionDurationMin)}
-          onChange={(value) => onSettingChange('sessionDurationMin', parseInt(value, 10))}
+          value={String(userData.workoutSessionDurationMin ?? 30)}
+          onChange={(value) => onSettingChange('workoutSessionDurationMin', parseInt(value, 10))}
           options={[
             { value: '20', label: '20' },
             { value: '30', label: '30' },
@@ -177,8 +198,8 @@ export default function WorkoutSettingsPanel({
         <SettingSelect
           id="workout-intensity"
           label="workout_intensity"
-          value={settings.intensity}
-          onChange={(value) => onSettingChange('intensity', value as WorkoutPlanSettings['intensity'])}
+          value={userData.workoutIntensity ?? 'moderate'}
+          onChange={(value) => onSettingChange('workoutIntensity', value as UserData['workoutIntensity'])}
           options={intensityOptions}
           infoKey="workout_intensity"
         />
@@ -190,7 +211,7 @@ export default function WorkoutSettingsPanel({
         label="workout_preferences"
         infoKey="workout_preferences"
         options={preferenceOptions}
-        selected={settings.preferences ?? []}
+        selected={userData.workoutPreferences ?? []}
         onChange={handlePreferenceChange}
       />
 
@@ -200,7 +221,7 @@ export default function WorkoutSettingsPanel({
         label="workout_focus_areas"
         infoKey="workout_focus_areas"
         options={focusAreaOptions}
-        selected={settings.focusAreas ?? []}
+        selected={userData.workoutFocusAreas ?? []}
         onChange={handleFocusAreaChange}
       />
 
@@ -208,8 +229,8 @@ export default function WorkoutSettingsPanel({
         <label className="flex items-center gap-2 cursor-pointer">
           <input
             type="checkbox"
-            checked={settings.compensateCalories}
-            onChange={(e) => onSettingChange('compensateCalories', e.target.checked)}
+            checked={userData.workoutCompensateCalories ?? false}
+            onChange={(e) => onSettingChange('workoutCompensateCalories', e.target.checked)}
             className="rounded border-(--border) text-(--accent) focus:ring-(--accent) w-4 h-4"
             aria-label={safeT('workout_compensate_calories', { defaultValue: 'workout_compensate_calories' })}
           />

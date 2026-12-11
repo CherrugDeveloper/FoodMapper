@@ -24,8 +24,6 @@ const DRAFT_STORAGE_KEY = 'foodmapper_calculator_draft';
 
 const FEMALE_ONLY_CONDITIONS: HealthCondition[] = ['pregnancy', 'menopause', 'pcos'];
 
-type SyncedActivityLevel = 'sedentary' | 'lightly_active' | 'moderately_active' | 'very_active';
-
 interface NutritionalCalculatorProps {
   onCalculate: (results: NutritionalResults, userData: UserData, burnedCalories?: number) => void;
   initialResults: NutritionalResults | null;
@@ -57,16 +55,13 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
   ];
 
   // Workout settings integration (from useWorkoutPlan for workout generation)
+  // Solo le funzioni necessarie sono estratte - i valori sono letti direttamente da AppContext e formData
   const {
-    settings: workoutSettings,
     filter,
     setFilter,
     equipmentOptions,
-    handleSettingChange,
     computePersonalizedPlan,
     weeklyCaloriesBurned,
-    syncedActivityLevel,
-    setSyncedActivityLevel,
   } = useWorkoutPlanHook();
 
   // Carica draft da localStorage se disponibile
@@ -112,19 +107,11 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
     };
   });
 
-  // Sincronizza activityLevel tra formData e workoutSettings
-  // Questo garantisce che ci sia un unico punto di input per activityLevel
-  useEffect(() => {
-    setSyncedActivityLevel(formData.activityLevel as SyncedActivityLevel);
-  }, [formData.activityLevel]);
-
-  // Quando workoutSettings cambia, aggiorna formData per mantenere la sincronizzazione
-  useEffect(() => {
-    setFormData(prev => ({
-      ...prev,
-      activityLevel: syncedActivityLevel,
-    }));
-  }, [syncedActivityLevel]);
+  // Gestore per modifiche alle impostazioni workout
+  // Aggiorna direttamente formData (Single Source of Truth)
+  const handleWorkoutSettingsChange = <K extends keyof UserData>(key: K, value: UserData[K]) => {
+    setFormData(prev => ({ ...prev, [key]: value }));
+  };
 
   const handleMealCountChange = (newCount: number) => {
     setFormData(prev => ({ ...prev, mealCount: newCount }));
@@ -155,16 +142,12 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
   
   // Determine if we should compensate calories based on workout settings
   // Usa weeklyCaloriesBurned calcolato internamente da useWorkoutPlan
-  const shouldCompensateCalories = isWorkoutEnabled && workoutSettings.compensateCalories && weeklyCaloriesBurned > 0;
+  const shouldCompensateCalories = isWorkoutEnabled && formData.workoutCompensateCalories && weeklyCaloriesBurned > 0;
 
-  // Salva draft quando formData cambia (include activityLevel sincronizzato)
+  // Salva draft quando formData cambia
   useEffect(() => {
-    const dataToSave = {
-      ...formData,
-      activityLevel: syncedActivityLevel,
-    };
-    localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(dataToSave));
-  }, [formData, syncedActivityLevel]);
+    localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(formData));
+  }, [formData]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -202,13 +185,6 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
   const handleDietGoalChange = (goal: DietGoal) => {
     setFormData(prev => ({ ...prev, dietGoal: goal }));
   };
-
-  // Combina formData con le impostazioni workout per il calcolo
-  // Questo permette di sincronizzare activityLevel e le calorie bruciate
-  const combinedUserData = useMemo(() => ({
-    ...formData,
-    activityLevel: syncedActivityLevel,
-  }), [formData, syncedActivityLevel]);
 
   // Calcola le calorie bruciate per il workout
   // Se la compensazione è attiva, usa le calorie bruciate calcolate dal piano
@@ -260,24 +236,19 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
     e.preventDefault();
     // Se esiste già un piano calcolato, mostra il warning di conferma prima di sovrascrivere
     if (hasPreviousResults) {
-      // Crea una copia dei dati con l'activityLevel sincronizzato
-      const dataWithWorkout = {
-        ...formData,
-        activityLevel: syncedActivityLevel,
-      };
-      setPendingFormData(dataWithWorkout);
+      setPendingFormData(formData);
       setShowRecalculateWarning(true);
       return;
     }
-    performCalculation(combinedUserData);
+    performCalculation(formData);
   };
 
   const handleConfirmRecalculate = useCallback(() => {
-    const data = pendingFormData ?? combinedUserData;
+    const data = pendingFormData ?? formData;
     setShowRecalculateWarning(false);
     setPendingFormData(null);
     performCalculation(data);
-  }, [pendingFormData, combinedUserData, performCalculation]);
+  }, [pendingFormData, formData, performCalculation]);
 
   const handleCancelRecalculate = useCallback(() => {
     setShowRecalculateWarning(false);
@@ -408,8 +379,8 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
                     id="activity-level-select"
                     dataTestId="activity-level-select"
                     label="workout_activity_level"
-                    value={syncedActivityLevel}
-                    onChange={(value) => setSyncedActivityLevel(value as SyncedActivityLevel)}
+                    value={formData.activityLevel}
+                    onChange={(value) => setFormData(prev => ({ ...prev, activityLevel: value as UserData['activityLevel'] }))}
                     options={activityLevelOptions}
                     infoKey="workout_activity_level"
                   />
@@ -472,11 +443,11 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
               {/* Workout Settings Panel */}
               <div className="mb-4">
                 <WorkoutSettingsPanel
-                  settings={workoutSettings}
+                  userData={formData}
                   filter={filter}
                   equipmentOptions={equipmentOptions}
                   onFilterChange={setFilter}
-                  onSettingChange={handleSettingChange}
+                  onSettingChange={handleWorkoutSettingsChange}
                   isWorkoutEnabled={isWorkoutEnabled}
                 />
               </div>
@@ -527,12 +498,12 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
               <div className="mb-4 p-4 rounded-xl bg-blue-500/5 border border-blue-500/20 shrink-0">
                 <h4 className="text-sm font-bold text-blue-700 dark:text-blue-300 mb-2">📋 {safeT('calc_conditions_active_title', { defaultValue: 'Condizioni attive' })}</h4>
                 <ul className="space-y-1.5">
-                  {formData.conditions.map(condition => (
-                    <li key={condition} className="text-sm text-(--text) leading-relaxed">
-                      <strong className="text-(--text-h)">{safeT(`conditions.${condition}`, { defaultValue: condition })}:</strong>{' '}
-                      {safeT(`conditions.${condition}_effect`, { defaultValue: '' })}
-                    </li>
-                  ))}
+                    {formData.conditions.map(condition => (
+                      <li key={condition} className="text-sm text-(--text) leading-relaxed">
+                        <strong className="text-(--text-h)">{safeT(`conditions.${condition}`, { defaultValue: condition })}:</strong>{' '}
+                        {safeT(`conditions.${condition}_effect`, { defaultValue: '' })}
+                      </li>
+                    ))}
                 </ul>
               </div>
             )}
