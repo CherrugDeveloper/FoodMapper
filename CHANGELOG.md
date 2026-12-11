@@ -1,3 +1,14 @@
+## [2.12.242] - 2026-12-11
+
+### Changed
+- **NutritionalCalculator**: Riorganizzato l'ordine dei toggle: il Diet Toggle ora precede il DietSettingsPanel, il Workout Toggle ora segue il DietSettingsPanel ma precede il WorkoutSettingsPanel. Rimosso il bio hacking toggle duplicato presente in questo componente (il BioHacking toggle è gestito internamente in DietSettingsPanel).
+
+### Tests
+- `npx tsc --noEmit`: passes with no errors
+- `npm run lint`: 0 errors, 0 warnings
+- `npx vitest run`: 241 tests passing across 23 test files
+- `npm run build`: successful production build
+
 ## [2.12.241] - 2026-12-11
 
 ### Fixed

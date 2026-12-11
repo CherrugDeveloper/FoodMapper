@@ -215,7 +215,7 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
   const burnedCaloriesForCalc = shouldCompensateCalories ? weeklyCaloriesBurned : 0;
 
   // Esegue il calcolo effettivo (usato sia dal submit diretto che dalla conferma del warning)
-  // NOTA: Non usiamo startTransition() perché i calcoli nutrizionali sono operazioni sincrone leggere
+  // NOTA: non usiamo startTransition() perché i calcoli nutrizionali sono operazioni sincrone leggere
   // e l'uso di Concurrent Mode causava race condition con i componenti figli che dipendono da hook memoizzati.
   //
   // UNIFICAZIONE: il tasto "calcola requisiti strutturali" rigenera anche il piano di
@@ -354,22 +354,6 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
             <h2 className="text-lg sm:text-xl font-bold text-(--text-h) mb-5 md:mb-7">{safeT('calc_title', { defaultValue: 'Calcolatore Nutrizionale' })}</h2>
 
             <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
-              {/* Toggle Abilitazione Diet e Workout */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
-                <EnableToggle
-                  checked={isDietEnabled}
-                  onChange={setDietEnabled}
-                  label={safeT('diet_enable_label', { defaultValue: 'Abilita Dieta' })}
-                  infoKey="diet_enable"
-                />
-                <EnableToggle
-                  checked={isWorkoutEnabled}
-                  onChange={setWorkoutEnabled}
-                  label={safeT('workout_enable_label', { defaultValue: 'Abilita Allenamento' })}
-                  infoKey="workout_enable"
-                />
-              </div>
-
               {/* Activity Level - Sempre visibile */}
               <div className="mb-6">
                 <SettingSelect
@@ -449,6 +433,16 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
 
               </div>
 
+              {/* Diet Enable Toggle - PRIMA di DietSettingsPanel */}
+              <div className="mb-4">
+                <EnableToggle
+                  checked={isDietEnabled}
+                  onChange={setDietEnabled}
+                  label={safeT('diet_enable_label', { defaultValue: 'Abilita Dieta' })}
+                  infoKey="diet_enable"
+                />
+              </div>
+
               {/* Riga 3: Parametro Clinico Primario - Sottotipo IBS - tutta larghezza */}
               <DietSettingsPanel
                 isDietEnabled={isDietEnabled}
@@ -467,6 +461,16 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
                 onBioHackingToggle={toggleBioHacking}
               />
 
+              {/* Workout Enable Toggle - DOPO DietSettingsPanel ma PRIMA di WorkoutSettingsPanel */}
+              <div className="mb-4">
+                <EnableToggle
+                  checked={isWorkoutEnabled}
+                  onChange={setWorkoutEnabled}
+                  label={safeT('workout_enable_label', { defaultValue: 'Abilita Allenamento' })}
+                  infoKey="workout_enable"
+                />
+              </div>
+
               {/* Workout Settings Panel */}
               <div className="mb-4">
                 <WorkoutSettingsPanel
@@ -479,233 +483,205 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
                 />
               </div>
 
-        <div>
-          <MedicationSelector
-            formData={formData}
-            onChange={(partialData) => setFormData(prev => ({ ...prev, ...partialData }))}
-          />
-        </div>
-
-        {isDietEnabled && (
-          <div>
-            <button
-              type="button"
-              onClick={toggleBioHacking}
-              aria-pressed={formData.bioHacking}
-              className={`w-full px-3 py-3 rounded-xl text-sm font-semibold text-left border transition-all cursor-pointer flex items-center gap-2 min-h-11 ${
-                formData.bioHacking
-                  ? 'bg-purple-500/10 border-purple-500 text-purple-600 dark:text-purple-300'
-                  : 'bg-(--code-bg) border-(--border) text-(--text) hover:text-(--text-h)'
-              }`}
-            >
-              <span className={`w-4 h-4 rounded border flex items-center justify-center text-[10px] shrink-0 ${
-                formData.bioHacking ? 'bg-purple-500 border-purple-500 text-white' : 'border-(--border)'
-              }`}>
-                {formData.bioHacking && '✓'}
-              </span>
-              <span className="flex items-center gap-2 min-w-0 flex-1">
-                <span className="truncate min-w-0">{safeT('calc_bio_hacking', { defaultValue: 'Biohacking' })}</span>
-                <span onClick={(e) => { e.stopPropagation(); }} onPointerDown={(e) => { e.stopPropagation(); }} className="inline-flex shrink-0">
-                  <InfoPopup infoKey="bio_hacking" className="shrink-0" />
-                </span>
-              </span>
-            </button>
-          </div>
-        )}
-
-          <button
-          type="submit"
-          className="w-full mt-2 py-3.5 sm:py-3 px-4 font-semibold rounded-xl text-white bg-(--accent) hover:opacity-90 active:scale-[0.99] transition-all cursor-pointer shadow-md text-center text-base min-h-11"
-          disabled={!isDietEnabled && !isWorkoutEnabled}
-        >
-          {safeT('calc_btn', { defaultValue: 'Calcola' })}
-        </button>
-        <button
-          type="button"
-          id="copy-userdata-btn"
-          onClick={handleCopyUserData}
-          className="w-full mt-2 py-3.5 sm:py-3 px-4 font-semibold rounded-xl text-(--text) bg-(--code-bg) border border-(--border) hover:bg-(--accent)/10 transition-all cursor-pointer text-sm sm:text-sm"
-          aria-label={safeT('copy_userdata', { defaultValue: 'Copia UserData' })}
-        >
-          📋 {safeT('copy_userdata', { defaultValue: 'Copia UserData' })}
-          </button>
-        </form>
-      </div>
-
-      {/* COLONNA RISULTATI */}
-      <div className="min-w-0 p-4 sm:p-6 md:p-7 rounded-2xl bg-(--bg) border border-(--border) shadow-sm">
-
-        {/* Banner condizioni attive */}
-        {formData.conditions?.length > 0 && (
-          <div className="mb-4 p-4 rounded-xl bg-blue-500/5 border border-blue-500/20 shrink-0">
-            <h4 className="text-sm font-bold text-blue-700 dark:text-blue-300 mb-2">📋 {safeT('calc_conditions_active_title', { defaultValue: 'Condizioni attive' })}</h4>
-            <ul className="space-y-1.5">
-              {formData.conditions.map(condition => (
-                <li key={condition} className="text-sm text-(--text) leading-relaxed">
-                  <strong className="text-(--text-h)">{safeT(`conditions.${condition}`, { defaultValue: condition })}:</strong>{' '}
-                  {safeT(`conditions.${condition}_effect`, { defaultValue: '' })}
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-
-        {/* Banner FODMAP/Lattosio permanente */}
-        <div className="mb-4 p-4 rounded-xl bg-amber-500/5 border border-amber-500/20 shrink-0">
-          <h4 className="text-sm font-bold text-amber-700 dark:text-amber-300 mb-2">{safeT('fodmap_lactose_banner_title', { defaultValue: 'FODMAP/Lattosio' })}</h4>
-          <p className="text-sm text-(--text) leading-relaxed">{safeT('fodmap_lactose_banner_text', { defaultValue: 'Considera i limiti FODMAP e lattulosi nella tua dieta' })}</p>
-        </div>
-
-
-        <div>
-          <h2 className="text-lg sm:text-xl font-bold text-(--text-h) mb-5 md:mb-7">{safeT('report_title', { defaultValue: 'Risultati' })}</h2>
-
-          {computedResults ? (
-            <div className="space-y-4 sm:space-y-5 animate-fade-in">
-              <div className="grid grid-cols-3 gap-2 sm:gap-3 text-center items-stretch">
-                <div className="p-3 sm:p-4 rounded-xl bg-(--code-bg) border border-(--border) min-w-0 flex flex-col justify-center items-center">
-                  <span className="block text-[10px] sm:text-xs uppercase text-(--text) max-w-full">{safeT('report_proteins', { defaultValue: 'Proteine' })}</span>
-                  <strong className="text-base sm:text-xl text-(--text-h) wrap-break-word">{computedResults.proteins}g</strong>
-                </div>
-                <div className="p-3 sm:p-4 rounded-xl bg-(--code-bg) border border-(--border) min-w-0 flex flex-col justify-center items-center">
-                  <span className="block text-[10px] sm:text-xs uppercase text-(--text) max-w-full">{safeT('report_fats', { defaultValue: 'Grassi' })}</span>
-                  <strong className="text-base sm:text-xl text-(--text-h) wrap-break-word">{computedResults.fats}g</strong>
-                </div>
-                <div className="p-3 sm:p-4 rounded-xl bg-(--code-bg) border border-(--border) min-w-0 flex flex-col justify-center items-center">
-                  <span className="block text-[10px] sm:text-xs uppercase text-(--text) max-w-full">{safeT('report_carbs_short', { defaultValue: 'Carboidrati' })}</span>
-                  <strong className="text-base sm:text-xl text-(--text-h) wrap-break-word">{computedResults.carbs}g</strong>
-                </div>
+              <div className="mb-4">
+                <MedicationSelector
+                  formData={formData}
+                  onChange={(partialData) => setFormData(prev => ({ ...prev, ...partialData }))}
+                />
               </div>
 
-              <div className="p-4 sm:p-5 rounded-xl bg-(--code-bg) border border-(--border) space-y-3">
-                <div className="flex justify-between items-center gap-2">
-                  <span className="text-sm sm:text-base font-medium text-(--text)">🎯 {safeT('report_fiber_target', { defaultValue: 'Fibra giornaliera' })}</span>
-                  <strong className="text-base sm:text-lg text-(--text-h)">{computedResults.fiber} {safeT('report_g_day', { defaultValue: 'g' })}</strong>
-                </div>
-                <div className="flex justify-between items-center gap-2">
-                  <span className="text-sm sm:text-base font-medium text-(--text)">💧 {safeT('report_water_min', { defaultValue: 'Acqua' })}</span>
-                  <strong className="text-base sm:text-lg text-(--text-h)">{computedResults.waterLiters} {safeT('report_liters', { defaultValue: 'L' })}</strong>
-                </div>
-              </div>
+              <button
+                type="submit"
+                className="w-full mt-2 py-3.5 sm:py-3 px-4 font-semibold rounded-xl text-white bg-(--accent) hover:opacity-90 active:scale-[0.99] transition-all cursor-pointer shadow-md text-center text-base min-h-11"
+                disabled={!isDietEnabled && !isWorkoutEnabled}
+              >
+                {safeT('calc_btn', { defaultValue: 'Calcola' })}
+              </button>
+              <button
+                type="button"
+                id="copy-userdata-btn"
+                onClick={handleCopyUserData}
+                className="w-full mt-2 py-3.5 sm:py-3 px-4 font-semibold rounded-xl text-(--text) bg-(--code-bg) border border-(--border) hover:bg-(--accent)/10 transition-all cursor-pointer text-sm sm:text-sm"
+                aria-label={safeT('copy_userdata', { defaultValue: 'Copia UserData' })}
+              >
+                📋 {safeT('copy_userdata', { defaultValue: 'Copia UserData' })}
+              </button>
+            </form>
+          </div>
 
-              <div className="p-5 rounded-xl bg-purple-500/5 border border-purple-500/20">
-                <h4 className="text-sm font-bold text-purple-600 dark:text-purple-300 mb-2">🧬 {safeT('calc_bio_hacking_active', { defaultValue: 'Biohacking attivo' })}</h4>
-                <ul className="list-disc pl-5 space-y-1 text-xs md:text-sm text-(--text)">
-                  <li className="wrap-break-word">{safeT('bio_hacking_effect.protein', { defaultValue: 'Aumento proteine' })}</li>
-                  <li className="wrap-break-word">{safeT('bio_hacking_effect.meal_window', { defaultValue: 'Finestra pasti' })}</li>
-                  <li className="wrap-break-word">{safeT('bio_hacking_effect.micros', { defaultValue: 'Micronutrienti' })}</li>
+          {/* COLONNA RISULTATI */}
+          <div className="min-w-0 p-4 sm:p-6 md:p-7 rounded-2xl bg-(--bg) border border-(--border) shadow-sm">
+
+            {/* Banner condizioni attive */}
+            {formData.conditions?.length > 0 && (
+              <div className="mb-4 p-4 rounded-xl bg-blue-500/5 border border-blue-500/20 shrink-0">
+                <h4 className="text-sm font-bold text-blue-700 dark:text-blue-300 mb-2">📋 {safeT('calc_conditions_active_title', { defaultValue: 'Condizioni attive' })}</h4>
+                <ul className="space-y-1.5">
+                  {formData.conditions.map(condition => (
+                    <li key={condition} className="text-sm text-(--text) leading-relaxed">
+                      <strong className="text-(--text-h)">{safeT(`conditions.${condition}`, { defaultValue: condition })}:</strong>{' '}
+                      {safeT(`conditions.${condition}_effect`, { defaultValue: '' })}
+                    </li>
+                  ))}
                 </ul>
               </div>
+            )}
 
-              {safeDetectedMedications.length > 0 && safeDetectedMedications.some(m => m.key !== 'other') && (
-                <div className="p-5 rounded-xl bg-blue-500/5 border border-blue-500/20">
-                  <h4 className="text-sm font-bold text-blue-700 dark:text-blue-300 mb-2">💊 {safeT('calc_medications_warnings_title', { defaultValue: 'Avvertenze medicationi' })}</h4>
-                  <ul className="list-disc pl-5 space-y-1.5">
-                    {safeDetectedMedications.filter(m => m.key !== 'other').map(med => (
-                      <li key={med.key} className="text-xs md:text-sm text-(--text) leading-relaxed wrap-break-word">
-                        <strong className="text-(--text-h)">{formatDetectedMedication(med, key => safeT(key, { defaultValue: key }))}:</strong>{' '}
-                        {safeT(`medications.${med.key}_warning`, { defaultValue: '' })}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
+            {/* Banner FODMAP/Lattosio permanente */}
+            <div className="mb-4 p-4 rounded-xl bg-amber-500/5 border border-amber-500/20 shrink-0">
+              <h4 className="text-sm font-bold text-amber-700 dark:text-amber-300 mb-2">{safeT('fodmap_lactose_banner_title', { defaultValue: 'FODMAP/Lattosio' })}</h4>
+              <p className="text-sm text-(--text) leading-relaxed">{safeT('fodmap_lactose_banner_text', { defaultValue: 'Considera i limiti FODMAP e lattulosi nella tua dieta' })}</p>
+            </div>
 
 
-              {/* Scientific Safe Caffeine Limit & Equivalent Counter */}
-              {(() => {
-                const conditions = formData.conditions ?? [];
-                const isSensitive = conditions.includes('hypertension') || conditions.includes('pregnancy');
-                const weightMg = Math.round((formData.weightKg || 70) * (isSensitive ? 2.5 : 3.5));
-                const safeCaffeineMg = Math.min(isSensitive ? 200 : 400, Math.max(50, weightMg));
-                const espressoCups = Math.round(safeCaffeineMg / 80);
-                const teaCups = Math.round(safeCaffeineMg / 30);
-                const darkChocolateGrams = Math.round((safeCaffeineMg / 80) * 100);
-                const darkChocolateBars = Math.max(1, Math.round(darkChocolateGrams / 100));
-                const currentLang = i18n?.language ?? 'en';
-                const groupText = isSensitive
-                  ? (conditions.includes('pregnancy')
-                      ? (currentLang === 'it' ? 'donne in gravidanza' : 'pregnant individuals')
-                      : (currentLang === 'it' ? 'soggetti ipertesi' : 'hypertensive individuals'))
-                  : (currentLang === 'it' ? 'adulti sani' : 'healthy adults');
-                return (
-                  <div className="p-5 rounded-xl bg-amber-500/5 border border-amber-500/20 space-y-3">
-                    <h4 className="text-sm font-bold text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
-                      ☕ {safeT('caffeine_scientific_title', { defaultValue: 'Limite caffè scientifico' })}
-                    </h4>
-                    <div className="space-y-2 text-xs sm:text-sm text-(--text) leading-relaxed">
-                      <p>
-                        {safeT('caffeine_plain_explanation', {
-                          mg: safeCaffeineMg,
-                          group: groupText,
-                          defaultValue: `${groupText} possono consumare al massimo ${safeCaffeineMg}mg di caffea` })}
-                      </p>
+            <div>
+              <h2 className="text-lg sm:text-xl font-bold text-(--text-h) mb-5 md:mb-7">{safeT('report_title', { defaultValue: 'Risultati' })}</h2>
+
+              {computedResults ? (
+                <div className="space-y-4 sm:space-y-5 animate-fade-in">
+                  <div className="grid grid-cols-3 gap-2 sm:gap-3 text-center items-stretch">
+                    <div className="p-3 sm:p-4 rounded-xl bg-(--code-bg) border border-(--border) min-w-0 flex flex-col justify-center items-center">
+                      <span className="block text-[10px] sm:text-xs uppercase text-(--text) max-w-full">{safeT('report_proteins', { defaultValue: 'Proteine' })}</span>
+                      <strong className="text-base sm:text-xl text-(--text-h) wrap-break-word">{computedResults.proteins}g</strong>
                     </div>
-                    <div className="grid grid-cols-3 gap-2 pt-2 border-t border-amber-500/25 text-center">
-                      <div className="p-2.5 rounded-lg bg-(--code-bg) border border-(--border)">
-                        <span className="block text-[10px] sm:text-xs text-(--text) uppercase font-semibold">☕ {safeT('caffeine_espresso', { defaultValue: 'Espresso' })}</span>
-                        <strong className="text-sm sm:text:base text-(--text-h)">~{espressoCups}</strong>
-                        <span className="block text-[10px] text-(--text)">({safeT('unit_cups', { defaultValue: 'tazzine' })})</span>
-                      </div>
-                      <div className="p-2.5 rounded-lg bg-(--code-bg) border border-(--border)">
-                        <span className="block text-[10px] sm:text-xs text-(--text) uppercase font-semibold">🍵 {safeT('caffeine_tea', { defaultValue: 'Tè' })}</span>
-                        <strong className="text-sm sm:text:base text-(--text-h)">~{teaCups}</strong>
-                        <span className="block text-[10px] text-(--text)">({safeT('unit_cups', { defaultValue: 'tazze' })})</span>
-                      </div>
-                      <div className="p-2.5 rounded-lg bg-(--code-bg) border border-(--border)">
-                        <span className="block text-[10px] sm:text-xs text-(--text) uppercase font-semibold">🍫 {safeT('caffeine_chocolate', { defaultValue: 'Cioccolato 70%' })}</span>
-                        <strong className="text-sm sm:text:base text-(--text-h)">~{darkChocolateBars}</strong>
-                        <span className="block text-[10px] text-(--text)">({safeT('unit_chocolate_bars', { defaultValue: 'tavolette da 100g' })})</span>
-                      </div>
+                    <div className="p-3 sm:p-4 rounded-xl bg-(--code-bg) border border-(--border) min-w-0 flex flex-col justify-center items-center">
+                      <span className="block text-[10px] sm:text-xs uppercase text-(--text) max-w-full">{safeT('report_fats', { defaultValue: 'Grassi' })}</span>
+                      <strong className="text-base sm:text-xl text-(--text-h) wrap-break-word">{computedResults.fats}g</strong>
+                    </div>
+                    <div className="p-3 sm:p-4 rounded-xl bg-(--code-bg) border border-(--border) min-w-0 flex flex-col justify-center items-center">
+                      <span className="block text-[10px] sm:text-xs uppercase text-(--text) max-w-full">{safeT('report_carbs_short', { defaultValue: 'Carboidrati' })}</span>
+                      <strong className="text-base sm:text-xl text-(--text-h) wrap-break-word">{computedResults.carbs}g</strong>
                     </div>
                   </div>
-                );
-              })()}
 
-              <p className="text-sm text-(--text) italic mt-3 text-center shrink-0">
-                {safeT('report_energy_note', { kcal: computedResults.estimatedTotalEnergyKcal, defaultValue: `Fascicolazione energetica stimata: ${computedResults.estimatedTotalEnergyKcal} kcal` })}
-              </p>
+                  <div className="p-4 sm:p-5 rounded-xl bg-(--code-bg) border border-(--border) space-y-3">
+                    <div className="flex justify-between items-center gap-2">
+                      <span className="text-sm sm:text-base font-medium text-(--text)">🎯 {safeT('report_fiber_target', { defaultValue: 'Fibra giornaliera' })}</span>
+                      <strong className="text-base sm:text-lg text-(--text-h)">{computedResults.fiber} {safeT('report_g_day', { defaultValue: 'g' })}</strong>
+                    </div>
+                    <div className="flex justify-between items-center gap-2">
+                      <span className="text-sm sm:text-base font-medium text-(--text)">💧 {safeT('report_water_min', { defaultValue: 'Acqua' })}</span>
+                      <strong className="text-base sm:text-lg text-(--text-h)">{computedResults.waterLiters} {safeT('report_liters', { defaultValue: 'L' })}</strong>
+                    </div>
+                  </div>
 
-              {computedResults.targetCaloriesKcal !== computedResults.estimatedTotalEnergyKcal && (
-                <p className="text-sm text-(--accent) font-medium italic text-center shrink-0">
-                  {safeT('report_target_calories_note', { kcal: computedResults.targetCaloriesKcal, defaultValue: `Obiettivo: ${computedResults.targetCaloriesKcal} kcal` })}
-                </p>
+                  <div className="p-5 rounded-xl bg-purple-500/5 border border-purple-500/20">
+                    <h4 className="text-sm font-bold text-purple-600 dark:text-purple-300 mb-2">🧬 {safeT('calc_bio_hacking_active', { defaultValue: 'Biohacking attivo' })}</h4>
+                    <ul className="list-disc pl-5 space-y-1 text-xs md:text-sm text-(--text)">
+                      <li className="wrap-break-word">{safeT('bio_hacking_effect.protein', { defaultValue: 'Aumento proteine' })}</li>
+                      <li className="wrap-break-word">{safeT('bio_hacking_effect.meal_window', { defaultValue: 'Finestra pasti' })}</li>
+                      <li className="wrap-break-word">{safeT('bio_hacking_effect.micros', { defaultValue: 'Micronutrienti' })}</li>
+                    </ul>
+                  </div>
+
+                  {safeDetectedMedications.length > 0 && safeDetectedMedications.some(m => m.key !== 'other') && (
+                    <div className="p-5 rounded-xl bg-blue-500/5 border border-blue-500/20">
+                      <h4 className="text-sm font-bold text-blue-700 dark:text-blue-300 mb-2">💊 {safeT('calc_medications_warnings_title', { defaultValue: 'Avvertenze medicationi' })}</h4>
+                      <ul className="list-disc pl-5 space-y-1.5">
+                        {safeDetectedMedications.filter(m => m.key !== 'other').map(med => (
+                          <li key={med.key} className="text-xs md:text-sm text-(--text) leading-relaxed wrap-break-word">
+                            <strong className="text-(--text-h)">{formatDetectedMedication(med, key => safeT(key, { defaultValue: key }))}:</strong>{' '}
+                            {safeT(`medications.${med.key}_warning`, { defaultValue: '' })}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+
+                  {/* Scientific Safe Caffeine Limit & Equivalent Counter */}
+                  {(() => {
+                    const conditions = formData.conditions ?? [];
+                    const isSensitive = conditions.includes('hypertension') || conditions.includes('pregnancy');
+                    const weightMg = Math.round((formData.weightKg || 70) * (isSensitive ? 2.5 : 3.5));
+                    const safeCaffeineMg = Math.min(isSensitive ? 200 : 400, Math.max(50, weightMg));
+                    const espressoCups = Math.round(safeCaffeineMg / 80);
+                    const teaCups = Math.round(safeCaffeineMg / 30);
+                    const darkChocolateGrams = Math.round((safeCaffeineMg / 80) * 100);
+                    const darkChocolateBars = Math.max(1, Math.round(darkChocolateGrams / 100));
+                    const currentLang = i18n?.language ?? 'en';
+                    const groupText = isSensitive
+                      ? (conditions.includes('pregnancy')
+                          ? (currentLang === 'it' ? 'donne in gravidanza' : 'pregnant individuals')
+                          : (currentLang === 'it' ? 'soggetti ipertesi' : 'hypertensive individuals'))
+                      : (currentLang === 'it' ? 'adulti sani' : 'healthy adults');
+                    return (
+                      <div className="p-5 rounded-xl bg-amber-500/5 border border-amber-500/20 space-y-3">
+                        <h4 className="text-sm font-bold text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
+                          ☕ {safeT('caffeine_scientific_title', { defaultValue: 'Limite caffè scientifico' })}
+                        </h4>
+                        <div className="space-y-2 text-xs sm:text-sm text-(--text) leading-relaxed">
+                          <p>
+                            {safeT('caffeine_plain_explanation', {
+                              mg: safeCaffeineMg,
+                              group: groupText,
+                              defaultValue: `${groupText} possono consumare al massimo ${safeCaffeineMg}mg di caffea` })}
+                          </p>
+                        </div>
+                        <div className="grid grid-cols-3 gap-2 pt-2 border-t border-amber-500/25 text-center">
+                          <div className="p-2.5 rounded-lg bg-(--code-bg) border border-(--border)">
+                            <span className="block text-[10px] sm:text-xs text-(--text) uppercase font-semibold">☕ {safeT('caffeine_espresso', { defaultValue: 'Espresso' })}</span>
+                            <strong className="text-sm sm:text:base text-(--text-h)">~{espressoCups}</strong>
+                            <span className="block text-[10px] text-(--text)">({safeT('unit_cups', { defaultValue: 'tazzine' })})</span>
+                          </div>
+                          <div className="p-2.5 rounded-lg bg-(--code-bg) border border-(--border)">
+                            <span className="block text-[10px] sm:text-xs text-(--text) uppercase font-semibold">🍵 {safeT('caffeine_tea', { defaultValue: 'Tè' })}</span>
+                            <strong className="text-sm sm:text:base text-(--text-h)">~{teaCups}</strong>
+                            <span className="block text-[10px] text-(--text)">({safeT('unit_cups', { defaultValue: 'tazze' })})</span>
+                          </div>
+                          <div className="p-2.5 rounded-lg bg-(--code-bg) border border-(--border)">
+                            <span className="block text-[10px] sm:text-xs text-(--text) uppercase font-semibold">🍫 {safeT('caffeine_chocolate', { defaultValue: 'Cioccolato 70%' })}</span>
+                            <strong className="text-sm sm:text:base text-(--text-h)">~{darkChocolateBars}</strong>
+                            <span className="block text-[10px] text-(--text)">({safeT('unit_chocolate_bars', { defaultValue: 'tavolette da 100g' })})</span>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })()}
+
+                  <p className="text-sm text-(--text) italic mt-3 text-center shrink-0">
+                    {safeT('report_energy_note', { kcal: computedResults.estimatedTotalEnergyKcal, defaultValue: `Fascicolazione energetica stimata: ${computedResults.estimatedTotalEnergyKcal} kcal` })}
+                  </p>
+
+                  {computedResults.targetCaloriesKcal !== computedResults.estimatedTotalEnergyKcal && (
+                    <p className="text-sm text-(--accent) font-medium italic text-center shrink-0">
+                      {safeT('report_target_calories_note', { kcal: computedResults.targetCaloriesKcal, defaultValue: `Obiettivo: ${computedResults.targetCaloriesKcal} kcal` })}
+                    </p>
+                  )}
+
+
+                  <div className="pt-4 border-t border-(--border) flex flex-col sm:flex-row gap-3 mt-auto">
+                    <button
+                      type="button"
+                      onClick={() => navigateTo('/diet')}
+                      className="flex-1 px-4 py-3 rounded-xl bg-(--accent) text-white font-semibold text-sm hover:opacity-90 active:scale-[0.99] transition-all cursor-pointer text-center min-h-11"
+                      disabled={!isDietEnabled}
+                    >
+                      {safeT('calc_go_to_diet', { defaultValue: 'Vai al Diario' })}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => navigateTo('/workout')}
+                      className={`flex-1 px-4 py-3 rounded-xl font-semibold text-sm hover:opacity-90 active:scale-[0.99] transition-all cursor-pointer text-center min-h-11 ${
+                        isWorkoutEnabled
+                          ? 'bg-(--code-bg) border border-(--border) text-(--text-h) hover:border-(--accent) hover:text-(--accent)'
+                          : 'bg-(--code-bg)/50 border border-(--border) text-(--text)/50 cursor-not-allowed'
+                      }`}
+                      disabled={!isWorkoutEnabled}
+                    >
+                      {safeT('calc_go_to_workout', { defaultValue: 'Vai allAllenamento' })}
+                    </button>
+                  </div>
+
+                </div>
+              ) : (
+                <div className="min-h-40 sm:h-45 flex items-center justify-center border border-dashed border-(--border) rounded-xl text-(--text) italic text-center p-4 sm:p-5 text-sm sm:text-base">
+                  {safeT('report_placeholder', { defaultValue: 'Inserisci i dati per vedere i risultati' })}
+                </div>
               )}
-
-
-              <div className="pt-4 border-t border-(--border) flex flex-col sm:flex-row gap-3 mt-auto">
-                <button
-                  type="button"
-                  onClick={() => navigateTo('/diet')}
-                  className="flex-1 px-4 py-3 rounded-xl bg-(--accent) text-white font-semibold text-sm hover:opacity-90 active:scale-[0.99] transition-all cursor-pointer text-center min-h-11"
-                  disabled={!isDietEnabled}
-                >
-                  {safeT('calc_go_to_diet', { defaultValue: 'Vai al Diario' })}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => navigateTo('/workout')}
-                  className={`flex-1 px-4 py-3 rounded-xl font-semibold text-sm hover:opacity-90 active:scale-[0.99] transition-all cursor-pointer text-center min-h-11 ${
-                    isWorkoutEnabled
-                      ? 'bg-(--code-bg) border border-(--border) text-(--text-h) hover:border-(--accent) hover:text-(--accent)'
-                      : 'bg-(--code-bg)/50 border border-(--border) text-(--text)/50 cursor-not-allowed'
-                  }`}
-                  disabled={!isWorkoutEnabled}
-                >
-                  {safeT('calc_go_to_workout', { defaultValue: 'Vai allAllenamento' })}
-                </button>
-              </div>
-
             </div>
-          ) : (
-            <div className="min-h-40 sm:h-45 flex items-center justify-center border border-dashed border-(--border) rounded-xl text-(--text) italic text-center p-4 sm:p-5 text-sm sm:text-base">
-              {safeT('report_placeholder', { defaultValue: 'Inserisci i dati per vedere i risultati' })}
-            </div>
-          )}
+          </div>
         </div>
-        </div>
-
-      </div>
     </div>
   );
 }
