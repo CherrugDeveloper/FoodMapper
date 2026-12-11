@@ -37,9 +37,11 @@ export interface AppContextValue {
   hasCalculatedBefore: boolean;
   // Weekly burned calories from workout (for calorie compensation)
   weeklyBurnedCalories: number;
-  // Diet/Workout enablement toggles
+  // Diet/Workout/Medication enablement toggles
   isDietEnabled: boolean;
   setDietEnabled: (enabled: boolean) => void;
   isWorkoutEnabled: boolean;
   setWorkoutEnabled: (enabled: boolean) => void;
+  isMedicationEnabled: boolean;
+  setMedicationEnabled: (enabled: boolean) => void;
 }

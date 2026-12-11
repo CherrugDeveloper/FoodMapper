@@ -44,7 +44,7 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
     return !!calcStorage.get();
   });
 
-  // Diet/Workout enablement toggles
+  // Diet/Workout/Medication enablement toggles
   const [isDietEnabled, setIsDietEnabled] = useState(() => {
     try {
       const saved = localStorage.getItem('foodmapper_toggles');
@@ -63,10 +63,19 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
     }
     return true;
   });
+  const [isMedicationEnabled, setIsMedicationEnabled] = useState(() => {
+    try {
+      const saved = localStorage.getItem('foodmapper_toggles');
+      if (saved) return JSON.parse(saved).isMedicationEnabled ?? true;
+    } catch {
+      console.warn('Failed to load medication toggle state');
+    }
+    return true;
+  });
 
   useEffect(() => {
-    localStorage.setItem('foodmapper_toggles', JSON.stringify({ isDietEnabled, isWorkoutEnabled }));
-  }, [isDietEnabled, isWorkoutEnabled]);
+    localStorage.setItem('foodmapper_toggles', JSON.stringify({ isDietEnabled, isWorkoutEnabled, isMedicationEnabled }));
+  }, [isDietEnabled, isWorkoutEnabled, isMedicationEnabled]);
 
   // Track language changes to reset disclaimer state when language changes.
   // When language-changed event is received, reset the disclaimer to force it
@@ -193,6 +202,8 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
       setDietEnabled: setIsDietEnabled,
       isWorkoutEnabled,
       setWorkoutEnabled: setIsWorkoutEnabled,
+      isMedicationEnabled,
+      setMedicationEnabled: setIsMedicationEnabled,
     }}>
     {children}
     {/* Toast Container - renders toasts from useToast hook */}

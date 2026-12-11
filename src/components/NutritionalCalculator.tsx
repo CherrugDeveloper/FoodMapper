@@ -46,7 +46,7 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
   const { toasts, showToast, removeToast } = useToast();
   
   // Get toggles from AppContext (single source of truth)
-  const { isDietEnabled, setDietEnabled, isWorkoutEnabled, setWorkoutEnabled } = useAppContext();
+  const { isDietEnabled, setDietEnabled, isWorkoutEnabled, setWorkoutEnabled, isMedicationEnabled, setMedicationEnabled } = useAppContext();
   
   // Activity level options (moved from DietSettingsPanel)
   const activityLevelOptions = [
@@ -354,18 +354,6 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
             <h2 className="text-lg sm:text-xl font-bold text-(--text-h) mb-5 md:mb-7">{safeT('calc_title', { defaultValue: 'Calcolatore Nutrizionale' })}</h2>
 
             <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
-              {/* Activity Level - Sempre visibile */}
-              <div className="mb-6">
-                <SettingSelect
-                  id="activity-level-select"
-                  dataTestId="activity-level-select"
-                  label="workout_activity_level"
-                  value={syncedActivityLevel}
-                  onChange={(value) => setSyncedActivityLevel(value as SyncedActivityLevel)}
-                  options={activityLevelOptions}
-                  infoKey="workout_activity_level"
-                />
-              </div>
 
               {/* Riga 1: Dati Biometrici Numerici - 3 colonne su sm+ */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
@@ -415,6 +403,17 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
 
               {/* Riga 2: Dati Anagrafici e Stile di Vita - 2 colonne su sm+ */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 items-end">
+                <div className="mb-6 sm:mb-0">
+                  <SettingSelect
+                    id="activity-level-select"
+                    dataTestId="activity-level-select"
+                    label="workout_activity_level"
+                    value={syncedActivityLevel}
+                    onChange={(value) => setSyncedActivityLevel(value as SyncedActivityLevel)}
+                    options={activityLevelOptions}
+                    infoKey="workout_activity_level"
+                  />
+                </div>
                 <div>
                   <label className="flex items-center gap-1.5 text-sm font-medium text-(--text) min-h-6 mb-1">
                     {safeT('calc_sex', { defaultValue: 'Sesso' })}
@@ -430,7 +429,6 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
                     <option value="male">{safeT('calc_sex_m', { defaultValue: 'Maschile' })}</option>
                   </select>
                 </div>
-
               </div>
 
               {/* Diet Enable Toggle - PRIMA di DietSettingsPanel */}
@@ -483,12 +481,24 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
                 />
               </div>
 
+              {/* Medication Enable Toggle - PRIMA di MedicationSelector */}
               <div className="mb-4">
-                <MedicationSelector
-                  formData={formData}
-                  onChange={(partialData) => setFormData(prev => ({ ...prev, ...partialData }))}
+                <EnableToggle
+                  checked={isMedicationEnabled}
+                  onChange={setMedicationEnabled}
+                  label={safeT('medication_enable_label', { defaultValue: 'Assume farmaci' })}
+                  infoKey="medication_enable"
                 />
               </div>
+
+              {isMedicationEnabled && (
+                <div className="mb-4">
+                  <MedicationSelector
+                    formData={formData}
+                    onChange={(partialData) => setFormData(prev => ({ ...prev, ...partialData }))}
+                  />
+                </div>
+              )}
 
               <button
                 type="submit"
