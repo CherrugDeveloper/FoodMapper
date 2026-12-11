@@ -11,7 +11,7 @@ import { Toast } from './Toast';
 import { useAppContext } from '../context/useAppContext';
 import WorkoutSettingsPanel from './workout/WorkoutSettingsPanel';
 import DietSettingsPanel from './shared/DietSettingsPanel';
-import EnableToggle from './shared/EnableToggle';
+import { EnableToggle } from './shared/EnableToggle';
 import { useWorkoutPlan as useWorkoutPlanHook } from '../hooks/useWorkoutPlan';
 
 const DRAFT_STORAGE_KEY = 'foodmapper_calculator_draft';
@@ -45,7 +45,7 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
   const { toasts, showToast, removeToast } = useToast();
   
   // Get toggles from AppContext (single source of truth)
-  const { isDietEnabled, setIsDietEnabled, isWorkoutEnabled, setIsWorkoutEnabled } = useAppContext();
+  const { isDietEnabled, setDietEnabled, isWorkoutEnabled, setWorkoutEnabled } = useAppContext();
   
   // Workout settings integration (from useWorkoutPlan for workout generation)
   const {
@@ -349,13 +349,13 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
                 <EnableToggle
                   checked={isDietEnabled}
-                  onChange={setIsDietEnabled}
+                  onChange={setDietEnabled}
                   label={safeT('diet_enable_label', { defaultValue: 'Abilita Dieta' })}
                   infoKey="diet_enable"
                 />
                 <EnableToggle
                   checked={isWorkoutEnabled}
-                  onChange={setIsWorkoutEnabled}
+                  onChange={setWorkoutEnabled}
                   label={safeT('workout_enable_label', { defaultValue: 'Abilita Allenamento' })}
                   infoKey="workout_enable"
                 />
