@@ -258,10 +258,19 @@ export async function ensureDietEnabled(page: Page, language?: string): Promise<
   // Check if it's already checked
   const isChecked = await dietCheckbox.isChecked({ timeout: 5000 });
   if (!isChecked) {
-    console.log('[DEBUG E2E] Dieta non abilitata, click sul checkbox...');
-    // Click the checkbox to enable diet
-    await dietCheckbox.check({ timeout: 10000 });
-    console.log('[DEBUG E2E] Dieta abilitata tramite click sul checkbox');
+    console.log('[DEBUG E2E] Dieta non abilitata, click sul label...');
+    // Click the label that wraps the checkbox, not the hidden input directly
+    // The EnableToggle component uses a label with class "cursor-pointer" wrapping
+    // an sr-only peer input. Clicking the label triggers React's onChange naturally.
+    // The diet toggle is the first checkbox, the workout toggle is the second.
+    const dietToggleLabel = page.locator('[data-testid="nutritional-calculator"] label:has(input[type="checkbox"])').first();
+    await dietToggleLabel.waitFor({ state: 'visible', timeout: 10000 });
+    await dietToggleLabel.click({ timeout: 10000 });
+    
+    // Wait for React to re-render and show the IBS Type select
+    // This component shows the IBS type select only when isDietEnabled is true
+    await page.waitForSelector('select[name="ibsType"]', { state: 'visible', timeout: 15000 });
+    console.log('[DEBUG E2E] Dieta abilitata con click sul label');
   } else {
     console.log('[DEBUG E2E] Dieta già abilitata');
   }
