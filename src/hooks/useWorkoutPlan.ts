@@ -51,8 +51,10 @@ function normalizeFilter(saved: unknown): EquipmentFilter {
   }
   if (Array.isArray(saved)) {
     // Array di attrezzature - filtra solo i tipi validi
+    // Un array vuoto è un valore valido: significa "nessun filtro applicato"
+    // (l'utente ha usato "Deseleziona tutti"), quindi NON viene convertito in 'all'
     const validTypes = saved.filter((item): item is EquipmentType => isValidEquipmentType(item));
-    return validTypes.length > 0 ? validTypes : 'all';
+    return validTypes;
   }
   return 'all';
 }
@@ -569,8 +571,11 @@ export function useWorkoutPlan(options: UseWorkoutPlanOptions = {}): UseWorkoutP
   }, [calcResults, userData]);
 
   const filteredExerciseIds = useMemo(() => {
+    // Un array vuoto o 'all' significa nessun filtro (mostra tutti gli esercizi)
     if (filter === 'all') return EXERCISE_ORDER;
     const equipmentArray = filter as EquipmentType[];
+    // Se l'array è vuoto, mostriamo tutti gli esercizi (nessun filtro)
+    if (equipmentArray.length === 0) return EXERCISE_ORDER;
     return EXERCISE_ORDER.filter(id =>
       EXERCISES[id]?.equipment.some(eq => equipmentArray.includes(eq))
     );
@@ -601,6 +606,18 @@ export function useWorkoutPlan(options: UseWorkoutPlanOptions = {}): UseWorkoutP
       console.error('Failed to save workout plan:', error);
     }
   }, []);
+
+  // Persist the filter when it changes
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        plan: workoutPlan,
+        filter
+      }));
+    } catch (error) {
+      console.error('Failed to save workout filter:', error);
+    }
+  }, [filter, workoutPlan]);
 
   const updatePlan = useCallback((updater: (prev: Record<DayKey, DayPlan>) => Record<DayKey, DayPlan>) => {
     setWorkoutPlan(prev => updater(prev));

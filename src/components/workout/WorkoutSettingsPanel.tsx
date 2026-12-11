@@ -113,14 +113,11 @@ export default function WorkoutSettingsPanel({
     { value: PLAN_GENERATION_APPROACHES.AUTO_REGULATED, label: 'workout_plan_approach_autoregulated' }
   ];
 
-  // Gestione filtro attrezzatura - riceve direttamente l'array selezionato
-  // Se l'array è vuoto, seleziona tutte le attrezzature disponibili
+  // Gestione filtro attrezzatura
+  // Quando selected è vuoto significa che l'utente ha usato "Deseleziona tutti"
+  // Passiamo direttamente l'array vuoto; useWorkoutPlan lo interpreterà come "all" (nessun filtro)
   const handleFilterChange = (selected: string[]) => {
-    if (selected.length === 0) {
-      onFilterChange('all');
-    } else {
-      onFilterChange(selected as EquipmentType[]);
-    }
+    onFilterChange(selected as EquipmentType[]);
   };
 
   // Helper per determinare quali opzioni sono selezionate nel MultiSelect
