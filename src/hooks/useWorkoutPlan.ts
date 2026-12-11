@@ -439,14 +439,18 @@ export function useWorkoutPlan(options: UseWorkoutPlanOptions = {}): UseWorkoutP
     try {
       const saved = localStorage.getItem(TOGGLE_STORAGE_KEY);
       if (saved) return JSON.parse(saved).isDietEnabled;
-    } catch {}
+    } catch (e) {
+      console.warn('Failed to load diet toggle state', e);
+    }
     return false;
   });
   const [isWorkoutEnabled, setIsWorkoutEnabled] = useState<boolean>(() => {
     try {
       const saved = localStorage.getItem(TOGGLE_STORAGE_KEY);
       if (saved) return JSON.parse(saved).isWorkoutEnabled;
-    } catch {}
+    } catch (e) {
+      console.warn('Failed to load workout toggle state', e);
+    }
     return false;
   });
 

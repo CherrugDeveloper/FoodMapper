@@ -4,7 +4,9 @@
 
 - [Overview](#overview)
 - [Features](#features)
-- [Latest Release (v2.12.237)](#latest-release-v212237)
+- [Latest Release (v2.12.239)](#latest-release-v212239)
+- [Previous Release (v2.12.238)](#previous-release-v212238)
+- [Previous Release (v2.12.237)](#previous-release-v212237)
 - [Previous Release (v2.12.236)](#previous-release-v212236)
 - [Previous Release (v2.12.235)](#previous-release-v212235)
 - [v2.12.234](#v212234)
@@ -73,7 +75,35 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **Multi-language Support**: Available in Italian, English, German, French, and Spanish
 
 
-## Latest Release (v2.12.237)
+## Latest Release (v2.12.239)
+
+### Fixed
+- **NutritionalCalculator**: Rimosso toggle `workout_enable_diet` duplicato.
+- **WorkoutSettingsPanel**: Rimosso titolo "Impostazioni piano".
+- **WorkoutSettingsPanel**: Spostato `activityLevel` prima del toggle `workout_enable_workout` per garantirne la visibilità costante.
+- **WorkoutSettingsPanel**: Risolti errori TS di import inutilizzati.
+
+### Tests
+- `npx tsc --noEmit`: passes with no errors
+- `npm run lint`: 0 errors, 0 warnings
+- `npx vitest run`: 241 tests passing across 23 test files
+- `npm run build`: successful production build
+
+## Previous Release (v2.12.238)
+
+### Fixed
+- **NutritionalCalculator**: Rimosso toggle `workout_enable_diet` duplicato.
+- **WorkoutSettingsPanel**: Rimosso titolo "Impostazioni piano".
+- **WorkoutSettingsPanel**: Spostato `activityLevel` prima del toggle `workout_enable_workout` per garantirne la visibilità costante.
+- **WorkoutSettingsPanel**: Risolti errori TS di import inutilizzati (`SyncedActivityLevel`, `ACTIVITY_LEVELS`, `ActivityLevel`).
+
+### Tests
+- `npx tsc --noEmit`: passes with no errors
+- `npm run lint`: 0 errors, 0 warnings
+- `npx vitest run`: 241 tests passing across 23 test files
+- `npm run build`: successful production build
+
+## Previous Release (v2.12.237)
 
 ### Fixed
 - **WorkoutSettingsPanel**: Un-gated the `activity-level-select` SettingSelect so it remains visible when workout is disabled, allowing the shared activity level field to work for diet-only users (shared diet/workout field).
@@ -597,7 +627,7 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **nutritionEngine**: Updated `UserData.ibsType` type to include `'none'` and added logic to use `ibs_rec_none` i18n key when `ibsType === 'none'`.
 - **mealGenerator**: Updated `getMealPool` options `ibsType` type to include `'none'` for consistent type handling.
 - **i18n**: Added `ibs_rec_none` and `calc_ibs_none` translation keys to all 5 locale files (it, en, de, es, fr).
-- **mealCopyFormatter**: Added meal count info to "Copia tutti" output showing number of daily meals (e.g., "Pasti al giorno (5 pasti)").
+- **mealCopyFormatter**: Added meal count info to "Copia tutto" output showing number of daily meals (e.g., "Pasti al giorno (5 pasti)").
 
 ## Previous Release (v2.12.187)
 
@@ -650,7 +680,7 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 ## Previous Release (v2.12.182)
 
 - **mealGenerator snapToWholeUnits**: Fixed floating-point gram output (e.g., `185.185185185185.2g`) for foods without whole-unit definitions (chicken breast) — now returns `units: 0` and applies practical rounding
-- **mealGenerator isFoodFodmapCompatible**: Phase 0 now excludes medium/high FODMAP foods (mais dolce, cavolini di Bruxelles) — properly reintroduced in later phases
+- **mealGenerator isFoodFodmapCompatible**: Phase 0 now excludes medium/high FODMAP foods (mais dolce, cavolino di Bruxelles) — properly reintroduced in later phases
 - **mealCopyFormatter**: Fixed mandorle unit weight (5g → 1g), tofu panetto weight (125g → 150g), and "polenti di mais" typo → "porzioni di polenta di mais"
 - **MealCard**: Added dedicated sodium column with 2000mg target reference in nutritional footer
 
@@ -663,7 +693,7 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
   - Cena: "Tofu saltato con carote, noci e patate" for tofu + carrots + nuts + potatoes
 - **MealCard generateInstructions**: Enhanced with more cohesive, ingredient-specific cooking sequences for each meal type (COLAZIONE, SPUNTINI, PRANZO/CENA) instead of duplicate conditions and generic templates
 - **MealCard recipe coherence**: Fixed coherence between recipe names and preparations — recipe names now match the actual cooking instructions
-- **MealCard generateInstructions**: Added specific instruction branches for actual generated meal combinations (pollo + mais + broccoli + mandorle, tofu + pane integrale + noci + cavolini di Bruxelles)
+- **MealCard generateInstructions**: Added specific instruction branches for actual generated meal combinations (pollo + mais + broccoli + mandorle, tofu + pane integrale + noci + cavolino di Bruxelles)
 - **MealCard ensureInstructionCoverage**: Fixed to respect recipe ⊆ meal constraint — no longer forces all meal ingredients into the recipe. Fixed grammar errors (removed incorrect articles)
 - **MealCard generateRecipeName**: Added `hasMais` detection and specific lunch branch `hasChicken && hasMais && hasVeggies` → "Petto di pollo con mais e verdure"
 - **MealCard generateInstructions**: Added `hasMais` detection and specific branch for pollo + carboidrato + verdure + frutta secca
