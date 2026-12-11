@@ -6,6 +6,7 @@ import {
   EXERCISES,
   EXERCISE_ORDER,
   type EquipmentType,
+  type EquipmentFilter,
   type WeeklyWorkoutPlan,
   type PlannedExercise,
   calculateWorkoutCalories,
@@ -20,8 +21,8 @@ const PLAN_STORAGE_KEY = 'foodmapper_workout_plan_v1';
 const TOGGLE_STORAGE_KEY = 'foodmapper_toggles';
 
 type DayKey = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun';
-type EquipmentFilter = 'all' | EquipmentType;
 
+// EquipmentFilter è importato da workoutData.ts
 interface DayPlan {
   day: DayKey;
   exerciseId: string;
@@ -34,6 +35,35 @@ interface DayPlan {
 interface SavedPlan {
   plan: Record<DayKey, DayPlan>;
   filter?: EquipmentFilter;
+}
+
+// Helper per normalizzare il filtro dal localStorage (può essere "all", una stringa, o un array)
+function normalizeFilter(saved: unknown): EquipmentFilter {
+  if (saved === 'all' || saved === null || saved === undefined) {
+    return 'all';
+  }
+  if (typeof saved === 'string') {
+    // Singola attrezzatura salvata come stringa - converti in array
+    if (isValidEquipmentType(saved)) {
+      return [saved];
+    }
+    return 'all';
+  }
+  if (Array.isArray(saved)) {
+    // Array di attrezzature - filtra solo i tipi validi
+    const validTypes = saved.filter((item): item is EquipmentType => isValidEquipmentType(item));
+    return validTypes.length > 0 ? validTypes : 'all';
+  }
+  return 'all';
+}
+
+// Helper per validare un tipo di attrezzatura
+function isValidEquipmentType(value: string): value is EquipmentType {
+  const validTypes: EquipmentType[] = [
+    'bodyweight', 'dumbbells', 'bands', 'machine', 'barbell',
+    'kettlebell', 'pullup_bar', 'bench', 'cardio_machine'
+  ];
+  return validTypes.includes(value as EquipmentType);
 }
 
 // Interface now maps directly to UserData fields
@@ -436,7 +466,9 @@ export function useWorkoutPlan(options: UseWorkoutPlanOptions = {}): UseWorkoutP
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved) as SavedPlan;
-        return parsed.filter ?? 'all';
+        if (parsed.filter !== undefined) {
+          return normalizeFilter(parsed.filter);
+        }
       }
     } catch {
       // ignore
@@ -538,7 +570,10 @@ export function useWorkoutPlan(options: UseWorkoutPlanOptions = {}): UseWorkoutP
 
   const filteredExerciseIds = useMemo(() => {
     if (filter === 'all') return EXERCISE_ORDER;
-    return EXERCISE_ORDER.filter(id => EXERCISES[id]?.equipment.includes(filter as EquipmentType));
+    const equipmentArray = filter as EquipmentType[];
+    return EXERCISE_ORDER.filter(id =>
+      EXERCISES[id]?.equipment.some(eq => equipmentArray.includes(eq))
+    );
   }, [filter]);
 
   // Calculate calories burned for current plan

@@ -76,11 +76,15 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **Multi-language Support**: Available in Italian, English, German, French, and Spanish
 
 
-## Latest Release (v2.12.245)
+## Latest Release (v2.12.246)
 
 ### Added
-- **i18n**: Aggiunte chiavi di traduzione per `planGenerationApproach` in tutti i linguaggi (it, en, de, es, fr)
-- **WorkoutSettingsPanel**: Aggiunta opzione di selezione dell'approccio di generazione del piano (Linear, Periodized, Auto-regulated)
+- **Workout Settings**: Il filtro attrezzatura ora supporta la selezione multipla, permettendo all'utente di scegliere più tipologie di attrezzatura contemporaneamente invece di selezionare una sola opzione o "tutto".
+- **i18n**: Aggiunte chiavi di traduzione per il multi-select del filtro attrezzatura in tutti i linguaggi (it, en, de, es, fr).
+
+### Changed
+- **EquipmentFilter type**: Cambiato da `'all' | EquipmentType` a `EquipmentType[] | 'all'` per supportare la selezione multipla.
+- **WorkoutDayCard**: Aggiornata la logica di compatibilità per gestire array di attrezzature.
 
 ### Tests
 - `npx tsc --noEmit`: passes with no errors

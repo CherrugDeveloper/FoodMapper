@@ -14,7 +14,7 @@ import DietSettingsPanel from './shared/DietSettingsPanel';
 import { EnableToggle } from './shared/EnableToggle';
 import { SettingSelect } from './workout/SettingSelect';
 import { useWorkoutPlan as useWorkoutPlanHook } from '../hooks/useWorkoutPlan';
-import type { EquipmentFilter, EquipmentType } from '../utils/workoutData';
+import type { EquipmentFilter } from '../utils/workoutData';
 
 const DRAFT_STORAGE_KEY = 'foodmapper_calculator_draft';
 
@@ -136,7 +136,7 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
     if (newFilter === 'all') {
       setFormData(prev => ({ ...prev, workoutEquipment: [] }));
     } else {
-      setFormData(prev => ({ ...prev, workoutEquipment: [newFilter as EquipmentType] }));
+      setFormData(prev => ({ ...prev, workoutEquipment: newFilter }));
     }
   };
 
@@ -384,7 +384,7 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
               {/* Riga 1: Dati Biometrici Numerici - 3 colonne su sm+ */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
                 <div>
-                  <label className="flex items-center gap-1.5 text-sm font-medium text-(--text) min-h-6 mb-1">
+                  <label className="flex items-center gap-2 text-sm font-medium text-(--text) min-h-6 mb-1">
                     {safeT('calc_weight', { defaultValue: 'Peso' })}
                     <InfoPopup infoKey="calc_weight" className="shrink-0" />
                   </label>
@@ -393,12 +393,12 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
                     name="weightKg"
                     value={formData.weightKg}
                     onChange={handleChange}
-                    className="w-full min-h-11 p-3 rounded-xl border border-(--border) bg-(--code-bg) text-(--text-h) focus:outline-none focus:border-(--accent) text-base"
+                    className="w-full px-3 py-2 rounded-lg border border-(--border) bg-(--code-bg) text-(--text-h) focus:outline-none focus:ring-2 focus:ring-(--accent) text-base"
                     required
                   />
                 </div>
                 <div>
-                  <label className="flex items-center gap-1.5 text-sm font-medium text-(--text) min-h-6 mb-1">
+                  <label className="flex items-center gap-2 text-sm font-medium text-(--text) min-h-6 mb-1">
                     {safeT('calc_height', { defaultValue: 'Altezza' })}
                     <InfoPopup infoKey="calc_height" className="shrink-0" />
                   </label>
@@ -407,12 +407,12 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
                     name="heightCm"
                     value={formData.heightCm}
                     onChange={handleChange}
-                    className="w-full min-h-11 p-3 rounded-xl border border-(--border) bg-(--code-bg) text-(--text-h) focus:outline-none focus:border-(--accent) text-base"
+                    className="w-full px-3 py-2 rounded-lg border border-(--border) bg-(--code-bg) text-(--text-h) focus:outline-none focus:ring-2 focus:ring-(--accent) text-base"
                     required
                   />
                 </div>
                 <div>
-                  <label className="flex items-center gap-1.5 text-sm font-medium text-(--text) min-h-6 mb-1">
+                  <label className="flex items-center gap-2 text-sm font-medium text-(--text) min-h-6 mb-1">
                     {safeT('calc_age', { defaultValue: 'Età' })}
                     <InfoPopup infoKey="calc_age" className="shrink-0" />
                   </label>
@@ -421,7 +421,7 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
                     name="ageYears"
                     value={formData.ageYears}
                     onChange={handleChange}
-                    className="w-full min-h-11 p-3 rounded-xl border border-(--border) bg-(--code-bg) text-(--text-h) focus:outline-none focus:border-(--accent) text-base"
+                    className="w-full px-3 py-2 rounded-lg border border-(--border) bg-(--code-bg) text-(--text-h) focus:outline-none focus:ring-2 focus:ring-(--accent) text-base"
                     required
                   />
                 </div>
@@ -441,7 +441,7 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
                   />
                 </div>
                 <div>
-                  <label className="flex items-center gap-1.5 text-sm font-medium text-(--text) min-h-6 mb-1">
+                  <label className="flex items-center gap-2 text-sm font-medium text-(--text) min-h-6 mb-1">
                     {safeT('calc_sex', { defaultValue: 'Sesso' })}
                     <InfoPopup infoKey="calc_sex" className="shrink-0" />
                   </label>
@@ -449,7 +449,7 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
                     name="biologicalSex"
                     value={formData.biologicalSex}
                     onChange={handleSexChange}
-                    className="w-full min-h-11 p-3 rounded-xl border border-(--border) bg-(--code-bg) text-(--text-h) focus:outline-none focus:border-(--accent) text-base appearance-none pr-10"
+                    className="w-full px-3 py-2 rounded-lg border border-(--border) bg-(--code-bg) text-(--text-h) focus:outline-none focus:ring-2 focus:ring-(--accent) text-base appearance-none pr-10"
                   >
                     <option value="female">{safeT('calc_sex_f', { defaultValue: 'Femminile' })}</option>
                     <option value="male">{safeT('calc_sex_m', { defaultValue: 'Maschile' })}</option>

@@ -507,6 +507,7 @@
   "workout_current_day": "Current day: {{day}}/{{total}}",
   "workout_filter_label": "Filter by equipment",
   "workout_filter_all": "All",
+  "multi_select_all": "All",
   "workout_filter_bodyweight": "Bodyweight",
   "workout_filter_gym": "Gym",
   "workout_incompatible_filter": "Exercise not compatible with active filter",

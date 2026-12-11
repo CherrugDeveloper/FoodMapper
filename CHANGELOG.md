@@ -1,3 +1,26 @@
+## [2.12.246] - 2026-12-11
+
+### Added
+- **Workout Settings**: Il filtro attrezzatura ora supporta la selezione multipla, permettendo all'utente di scegliere più tipologie di attrezzatura contemporaneamente invece di selezionare una sola opzione o "tutto".
+- **i18n**: Aggiunte chiavi di traduzione per il multi-select del filtro attrezzatura:
+  - `workout_filter_label`: etichetta del filtro
+  - `workout_filter_all`: opzione "Tutto"
+  - `workout_filter_bodyweight`, `workout_filter_gym`, ecc.: tipi di attrezzatura
+  - `multi_select_all`: etichetta pulsante "Seleziona tutti"
+
+### Changed
+- **EquipmentFilter type**: Cambiato da `'all' | EquipmentType` a `EquipmentType[] | 'all'` per supportare la selezione multipla
+- **WorkoutDayCard**: Aggiornata la logica di compatibilità per gestire array di attrezzature con `Array.some()`
+
+### Tests
+- `npx tsc --noEmit`: passes with no errors
+- `npm run lint`: 0 errors, 0 warnings
+- `npx vitest run`: 241 tests passing across 23 test files
+- `npm run build`: successful production build
+
+### Fixed
+- **useWorkoutPlan**: Aggiunta funzione `normalizeFilter()` per migrare correttamente il filtro dal localStorage in caso di aggiornamenti del tipo.
+
 ## [2.12.245] - 2026-12-11
 
 ### Added

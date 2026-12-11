@@ -11,7 +11,7 @@ export type EquipmentType =
   | 'bench'
   | 'cardio_machine';
 
-export type EquipmentFilter = 'all' | EquipmentType;
+export type EquipmentFilter = EquipmentType[] | 'all';
 
 export type ExerciseCategory =
   | 'cardio'

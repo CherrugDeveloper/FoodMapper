@@ -574,6 +574,7 @@
   "workout_current_day": "Día actual: {{day}}/{{total}}",
   "workout_filter_label": "Filtrar por equipo",
   "workout_filter_all": "Todos",
+  "multi_select_all": "Todos",
   "workout_filter_bodyweight": "Peso corporal",
   "workout_filter_gym": "Gimnasio",
   "workout_incompatible_filter": "Ejercicio no compatible con el filtro activo",

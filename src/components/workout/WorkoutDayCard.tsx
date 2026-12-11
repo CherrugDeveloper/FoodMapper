@@ -3,7 +3,7 @@ import ExerciseFigure from '../ExerciseFigure';
 import { getExerciseGifUrl, getVideoEmbedUrl } from '../../utils/exerciseGifHelpers';
 import { parseDuration } from '../../hooks/useWorkoutPlan';
 import type { DayKey, DayPlan } from '../../hooks/useWorkoutPlan';
-import { EXERCISES, calculateExerciseCalories, type EquipmentType } from '../../utils/workoutData';
+import { EXERCISES, calculateExerciseCalories, type EquipmentFilter } from '../../utils/workoutData';
 import { EDUCATIONAL_ARTICLES } from '../../utils/educationalData';
 import { getExerciseAttribution, ensureExerciseMetadataLoaded } from '../../utils/exerciseImageMetadata';
 import { useSafeTranslation } from '../../hooks/useSafeTranslation';
@@ -11,7 +11,7 @@ import { useSafeTranslation } from '../../hooks/useSafeTranslation';
 interface WorkoutDayCardProps {
   day: DayKey;
   plan: DayPlan;
-  filter: EquipmentType | 'all';
+  filter: EquipmentFilter;
   filteredExerciseIds: string[];
   userData: { weightKg: number } | null;
   onExerciseChange: (day: DayKey, exerciseId: string) => void;
@@ -54,7 +54,10 @@ export default function WorkoutDayCard({
 
   const exerciseId = plan.exerciseId;
   const exercise = EXERCISES[exerciseId];
-  const isCompatible = filter === 'all' || exercise?.equipment?.includes(filter);
+  const isCompatible = filter === 'all' ||
+    (Array.isArray(filter)
+      ? exercise?.equipment?.some(eq => filter.includes(eq))
+      : exercise?.equipment?.includes(filter));
   const gifUrls = getExerciseGifUrl(exerciseId);
   const embedUrl = getVideoEmbedUrl(exercise?.videoUrl);
   const durationMin = parseDuration(plan.duration);

@@ -506,6 +506,7 @@
   "workout_current_day": "Aktueller Tag: {{day}}/{{total}}",
   "workout_filter_label": "Nach Ausrüstung filtern",
   "workout_filter_all": "Alle",
+  "multi_select_all": "Alle",
   "workout_filter_bodyweight": "Körpergewicht",
   "workout_filter_gym": "Fitnessstudio",
   "workout_incompatible_filter": "Übung nicht kompatibel mit aktivem Filter",

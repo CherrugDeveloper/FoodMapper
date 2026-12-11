@@ -536,6 +536,7 @@
   "workout_current_day": "Giorno corrente: {{day}}/{{total}}",
   "workout_filter_label": "Filtro attrezzatura",
   "workout_filter_all": "Tutto",
+  "multi_select_all": "Tutti",
   "workout_filter_bodyweight": "Corpo libero",
   "workout_filter_gym": "Palestra",
   "workout_exercises_list": "Esercizi:",

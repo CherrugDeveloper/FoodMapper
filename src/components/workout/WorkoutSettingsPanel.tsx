@@ -114,9 +114,54 @@ export default function WorkoutSettingsPanel({
     { value: PLAN_GENERATION_APPROACHES.AUTO_REGULATED, label: 'workout_plan_approach_autoregulated' }
   ];
 
-  // Gestione filtro attrezzatura
-  const handleFilterChange = (value: string) => {
-    onFilterChange(value as EquipmentFilter);
+  // Gestione filtro attrezzatura - trasforma i valori selezionati
+  const handleFilterChange = (value: string, checked: boolean) => {
+    if (value === 'all') {
+      // Se si seleziona 'all', seleziona tutti gli altri
+      if (checked) {
+        const allEquipment = equipmentFilterOptions.filter(o => o.value !== 'all').map(o => o.value as EquipmentType);
+        onFilterChange(allEquipment);
+      } else {
+        onFilterChange('all');
+      }
+      return;
+    }
+    const equipmentValue = value as EquipmentType;
+    const currentFilter = filter;
+    let newFilter: EquipmentFilter;
+    
+    if (Array.isArray(currentFilter)) {
+      if (checked) {
+        newFilter = [...currentFilter, equipmentValue];
+      } else {
+        newFilter = currentFilter.filter(e => e !== equipmentValue);
+        // Se l'array è vuoto, torna a 'all'
+        if (newFilter.length === 0) {
+          newFilter = 'all';
+        }
+      }
+    } else {
+      // currentFilter è 'all'
+      if (checked) {
+        newFilter = [equipmentValue];
+      } else {
+        newFilter = 'all';
+      }
+    }
+    
+    onFilterChange(newFilter);
+  };
+
+  // Helper per determinare quali opzioni sono selezionate nel MultiSelect
+  const getEquipmentSelected = (): string[] => {
+    if (filter === 'all') {
+      // Quando filter è 'all', seleziona tutte le opzioni tranne 'all' in sé
+      return equipmentFilterOptions.filter(o => o.value !== 'all').map(o => o.value);
+    }
+    if (Array.isArray(filter)) {
+      return filter;
+    }
+    return [];
   };
 
   // Gestione modifica impostazioni - converte i nomi interni ai nomi di UserData
@@ -155,17 +200,16 @@ export default function WorkoutSettingsPanel({
 
   return (
     <div className="p-4 rounded-xl border border-(--border) bg-(--code-bg) mb-6 space-y-4">
-      {/* Equipment Filter Dropdown */}
-      <div className="p-3 rounded-lg border border-(--border) bg-(--bg)">
-        <SettingSelect
-          id="equipment-filter"
-          label="workout_filter_label"
-          value={filter}
-          options={equipmentFilterOptions}
-          onChange={handleFilterChange}
-          dataTestId="equipment-filter"
-        />
-      </div>
+      {/* Equipment Filter MultiSelect - selezione multipla di attrezzature */}
+      <MultiSelect
+        id="equipment-filter"
+        label="workout_filter_label"
+        infoKey="workout_filter_label"
+        options={equipmentFilterOptions}
+        selected={getEquipmentSelected()}
+        onChange={handleFilterChange}
+        dataTestId="equipment-filter"
+      />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <SettingSelect
