@@ -30,6 +30,9 @@ export type AllergenKey =
 
 export type DietGoal = 'maintenance' | 'deficit' | 'surplus';
 
+// Tipo per l'approccio di generazione del piano di allenamento
+export type PlanGenerationApproach = 'linear' | 'periodized' | 'autoregulated';
+
 export interface UserData {
   weightKg: number;
   heightCm: number;
@@ -53,6 +56,7 @@ export interface UserData {
   workoutIntensity?: 'low' | 'moderate' | 'high';
   workoutFocusAreas?: string[];
   workoutCompensateCalories?: boolean;
+  planGenerationApproach?: PlanGenerationApproach;
 }
 
 export interface StructuredMedication {

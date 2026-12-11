@@ -11,6 +11,7 @@ import {
   calculateWorkoutCalories,
   buildPersonalizedPlan,
 } from '../utils/workoutData';
+import { type PlanGenerationApproach } from '../constants/workout';
 import { useFitnessIntegration } from '../hooks/useFitnessIntegration';
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 
@@ -46,6 +47,7 @@ export type WorkoutPlanSettings = {
   intensity: NonNullable<UserData['workoutIntensity']>;
   focusAreas: NonNullable<UserData['workoutFocusAreas']>;
   compensateCalories: NonNullable<UserData['workoutCompensateCalories']>;
+  planGenerationApproach: PlanGenerationApproach;
 };
 
 const DAYS: DayKey[] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
@@ -60,6 +62,7 @@ const DEFAULT_SETTINGS: WorkoutPlanSettings = {
   intensity: 'moderate',
   focusAreas: [],
   compensateCalories: false,
+  planGenerationApproach: 'linear',
 };
 
 const DEFAULT_ACTIVITIES: Record<string, string> = {

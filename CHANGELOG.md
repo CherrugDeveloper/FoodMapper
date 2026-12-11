@@ -1,3 +1,20 @@
+## [2.12.245] - 2026-12-11
+
+### Added
+- **i18n**: Aggiunte chiavi di traduzione per `planGenerationApproach` in tutti i linguaggi (it, en, de, es, fr):
+  - `workout_plan_approach`: etichetta del dropdown
+  - `workout_plan_approach_linear`: "Lineare (progressivo)"
+  - `workout_plan_approach_periodized`: "Periodizzato (variazioni)"
+  - `workout_plan_approach_autoregulated`: "Autoregolato (adattivo)"
+  - `workout_plan_approach_info`: descrizione dell'approccio di generazione del piano
+- Incrementata `TRANSLATION_VERSION` a 4 per forzare il ricaricamento delle traduzioni
+
+### Tests
+- `npx tsc --noEmit`: passes with no errors
+- `npm run lint`: 0 errors, 0 warnings
+- `npx vitest run`: 241 tests passing across 23 test files
+- `npm run build`: successful production build
+
 ## [2.12.244] - 2026-12-11
 
 ### Fixed

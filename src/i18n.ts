@@ -7,7 +7,7 @@ import { getBasePath } from './utils/navigation';
 // Translation version for cache busting on translation updates
 // Increment this when translation files are updated to force cache invalidation
 // This helps PWA users get updated translations without manual cache clearing
-export const TRANSLATION_VERSION = '3';
+export const TRANSLATION_VERSION = '4';
 
 // Build timestamp for additional cache busting
 export const BUILD_TIMESTAMP = new Date().toISOString().slice(0, 19).replace(/:/g, '-');

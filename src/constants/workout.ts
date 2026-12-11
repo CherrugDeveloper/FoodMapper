@@ -60,6 +60,15 @@ export type WorkoutGoal = typeof WORKOUT_GOALS[keyof typeof WORKOUT_GOALS];
 export type Intensity = typeof INTENSITIES[keyof typeof INTENSITIES];
 export type EquipmentType = typeof EQUIPMENT_TYPES[number];
 
+// Approcci di generazione del piano di allenamento
+export const PLAN_GENERATION_APPROACHES = {
+  LINEAR: 'linear',
+  PERIODIZED: 'periodized',
+  AUTO_REGULATED: 'autoregulated'
+} as const;
+
+export type PlanGenerationApproach = typeof PLAN_GENERATION_APPROACHES[keyof typeof PLAN_GENERATION_APPROACHES];
+
 // Helper per ottenere le chiavi come array
 export const getWorkoutTypes = (): WorkoutType[] => Object.values(WORKOUT_TYPES);
 export const getFocusAreas = (): FocusArea[] => Object.values(FOCUS_AREAS);

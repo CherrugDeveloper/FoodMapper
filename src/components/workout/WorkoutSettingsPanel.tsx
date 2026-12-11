@@ -9,10 +9,12 @@ import {
   FOCUS_AREAS,
   WORKOUT_GOALS,
   INTENSITIES,
+  PLAN_GENERATION_APPROACHES,
   type WorkoutType,
   type FocusArea,
   type WorkoutGoal,
-  type Intensity
+  type Intensity,
+  type PlanGenerationApproach
 } from '../../constants/workout';
 
 // Helper per mappare WorkoutPlanSettings -> UserData (senza prefisso)
@@ -29,6 +31,7 @@ const toUserDataKey = (key: string): WorkoutPlanFieldName => {
     'intensity': 'workoutIntensity',
     'focusAreas': 'workoutFocusAreas',
     'compensateCalories': 'workoutCompensateCalories',
+    'planGenerationApproach': 'planGenerationApproach',
   };
   return mapping[key] as WorkoutPlanFieldName;
 };
@@ -102,6 +105,13 @@ export default function WorkoutSettingsPanel({
     { value: INTENSITIES.LOW, label: 'workout_intensity_low' },
     { value: INTENSITIES.MODERATE, label: 'workout_intensity_moderate' },
     { value: INTENSITIES.HIGH, label: 'workout_intensity_high' }
+  ];
+
+  // Opzioni per l'approccio di generazione del piano
+  const planGenerationApproachOptions: { value: PlanGenerationApproach; label: string }[] = [
+    { value: PLAN_GENERATION_APPROACHES.LINEAR, label: 'workout_plan_approach_linear' },
+    { value: PLAN_GENERATION_APPROACHES.PERIODIZED, label: 'workout_plan_approach_periodized' },
+    { value: PLAN_GENERATION_APPROACHES.AUTO_REGULATED, label: 'workout_plan_approach_autoregulated' }
   ];
 
   // Gestione filtro attrezzatura
@@ -237,6 +247,16 @@ export default function WorkoutSettingsPanel({
           <InfoPopup infoKey="workout_compensate_calories" className="ml-1" />
         </label>
       </div>
+
+      {/* Selezione approccio generazione piano */}
+      <SettingSelect
+        id="plan-generation-approach"
+        label="workout_plan_approach"
+        value={userData.planGenerationApproach ?? 'linear'}
+        onChange={(value) => onSettingChange('planGenerationApproach', value as UserData['planGenerationApproach'])}
+        options={planGenerationApproachOptions}
+        infoKey="workout_plan_approach"
+      />
 
       {/* Nota: la generazione del piano avviene tramite il tasto "Calcola requisiti
           strutturali" nel form, che unifica piano workout + requisiti nutrizionali */}

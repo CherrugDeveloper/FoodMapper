@@ -76,10 +76,11 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **Multi-language Support**: Available in Italian, English, German, French, and Spanish
 
 
-## Latest Release (v2.12.242)
+## Latest Release (v2.12.245)
 
-### Changed
-- **NutritionalCalculator**: Riorganizzato l'ordine dei toggle: il Diet Toggle ora precede il DietSettingsPanel, il Workout Toggle ora segue il DietSettingsPanel ma precede il WorkoutSettingsPanel. Rimosso il bio hacking toggle duplicato presente in questo componente (il BioHacking toggle è gestito internamente in DietSettingsPanel).
+### Added
+- **i18n**: Aggiunte chiavi di traduzione per `planGenerationApproach` in tutti i linguaggi (it, en, de, es, fr)
+- **WorkoutSettingsPanel**: Aggiunta opzione di selezione dell'approccio di generazione del piano (Linear, Periodized, Auto-regulated)
 
 ### Tests
 - `npx tsc --noEmit`: passes with no errors
@@ -87,7 +88,7 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - `npx vitest run`: 241 tests passing across 23 test files
 - `npm run build`: successful production build
 
-## Previous Release (v2.12.241)
+## Previous Release (v2.12.244)
 
 ### Fixed
 - **App**: Le pagine DietPlan e WorkoutPlan vengono ora nascoste correttamente (ritornando `null`) quando i rispettivi toggle sono disabilitati, invece di visualizzare un messaggio di avviso.
