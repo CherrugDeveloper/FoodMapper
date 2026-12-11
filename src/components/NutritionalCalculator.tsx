@@ -166,8 +166,9 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
   const hasPreviousResults = computedResults !== null;
   
   // Stato di validazione per il workout (preferences/focus areas/equipment)
-  // Se il workout è disabilitato, la validazione è considerata vera (non blocca il calcolo)
-  const [isWorkoutValid, setIsWorkoutValid] = useState(isWorkoutEnabled);
+  // Inizialmente valido perché l'utente non ha ancora interagito
+  // Il componente figlio aggiornerà questo valore dopo l'interazione
+  const [isWorkoutValid, setIsWorkoutValid] = useState(true);
   
   // Determine if we should compensate calories based on workout settings
   // Usa weeklyCaloriesBurned calcolato internamente da useWorkoutPlan

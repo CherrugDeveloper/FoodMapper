@@ -61,7 +61,7 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
     } catch {
       console.warn('Failed to load workout toggle state');
     }
-    return false;
+    return true;
   });
   const [isMedicationEnabled, setIsMedicationEnabled] = useState(() => {
     try {

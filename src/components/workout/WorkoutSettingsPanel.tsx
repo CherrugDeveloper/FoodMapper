@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useSafeTranslation } from '../../hooks/useSafeTranslation';
 import InfoPopup from '../InfoPopup';
 import { SettingSelect } from './SettingSelect';
@@ -56,6 +56,10 @@ export default function WorkoutSettingsPanel({
   onValidationChange,
 }: WorkoutSettingsPanelProps) {
   const { t } = useSafeTranslation();
+
+  // Stato per tracciare se l'utente ha interagito con i filtri/workout
+  // Deve essere dichiarato PRIMA di qualsiasi early return per rispettare le regole di React Hooks
+  const [hasInteracted, setHasInteracted] = useState(false);
 
   // Se il workout è disabilitato, non mostrare nulla
   if (!isWorkoutEnabled) {
@@ -121,6 +125,7 @@ export default function WorkoutSettingsPanel({
   // Passiamo direttamente l'array vuoto; la validazione bloccherà il calcolo
   // finché non viene selezionata almeno un'attrezzatura
   const handleFilterChange = (selected: string[]) => {
+    setHasInteracted(true);
     onFilterChange(selected as EquipmentType[]);
   };
 
@@ -139,16 +144,19 @@ export default function WorkoutSettingsPanel({
 
   // Gestione modifica impostazioni - converte i nomi interni ai nomi di UserData
   const handleSettingChange = <K extends WorkoutPlanFieldName>(key: string, value: UserData[K]) => {
+    setHasInteracted(true);
     onSettingChange(toUserDataKey(key), value);
   };
 
   // Gestione preferenze workout - riceve direttamente l'array selezionato
   const handlePreferenceChange = (selected: string[]) => {
+    setHasInteracted(true);
     handleSettingChange('preferences', selected as WorkoutType[]);
   };
 
   // Gestione aree di focus - riceve direttamente l'array selezionato
   const handleFocusAreaChange = (selected: string[]) => {
+    setHasInteracted(true);
     handleSettingChange('focusAreas', selected as FocusArea[]);
   };
 
@@ -170,17 +178,20 @@ export default function WorkoutSettingsPanel({
   const equipmentSelected = getEquipmentSelected();
   const isEquipmentValid = equipmentSelected.length > 0;
 
+  // Calcolo validità: se l'utente non ha ancora interagito, consideriamo valido
+  // (così i nuovi utenti possono calcolare, ma chi seleziona e poi deseleziona tutto sarà bloccato)
+  const isValid = isWorkoutEnabled ? (!hasInteracted || (isSelectionValid && isEquipmentValid)) : true;
+
   // Notifica il genitore quando lo stato di validazione cambia
   useEffect(() => {
     if (onValidationChange) {
-      const isValid = isWorkoutEnabled ? (isSelectionValid && isEquipmentValid) : true;
       onValidationChange(isValid);
     }
-  }, [isSelectionValid, isEquipmentValid, isWorkoutEnabled, onValidationChange]);
+  }, [isValid, onValidationChange]);
 
-  // Messaggi di errore di validazione
-  const showSelectionError = !isSelectionValid && isWorkoutEnabled;
-  const showEquipmentError = !isEquipmentValid && isWorkoutEnabled;
+  // Messaggi di errore di validazione (mostrati solo se l'utente ha interagito)
+  const showSelectionError = isWorkoutEnabled && hasInteracted && !isSelectionValid;
+  const showEquipmentError = isWorkoutEnabled && hasInteracted && !isEquipmentValid;
 
   return (
     <div className="p-4 rounded-xl border border-(--border) bg-(--code-bg) mb-6 space-y-4">
