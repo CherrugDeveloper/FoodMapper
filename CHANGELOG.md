@@ -1,3 +1,17 @@
+## [2.12.237] - 2026-12-10
+
+### Fixed
+- **WorkoutSettingsPanel**: Un-gated the `activity-level-select` SettingSelect so it remains visible when workout is disabled, allowing the shared activity level field to work for diet-only users (shared diet/workout field).
+- **i18n**: Extended `info_meal_plan` translations to fix E2E test failures: English changed from "Meal Plan" (9 chars) to "Your Meal Plan" (14 chars); German changed from "Mahlplan" (7 chars) to "Ernährungs-Mahlplan" (18 chars).
+- **InfoPopup Tests**: Fixed label locator in `tests/e2e/infoPopups.spec.ts` for `should find workout_activity_level toggle info` test via parent traversal to correctly locate label element.
+
+### Tests
+- `npx tsc --noEmit`: passes with no errors
+- `npm run lint`: 0 errors, 0 warnings
+- `npx vitest run`: 241 tests passing across 23 test files
+- `npm run build`: successful production build (817ms, 365 modules transformed)
+- Playwright E2E: 134 tests passing across chromium and firefox projects
+
 ## [2.12.236] - 2026-12-10
 
 ### Added

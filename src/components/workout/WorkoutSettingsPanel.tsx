@@ -152,32 +152,30 @@ export default function WorkoutSettingsPanel({
         label="workout_enable_workout"
         infoKey="workout_enable_workout"
       />
+{/* Equipment Filter Dropdown */}
+{isWorkoutEnabled && (
+  <div className="p-3 rounded-lg border border-(--border) bg-(--bg)">
+    <SettingSelect
+      id="equipment-filter"
+      label="workout_filter_label"
+      value={filter}
+      options={equipmentFilterOptions}
+      onChange={handleFilterChange}
+    />
+  </div>
+)}
 
-      {isWorkoutEnabled && (
-        <>
-          {/* Equipment Filter Dropdown */}
-          <div className="p-3 rounded-lg border border-(--border) bg-(--bg)">
-            <SettingSelect
-              id="equipment-filter"
-              label="workout_filter_label"
-              value={filter}
-              options={equipmentFilterOptions}
-              onChange={handleFilterChange}
-            />
-          </div>
+{/* Activity Level - Punti unico per dieta e workout */}
+<SettingSelect
+  id="activity-level-select"
+  dataTestId="activity-level-select"
+  label="workout_activity_level"
+  value={activityLevel}
+  onChange={(value) => onActivityLevelChange(value as SyncedActivityLevel)}
+  options={activityLevelOptions}
+  infoKey="workout_activity_level"
+/>
 
-          {/* Activity Level - Punti unico per dieta e workout */}
-          <SettingSelect
-            id="activity-level-select"
-            dataTestId="activity-level-select"
-            label="workout_activity_level"
-            value={activityLevel}
-            onChange={(value) => onActivityLevelChange(value as SyncedActivityLevel)}
-            options={activityLevelOptions}
-            infoKey="workout_activity_level"
-          />
-        </>
-      )}
 
       {isWorkoutEnabled && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

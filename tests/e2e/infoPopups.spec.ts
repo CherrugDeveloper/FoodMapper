@@ -86,8 +86,10 @@ test.describe('InfoPopup translations', () => {
       await expect(activityLevelSelect).toBeVisible({ timeout: 10000 });
       
       // Verify the field has proper label (not just placeholder)
-      const label = await activityLevelSelect.getAttribute('aria-label') || 
-                    await activityLevelSelect.locator('label').textContent();
+      // The SettingSelect renders a label element that is a sibling of the select element (data-testid).
+      // We need to look up from the select to find its label sibling.
+      const label = await activityLevelSelect.getAttribute('aria-label') ||
+                    await activityLevelSelect.locator('..').locator('label').textContent();
       expect(label).toBeTruthy();
       expect(label?.length).toBeGreaterThan(5);
     });

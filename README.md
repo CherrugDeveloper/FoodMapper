@@ -4,8 +4,10 @@
 
 - [Overview](#overview)
 - [Features](#features)
-- [Latest Release (v2.12.234)](#latest-release-v212234)
-- [Latest Release (v2.12.233)](#latest-release-v212233)
+- [Latest Release (v2.12.237)](#latest-release-v212237)
+- [Previous Release (v2.12.236)](#previous-release-v212236)
+- [Previous Release (v2.12.235)](#previous-release-v212235)
+- [v2.12.234](#v212234)
 - [v2.12.226](#v212226)
 - [v2.12.225](#v212225)
 - [v2.12.225](#v212225)
@@ -71,7 +73,33 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **Multi-language Support**: Available in Italian, English, German, French, and Spanish
 
 
-## Latest Release (v2.12.235)
+## Latest Release (v2.12.237)
+
+### Fixed
+- **WorkoutSettingsPanel**: Un-gated the `activity-level-select` SettingSelect so it remains visible when workout is disabled, allowing the shared activity level field to work for diet-only users (shared diet/workout field).
+- **i18n**: Extended `info_meal_plan` translations to fix E2E test failures: English changed from "Meal Plan" (9 chars) to "Your Meal Plan" (14 chars); German changed from "Mahlplan" (7 chars) to "Ernährungs-Mahlplan" (18 chars).
+- **InfoPopup Tests**: Fixed label locator in `tests/e2e/infoPopups.spec.ts` for `should find workout_activity_level toggle info` test via parent traversal to correctly locate label element.
+
+### Tests
+- `npx tsc --noEmit`: passes with no errors
+- `npm run lint`: 0 errors, 0 warnings
+- `npx vitest run`: 241 tests passing across 23 test files
+- `npm run build`: successful production build
+- Playwright E2E: 134 tests passing across chromium and firefox projects
+
+## Previous Release (v2.12.236)
+
+### Added
+- **InfoPopup Tests**: Aggiunto nuovo file E2E `tests/e2e/infoPopups.spec.ts` per verificare le traduzioni InfoPopup in tutte e 5 le lingue (it, en, de, es, fr)
+- **Translation Verification**: Test verificano che tutte le chiavi info siano tradotte con contenuto significativo e che i riferimenti scientifici (Mifflin-St Jeor, TDEE, ACSM 2011) siano presenti
+
+### Tests
+- `npx tsc --noEmit`: passes with no errors
+- `npm run lint`: 0 errors, 0 warnings
+- `npx vitest run`: 241 tests passing across 23 test files
+- `npm run build`: successful production build
+
+## Previous Release (v2.12.235)
 
 ### Fixed
 - **CI**: Resolved type and lint annotations in `WorkoutSettingsPanel.tsx` and `NutritionalCalculator.tsx` by removing `isDietEnabled` and `onDietEnabledChange` props rendered unused after `EnableToggle` extraction.

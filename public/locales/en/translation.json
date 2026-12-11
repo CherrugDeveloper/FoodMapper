@@ -1368,7 +1368,7 @@
     "workout_compensate_calories": "When on, calories burned during workouts are compensated with extra food intake, avoiding an unintended deficit.",
     "recipe_compatible_filter": "Show only recipes compatible with your FODMAP phase and restrictions.",
     "shopping_estimated_cost": "Estimated total cost of the shopping list in Euros.",
-    "info_meal_plan": "Meal Plan",
+    "info_meal_plan": "Your Meal Plan",
     "info_meal_plan_desc": "Automatic meal portioning based on your nutritional goals and FODMAP tolerances. Each day is created with balanced carbs, protein and fats.",
     "info_phase_3_intro": "Phase 3 - Personalization",
     "info_phase_3_intro_desc": "In phase 3, individual FODMAP groups are gradually reintroduced to determine your personal tolerance. Add tolerated foods to your daily menu.",
