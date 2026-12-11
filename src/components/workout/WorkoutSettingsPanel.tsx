@@ -139,42 +139,37 @@ export default function WorkoutSettingsPanel({
   };
 
   return (
-    <div className="p-4 rounded-xl border border-(--border) bg-(--code-bg) mb-6 space-y-4 animate-slide-down">
-      <h3 className="font-semibold text-(--text-h) flex items-center gap-2">
-        {safeT('workout_plan_settings')}
-        <InfoPopup infoKey="workout_plan_settings" className="shrink-0" />
-      </h3>
-
-      {/* Toggle per abilitare/disabilitare generazione workout */}
-      <EnableToggle
-        checked={isWorkoutEnabled}
-        onChange={onWorkoutEnabledChange}
-        label="workout_enable_workout"
-        infoKey="workout_enable_workout"
-      />
-{/* Equipment Filter Dropdown */}
-{isWorkoutEnabled && (
-  <div className="p-3 rounded-lg border border-(--border) bg-(--bg)">
+  <div className="p-4 rounded-xl border border-(--border) bg-(--code-bg) mb-6 space-y-4 animate-slide-down">
+    {/* Activity Level - Sempre visibile, prima dei toggle */}
     <SettingSelect
-      id="equipment-filter"
-      label="workout_filter_label"
-      value={filter}
-      options={equipmentFilterOptions}
-      onChange={handleFilterChange}
+      id="activity-level-select"
+      dataTestId="activity-level-select"
+      label="workout_activity_level"
+      value={activityLevel}
+      onChange={(value) => onActivityLevelChange(value as SyncedActivityLevel)}
+      options={activityLevelOptions}
+      infoKey="workout_activity_level"
     />
-  </div>
-)}
 
-{/* Activity Level - Punti unico per dieta e workout */}
-<SettingSelect
-  id="activity-level-select"
-  dataTestId="activity-level-select"
-  label="workout_activity_level"
-  value={activityLevel}
-  onChange={(value) => onActivityLevelChange(value as SyncedActivityLevel)}
-  options={activityLevelOptions}
-  infoKey="workout_activity_level"
-/>
+    {/* Toggle per abilitare/disabilitare generazione workout */}
+    <EnableToggle
+      checked={isWorkoutEnabled}
+      onChange={onWorkoutEnabledChange}
+      label="workout_enable_workout"
+      infoKey="workout_enable_workout"
+    />
+    {/* Equipment Filter Dropdown */}
+    {isWorkoutEnabled && (
+      <div className="p-3 rounded-lg border border-(--border) bg-(--bg)">
+        <SettingSelect
+          id="equipment-filter"
+          label="workout_filter_label"
+          value={filter}
+          options={equipmentFilterOptions}
+          onChange={handleFilterChange}
+        />
+      </div>
+    )}
 
 
       {isWorkoutEnabled && (

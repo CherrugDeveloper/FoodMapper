@@ -1,6 +1,5 @@
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import { useSafeTranslation } from '../hooks/useSafeTranslation';
-import { EnableToggle } from './shared/EnableToggle';
 import { navigateTo } from '../utils/navigation';
 import { calculateNutritionalNeeds } from '../utils/nutritionEngine';
 import type { UserData, NutritionalResults, HealthCondition, DietGoal, AllergenKey } from '../utils/nutritionEngine';
@@ -410,15 +409,6 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
                   </select>
                 </div>
 
-                {/* Toggle Abilitazione Dieta */}
-                <div className="flex items-end h-full pb-1">
-                  <EnableToggle
-                    checked={isDietEnabled}
-                    onChange={setIsDietEnabled}
-                    label="workout_enable_diet"
-                    infoKey="workout_enable_diet"
-                  />
-                </div>
               </div>
 
               {/* Riga 3: Parametro Clinico Primario - Sottotipo IBS - tutta larghezza */}
