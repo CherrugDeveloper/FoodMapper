@@ -59,9 +59,8 @@ export default function WorkoutSettingsPanel({
     return null;
   }
 
-  // Opzioni per il filtro attrezzatura
+  // Opzioni per il filtro attrezzatura (RIMOSSA l'opzione 'all' perché ridondante con pulsante "Seleziona tutti")
   const equipmentFilterOptions = [
-    { value: 'all', label: 'workout_filter_all' },
     { value: 'bodyweight', label: 'workout_equip_bodyweight' },
     { value: 'dumbbells', label: 'workout_equip_dumbbells' },
     { value: 'bands', label: 'workout_equip_bands' },
@@ -114,49 +113,22 @@ export default function WorkoutSettingsPanel({
     { value: PLAN_GENERATION_APPROACHES.AUTO_REGULATED, label: 'workout_plan_approach_autoregulated' }
   ];
 
-  // Gestione filtro attrezzatura - trasforma i valori selezionati
-  const handleFilterChange = (value: string, checked: boolean) => {
-    if (value === 'all') {
-      // Se si seleziona 'all', seleziona tutti gli altri
-      if (checked) {
-        const allEquipment = equipmentFilterOptions.filter(o => o.value !== 'all').map(o => o.value as EquipmentType);
-        onFilterChange(allEquipment);
-      } else {
-        onFilterChange('all');
-      }
-      return;
-    }
-    const equipmentValue = value as EquipmentType;
-    const currentFilter = filter;
-    let newFilter: EquipmentFilter;
-    
-    if (Array.isArray(currentFilter)) {
-      if (checked) {
-        newFilter = [...currentFilter, equipmentValue];
-      } else {
-        newFilter = currentFilter.filter(e => e !== equipmentValue);
-        // Se l'array è vuoto, torna a 'all'
-        if (newFilter.length === 0) {
-          newFilter = 'all';
-        }
-      }
+  // Gestione filtro attrezzatura - riceve direttamente l'array selezionato
+  // Se l'array è vuoto, seleziona tutte le attrezzature disponibili
+  const handleFilterChange = (selected: string[]) => {
+    if (selected.length === 0) {
+      onFilterChange('all');
     } else {
-      // currentFilter è 'all'
-      if (checked) {
-        newFilter = [equipmentValue];
-      } else {
-        newFilter = 'all';
-      }
+      onFilterChange(selected as EquipmentType[]);
     }
-    
-    onFilterChange(newFilter);
   };
 
   // Helper per determinare quali opzioni sono selezionate nel MultiSelect
   const getEquipmentSelected = (): string[] => {
+    // Quando filter è 'all', seleziona TUTTE le attrezzature disponibili
+    // Questo permette al pulsante "Seleziona tutti" di funzionare correttamente
     if (filter === 'all') {
-      // Quando filter è 'all', seleziona tutte le opzioni tranne 'all' in sé
-      return equipmentFilterOptions.filter(o => o.value !== 'all').map(o => o.value);
+      return equipmentFilterOptions.map(o => o.value);
     }
     if (Array.isArray(filter)) {
       return filter;
@@ -169,24 +141,14 @@ export default function WorkoutSettingsPanel({
     onSettingChange(toUserDataKey(key), value);
   };
 
-  // Gestione preferenze workout - riceve direttamente il valore corrente come argomento
-  const handlePreferenceChange = (value: WorkoutType, checked: boolean) => {
-    const prefs = userData.workoutPreferences ?? [];
-    handleSettingChange('preferences',
-      checked
-        ? [...prefs, value]
-        : prefs.filter(p => p !== value)
-    );
+  // Gestione preferenze workout - riceve direttamente l'array selezionato
+  const handlePreferenceChange = (selected: string[]) => {
+    handleSettingChange('preferences', selected as WorkoutType[]);
   };
 
-  // Gestione aree di focus - riceve direttamente il valore corrente come argomento
-  const handleFocusAreaChange = (value: FocusArea, checked: boolean) => {
-    const focusAreas = userData.workoutFocusAreas ?? [];
-    handleSettingChange('focusAreas',
-      checked
-        ? [...focusAreas, value]
-        : focusAreas.filter(f => f !== value)
-    );
+  // Gestione aree di focus - riceve direttamente l'array selezionato
+  const handleFocusAreaChange = (selected: string[]) => {
+    handleSettingChange('focusAreas', selected as FocusArea[]);
   };
 
   // Helper per protezione t() in React 19 Concurrent Mode

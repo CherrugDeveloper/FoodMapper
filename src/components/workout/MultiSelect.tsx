@@ -14,7 +14,7 @@ interface MultiSelectProps {
   label: string;
   options: MultiSelectOption[];
   selected: string[];
-  onChange: (value: string, checked: boolean) => void;
+  onChange: (selected: string[]) => void;
   infoKey?: InfoPopupKey;
   className?: string;
   'aria-describedby'?: string;
@@ -46,16 +46,21 @@ export function MultiSelect({
   };
 
   const handleToggle = (value: string, checked: boolean) => {
-    onChange(value, checked);
+    const newSelected = checked
+      ? [...selected, value]
+      : selected.filter(s => s !== value);
+    onChange(newSelected);
   };
 
   const handleSelectAll = () => {
     const allSelected = options.every(opt => selected.includes(opt.value));
-    options.forEach(opt => {
-      if (!opt.disabled) {
-        handleToggle(opt.value, !allSelected);
-      }
-    });
+    const enabledOptions = options.filter(opt => !opt.disabled);
+    
+    const newSelected = allSelected
+      ? []  // Deseleziona tutti
+      : enabledOptions.map(opt => opt.value);  // Seleziona tutti gli abilitati
+    
+    onChange(newSelected);
   };
 
   const isSelected = (value: string) => (selected ?? []).includes(value);

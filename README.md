@@ -4,7 +4,8 @@
 
 - [Overview](#overview)
 - [Features](#features)
-- [Latest Release (v2.12.242)](#latest-release-v212242)
+- [Latest Release (v2.12.247)](#latest-release-v212247)
+- [Previous Release (v2.12.246)](#previous-release-v212246)
 - [Previous Release (v2.12.241)](#previous-release-v212241)
 - [Previous Release (v2.12.238)](#previous-release-v212238)
 - [Previous Release (v2.12.237)](#previous-release-v212237)
@@ -76,7 +77,26 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **Multi-language Support**: Available in Italian, English, German, French, and Spanish
 
 
-## Latest Release (v2.12.246)
+## Latest Release (v2.12.247)
+
+### Fixed
+- **MultiSelect**: Corretto bug del pulsante "Seleziona tutti" che causava comportamento imprevedibile. Il componente ora gestisce correttamente la selezione multipla tramite array aggregato anziché chiamate separate a `onChange`.
+- **MultiSelect**: Cambiata firma di `onChange` da `(value: string, checked: boolean) => void` a `(selected: string[]) => void`, permettendo al componente di aggregare localmente lo stato selezionato.
+- **WorkoutSettingsPanel**: Rimossa opzione ridondante `'all'` dalle `equipmentFilterOptions` (il pulsante "Seleziona tutti" gestisce già questa funzionalità).
+- **WorkoutSettingsPanel**: Aggiornati `handleFilterChange`, `handlePreferenceChange` e `handleFocusAreaChange` per ricevere direttamente l'array selezionato anziché gestire toggle singoli.
+
+### Changed
+- **EquipmentFilter type**: Mantiene la firma `EquipmentType[] | 'all'` per supportare la selezione multipla.
+- **MultiSelect.handleSelectAll**: Ora calcola l'array completo di selezione in una singola chiamata a `onChange`, eliminando le chiamate multiple che causavano race condition.
+- **WorkoutSettingsPanel**: `getEquipmentSelected()` restituisce tutte le attrezzature quando `filter === 'all'`, permettendo al pulsante di funzionare correttamente.
+
+### Tests
+- `npx tsc --noEmit`: passes with no errors
+- `npm run lint`: 0 errors, 0 warnings
+- `npx vitest run`: 241 tests passing across 23 test files
+- `npm run build`: successful production build
+
+## Previous Release (v2.12.246)
 
 ### Added
 - **Workout Settings**: Il filtro attrezzatura ora supporta la selezione multipla, permettendo all'utente di scegliere più tipologie di attrezzatura contemporaneamente invece di selezionare una sola opzione o "tutto".
