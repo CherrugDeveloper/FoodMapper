@@ -331,8 +331,9 @@ function AppContentInner({
             <Route path="/changelog" element={<Changelog />} />
             <Route path="/developer" element={<DeveloperCard />} />
             {/* Diet and Workout routes - conditionally rendered based on enablement */}
-            <Route path="/diet" element={isDietEnabled ? <DietPlan /> : <Navigate to="/" replace />} />
-            <Route path="/workout" element={isWorkoutEnabled ? <WorkoutPlan /> : <Navigate to="/" replace />} />
+            {/* When disabled, render null to hide the page completely instead of redirecting */}
+            <Route path="/diet" element={isDietEnabled ? <DietPlan /> : null} />
+            <Route path="/workout" element={isWorkoutEnabled ? <WorkoutPlan /> : null} />
             <Route path="*" element={<Navigate to="/calc" replace />} />
           </Routes>
         </Suspense>

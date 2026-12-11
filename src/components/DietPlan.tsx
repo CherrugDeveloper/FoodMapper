@@ -34,8 +34,10 @@ export default function DietPlan() {
     }
   }, [location]);
 
-  const { calcResults, dietPlan } = useAppContext();
+  const { calcResults, dietPlan, isDietEnabled } = useAppContext();
   const fitness = useFitnessIntegration();
+
+  if (!isDietEnabled) return null;
   const { toasts, showToast, removeToast } = useToast();
 
   // Destructure dietPlan state FIRST so callbacks can use these values

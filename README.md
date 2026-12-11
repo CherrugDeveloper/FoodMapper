@@ -4,7 +4,7 @@
 
 - [Overview](#overview)
 - [Features](#features)
-- [Latest Release (v2.12.239)](#latest-release-v212239)
+- [Latest Release (v2.12.241)](#latest-release-v212241)
 - [Previous Release (v2.12.238)](#previous-release-v212238)
 - [Previous Release (v2.12.237)](#previous-release-v212237)
 - [Previous Release (v2.12.236)](#previous-release-v212236)

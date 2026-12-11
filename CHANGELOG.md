@@ -1,3 +1,12 @@
+## [2.12.241] - 2026-12-11
+
+### Fixed
+- **App**: Le pagine DietPlan e WorkoutPlan vengono ora nascoste correttamente (ritornando `null`) quando i rispettivi toggle sono disabilitati, invece di visualizzare un messaggio di avviso.
+- **E2E**: Aggiornati i test per verificare la reale invisibilità delle pagine DietPlan e WorkoutPlan quando disabilitate.
+
+### Tests
+- Playwright E2E: 134 test superati (eseguiti su Chromium e Firefox)
+
 ## [2.12.240] - 2026-12-11
 
 ### Fixed
