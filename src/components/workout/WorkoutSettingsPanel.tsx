@@ -92,8 +92,9 @@ export default function WorkoutSettingsPanel({
     { value: FOCUS_AREAS.MOBILITY, label: 'workout_focus_mobility' }
   ];
 
-  // Opzioni per obiettivi
-  const goalOptions: { value: WorkoutGoal; label: string }[] = [
+  // Opzioni per obiettivi (con placeholder iniziale)
+  const goalOptions: { value: WorkoutGoal | ''; label: string; disabled?: boolean }[] = [
+    { value: '', label: 'common.select_option', disabled: true },
     { value: WORKOUT_GOALS.WEIGHT_LOSS, label: 'workout_goal_weight_loss' },
     { value: WORKOUT_GOALS.MUSCLE_GAIN, label: 'workout_goal_muscle_gain' },
     { value: WORKOUT_GOALS.MAINTENANCE, label: 'workout_goal_maintenance' },
@@ -101,18 +102,39 @@ export default function WorkoutSettingsPanel({
     { value: WORKOUT_GOALS.ENDURANCE, label: 'workout_goal_endurance' }
   ];
 
-  // Opzioni per intensità
-  const intensityOptions: { value: Intensity; label: string }[] = [
+  // Opzioni per intensità (con placeholder iniziale)
+  const intensityOptions: { value: Intensity | ''; label: string; disabled?: boolean }[] = [
+    { value: '', label: 'common.select_option', disabled: true },
     { value: INTENSITIES.LOW, label: 'workout_intensity_low' },
     { value: INTENSITIES.MODERATE, label: 'workout_intensity_moderate' },
     { value: INTENSITIES.HIGH, label: 'workout_intensity_high' }
   ];
 
-  // Opzioni per l'approccio di generazione del piano
-  const planGenerationApproachOptions: { value: PlanGenerationApproach; label: string }[] = [
+  // Opzioni per l'approccio di generazione del piano (con placeholder iniziale)
+  const planGenerationApproachOptions: { value: PlanGenerationApproach | ''; label: string; disabled?: boolean }[] = [
+    { value: '', label: 'common.select_option', disabled: true },
     { value: PLAN_GENERATION_APPROACHES.LINEAR, label: 'workout_plan_approach_linear' },
     { value: PLAN_GENERATION_APPROACHES.PERIODIZED, label: 'workout_plan_approach_periodized' },
     { value: PLAN_GENERATION_APPROACHES.AUTO_REGULATED, label: 'workout_plan_approach_autoregulated' }
+  ];
+
+  // Opzioni per giorni di allenamento (con placeholder iniziale)
+  const daysPerWeekOptions: { value: string; label: string; disabled?: boolean }[] = [
+    { value: '', label: 'common.select_option', disabled: true },
+    { value: '3', label: '3' },
+    { value: '4', label: '4' },
+    { value: '5', label: '5' },
+    { value: '6', label: '6' }
+  ];
+
+  // Opzioni per durata sessione (con placeholder iniziale)
+  const sessionDurationOptions: { value: string; label: string; disabled?: boolean }[] = [
+    { value: '', label: 'common.select_option', disabled: true },
+    { value: '20', label: '20' },
+    { value: '30', label: '30' },
+    { value: '40', label: '40' },
+    { value: '45', label: '45' },
+    { value: '60', label: '60' }
   ];
 
   // Gestione filtro attrezzatura
@@ -215,45 +237,34 @@ export default function WorkoutSettingsPanel({
         <SettingSelect
           id="workout-goal"
           label="workout_goal"
-          value={userData.workoutGoal ?? 'health'}
+          value={userData.workoutGoal ?? ''}
           onChange={(value) => onSettingChange('workoutGoal', value as UserData['workoutGoal'])}
-          options={goalOptions}
+          options={goalOptions as { value: string; label: string; disabled?: boolean }[]}
           infoKey="workout_goal"
         />
 
         <SettingSelect
           id="workout-days-per-week"
           label="workout_days_per_week"
-          value={String(userData.workoutDaysPerWeek ?? 3)}
+          value={String(userData.workoutDaysPerWeek ?? '')}
           onChange={(value) => onSettingChange('workoutDaysPerWeek', parseInt(value, 10))}
-          options={[
-            { value: '3', label: '3' },
-            { value: '4', label: '4' },
-            { value: '5', label: '5' },
-            { value: '6', label: '6' }
-          ]}
+          options={daysPerWeekOptions}
         />
 
         <SettingSelect
           id="workout-session-duration"
           label="workout_session_duration"
-          value={String(userData.workoutSessionDurationMin ?? 30)}
+          value={String(userData.workoutSessionDurationMin ?? '')}
           onChange={(value) => onSettingChange('workoutSessionDurationMin', parseInt(value, 10))}
-          options={[
-            { value: '20', label: '20' },
-            { value: '30', label: '30' },
-            { value: '40', label: '40' },
-            { value: '45', label: '45' },
-            { value: '60', label: '60' }
-          ]}
+          options={sessionDurationOptions}
         />
 
         <SettingSelect
           id="workout-intensity"
           label="workout_intensity"
-          value={userData.workoutIntensity ?? 'moderate'}
+          value={userData.workoutIntensity ?? ''}
           onChange={(value) => onSettingChange('workoutIntensity', value as UserData['workoutIntensity'])}
-          options={intensityOptions}
+          options={intensityOptions as { value: string; label: string; disabled?: boolean }[]}
           infoKey="workout_intensity"
         />
       </div>
@@ -301,9 +312,9 @@ export default function WorkoutSettingsPanel({
       <SettingSelect
         id="plan-generation-approach"
         label="workout_plan_approach"
-        value={userData.planGenerationApproach ?? 'linear'}
+        value={userData.planGenerationApproach ?? ''}
         onChange={(value) => onSettingChange('planGenerationApproach', value as UserData['planGenerationApproach'])}
-        options={planGenerationApproachOptions}
+        options={planGenerationApproachOptions as { value: string; label: string; disabled?: boolean }[]}
         infoKey="workout_plan_approach"
       />
 

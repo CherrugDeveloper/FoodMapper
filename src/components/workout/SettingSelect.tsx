@@ -6,6 +6,7 @@ interface SelectOption {
   value: string;
   label: string;
   disabled?: boolean;
+  displayLabel?: string;
 }
 
 interface SettingSelectProps {
@@ -46,6 +47,11 @@ export function SettingSelect({
     onChange(e.target.value);
   };
 
+  // Filtra le opzioni escludendo il placeholder quando value non è vuoto
+  const nonPlaceholderOptions = options.filter(opt => !(opt.disabled && !opt.value));
+  const hasPlaceholder = options.some(opt => opt.disabled && !opt.value);
+  const placeholderOption = options.find(opt => opt.disabled && !opt.value);
+
   return (
     <div className="setting-select">
       <label
@@ -71,7 +77,13 @@ export function SettingSelect({
         className="w-full min-h-11 p-3 rounded-xl border border-(--border) bg-(--code-bg) text-(--text-h) focus:outline-none focus:border-(--accent) text-base appearance-none pr-10"
         aria-describedby={ariaDescribedBy}
       >
-        {options.map(option => (
+        {hasPlaceholder && value === '' && (
+          <option key="placeholder" value="" disabled>
+            {placeholderOption?.displayLabel 
+              ?? safeT('common.select_option', { defaultValue: 'Seleziona...' })}
+          </option>
+        )}
+        {nonPlaceholderOptions.map(option => (
           <option
             key={option.value}
             value={option.value}

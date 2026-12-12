@@ -69,7 +69,7 @@ export function MultiSelect({
   const isSelected = (value: string) => (selected ?? []).includes(value);
   const getDisplayLabel = () => {
     if (selected.length === 0) {
-      return safeT(label, { defaultValue: label });
+      return '';
     }
     if (selected.length === 1) {
       const opt = options.find(o => o.value === selected[0]);

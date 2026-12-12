@@ -2107,7 +2107,8 @@
     "edit": "Modifier",
     "delete": "Supprimer",
     "enable": "Activer",
-    "disable": "Désactiver"
+    "disable": "Désactiver",
+    "select_option": "Sélectionner..."
   },
   "medication_recognition_button": "Reconnaître le médicament",
   "caffeine_scientific_title": "Calcul de l'apport sûr en caféine (EFSA)",

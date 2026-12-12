@@ -2107,7 +2107,8 @@
     "edit": "Editar",
     "delete": "Eliminar",
     "enable": "Activar",
-    "disable": "Desactivar"
+    "disable": "Desactivar",
+    "select_option": "Seleccionar..."
   },
   "medication_recognition_button": "Reconocer medicamento",
   "caffeine_scientific_title": "Ingesta segura de cafeína (EFSA)",

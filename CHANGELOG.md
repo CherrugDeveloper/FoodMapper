@@ -4,6 +4,7 @@
 - **React Hooks violation (Error #300)**: Corretta violazione delle Rules of Hooks che causava "Minified React error #300" (hook call order mismatch) nei componenti quando si abilitava/disabilitava la dieta o il workout.
   - **DietPlan.tsx**: Spostate tutte le dichiarazioni di hook (`useAppContext`, `useFitnessIntegration`, `useToast`, `useRef`, `useEffect`) prima dell'early return `if (!isDietEnabled) return null`.
   - **WorkoutSettingsPanel.tsx**: Spostato l'early return `if (!isWorkoutEnabled) return null;` DOPO l'intero blocco di useEffect per rispettare le Rules of Hooks.
+- **i18n placeholder per dropdown**: Aggiunta chiave `common.select_option` ai file di traduzione (it: "Seleziona...", en: "Select...", fr: "Sélectionner...", es: "Seleccionar...", de: "Auswählen...") per supportare i placeholder vuoti nei componenti Select.
 
 ### Tests
 - `npx tsc --noEmit`: passes with no errors

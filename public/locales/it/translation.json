@@ -2275,7 +2275,8 @@
     "edit": "Modifica",
     "delete": "Elimina",
     "enable": "Abilita",
-    "disable": "Disabilita"
+    "disable": "Disabilita",
+    "select_option": "Seleziona..."
   },
   "caffeine_scientific_title": "Calcolo Assunzione Sicura Caffeina (EFSA)",
   "caffeine_plain_explanation": "Secondo le linee guida EFSA, un consumo sicuro di caffeina fino a {{mg}} mg al giorno (circa 4 mg per kg di peso corporeo) è ben tollerato da {{group}}. La caffeina rimane attiva nel corpo per diverse ore; moderare il dosaggio aiuta a prevenire nervosismo e accelerazione del battito cardiaco.",

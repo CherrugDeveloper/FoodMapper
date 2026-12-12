@@ -87,11 +87,8 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
           bioHacking: false,
           dietGoal: 'maintenance',
           mealCount: 3,
-          workoutGoal: 'health' as const,
-          workoutDaysPerWeek: 3,
-          workoutSessionDurationMin: 30,
-          workoutIntensity: 'moderate' as const,
-          workoutCompensateCalories: false,
+          // I valori workout non hanno default: l'utente deve selezionarli
+          // workoutGoal, workoutDaysPerWeek, workoutSessionDurationMin, workoutIntensity, workoutCompensateCalories
           ...parsed
         };
       }
@@ -112,11 +109,8 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
       bioHacking: false,
       dietGoal: 'maintenance',
       mealCount: 3,
-      workoutGoal: 'health' as const,
-      workoutDaysPerWeek: 3,
-      workoutSessionDurationMin: 30,
-      workoutIntensity: 'moderate' as const,
-      workoutCompensateCalories: false,
+      // I valori workout non hanno default: l'utente deve selezionarli
+      // workoutGoal, workoutDaysPerWeek, workoutSessionDurationMin, workoutIntensity, workoutCompensateCalories
     };
   });
 
