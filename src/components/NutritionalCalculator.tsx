@@ -396,7 +396,7 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
                     name="weightKg"
                     value={formData.weightKg}
                     onChange={handleChange}
-                    className="w-full px-3 py-2 rounded-lg border border-(--border) bg-(--code-bg) text-(--text-h) focus:outline-none focus:ring-2 focus:ring-(--accent) text-base"
+                    className="w-full min-h-11 p-3 rounded-xl border border-(--border) bg-(--code-bg) text-(--text-h) focus:outline-none focus:border-(--accent) text-base"
                     required
                   />
                 </div>
@@ -410,7 +410,7 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
                     name="heightCm"
                     value={formData.heightCm}
                     onChange={handleChange}
-                    className="w-full px-3 py-2 rounded-lg border border-(--border) bg-(--code-bg) text-(--text-h) focus:outline-none focus:ring-2 focus:ring-(--accent) text-base"
+                    className="w-full min-h-11 p-3 rounded-xl border border-(--border) bg-(--code-bg) text-(--text-h) focus:outline-none focus:border-(--accent) text-base"
                     required
                   />
                 </div>
@@ -424,7 +424,7 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
                     name="ageYears"
                     value={formData.ageYears}
                     onChange={handleChange}
-                    className="w-full px-3 py-2 rounded-lg border border-(--border) bg-(--code-bg) text-(--text-h) focus:outline-none focus:ring-2 focus:ring-(--accent) text-base"
+                    className="w-full min-h-11 p-3 rounded-xl border border-(--border) bg-(--code-bg) text-(--text-h) focus:outline-none focus:border-(--accent) text-base"
                     required
                   />
                 </div>
@@ -452,7 +452,7 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
                     name="biologicalSex"
                     value={formData.biologicalSex}
                     onChange={handleSexChange}
-                    className="w-full px-3 py-2 rounded-lg border border-(--border) bg-(--code-bg) text-(--text-h) focus:outline-none focus:ring-2 focus:ring-(--accent) text-base appearance-none pr-10"
+                    className="w-full min-h-11 p-3 rounded-xl border border-(--border) bg-(--code-bg) text-(--text-h) focus:outline-none focus:border-(--accent) text-base appearance-none pr-10"
                   >
                     <option value="female">{safeT('calc_sex_f', { defaultValue: 'Femminile' })}</option>
                     <option value="male">{safeT('calc_sex_m', { defaultValue: 'Maschile' })}</option>

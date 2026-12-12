@@ -121,7 +121,7 @@ export function MultiSelect({
           type="button"
           id={id}
           onClick={() => setIsOpen(!isOpen)}
-          className="w-full px-3 py-2 rounded-lg border border-(--border) bg-(--code-bg) text-(--text-h) focus:outline-none focus:ring-2 focus:ring-(--accent) appearance-none pr-10 text-left flex justify-between items-center"
+          className="w-full min-h-11 p-3 rounded-xl border border-(--border) bg-(--code-bg) text-(--text-h) focus:outline-none focus:border-(--accent) appearance-none pr-10 text-left flex justify-between items-center"
           aria-haspopup="listbox"
           aria-expanded={isOpen}
           aria-labelledby={id}

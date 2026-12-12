@@ -16,7 +16,6 @@ interface SettingSelectProps {
   onChange: (value: string) => void;
   infoKey?: InfoPopupKey;
   disabled?: boolean;
-  fullWidth?: boolean;
   'aria-describedby'?: string;
   dataTestId?: string;
 }
@@ -29,7 +28,6 @@ export function SettingSelect({
   onChange,
   infoKey,
   disabled = false,
-  fullWidth = true,
   'aria-describedby': ariaDescribedBy,
   dataTestId
 }: SettingSelectProps) {
@@ -70,7 +68,7 @@ export function SettingSelect({
         value={value}
         onChange={handleChange}
         disabled={disabled}
-        className={`w-full px-3 py-2 rounded-lg border border-(--border) bg-(--code-bg) text-(--text-h) focus:outline-none focus:ring-2 focus:ring-(--accent) appearance-none pr-10 ${fullWidth ? 'w-full' : ''}`}
+        className="w-full min-h-11 p-3 rounded-xl border border-(--border) bg-(--code-bg) text-(--text-h) focus:outline-none focus:border-(--accent) text-base appearance-none pr-10"
         aria-describedby={ariaDescribedBy}
       >
         {options.map(option => (

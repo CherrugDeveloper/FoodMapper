@@ -232,7 +232,7 @@ export default function DietSettingsPanel({
                     onConditionToggle(nextConditions);
                   }}
                   aria-pressed={isChecked}
-                  className={`px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all text-center justify-center flex items-center gap-2 border cursor-pointer ${
+                  className={`px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all text-center justify-center flex items-center gap-2 border cursor-pointer min-h-11 ${
                     isChecked
                       ? 'bg-(--accent-bg) border-(--accent) text-(--accent) font-semibold shadow-xs'
                       : 'bg-(--surface) border-(--border) text-(--text) hover:border-(--accent)'
