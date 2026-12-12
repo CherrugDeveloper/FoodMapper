@@ -63,33 +63,33 @@ export default function WorkoutSettingsPanel({
 
   // Opzioni per il filtro attrezzatura (RIMOSSA l'opzione 'all' perché ridondante con pulsante "Seleziona tutti")
   const equipmentFilterOptions = [
-    { value: 'bodyweight', label: 'workout_equip_bodyweight' },
-    { value: 'dumbbells', label: 'workout_equip_dumbbells' },
-    { value: 'bands', label: 'workout_equip_bands' },
-    { value: 'barbell', label: 'workout_equip_barbell' },
-    { value: 'kettlebell', label: 'workout_equip_kettlebell' },
-    { value: 'pullup_bar', label: 'workout_equip_pullup_bar' },
-    { value: 'bench', label: 'workout_equip_bench' },
-    { value: 'machine', label: 'workout_equip_machine' },
-    { value: 'cardio_machine', label: 'workout_equip_cardio_machine' }
+    { value: 'bodyweight', label: 'workout_equip_bodyweight', disabled: false },
+    { value: 'dumbbells', label: 'workout_equip_dumbbells', disabled: false },
+    { value: 'bands', label: 'workout_equip_bands', disabled: false },
+    { value: 'barbell', label: 'workout_equip_barbell', disabled: false },
+    { value: 'kettlebell', label: 'workout_equip_kettlebell', disabled: false },
+    { value: 'pullup_bar', label: 'workout_equip_pullup_bar', disabled: false },
+    { value: 'bench', label: 'workout_equip_bench', disabled: false },
+    { value: 'machine', label: 'workout_equip_machine', disabled: false },
+    { value: 'cardio_machine', label: 'workout_equip_cardio_machine', disabled: false }
   ];
 
   // Opzioni per le preferenze di workout (dropdown multiplo)
-  const preferenceOptions: { value: WorkoutType; label: string }[] = [
-    { value: WORKOUT_TYPES.CARDIO, label: 'workout_pref_cardio' },
-    { value: WORKOUT_TYPES.STRENGTH, label: 'workout_pref_strength' },
-    { value: WORKOUT_TYPES.YOGA, label: 'workout_pref_yoga' },
-    { value: WORKOUT_TYPES.MIXED, label: 'workout_pref_mixed' }
+  const preferenceOptions = [
+    { value: WORKOUT_TYPES.CARDIO, label: 'workout_pref_cardio', disabled: false },
+    { value: WORKOUT_TYPES.STRENGTH, label: 'workout_pref_strength', disabled: false },
+    { value: WORKOUT_TYPES.YOGA, label: 'workout_pref_yoga', disabled: false },
+    { value: WORKOUT_TYPES.MIXED, label: 'workout_pref_mixed', disabled: false }
   ];
 
   // Opzioni per le aree di focus (dropdown multiplo)
-  const focusAreaOptions: { value: FocusArea; label: string }[] = [
-    { value: FOCUS_AREAS.CORE, label: 'workout_focus_core' },
-    { value: FOCUS_AREAS.GLUTES, label: 'workout_focus_glutes' },
-    { value: FOCUS_AREAS.UPPER_BODY, label: 'workout_focus_upper_body' },
-    { value: FOCUS_AREAS.LEGS, label: 'workout_focus_legs' },
-    { value: FOCUS_AREAS.CARDIO, label: 'workout_focus_cardio' },
-    { value: FOCUS_AREAS.MOBILITY, label: 'workout_focus_mobility' }
+  const focusAreaOptions = [
+    { value: FOCUS_AREAS.CORE, label: 'workout_focus_core', disabled: false },
+    { value: FOCUS_AREAS.GLUTES, label: 'workout_focus_glutes', disabled: false },
+    { value: FOCUS_AREAS.UPPER_BODY, label: 'workout_focus_upper_body', disabled: false },
+    { value: FOCUS_AREAS.LEGS, label: 'workout_focus_legs', disabled: false },
+    { value: FOCUS_AREAS.CARDIO, label: 'workout_focus_cardio', disabled: false },
+    { value: FOCUS_AREAS.MOBILITY, label: 'workout_focus_mobility', disabled: false }
   ];
 
   // Opzioni per obiettivi (con placeholder iniziale)
