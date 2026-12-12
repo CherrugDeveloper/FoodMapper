@@ -4,7 +4,8 @@
 
 - [Overview](#overview)
 - [Features](#features)
-- [Latest Release (v2.12.247)](#latest-release-v212247)
+- [Latest Release (v2.12.249)](#latest-release-v212249)
+- [Previous Release (v2.12.247)](#previous-release-v212247)
 - [Previous Release (v2.12.246)](#previous-release-v212246)
 - [Previous Release (v2.12.241)](#previous-release-v212241)
 - [Previous Release (v2.12.238)](#previous-release-v212238)
@@ -77,7 +78,20 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **Multi-language Support**: Available in Italian, English, German, French, and Spanish
 
 
-## Latest Release (v2.12.247)
+## Latest Release (v2.12.249)
+
+### Fixed
+- **React Hooks violation (Error #300)**: Corretta violazione delle Rules of Hooks che causava "Minified React error #300" (hook call order mismatch) nei componenti quando si abilitava/disabilitava la dieta o il workout.
+  - **DietPlan.tsx**: Spostate tutte le dichiarazioni di hook prima dell'early return `if (!isDietEnabled) return null`.
+  - **WorkoutSettingsPanel.tsx**: Spostato l'early return prima dell'intero blocco di useEffect per rispettare le Rules of Hooks.
+
+### Tests
+- `npx tsc --noEmit`: passes with no errors
+- `npm run lint`: 0 errors, 0 warnings
+- `npx vitest run`: 241 tests passing across 23 test files
+- `npm run build`: successful production build
+
+## Previous Release (v2.12.247)
 
 ### Fixed
 - **MultiSelect**: Corretto bug del pulsante "Seleziona tutti" che causava comportamento imprevedibile. Il componente ora gestisce correttamente la selezione multipla tramite array aggregato anziché chiamate separate a `onChange`.

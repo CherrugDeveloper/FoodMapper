@@ -19,6 +19,12 @@ export default function DietPlan() {
   const { t } = useSafeTranslation();
   const location = useLocation();
 
+  // All hooks must be called at the top level, before any early returns
+  // This is critical for React 19 Concurrent Mode compatibility
+  const { calcResults, dietPlan, isDietEnabled } = useAppContext();
+  const fitness = useFitnessIntegration();
+  const { toasts, showToast, removeToast } = useToast();
+
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
@@ -33,12 +39,6 @@ export default function DietPlan() {
       }
     }
   }, [location]);
-
-  const { calcResults, dietPlan, isDietEnabled } = useAppContext();
-  const fitness = useFitnessIntegration();
-
-  if (!isDietEnabled) return null;
-  const { toasts, showToast, removeToast } = useToast();
 
   // Destructure dietPlan state FIRST so callbacks can use these values
   const {
@@ -97,6 +97,9 @@ export default function DietPlan() {
     unconfirmMealRef.current = unconfirmMeal;
     modifyMealRef.current = modifyMeal;
   }, [completeDay, navigateDay, navigateToDate, updateStartDate, updatePreferences, unconfirmDay, state, confirmMeal, unconfirmMeal, modifyMeal]);
+
+  // Early return moved AFTER all hook declarations to comply with React Rules of Hooks
+  if (!isDietEnabled) return null;
 
   const handleMealCountChange = useCallback((newCount: number) => {
     updatePreferencesRef.current({ mealCount: newCount as 1 | 2 | 3 | 4 | 5 | 6 | 7 });

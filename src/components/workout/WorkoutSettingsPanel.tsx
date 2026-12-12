@@ -57,14 +57,9 @@ export default function WorkoutSettingsPanel({
 }: WorkoutSettingsPanelProps) {
   const { t } = useSafeTranslation();
 
-  // Stato per tracciare se l'utente ha interagito con i filtri/workout
-  // Deve essere dichiarato PRIMA di qualsiasi early return per rispettare le regole di React Hooks
+  // ALL HOOKS MUST BE DECLARED AT THE TOP LEVEL, BEFORE ANY CONDITIONAL RETURNS
+  // This is critical for React 19 Concurrent Mode compatibility
   const [hasInteracted, setHasInteracted] = useState(false);
-
-  // Se il workout è disabilitato, non mostrare nulla
-  if (!isWorkoutEnabled) {
-    return null;
-  }
 
   // Opzioni per il filtro attrezzatura (RIMOSSA l'opzione 'all' perché ridondante con pulsante "Seleziona tutti")
   const equipmentFilterOptions = [
@@ -188,6 +183,11 @@ export default function WorkoutSettingsPanel({
       onValidationChange(isValid);
     }
   }, [isValid, onValidationChange]);
+
+  // Early return moved AFTER all hook declarations to comply with React Rules of Hooks
+  if (!isWorkoutEnabled) {
+    return null;
+  }
 
   // Messaggi di errore di validazione (mostrati solo se l'utente ha interagito)
   const showSelectionError = isWorkoutEnabled && hasInteracted && !isSelectionValid;

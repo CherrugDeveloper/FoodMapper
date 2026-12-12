@@ -1,3 +1,16 @@
+## [2.12.249] - 2026-12-12
+
+### Fixed
+- **React Hooks violation (Error #300)**: Corretta violazione delle Rules of Hooks che causava "Minified React error #300" (hook call order mismatch) nei componenti quando si abilitava/disabilitava la dieta o il workout.
+  - **DietPlan.tsx**: Spostate tutte le dichiarazioni di hook (`useAppContext`, `useFitnessIntegration`, `useToast`, `useRef`, `useEffect`) prima dell'early return `if (!isDietEnabled) return null`.
+  - **WorkoutSettingsPanel.tsx**: Spostato l'early return `if (!isWorkoutEnabled) return null;` DOPO l'intero blocco di useEffect per rispettare le Rules of Hooks.
+
+### Tests
+- `npx tsc --noEmit`: passes with no errors
+- `npm run lint`: 0 errors, 0 warnings
+- `npx vitest run`: 241 tests passing across 23 test files
+- `npm run build`: successful production build
+
 ## [2.12.248] - 2026-12-11
 
 ### Fixed
