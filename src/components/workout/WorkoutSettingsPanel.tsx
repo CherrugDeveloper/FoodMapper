@@ -237,7 +237,7 @@ export default function WorkoutSettingsPanel({
         <SettingSelect
           id="workout-goal"
           label="workout_goal"
-          value={userData.workoutGoal ?? ''}
+          value={userData.workoutGoal ?? WORKOUT_GOALS.WEIGHT_LOSS}
           onChange={(value) => onSettingChange('workoutGoal', value as UserData['workoutGoal'])}
           options={goalOptions as { value: string; label: string; disabled?: boolean }[]}
           infoKey="workout_goal"
@@ -246,7 +246,7 @@ export default function WorkoutSettingsPanel({
         <SettingSelect
           id="workout-days-per-week"
           label="workout_days_per_week"
-          value={String(userData.workoutDaysPerWeek ?? '')}
+          value={String(userData.workoutDaysPerWeek ?? 3)}
           onChange={(value) => onSettingChange('workoutDaysPerWeek', parseInt(value, 10))}
           options={daysPerWeekOptions}
         />
@@ -254,7 +254,7 @@ export default function WorkoutSettingsPanel({
         <SettingSelect
           id="workout-session-duration"
           label="workout_session_duration"
-          value={String(userData.workoutSessionDurationMin ?? '')}
+          value={String(userData.workoutSessionDurationMin ?? 30)}
           onChange={(value) => onSettingChange('workoutSessionDurationMin', parseInt(value, 10))}
           options={sessionDurationOptions}
         />
