@@ -62,7 +62,7 @@ export default function WorkoutSettingsPanel({
   const [hasInteracted, setHasInteracted] = useState(false);
 
   // Opzioni per il filtro attrezzatura (RIMOSSA l'opzione 'all' perché ridondante con pulsante "Seleziona tutti")
-  const equipmentFilterOptions = [
+  const equipmentFilterOptions: { value: EquipmentType; label: string; disabled: boolean }[] = [
     { value: 'bodyweight', label: 'workout_equip_bodyweight', disabled: false },
     { value: 'dumbbells', label: 'workout_equip_dumbbells', disabled: false },
     { value: 'bands', label: 'workout_equip_bands', disabled: false },
@@ -146,17 +146,25 @@ export default function WorkoutSettingsPanel({
     onFilterChange(selected as EquipmentType[]);
   };
 
+  // Default equipment selections - all available equipment when no values set in userData
+  const DEFAULT_EQUIPMENTS: EquipmentType[] = equipmentFilterOptions.map(o => o.value);
+  const DEFAULT_PREFERENCES: WorkoutType[] = [WORKOUT_TYPES.MIXED];
+  const DEFAULT_FOCUS_AREAS: FocusArea[] = [FOCUS_AREAS.UPPER_BODY, FOCUS_AREAS.LEGS];
+
   // Helper per determinare quali opzioni sono selezionate nel MultiSelect
   const getEquipmentSelected = (): string[] => {
     // Quando filter è 'all' (retrocompatibilità), seleziona TUTTE le attrezzature disponibili
-    // Nuovo default: array vuoto = nessuna attrezzatura selezionata (richiede selezione utente)
+    // Se userData.workoutEquipment è vuoto/non impostato, usa tutte le attrezzature di default
     if (filter === 'all') {
       return equipmentFilterOptions.map(o => o.value);
     }
     if (Array.isArray(filter)) {
       return filter;
     }
-    return [];
+    // Default: usa le attrezzature da userData o tutte le attrezzature di default
+    return userData.workoutEquipment?.length > 0
+      ? userData.workoutEquipment
+      : DEFAULT_EQUIPMENTS;
   };
 
   // Gestione modifica impostazioni - converte i nomi interni ai nomi di UserData
@@ -270,29 +278,29 @@ export default function WorkoutSettingsPanel({
       </div>
 
       {/* Preferenze workout come dropdown multiplo */}
-      <MultiSelect
-        id="workout-preferences"
-        label="workout_preferences"
-        infoKey="workout_preferences"
-        options={preferenceOptions}
-        selected={userData.workoutPreferences ?? []}
-        onChange={handlePreferenceChange}
-      />
-      {showSelectionError && (
-        <p className="text-xs text-red-600 dark:text-red-400 mt-1" data-testid="selection-validation-error">
-          {safeT('workout_selection_validation', { defaultValue: "Seleziona almeno una preferenza o un'area di focus" })}
-        </p>
-      )}
-
-      {/* Aree di focus come dropdown multiplo */}
-      <MultiSelect
-        id="workout-focus-areas"
-        label="workout_focus_areas"
-        infoKey="workout_focus_areas"
-        options={focusAreaOptions}
-        selected={userData.workoutFocusAreas ?? []}
-        onChange={handleFocusAreaChange}
-      />
+          <MultiSelect
+            id="workout-preferences"
+            label="workout_preferences"
+            infoKey="workout_preferences"
+            options={preferenceOptions}
+            selected={userData.workoutPreferences?.length > 0 ? userData.workoutPreferences : DEFAULT_PREFERENCES}
+            onChange={handlePreferenceChange}
+          />
+          {showSelectionError && (
+            <p className="text-xs text-red-600 dark:text-red-400 mt-1" data-testid="selection-validation-error">
+              {safeT('workout_selection_validation', { defaultValue: "Seleziona almeno una preferenza o un'area di focus" })}
+            </p>
+          )}
+    
+          {/* Aree di focus come dropdown multiplo */}
+          <MultiSelect
+            id="workout-focus-areas"
+            label="workout_focus_areas"
+            infoKey="workout_focus_areas"
+            options={focusAreaOptions}
+            selected={userData.workoutFocusAreas?.length > 0 ? userData.workoutFocusAreas : DEFAULT_FOCUS_AREAS}
+            onChange={handleFocusAreaChange}
+          />
 
       <div>
         <label className="flex items-center gap-2 cursor-pointer">
