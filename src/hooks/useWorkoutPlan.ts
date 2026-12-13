@@ -340,6 +340,7 @@ interface UseWorkoutPlanReturn {
   handleExerciseChange: (day: DayKey, exerciseId: string) => void;
   handleDurationChange: (day: DayKey, duration: string) => void;
   handleNoteChange: (day: DayKey, note: string) => void;
+  handleExcludeExercise: (day: DayKey, exerciseId: string) => void;
   handleGoToDiet: () => void;
   handleGoToCalculator: () => void;
   generatePersonalizedPlan: () => void;

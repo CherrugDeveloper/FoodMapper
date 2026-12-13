@@ -1,5 +1,10 @@
 # FoodMapper
 
+## v2.12.262
+
+### Fixed
+- **Type Checking**: Added missing `handleExcludeExercise` property to `UseWorkoutPlanReturn` interface in `useWorkoutPlan.ts` to resolve TypeScript compilation error.
+
 ## v2.12.261
 
 ### Added

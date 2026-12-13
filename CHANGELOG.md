@@ -1,3 +1,8 @@
+## [2.12.262] - 2026-12-13
+
+### Fixed
+- **Type Checking**: Added missing `handleExcludeExercise` property to `UseWorkoutPlanReturn` interface in `useWorkoutPlan.ts` to resolve TypeScript compilation error.
+
 ## [2.12.261] - 2026-12-13
 
 ### Added
