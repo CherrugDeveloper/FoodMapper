@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { useSafeTranslation } from '../../hooks/useSafeTranslation';
 import InfoPopup from '../InfoPopup';
 import { SettingSelect } from './SettingSelect';
 import { MultiSelect } from './MultiSelect';
 import type { EquipmentType, EquipmentFilter } from '../../utils/workoutData';
+import { getAllExercises } from '../../utils/workoutData';
 import type { UserData } from '../../utils/nutritionEngine';
 import {
   WORKOUT_TYPES,
@@ -61,18 +62,18 @@ export default function WorkoutSettingsPanel({
   // This is critical for React 19 Concurrent Mode compatibility
   const [hasInteracted, setHasInteracted] = useState(false);
 
-  // Opzioni per il filtro attrezzatura (RIMOSSA l'opzione 'all' perché ridondante con pulsante "Seleziona tutti")
-  const equipmentFilterOptions: { value: EquipmentType; label: string; disabled: boolean }[] = [
-    { value: 'bodyweight', label: 'workout_equip_bodyweight', disabled: false },
-    { value: 'dumbbells', label: 'workout_equip_dumbbells', disabled: false },
-    { value: 'bands', label: 'workout_equip_bands', disabled: false },
-    { value: 'barbell', label: 'workout_equip_barbell', disabled: false },
-    { value: 'kettlebell', label: 'workout_equip_kettlebell', disabled: false },
-    { value: 'pullup_bar', label: 'workout_equip_pullup_bar', disabled: false },
-    { value: 'bench', label: 'workout_equip_bench', disabled: false },
-    { value: 'machine', label: 'workout_equip_machine', disabled: false },
-    { value: 'cardio_machine', label: 'workout_equip_cardio_machine', disabled: false }
-  ];
+  // Opzioni per il filtro attrezzatura dinamiche
+  const equipmentFilterOptions = useMemo(() => {
+    const allExercises = getAllExercises();
+    const equipmentSet = new Set<EquipmentType>();
+    allExercises.forEach(ex => ex.equipment.forEach(eq => equipmentSet.add(eq)));
+    
+    return Array.from(equipmentSet).map(eq => ({
+      value: eq,
+      label: `workout_equip_${eq}`,
+      disabled: false
+    }));
+  }, []);
 
   // Opzioni per le preferenze di workout (dropdown multiplo)
   const preferenceOptions = [

@@ -91,11 +91,14 @@ export default function WorkoutDayCard({
               onChange={(e) => onExerciseChange(day, e.target.value)}
               className="w-full sm:w-auto px-3 py-2 rounded-lg border border-(--border) bg-(--bg) text-(--text-h) focus:outline-none focus:ring-2 focus:ring-(--accent) text-sm"
             >
-              {filteredExerciseIds.map(id => (
-                <option key={id} value={id}>
-                  {safeT(`workout_${id}_name`, { defaultValue: id })}
-                </option>
-              ))}
+              {filteredExerciseIds.map(id => {
+                const exercise = getExerciseById(id);
+                return (
+                  <option key={id} value={id}>
+                    {exercise?.name ?? id}
+                  </option>
+                );
+              })}
             </select>
           </div>
           <input
