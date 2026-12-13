@@ -1,6 +1,7 @@
 {
   "name": "FoodMapper",
-  "version": "2.12.253",
+  "version": "2.12.254",
+>>>>>> REPLACE
   "type": "module",
   "homepage": "https://CherrugDeveloper.github.io/FoodMapper/",
   "overrides": {

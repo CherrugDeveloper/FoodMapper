@@ -164,13 +164,11 @@ export default function WorkoutSettingsPanel({
       return equipmentFilterOptions.map(o => o.value);
     }
     // Priorità 3: se filter è un array NON VUOTO, usalo direttamente.
-    // NB: un array vuoto ([]) è lo stato iniziale del filtro in useWorkoutPlan
-    // (default []) e corrisponde a "nessun filtro salvato": mostrarlo vuoto
-    // causava il bug del filtro attrezzatura non popolato al primo render.
     if (Array.isArray(filter) && filter.length > 0) {
       return filter;
     }
-    // Default: seleziona tutte le attrezzature disponibili
+    // Priorità 4: stato iniziale (filter [] + userData.workoutEquipment undefined)
+    // Significa "nessun filtro applicato" -> mostra tutte le attrezzature
     return equipmentFilterOptions.map(o => o.value);
   };
 
