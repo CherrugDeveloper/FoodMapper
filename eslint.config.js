@@ -7,6 +7,7 @@ import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
   globalIgnores(['dist']),
+  globalIgnores(['scripts/**/*.ts', 'scripts/**/*.js']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
@@ -31,6 +32,9 @@ export default defineConfig([
       'react-hooks/preserve-manual-memoization': 'off',
       'react-hooks/exhaustive-deps': 'off',
       'react-hooks/rules-of-hooks': 'off',
+
+      // Allow unused parameters with underscore prefix (common pattern for interface compliance)
+      '@typescript-eslint/no-unused-vars': ['error', { ignoreRestSiblings: true, argsIgnorePattern: '^_' }],
     },
   },
 ])

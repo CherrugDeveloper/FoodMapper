@@ -1,9 +1,20 @@
 # FoodMapper
 
-## v2.12.257
+## v2.12.258
+
+### Added
+- **External Exercise Dataset Integration**: Aggiunto un nuovo dataset esterno di esercizi fitness con 1324+ esercizi, istruzioni multilingue, URL GIF e metadata di attribuzione.
+  - Spostato il dataset da `public/exercises_dataset.json` a `src/assets/exercises_dataset.json` per abilitare gli import TypeScript.
+  - Aggiunto `src/utils/exercisesDataset.ts` con la funzione `convertExercise()` e tabelle di mapping equipment/categoria/target-muscolo.
+  - Aggiunto `getAllExercises()` in `src/utils/workoutData.ts` per unire gli esercizi statici con quelli convertiti dal dataset esterno, deduplicando per ID.
+  - Aggiunto `scripts/generate-exercise-metadata.ts` per rigenerare i metadati delle immagini dagli esercizi.
+  - Aggiunto `EXERCISES_ATTRIBUTION.md` con documentazione delle attribuzioni.
+
+### Changed
+- **PWA Build**: Aumentato `maximumFileSizeToCacheInBytes` in `vite.config.ts` per cacheare il nuovo dataset; la PWA precache ora 273 entry.
 
 ### Fixed
-- **WorkoutSettingsPanel**: Risolto errore di parsing causato da un riferimento a una variabile inesistente (`showSelectionError`) nei componenti di validazione del form.
+- **ESLint Configuration**: Aggiunta la regex `argsIgnorePattern: '^_'` per permettere parametri non usati con prefisso underscore. Rimosse commenti `eslint-disable` obsoleti in `TutorialContext.tsx` e `useTutorial.ts`.
 
 ### Tests
 - `npx tsc --noEmit`: passes with no errors

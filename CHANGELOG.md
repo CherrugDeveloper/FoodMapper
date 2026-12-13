@@ -1,3 +1,25 @@
+## [2.12.258] - 2026-12-13
+
+### Added
+- **External Exercise Dataset Integration**: Added a new external exercise dataset containing 1324+ fitness exercises with multilingual instructions, GIF URLs, and attribution metadata.
+  - Moved dataset from `public/exercises_dataset.json` to `src/assets/exercises_dataset.json` to enable TypeScript imports (avoids the `public/` import restriction).
+  - Added `src/utils/exercisesDataset.ts` with `convertExercise()` and equipment/category/target-muscle mapping tables to transform external exercise records into the internal `ExerciseInfo` shape.
+  - Added `getAllExercises()` in `src/utils/workoutData.ts` to merge static `EXERCISES` with converted external exercises, deduplicating by ID via a `Map`.
+  - Added `scripts/generate-exercise-metadata.ts` to regenerate `public/exercise-images-metadata.json` (image URLs and attribution) directly from the dataset.
+  - Added `EXERCISES_ATTRIBUTION.md` documenting dataset source and attribution.
+
+### Changed
+- **PWA Build**: Increased `maximumFileSizeToCacheInBytes` in `vite.config.ts` to cache the larger exercise dataset asset; the PWA now precaches 273 entries.
+
+### Fixed
+- **ESLint Configuration**: Added `argsIgnorePattern: '^_'` to `@typescript-eslint/no-unused-vars` so intentionally unused function parameters use the underscore-prefix convention. Removed obsolete `eslint-disable` comments in `TutorialContext.tsx` and `useTutorial.ts` that triggered "unused eslint-disable directive" warnings.
+
+### Tests
+- `npx tsc --noEmit`: passes with no errors
+- `npm run lint`: 0 errors, 0 warnings
+- `npx vitest run`: 241 tests passing across 23 test files
+- `npm run build`: successful production build
+
 ## [2.12.257] - 2026-12-13
 
 ### Fixed

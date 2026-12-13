@@ -54,6 +54,7 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,json}'],
         navigateFallback: './index.html',
         cleanupOutdatedCaches: true,
+        maximumFileSizeToCacheInBytes: 25 * 1024 * 1024, // 25 MB per esercizi dataset
         runtimeCaching: [
           {
             urlPattern: ({request}) => request.mode === 'navigate',

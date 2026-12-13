@@ -1,4 +1,6 @@
 import type { ExerciseAnim } from '../components/ExerciseFigure';
+import { convertExercise, exercisesDataset } from './exercisesDataset';
+import type { ExternalExercise } from './exercisesDataset';
 
 export type EquipmentType =
   | 'bodyweight'
@@ -1911,10 +1913,45 @@ export function buildPersonalizedPlan(
     });
   });
   
-  return {
+  const plan: WeeklyWorkoutPlan = {
     days: Object.fromEntries(planDays.map(d => [d.day, d])),
     totalSessionsPerWeek: daysPerWeek,
     estimatedWeeklyCaloriesBurned: totalWeeklyCalories,
     notes: safeT('workout_plan_generated_note', `Piano generato per ${activityLevel}, obiettivo ${goal}, ${daysPerWeek} giorni/settimana`),
   };
+  return plan;
+}
+
+// ============================================
+// INTEGRAZIONE DATASET ESTERNO (1324+ esercizi)
+// ============================================
+
+/**
+ * Carica e converte tutti gli esercizi dal dataset esterno
+ * @returns Array di esercizi nel formato interno ExerciseInfo
+ */
+export function getAllExercises(): ExerciseInfo[] {
+  // Gli esercizi statici nel database principale
+  const staticExercises = Object.values(EXERCISES);
+  
+  // Converti gli esercizi dal dataset esterno
+  // Il dataset è un array di oggetti ExternalExercise
+  const externalExercises = (exercisesDataset as ExternalExercise[]).map(ext => convertExercise(ext));
+  
+  // Combina gli esercizi evitando duplicati (basato su ID)
+  const exerciseMap = new Map<string, ExerciseInfo>();
+  
+  // Prima aggiungi gli esercizi statici
+  staticExercises.forEach(ex => {
+    exerciseMap.set(ex.id, ex);
+  });
+  
+  // Poi aggiungi quelli dal dataset esterno (sovrascrivono solo se ID diverso)
+  externalExercises.forEach(ex => {
+    if (!exerciseMap.has(ex.id)) {
+      exerciseMap.set(ex.id, ex);
+    }
+  });
+  
+  return Array.from(exerciseMap.values());
 }
