@@ -1,9 +1,19 @@
 # FoodMapper
 
-## v2.12.262
+## v2.12.264
+
+### Added
+- **Unified Workout Exercise Interface**: Refactored workout exercise display.
+  - Created `ExerciseDetailModal.tsx` for detailed view.
+  - Updated `WorkoutDayCard.tsx` to use unified cards for all exercises with modal trigger.
+  - Added mapping for "alternate lateral pulldown" (ID 0007).
+  - Added footer credit for exercise GIFs.
+
+### Changed
+- **WorkoutPlan UI/UX**: Removed redundant current day selector.
 
 ### Fixed
-- **Type Checking**: Added missing `handleExcludeExercise` property to `UseWorkoutPlanReturn` interface in `useWorkoutPlan.ts` to resolve TypeScript compilation error.
+- **Code Stability**: Resolved TypeScript errors, linting issues, and event listener overload mismatch.
 
 ## v2.12.261
 

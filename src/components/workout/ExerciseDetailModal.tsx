@@ -51,18 +51,18 @@ export default function ExerciseDetailModal({
       }
     };
 
-    const handleOverlayClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    const handleOverlayClick = (e: MouseEvent) => {
       if (e.target === overlayRef.current) {
         onClose();
       }
     };
 
     document.addEventListener('keydown', handleKeyDown);
-    overlayRef.current?.addEventListener('click', handleOverlayClick);
+    overlayRef.current?.addEventListener('click', handleOverlayClick as EventListener);
 
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
-      overlayRef.current?.removeEventListener('click', handleOverlayClick);
+      overlayRef.current?.removeEventListener('click', handleOverlayClick as EventListener);
     };
   }, [isOpen, onClose]);
 

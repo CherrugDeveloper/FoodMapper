@@ -5,6 +5,7 @@ import { getExerciseById, calculateExerciseCalories, type EquipmentFilter } from
 import { EDUCATIONAL_ARTICLES } from '../../utils/educationalData';
 import { ensureExerciseMetadataLoaded } from '../../utils/exerciseImageMetadata';
 import { useSafeTranslation } from '../../hooks/useSafeTranslation';
+import { getExerciseGifUrl, getVideoEmbedUrl } from '../../utils/exerciseGifHelpers';
 import ExerciseDetailModal from './ExerciseDetailModal';
 
 interface WorkoutDayCardProps {

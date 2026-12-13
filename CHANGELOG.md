@@ -1,19 +1,20 @@
-## [2.12.263] - 2026-12-13
+## [2.12.264] - 2026-12-13
 
 ### Added
-- **Workout Exercise Exclusion**: Added complete exercise exclusion/inclusion feature for workout plans
-  - Added `handleExcludeExercise` property to `UseWorkoutPlanReturn` interface in `useWorkoutPlan.ts`
-  - Added `excludedExerciseIds?: string[]` to `DayPlan` interface for tracking excluded exercises
-  - Implemented `handleExcludeExercise()` handler in `useWorkoutPlan.ts` for toggling exercise exclusion/inclusion
-  - Added local editing state (`isEditing`) in `WorkoutDayCard.tsx` to control visibility of exercise dropdown and duration inputs
-  - Implemented collapsible description toggle - exercise description shown only on click, not by default
-  - Added edit button toggle in header to enter/exit editing mode
-  - Added exclusion/inclusion toggle buttons (✅/❌) for extra exercises with visual opacity for excluded items
-  - Passed `onExcludeExercise` handler from `WorkoutPlan.tsx` to `WorkoutDayCard.tsx`
-  - Added Italian translations: `workout_edit`: "Modifica", `workout_done`: "Fatto"
+- **Unified Workout Exercise Interface**: Refactored workout exercise display.
+  - Created `ExerciseDetailModal.tsx` for detailed view (GIF, description, steps, video).
+  - Updated `WorkoutDayCard.tsx` to use unified cards for all exercises with modal trigger on click.
+  - Added mapping for "alternate lateral pulldown" (ID 0007) in `exerciseGifHelpers.ts`.
+  - Added footer credit for exercise GIFs in `WorkoutPlan.tsx`.
+- **i18n**: Added new translation keys for exercise details modal and footer attribution.
+
+### Changed
+- **WorkoutPlan UI/UX**: Removed redundant current day selector.
 
 ### Fixed
-- **TypeScript Compilation**: Resolved type checking errors by adding missing `handleExcludeExercise` property to interface
+- **Type Safety**: Resolved `Cannot find name` errors in `WorkoutDayCard.tsx`.
+- **Event Listeners**: Fixed `No overload matches` error in `ExerciseDetailModal.tsx` for `addEventListener`.
+- **Linting**: Cleaned up unused `handleExcludeExercise` prop in `WorkoutPlan.tsx`.
 
 ### Tests
 - `npx tsc --noEmit`: passes with no errors
