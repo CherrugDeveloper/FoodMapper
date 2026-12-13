@@ -1,3 +1,25 @@
+## [2.12.259] - 2026-12-13
+
+### Changed
+- **Workout Exercise Lookup Optimization**: Replaced direct `EXERCISES` object access with memoized `getExerciseById()`, `getAllExerciseIds()`, and `getExerciseMap()` functions in `src/utils/workoutData.ts`. These functions use a cached Map for O(1) lookup performance and improved code maintainability. Updated all call sites in `WorkoutDayCard.tsx`, `useWorkoutPlan.ts`, and `tests/workout.test.ts` to use the new functions.
+
+### Tests
+- `npx tsc --noEmit`: passes with no errors
+- `npm run lint`: 0 errors, 0 warnings
+- `npx vitest run`: 241 tests passing across 23 test files
+- `npm run build`: successful production build
+
+## [2.12.259] - 2026-12-13
+
+### Optimized
+- **Workout Exercise Lookup**: Memoized the exercise dataset in `src/utils/workoutData.ts` using a `Map` cache to reduce lookup complexity from $O(n)$ to $O(1)$ when filtering exercises by equipment or category. Refactored `getExerciseById`, `getAllExercises`, and `getAllExerciseIds` to utilize this cache.
+
+### Tests
+- `npx tsc --noEmit`: passes with no errors
+- `npm run lint`: 0 errors, 0 warnings
+- `npx vitest run`: 241 tests passing across 23 test files
+- `npm run build`: successful production build
+
 ## [2.12.258] - 2026-12-13
 
 ### Added

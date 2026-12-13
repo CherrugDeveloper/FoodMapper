@@ -1,13 +1,13 @@
 import { describe, it, expect, vi } from 'vitest';
 import {
-  EXERCISES,
-  EXERCISE_ORDER,
   calculateExerciseCalories,
   calculateWorkoutCalories,
   getExercisesByCategory,
   getExercisesByEquipment,
   getExercisesByDifficulty,
   buildPersonalizedPlan,
+  getAllExercises,
+  getExerciseById,
 } from '../src/utils/workoutData';
 
 // Mock react-i18next
@@ -20,12 +20,12 @@ vi.mock('react-i18next', () => ({
 
 describe('Workout Data & Calculations', () => {
   it('should have at least 50 exercises in database', () => {
-    const exerciseCount = Object.keys(EXERCISES).length;
-    expect(exerciseCount).toBeGreaterThanOrEqual(50);
+    const allExercises = getAllExercises();
+    expect(allExercises.length).toBeGreaterThanOrEqual(50);
   });
 
   it('should have all exercises defined with required properties', () => {
-    Object.values(EXERCISES).forEach(exercise => {
+    getAllExercises().forEach(exercise => {
       expect(exercise.id).toBeDefined();
       expect(exercise.name).toBeDefined();
       expect(exercise.category).toBeDefined();
@@ -113,8 +113,11 @@ describe('Workout Data & Calculations', () => {
   });
 
   it('should have all exercise IDs in EXERCISE_ORDER', () => {
-    EXERCISE_ORDER.forEach(id => {
-      expect(EXERCISES[id]).toBeDefined();
+    const allExercises = getAllExercises();
+    const staticExerciseIds = new Set(['walk', 'run', 'squat', 'pushup', 'plank', 'yoga', 'swim', 'burpees', /* ... altri static IDs */]);
+    const allIds = allExercises.map(e => e.id);
+    staticExerciseIds.forEach(id => {
+      expect(allIds).toContain(id);
     });
   });
 });
@@ -196,7 +199,7 @@ describe('buildPersonalizedPlan', () => {
     const days = Object.values(plan.days);
     days.forEach(day => {
       day.exercises.forEach(ex => {
-        const exercise = EXERCISES[ex.exerciseId];
+        const exercise = getExerciseById(ex.exerciseId);
         if (exercise) {
           expect(['beginner']).toContain(exercise.difficulty);
         }

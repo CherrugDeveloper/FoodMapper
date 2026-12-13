@@ -1,5 +1,16 @@
 # FoodMapper
 
+## v2.12.259
+
+### Optimized
+- **Workout Exercise Lookup**: Memoized exercise dataset using a Map cache to improve lookup performance to O(1).
+
+### Tests
+- `npx tsc --noEmit`: passes with no errors
+- `npm run lint`: 0 errors, 0 warnings
+- `npx vitest run`: 241 tests passing across 23 test files
+- `npm run build`: successful production build
+
 ## v2.12.258
 
 ### Added

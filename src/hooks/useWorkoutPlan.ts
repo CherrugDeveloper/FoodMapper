@@ -3,14 +3,14 @@ import { useNavigate } from 'react-router-dom';
 import { useAppContext } from '../context/useAppContext';
 import type { NutritionalResults, UserData } from '../utils/nutritionEngine';
 import {
-  EXERCISES,
-  EXERCISE_ORDER,
   type EquipmentType,
   type EquipmentFilter,
   type WeeklyWorkoutPlan,
   type PlannedExercise,
   calculateWorkoutCalories,
   buildPersonalizedPlan,
+  getAllExerciseIds,
+  getExerciseById,
 } from '../utils/workoutData';
 import { type PlanGenerationApproach } from '../constants/workout';
 import { useFitnessIntegration } from '../hooks/useFitnessIntegration';
@@ -187,7 +187,7 @@ function getDefaultPlan(t?: (key: string, options?: Record<string, unknown>) => 
 }
 
 function suggestedDuration(exerciseId: string): string {
-  const exercise = EXERCISES[exerciseId];
+  const exercise = getExerciseById(exerciseId);
   if (!exercise) return '30 min';
   return exercise.recommendedSetsReps;
 }
@@ -240,7 +240,7 @@ function buildSuggestedPlan(
   const base = getDefaultPlan(t);
 
   const pick = (candidates: string[], day: DayKey) => {
-    const id = candidates.find(ex => EXERCISES[ex]) ?? 'walk';
+    const id = candidates.find(ex => getExerciseById(ex)) ?? 'walk';
     const durationMin = parseDuration(suggestedDuration(id));
     return {
       ...base[day],
@@ -572,12 +572,13 @@ export function useWorkoutPlan(options: UseWorkoutPlanOptions = {}): UseWorkoutP
 
   const filteredExerciseIds = useMemo(() => {
     // Un array vuoto o 'all' significa nessun filtro (mostra tutti gli esercizi)
-    if (filter === 'all') return EXERCISE_ORDER;
+    const allIds = getAllExerciseIds();
+    if (filter === 'all') return allIds;
     const equipmentArray = filter as EquipmentType[];
     // Se l'array è vuoto, mostriamo tutti gli esercizi (nessun filtro)
-    if (equipmentArray.length === 0) return EXERCISE_ORDER;
-    return EXERCISE_ORDER.filter(id =>
-      EXERCISES[id]?.equipment.some(eq => equipmentArray.includes(eq))
+    if (equipmentArray.length === 0) return allIds;
+    return allIds.filter(id =>
+      getExerciseById(id)?.equipment.some(eq => equipmentArray.includes(eq))
     );
   }, [filter]);
 

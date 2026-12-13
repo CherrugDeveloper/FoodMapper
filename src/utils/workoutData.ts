@@ -1655,31 +1655,31 @@ export const EXERCISE_ORDER: string[] = [
   'rest', 'breathe', 'free',
 ];
 
-// Helper functions
+// Helper functions - usano l'indice memoizzato per performance O(n) su filtro
 export function getExercisesByCategory(category: ExerciseCategory): ExerciseInfo[] {
-  return Object.values(EXERCISES).filter(ex => ex.category === category);
+  return getAllExercises().filter(ex => ex.category === category);
 }
 
 export function getExercisesByEquipment(equipment: EquipmentType): ExerciseInfo[] {
-  return Object.values(EXERCISES).filter(ex => ex.equipment.includes(equipment));
+  return getAllExercises().filter(ex => ex.equipment.includes(equipment));
 }
 
 export function getExercisesByDifficulty(difficulty: DifficultyLevel): ExerciseInfo[] {
-  return Object.values(EXERCISES).filter(ex => ex.difficulty === difficulty);
+  return getAllExercises().filter(ex => ex.difficulty === difficulty);
 }
 
 export function getExercisesByIntensity(intensity: ExerciseInfo['intensity']): ExerciseInfo[] {
-  return Object.values(EXERCISES).filter(ex => ex.intensity === intensity);
+  return getAllExercises().filter(ex => ex.intensity === intensity);
 }
 
 export function getExercisesByTargetMuscle(muscle: string): ExerciseInfo[] {
-  return Object.values(EXERCISES).filter(ex => 
+  return getAllExercises().filter(ex =>
     ex.targetMuscles.includes(muscle) || ex.secondaryMuscles?.includes(muscle)
   );
 }
 
 export function calculateExerciseCalories(exerciseId: string, weightKg: number, durationMin: number): number {
-  const exercise = EXERCISES[exerciseId];
+  const exercise = getExerciseById(exerciseId);
   if (!exercise) return 0;
   // MET * peso_kg * (durata_min / 60)
   return Math.round(exercise.met * weightKg * (durationMin / 60));
@@ -1687,7 +1687,7 @@ export function calculateExerciseCalories(exerciseId: string, weightKg: number, 
 
 export function calculateWorkoutCalories(exercises: PlannedExercise[], weightKg: number): number {
   return exercises.reduce((total, ex) => {
-    const exercise = EXERCISES[ex.exerciseId];
+    const exercise = getExerciseById(ex.exerciseId);
     if (!exercise) return total;
     const duration = ex.durationMin || exercise.recommendedDurationMin;
     return total + calculateExerciseCalories(ex.exerciseId, weightKg, duration);
@@ -1720,8 +1720,20 @@ export function buildPersonalizedPlan(
     return t?.(key, { defaultValue: defaultText }) ?? defaultText;
   };
   
-  // Filtra esercizi per attrezzatura disponibile
-  const availableExercises = Object.values(EXERCISES).filter(ex =>
+  // Helper per fallback sicuro - cerca in entrambi i dataset
+  const getFallbackExercise = (id: string, fallbackId: string): ExerciseInfo => {
+    const exercise = getAllExercises().find(e => e.id === id);
+    if (exercise) return exercise;
+    const fallback = getExerciseById(fallbackId);
+    if (fallback) return fallback;
+    // Ultimo fallback: cerca per nome nell'intero catalogo
+    const allExercises = getAllExercises();
+    return allExercises.find(e => e.id === fallbackId) || allExercises[0]!;
+  };
+  
+  // Filtra esercizi per attrezzatura disponibile - usa tutti gli esercizi
+  const allExercises = getAllExercises();
+  const availableExercises = allExercises.filter(ex =>
     ex.equipment.some(eq => equipment.includes(eq))
   );
   
@@ -1768,29 +1780,29 @@ export function buildPersonalizedPlan(
     if (activityLevel === 'sedentary') {
       // Sedentario: 3 giorni - mobilità + cardio leggero + core
       if (dayIndex === 0) { // Cardio leggero
-        const ex = byCategory.cardio.find(e => e.intensity === 'low') || byCategory.cardio[0] || EXERCISES.walk;
+        const ex = byCategory.cardio.find(e => e.intensity === 'low') || byCategory.cardio[0] || getFallbackExercise('walk', 'walk');
         dayExercises = [{ exerciseId: ex.id, durationMin: sessionDurationMin, order: 0 }];
         dayFocus = safeT('workout_focus_cardio_light', 'Cardio leggero');
       } else if (dayIndex === 1) { // Mobilità/Yoga
-        const ex = byCategory.mobility[0] || byCategory.yoga[0] || EXERCISES.yoga;
+        const ex = byCategory.mobility[0] || byCategory.yoga[0] || getFallbackExercise('yoga', 'yoga');
         dayExercises = [{ exerciseId: ex.id, durationMin: sessionDurationMin, order: 0 }];
         dayFocus = safeT('workout_focus_mobility', 'Mobilità');
       } else { // Core + stretching
-        const ex = byCategory.strength_core[0] || EXERCISES.plank;
+        const ex = byCategory.strength_core[0] || getFallbackExercise('plank', 'plank');
         dayExercises = [{ exerciseId: ex.id, durationMin: Math.min(sessionDurationMin, 20), order: 0 }];
-        const stretchEx = byCategory.stretching[0] || EXERCISES.hamstring_stretch;
+        const stretchEx = byCategory.stretching[0] || getFallbackExercise('hamstring_stretch', 'hamstring_stretch');
         dayExercises.push({ exerciseId: stretchEx.id, durationMin: 10, order: 1 });
         dayFocus = safeT('workout_focus_core_stretch', 'Core e stretching');
       }
     } else if (activityLevel === 'lightly_active') {
       // Leggero: 3-4 giorni - mix cardio/forza
       if (dayIndex % 2 === 0) { // Cardio
-        const ex = byCategory.cardio.find(e => e.intensity !== 'very_high') || byCategory.cardio[0] || EXERCISES.walk;
+        const ex = byCategory.cardio.find(e => e.intensity !== 'very_high') || byCategory.cardio[0] || getFallbackExercise('walk', 'walk');
         dayExercises = [{ exerciseId: ex.id, durationMin: sessionDurationMin, order: 0 }];
         dayFocus = safeT('workout_focus_cardio', 'Cardio');
       } else { // Forza full body
-        const upper = byCategory.strength_upper[0] || EXERCISES.pushup;
-        const lower = byCategory.strength_lower[0] || EXERCISES.squat;
+        const upper = byCategory.strength_upper[0] || getFallbackExercise('pushup', 'pushup');
+        const lower = byCategory.strength_lower[0] || getFallbackExercise('squat', 'squat');
         dayExercises = [
           { exerciseId: upper.id, durationMin: Math.floor(sessionDurationMin / 2), order: 0 },
           { exerciseId: lower.id, durationMin: Math.floor(sessionDurationMin / 2), order: 1 },
@@ -1801,9 +1813,9 @@ export function buildPersonalizedPlan(
       // Moderato: 4 giorni - split upper/lower
       const isUpper = dayIndex % 2 === 0;
       if (isUpper) {
-        const push = byCategory.strength_upper.find(e => e.targetMuscles.some(m => m.includes('chest') || m.includes('push'))) || byCategory.strength_upper[0] || EXERCISES.pushup;
-        const pull = byCategory.strength_upper.find(e => e.targetMuscles.some(m => m.includes('back') || m.includes('pull'))) || byCategory.strength_upper[1] || EXERCISES.row;
-        const shoulder = byCategory.strength_upper.find(e => e.targetMuscles.some(m => m.includes('shoulder'))) || EXERCISES.shoulder_press;
+        const push = byCategory.strength_upper.find(e => e.targetMuscles.some(m => m.includes('chest') || m.includes('push'))) || byCategory.strength_upper[0] || getFallbackExercise('pushup', 'pushup');
+        const pull = byCategory.strength_upper.find(e => e.targetMuscles.some(m => m.includes('back') || m.includes('pull'))) || byCategory.strength_upper[1] || getFallbackExercise('row', 'row');
+        const shoulder = byCategory.strength_upper.find(e => e.targetMuscles.some(m => m.includes('shoulder'))) || getFallbackExercise('shoulder_press', 'shoulder_press');
         dayExercises = [
           { exerciseId: push.id, durationMin: Math.floor(sessionDurationMin / 3), order: 0 },
           { exerciseId: pull.id, durationMin: Math.floor(sessionDurationMin / 3), order: 1 },
@@ -1811,9 +1823,9 @@ export function buildPersonalizedPlan(
         ];
         dayFocus = safeT('workout_focus_upper_body', 'Parte superiore');
       } else {
-        const squat = byCategory.strength_lower.find(e => e.targetMuscles.some(m => m.includes('quads'))) || byCategory.strength_lower[0] || EXERCISES.squat;
-        const hinge = byCategory.strength_lower.find(e => e.targetMuscles.some(m => m.includes('hamstrings') || m.includes('glutes'))) || EXERCISES.romanian_deadlift;
-        const core = byCategory.strength_core[0] || EXERCISES.plank;
+        const squat = byCategory.strength_lower.find(e => e.targetMuscles.some(m => m.includes('quads'))) || byCategory.strength_lower[0] || getFallbackExercise('squat', 'squat');
+        const hinge = byCategory.strength_lower.find(e => e.targetMuscles.some(m => m.includes('hamstrings') || m.includes('glutes'))) || getFallbackExercise('romanian_deadlift', 'romanian_deadlift');
+        const core = byCategory.strength_core[0] || getFallbackExercise('plank', 'plank');
         dayExercises = [
           { exerciseId: squat.id, durationMin: Math.floor(sessionDurationMin / 3), order: 0 },
           { exerciseId: hinge.id, durationMin: Math.floor(sessionDurationMin / 3), order: 1 },
@@ -1838,7 +1850,7 @@ export function buildPersonalizedPlan(
         dayFocus = safeT('workout_focus_pull', 'Pull');
       } else { // Legs + HIIT
         const legEx = byCategory.strength_lower.slice(0, 2);
-        const hiitEx = byCategory.hiit[0] || EXERCISES.burpees;
+        const hiitEx = byCategory.hiit[0] || getFallbackExercise('burpees', 'burpees');
         dayExercises = [
           ...legEx.map((ex, i) => ({ exerciseId: ex.id, durationMin: Math.floor(sessionDurationMin * 0.6 / legEx.length), order: i })),
           { exerciseId: hiitEx.id, durationMin: Math.floor(sessionDurationMin * 0.4), order: legEx.length },
@@ -1851,19 +1863,19 @@ export function buildPersonalizedPlan(
       const phase = phases[dayIndex % phases.length];
       
       if (phase === 'recovery') {
-        const ex = byCategory.mobility[0] || byCategory.yoga[0] || EXERCISES.yoga;
+        const ex = byCategory.mobility[0] || byCategory.yoga[0] || getFallbackExercise('yoga', 'yoga');
         dayExercises = [{ exerciseId: ex.id, durationMin: sessionDurationMin, order: 0 }];
         dayFocus = safeT('workout_focus_recovery', 'Recupero');
       } else if (phase === 'endurance') {
-        const ex = byCategory.cardio.find(e => e.intensity === 'high') || byCategory.hiit[0] || EXERCISES.run;
+        const ex = byCategory.cardio.find(e => e.intensity === 'high') || byCategory.hiit[0] || getFallbackExercise('run', 'run');
         dayExercises = [{ exerciseId: ex.id, durationMin: sessionDurationMin, order: 0 }];
         dayFocus = safeT('workout_focus_endurance', 'Resistenza');
       } else {
         // Strength/Hypertrophy/Power - full body compound
         const compound = [
-          byCategory.strength_lower.find(e => e.id === 'squat' || e.id === 'deadlift') || EXERCISES.squat,
-          byCategory.strength_upper.find(e => e.id === 'bench_press' || e.id === 'pullup') || EXERCISES.pushup,
-          byCategory.strength_core[0] || EXERCISES.plank,
+          byCategory.strength_lower.find(e => e.id === 'squat' || e.id === 'deadlift') || getFallbackExercise('squat', 'squat'),
+          byCategory.strength_upper.find(e => e.id === 'bench_press' || e.id === 'pullup') || getFallbackExercise('pushup', 'pushup'),
+          byCategory.strength_core[0] || getFallbackExercise('plank', 'plank'),
         ];
         dayExercises = compound.map((ex, i) => ({ exerciseId: ex.id, durationMin: Math.floor(sessionDurationMin / compound.length), order: i }));
         dayFocus = safeT(`workout_focus_${phase}`, phase.charAt(0).toUpperCase() + phase.slice(1));
@@ -1930,28 +1942,58 @@ export function buildPersonalizedPlan(
  * Carica e converte tutti gli esercizi dal dataset esterno
  * @returns Array di esercizi nel formato interno ExerciseInfo
  */
-export function getAllExercises(): ExerciseInfo[] {
-  // Gli esercizi statici nel database principale
-  const staticExercises = Object.values(EXERCISES);
+// Cache globale memoizzata per O(1) lookup
+let _exerciseMapCache: Map<string, ExerciseInfo> | null = null;
+
+/**
+ * Ritorna una mappa memoizzata di tutti gli esercizi (statici + esterni)
+ */
+export function getExerciseMap(): Map<string, ExerciseInfo> {
+  if (_exerciseMapCache) return _exerciseMapCache;
   
-  // Converti gli esercizi dal dataset esterno
-  // Il dataset è un array di oggetti ExternalExercise
-  const externalExercises = (exercisesDataset as ExternalExercise[]).map(ext => convertExercise(ext));
-  
-  // Combina gli esercizi evitando duplicati (basato su ID)
-  const exerciseMap = new Map<string, ExerciseInfo>();
+  const map = new Map<string, ExerciseInfo>();
   
   // Prima aggiungi gli esercizi statici
-  staticExercises.forEach(ex => {
-    exerciseMap.set(ex.id, ex);
+  Object.values(EXERCISES).forEach(ex => {
+    map.set(ex.id, ex);
   });
   
-  // Poi aggiungi quelli dal dataset esterno (sovrascrivono solo se ID diverso)
-  externalExercises.forEach(ex => {
-    if (!exerciseMap.has(ex.id)) {
-      exerciseMap.set(ex.id, ex);
+  // Poi aggiungi quelli dal dataset esterno (solo se non duplicati)
+  (exercisesDataset as ExternalExercise[]).forEach(ext => {
+    const ex = convertExercise(ext);
+    if (!map.has(ex.id)) {
+      map.set(ex.id, ex);
     }
   });
   
-  return Array.from(exerciseMap.values());
+  _exerciseMapCache = map;
+  return map;
+}
+
+/**
+ * Ricerca un esercizio per ID in modo efficiente
+ */
+export function getExerciseById(id: string): ExerciseInfo | undefined {
+  return getExerciseMap().get(id);
+}
+
+/**
+ * Ritorna tutti gli esercizi disponibili
+ */
+export function getAllExercises(): ExerciseInfo[] {
+  return Array.from(getExerciseMap().values());
+}
+
+/**
+ * Ritorna gli ID di tutti gli esercizi disponibili
+ */
+export function getAllExerciseIds(): string[] {
+  return Array.from(getExerciseMap().keys());
+}
+
+/**
+ * Helper per fallback sicuro - cerca nel catalogo unificato
+ */
+export function getFallbackExercise(id: string): ExerciseInfo {
+  return getExerciseById(id) || getAllExercises()[0]!;
 }
