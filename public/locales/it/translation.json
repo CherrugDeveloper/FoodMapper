@@ -444,6 +444,9 @@
   "workout_tips_title": "Regole pratiche",
   "workout_level_label": "Piano calibrato sul livello",
   "workout_show_exercise": "Mostra esercizio e come eseguirlo",
+  "workout_view_details": "Visualizza dettagli",
+  "workout_hide_details": "Nascondi dettagli",
+  "workout_gif_credit": "Crediti GIF:",
   "exercise": {
     "gif_unavailable": "Anteprima non disponibile"
   },

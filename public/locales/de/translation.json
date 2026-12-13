@@ -414,6 +414,9 @@
   "workout_tips_title": "Praktische Regeln",
   "workout_level_label": "Niveaukalibrierter Plan",
   "workout_show_exercise": "Übung anzeigen und ausführen",
+  "workout_view_details": "Details anzeigen",
+  "workout_hide_details": "Details ausblenden",
+  "workout_gif_credit": "GIF-Credits:",
   "exercise": {
     "gif_unavailable": "Vorschau nicht verfügbar"
   },

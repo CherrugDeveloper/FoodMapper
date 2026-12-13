@@ -7,9 +7,7 @@ export default function WorkoutPlan() {
   const {
     filter,
     workoutPlan,
-    currentDay,
     filteredExerciseIds,
-    setCurrentDay,
     handleExerciseChange,
     handleDurationChange,
     handleNoteChange,
@@ -66,35 +64,11 @@ export default function WorkoutPlan() {
           />
         ))}
       </div>
+
+      {/* Footer with GIF credit */}
       <div className="mt-8 pt-6 border-t border-(--border)">
-        <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
-          <span className="text-sm text-(--text)">
-            {t('workout_current_day', { day: DAYS.indexOf(currentDay) + 1, total: DAYS.length })}
-          </span>
-          <div className="flex space-x-3">
-            <button
-              onClick={() => {
-                const currentIndex = DAYS.indexOf(currentDay);
-                const prevIndex = (currentIndex - 1 + DAYS.length) % DAYS.length;
-                setCurrentDay(DAYS[prevIndex]);
-              }}
-              className="px-3 py-2 rounded-lg bg-(--accent) text-white font-medium hover:bg-(--accent-hover) transition"
-              aria-label={t('workout_prev_day')}
-            >
-              ‹
-            </button>
-            <button
-              onClick={() => {
-                const currentIndex = DAYS.indexOf(currentDay);
-                const nextIndex = (currentIndex + 1) % DAYS.length;
-                setCurrentDay(DAYS[nextIndex]);
-              }}
-              className="px-3 py-2 rounded-lg bg-(--accent) text-white font-medium hover:bg-(--accent-hover) transition"
-              aria-label={t('workout_next_day')}
-            >
-              ›
-            </button>
-          </div>
+        <div className="text-center text-xs text-(--text) opacity-60">
+          {t('workout_gif_credit', { defaultValue: 'Esercizi GIF © hasaneyldrm/exercises-dataset / Creative Commons 4.0' })}
         </div>
       </div>
     </div>

@@ -415,6 +415,9 @@
   "workout_tips_title": "Practical rules",
   "workout_level_label": "Level-calibrated plan",
   "workout_show_exercise": "Show exercise and how to perform it",
+  "workout_view_details": "View details",
+  "workout_hide_details": "Hide details",
+  "workout_gif_credit": "GIF credits:",
   "exercise": {
     "gif_unavailable": "Preview not available"
   },

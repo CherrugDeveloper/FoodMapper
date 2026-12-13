@@ -482,6 +482,9 @@
   "workout_tips_title": "Règles pratiques",
   "workout_level_label": "Plan calibré sur le niveau",
   "workout_show_exercise": "Afficher l'exercice et comment le réaliser",
+  "workout_view_details": "Afficher les détails",
+  "workout_hide_details": "Masquer les détails",
+  "workout_gif_credit": "Crédits GIF :",
   "exercise": {
     "gif_unavailable": "Aperçu non disponible"
   },
