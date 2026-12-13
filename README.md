@@ -1,5 +1,16 @@
 # FoodMapper
 
+## v2.12.257
+
+### Fixed
+- **WorkoutSettingsPanel**: Risolto errore di parsing causato da un riferimento a una variabile inesistente (`showSelectionError`) nei componenti di validazione del form.
+
+### Tests
+- `npx tsc --noEmit`: passes with no errors
+- `npm run lint`: 0 errors, 0 warnings
+- `npx vitest run`: 241 tests passing across 23 test files
+- `npm run build`: successful production build
+
 ## Table of Contents
 
 - [Overview](#overview)

@@ -205,18 +205,14 @@ export default function WorkoutSettingsPanel({
     return (t as any)(key, options);
   };
 
-  // Validazione: almeno una preferenza o area di focus deve essere selezionata
-  const hasPreferences = (userData.workoutPreferences ?? []).length > 0;
-  const hasFocusAreas = (userData.workoutFocusAreas ?? []).length > 0;
-  const isSelectionValid = hasPreferences || hasFocusAreas;
+  // Validazione: almeno un'attrezzatura deve essere selezionata quando workout è abilitato
+  // Le preferenze hanno valori di default, quindi sono sempre valide
+  const isEquipmentValid = getEquipmentSelected().length > 0;
 
-  // Validazione attrezzatura: almeno un'attrezzatura deve essere selezionata
-  const equipmentSelected = getEquipmentSelected();
-  const isEquipmentValid = equipmentSelected.length > 0;
-
-  // Calcolo validità: se l'utente non ha ancora interagito, consideriamo valido
-  // (così i nuovi utenti possono calcolare, ma chi seleziona e poi deseleziona tutto sarà bloccato)
-  const isValid = isWorkoutEnabled ? (!hasInteracted || (isSelectionValid && isEquipmentValid)) : true;
+  // Calcolo validità:
+  // - Se il workout è disabilitato, il form è sempre valido
+  // - Se il workout è abilitato, l'attrezzatura è obbligatoria fin dall'inizio
+  const isValid = isWorkoutEnabled ? isEquipmentValid : true;
 
   // Notifica il genitore quando lo stato di validazione cambia
   useEffect(() => {
@@ -231,8 +227,7 @@ export default function WorkoutSettingsPanel({
   }
 
   // Messaggi di errore di validazione (mostrati solo se l'utente ha interagito)
-  const showSelectionError = isWorkoutEnabled && hasInteracted && !isSelectionValid;
-  const showEquipmentError = isWorkoutEnabled && hasInteracted && !isEquipmentValid;
+  const showEquipmentError = isWorkoutEnabled && !isEquipmentValid;
 
   return (
     <div className="p-4 rounded-xl border border-(--border) bg-(--code-bg) mb-6 space-y-4">
@@ -252,7 +247,7 @@ export default function WorkoutSettingsPanel({
         </p>
       )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
         <SettingSelect
           id="workout-goal"
           label="workout_goal"
@@ -289,29 +284,24 @@ export default function WorkoutSettingsPanel({
       </div>
 
       {/* Preferenze workout come dropdown multiplo */}
-          <MultiSelect
-            id="workout-preferences"
-            label="workout_preferences"
-            infoKey="workout_preferences"
-            options={preferenceOptions}
-            selected={userData.workoutPreferences?.length > 0 ? userData.workoutPreferences : DEFAULT_PREFERENCES}
-            onChange={handlePreferenceChange}
-          />
-          {showSelectionError && (
-            <p className="text-xs text-red-600 dark:text-red-400 mt-1" data-testid="selection-validation-error">
-              {safeT('workout_selection_validation', { defaultValue: "Seleziona almeno una preferenza o un'area di focus" })}
-            </p>
-          )}
-    
-          {/* Aree di focus come dropdown multiplo */}
-          <MultiSelect
-            id="workout-focus-areas"
-            label="workout_focus_areas"
-            infoKey="workout_focus_areas"
-            options={focusAreaOptions}
-            selected={userData.workoutFocusAreas?.length > 0 ? userData.workoutFocusAreas : DEFAULT_FOCUS_AREAS}
-            onChange={handleFocusAreaChange}
-          />
+      <MultiSelect
+        id="workout-preferences"
+        label="workout_preferences"
+        infoKey="workout_preferences"
+        options={preferenceOptions}
+        selected={userData.workoutPreferences?.length > 0 ? userData.workoutPreferences : DEFAULT_PREFERENCES}
+        onChange={handlePreferenceChange}
+      />
+
+      {/* Aree di focus come dropdown multiplo */}
+      <MultiSelect
+        id="workout-focus-areas"
+        label="workout_focus_areas"
+        infoKey="workout_focus_areas"
+        options={focusAreaOptions}
+        selected={userData.workoutFocusAreas?.length > 0 ? userData.workoutFocusAreas : DEFAULT_FOCUS_AREAS}
+        onChange={handleFocusAreaChange}
+      />
 
       <div>
         <label className="flex items-center gap-2 cursor-pointer">
@@ -338,7 +328,7 @@ export default function WorkoutSettingsPanel({
       />
 
       {/* Nota: la generazione del piano avviene tramite il tasto "Calcola requisiti
-          strutturali" nel form, che unifica piano workout + requisiti nutrizionali */}
+        strutturali" nel form, che unifica piano workout + requisiti nutrizionali */}
     </div>
   );
 }

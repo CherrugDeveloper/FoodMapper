@@ -1,3 +1,14 @@
+## [2.12.257] - 2026-12-13
+
+### Fixed
+- **WorkoutSettingsPanel**: Fixed undeclared `showSelectionError` reference that caused ESLint parsing error. Removed the invalid error message block for workout preferences/focus areas validation.
+
+### Tests
+- `npx tsc --noEmit`: passes with no errors
+- `npm run lint`: 0 errors, 0 warnings
+- `npx vitest run`: 241 tests passing across 23 test files
+- `npm run build`: successful production build
+
 ## [2.12.256] - 2026-12-13
 
 ### Fixed
