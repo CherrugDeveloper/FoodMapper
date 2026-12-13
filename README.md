@@ -1,5 +1,20 @@
 # FoodMapper
 
+## v2.12.261
+
+### Added
+- **Workout Plan Editing**:
+  - Added ability to exclude specific exercises from the daily workout plan.
+  - Added "Edit" mode to `WorkoutDayCard` to manage exercises, duration, and notes more effectively.
+  - Collapsible exercise descriptions to reduce clutter, showing details only on demand.
+  - Conditional rendering for dropdowns and duration inputs, displayed only in edit mode.
+
+### Tests
+- `npx tsc --noEmit`: passes with no errors
+- `npm run lint`: 0 errors, 0 warnings
+- `npx vitest run`: 241 tests passing across 23 test files
+- `npm run build`: successful production build
+
 ## v2.12.260
 
 ### Changed

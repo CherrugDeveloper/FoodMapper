@@ -21,7 +21,6 @@ const TOGGLE_STORAGE_KEY = 'foodmapper_toggles';
 
 type DayKey = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun';
 
-// EquipmentFilter è importato da workoutData.ts
 interface DayPlan {
   day: DayKey;
   exerciseId: string;
@@ -29,6 +28,7 @@ interface DayPlan {
   duration: string;
   exercises?: PlannedExercise[];
   note?: string;
+  excludedExerciseIds?: string[];
 }
 
 interface SavedPlan {
@@ -661,6 +661,24 @@ export function useWorkoutPlan(options: UseWorkoutPlanOptions = {}): UseWorkoutP
     }));
   };
 
+  const handleExcludeExercise = (day: DayKey, exerciseId: string) => {
+    updatePlan(prev => {
+      const currentPlan = prev[day];
+      const excluded = currentPlan.excludedExerciseIds || [];
+      const isExcluded = excluded.includes(exerciseId);
+      
+      return {
+        ...prev,
+        [day]: {
+          ...currentPlan,
+          excludedExerciseIds: isExcluded
+            ? excluded.filter(id => id !== exerciseId)
+            : [...excluded, exerciseId]
+        }
+      };
+    });
+  };
+
   const handleSettingChange = <K extends keyof WorkoutPlanSettings>(key: K, value: WorkoutPlanSettings[K]) => {
     setSettings(prev => ({ ...prev, [key]: value }));
   };
@@ -759,6 +777,7 @@ export function useWorkoutPlan(options: UseWorkoutPlanOptions = {}): UseWorkoutP
     handleExerciseChange,
     handleDurationChange,
     handleNoteChange,
+    handleExcludeExercise,
     handleGoToDiet,
     handleGoToCalculator,
     generatePersonalizedPlan,

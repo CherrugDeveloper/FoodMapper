@@ -1,3 +1,20 @@
+## [2.12.261] - 2026-12-13
+
+### Added
+- **WorkoutDayCard UI/UX Refactoring**: Complete refactoring of workout day card component:
+  - Added `excludedExerciseIds?: string[]` to `DayPlan` interface for exercise exclusion tracking.
+  - Implemented `handleExcludeExercise()` handler in `useWorkoutPlan.ts` for toggling exercise exclusion/inclusion.
+  - Added local editing state (`isEditing`) in `WorkoutDayCard.tsx` to control visibility of exercise dropdown and duration inputs.
+  - Implemented collapsible description toggle - exercise description shown only on click, not by default.
+  - Added edit button toggle in header to enter/exit editing mode.
+  - Added exclusion/inclusion toggle buttons (✅/❌) for extra exercises with visual opacity for excluded items.
+  - Added Italian translations: `workout_edit`: "Modifica", `workout_done`: "Fatto".
+  - Passed `onExcludeExercise` handler from `WorkoutPlan.tsx` to `WorkoutDayCard.tsx`.
+
+### Tests
+- `npx tsc --noEmit`: passes with no errors
+- `npx vitest run`: 241 tests passing across 23 test files
+
 ## [2.12.260] - 2026-12-13
 
 ### Removed

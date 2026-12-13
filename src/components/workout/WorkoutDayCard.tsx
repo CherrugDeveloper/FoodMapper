@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import ExerciseFigure from '../ExerciseFigure';
 import { getExerciseGifUrl, getVideoEmbedUrl } from '../../utils/exerciseGifHelpers';
 import { parseDuration } from '../../hooks/useWorkoutPlan';
@@ -17,6 +17,7 @@ interface WorkoutDayCardProps {
   onExerciseChange: (day: DayKey, exerciseId: string) => void;
   onDurationChange: (day: DayKey, duration: string) => void;
   onNoteChange: (day: DayKey, note: string) => void;
+  onExcludeExercise: (day: DayKey, exerciseId: string) => void;
 }
 
 export default function WorkoutDayCard({
@@ -28,8 +29,11 @@ export default function WorkoutDayCard({
   onExerciseChange,
   onDurationChange,
   onNoteChange,
+  onExcludeExercise,
 }: WorkoutDayCardProps) {
   const { t } = useSafeTranslation();
+  const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
 
   // Helper per protezione t() in React 19 Concurrent Mode
   type SafeTOptions = { defaultValue?: string; returnObjects?: boolean; [key: string]: unknown };
@@ -72,46 +76,56 @@ export default function WorkoutDayCard({
   return (
   <div className="p-4 sm:p-5 rounded-xl border border-(--border) bg-(--code-bg)">
     <div className="flex flex-col sm:flex-row justify-between items-start gap-4 mb-4">
-      <div className="min-w-0">
+      <div className="min-w-0 flex-1">
         <h3 className="text-base sm:text-lg font-semibold text-(--text-h)">{safeT(`days.${day}`)}</h3>
-                <p className="text-sm text-(--text)">{safeT(`workout_activity_${plan.activity}`, { defaultValue: plan.activity })}</p>
-                {!isCompatible && (
-                  <p className="text-xs text-(--accent) mt-1">{safeT('workout_incompatible_filter', { defaultValue: 'Esercizio non compatibile' })}</p>
-                )}
-                {userData && (
-                  <p className="text-xs text-(--accent) font-medium mt-1">
-                    {safeT('workout_calories_burned', { defaultValue: '🔥 ~{calories} kcal', calories: caloriesBurned })}
-                  </p>
-                )}
+        <div className="flex justify-between items-center gap-2">
+          <p className="text-sm text-(--text)">{safeT(`workout_activity_${plan.activity}`, { defaultValue: plan.activity })}</p>
+          <button
+            onClick={() => setIsEditing(!isEditing)}
+            className="text-xs text-(--accent) hover:underline"
+          >
+            {isEditing ? safeT('workout_done') : safeT('workout_edit')}
+          </button>
+        </div>
+        {!isCompatible && (
+          <p className="text-xs text-(--accent) mt-1">{safeT('workout_incompatible_filter', { defaultValue: 'Esercizio non compatibile' })}</p>
+        )}
+        {userData && (
+          <p className="text-xs text-(--accent) font-medium mt-1">
+            {safeT('workout_calories_burned', { defaultValue: '🔥 ~{calories} kcal', calories: caloriesBurned })}
+          </p>
+        )}
       </div>
     </div>
 
-    {/* Dropdown and Duration Select - positioned after main header to avoid overlap */}
-    <div className="flex flex-col sm:flex-row w-full sm:w-auto gap-2 sm:gap-3 mb-4">
-      <div className="flex items-center gap-2 w-full sm:w-auto">
-        <select
-          value={exerciseId}
-          onChange={(e) => onExerciseChange(day, e.target.value)}
+    {/* Dropdown and Duration Select - visible only in edit mode */}
+    {isEditing && (
+      <div className="flex flex-col sm:flex-row w-full sm:w-auto gap-2 sm:gap-3 mb-4">
+        <div className="flex items-center gap-2 w-full sm:w-auto">
+          <select
+            value={exerciseId}
+            onChange={(e) => onExerciseChange(day, e.target.value)}
+            className="w-full sm:w-auto px-3 py-2 rounded-lg border border-(--border) bg-(--bg) text-(--text-h) focus:outline-none focus:ring-2 focus:ring-(--accent) text-sm"
+          >
+            {filteredExerciseIds.map(id => {
+              const optionExercise = getExerciseById(id);
+              return (
+                <option key={id} value={id}>
+                  {safeT(`workout_${id}_name`, { defaultValue: optionExercise?.name ?? id })}
+                </option>
+              );
+            })}
+          </select>
+        </div>
+        <input
+          type="text"
+          value={plan.duration}
+          onChange={(e) => onDurationChange(day, e.target.value)}
           className="w-full sm:w-auto px-3 py-2 rounded-lg border border-(--border) bg-(--bg) text-(--text-h) focus:outline-none focus:ring-2 focus:ring-(--accent) text-sm"
-        >
-          {filteredExerciseIds.map(id => {
-            const optionExercise = getExerciseById(id);
-            return (
-              <option key={id} value={id}>
-                {safeT(`workout_${id}_name`, { defaultValue: optionExercise?.name ?? id })}
-              </option>
-            );
-          })}
-        </select>
+          placeholder={safeT('workout_duration_placeholder', { defaultValue: '30 min' })}
+        />
       </div>
-      <input
-        type="text"
-        value={plan.duration}
-        onChange={(e) => onDurationChange(day, e.target.value)}
-        className="w-full sm:w-auto px-3 py-2 rounded-lg border border-(--border) bg-(--bg) text-(--text-h) focus:outline-none focus:ring-2 focus:ring-(--accent) text-sm"
-        placeholder={safeT('workout_duration_placeholder', { defaultValue: '30 min' })}
-      />
-    </div>
+    )}
 
     {/* Main Exercise Section with GIF */}
       <div className="mt-4">
@@ -167,9 +181,17 @@ export default function WorkoutDayCard({
                const extraGifUrls = getExerciseGifUrl(ex.exerciseId);
                const extraEmbedUrl = getVideoEmbedUrl(extraExercise?.videoUrl);
                const extraAttribution = getExerciseAttribution(ex.exerciseId);
-               
+               const isExcluded = plan.excludedExerciseIds?.includes(ex.exerciseId);
+
                return (
-                 <li key={idx} className="flex items-start gap-3">
+                 <li key={idx} className={`flex items-start gap-3 ${isExcluded ? 'opacity-50' : ''}`}>
+                   <button
+                     onClick={() => onExcludeExercise(day, ex.exerciseId)}
+                     className="mt-1 text-sm"
+                     title={isExcluded ? safeT('workout_include_exercise') : safeT('workout_exclude_exercise')}
+                   >
+                     {isExcluded ? '✅' : '❌'}
+                   </button>
                    {extraEmbedUrl || extraGifUrls ? (
                      <div className="w-16 h-16 rounded-lg overflow-hidden bg-(--bg) flex-shrink-0">
                        {extraEmbedUrl ? (
@@ -221,11 +243,19 @@ export default function WorkoutDayCard({
        )}
 
       <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="text-sm text-(--text)">
-              <p className="font-medium text-(--text-h) mb-1">{safeT('workout_description')}</p>
+        <div className="text-sm text-(--text)">
+          <button
+            onClick={() => setIsDescriptionExpanded(!isDescriptionExpanded)}
+            className="flex items-center gap-1 font-medium text-(--text-h) mb-1 hover:underline"
+          >
+            {safeT('workout_description')}
+            {isDescriptionExpanded ? '▲' : '▼'}
+          </button>
+          {isDescriptionExpanded && (
+            <>
               <p>{getTranslationWithFallback(
-                              [`workout_${exerciseId}_desc`, `workout_${exerciseId}_instructions`, `workout_no_instructions`
-                            ], safeT('workout_no_instructions', { defaultValue: 'Nessuna istruzione disponibile' }))}</p>
+                [`workout_${exerciseId}_desc`, `workout_${exerciseId}_instructions`, `workout_no_instructions`
+                ], safeT('workout_no_instructions', { defaultValue: 'Nessuna istruzione disponibile' }))}</p>
               {exercise && (
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   <span className="px-2 py-0.5 text-xs rounded bg-(--accent) text-white">
@@ -251,7 +281,9 @@ export default function WorkoutDayCard({
                   </span>
                 </div>
               )}
-            </div>
+            </>
+          )}
+        </div>
             <div className="text-sm text-(--text)">
               <p className="font-medium text-(--text-h) mb-1">{safeT('workout_steps')}</p>
               <ol className="list-decimal list-inside space-y-1">

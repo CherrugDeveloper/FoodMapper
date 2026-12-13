@@ -13,6 +13,7 @@ export default function WorkoutPlan() {
     handleExerciseChange,
     handleDurationChange,
     handleNoteChange,
+    handleExcludeExercise,
     handleGoToDiet,
     handleGoToCalculator,
     userData,
@@ -61,6 +62,7 @@ export default function WorkoutPlan() {
             onExerciseChange={handleExerciseChange}
             onDurationChange={handleDurationChange}
             onNoteChange={handleNoteChange}
+            onExcludeExercise={handleExcludeExercise}
           />
         ))}
       </div>
