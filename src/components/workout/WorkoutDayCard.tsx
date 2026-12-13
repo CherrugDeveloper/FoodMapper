@@ -192,49 +192,57 @@ export default function WorkoutDayCard({
                    >
                      {isExcluded ? '✅' : '❌'}
                    </button>
-                   {extraEmbedUrl || extraGifUrls ? (
-                     <div className="w-16 h-16 rounded-lg overflow-hidden bg-(--bg) flex-shrink-0">
-                       {extraEmbedUrl ? (
-                         <iframe
-                           src={extraEmbedUrl}
-                           title={safeT(`workout_${ex.exerciseId}_name`, { defaultValue: extraExercise?.name ?? ex.exerciseId })}
-                           className="w-full h-full object-contain"
-                           frameBorder={0}
-                           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-                           allowFullScreen
-                           loading="lazy"
-                         />
-                       ) : (
-                         <img
-                           src={extraGifUrls?.gif}
-                           alt={safeT(`workout_${ex.exerciseId}_name`, { defaultValue: extraExercise?.name ?? ex.exerciseId })}
-                           className="w-full h-full object-contain"
-                           onError={(e) => {
-                             (e.target as HTMLImageElement).src = extraGifUrls?.fallback ?? '/placeholder-exercise.png';
-                           }}
+                   <button
+                     onClick={() => {
+                        // TODO: Implement Step Modal/Navigation logic
+                        console.log('Navigate to steps for:', ex.exerciseId);
+                     }}
+                     className="flex flex-1 items-start gap-3 text-left hover:bg-(--accent)/5 p-1 rounded transition"
+                   >
+                     {extraEmbedUrl || extraGifUrls ? (
+                       <div className="w-16 h-16 rounded-lg overflow-hidden bg-(--bg) flex-shrink-0">
+                         {extraEmbedUrl ? (
+                           <iframe
+                             src={extraEmbedUrl}
+                             title={safeT(`workout_${ex.exerciseId}_name`, { defaultValue: extraExercise?.name ?? ex.exerciseId })}
+                             className="w-full h-full object-contain"
+                             frameBorder={0}
+                             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                             allowFullScreen
+                             loading="lazy"
+                           />
+                         ) : (
+                           <img
+                             src={extraGifUrls?.gif}
+                             alt={safeT(`workout_${ex.exerciseId}_name`, { defaultValue: extraExercise?.name ?? ex.exerciseId })}
+                             className="w-full h-full object-contain"
+                             onError={(e) => {
+                               (e.target as HTMLImageElement).src = extraGifUrls?.fallback ?? '/placeholder-exercise.png';
+                             }}
+                           />
+                         )}
+                       </div>
+                     ) : (
+                       <div className="w-16 h-16 rounded-lg overflow-hidden bg-(--bg) flex-shrink-0 flex items-center justify-center">
+                         <span className="text-xs text-(--text) text-center px-1">
+                           {extraExercise?.name ?? ex.exerciseId}
+                         </span>
+                       </div>
+                     )}
+                     <div className="flex-1 min-w-0">
+                       <div className="flex justify-between items-start">
+                         <span className="text-sm font-medium text-(--text-h)">
+                           {safeT(`workout_${ex.exerciseId}_name`, { defaultValue: extraExercise?.name ?? ex.exerciseId })}
+                         </span>
+                         <span className="text-xs opacity-70 whitespace-nowrap ml-2">{ex.durationMin} min</span>
+                       </div>
+                       {extraAttribution && (
+                         <div className="text-xs text-(--text) opacity-60 mt-1"
+                           dangerouslySetInnerHTML={{ __html: extraAttribution }}
                          />
                        )}
                      </div>
-                   ) : (
-                     <div className="w-16 h-16 rounded-lg overflow-hidden bg-(--bg) flex-shrink-0 flex items-center justify-center">
-                       <span className="text-xs text-(--text) text-center px-1">
-                         {extraExercise?.name ?? ex.exerciseId}
-                       </span>
-                     </div>
-                   )}
-                   <div className="flex-1 min-w-0">
-                     <div className="flex justify-between items-start">
-                       <span className="text-sm font-medium text-(--text-h)">
-                         {safeT(`workout_${ex.exerciseId}_name`, { defaultValue: extraExercise?.name ?? ex.exerciseId })}
-                       </span>
-                       <span className="text-xs opacity-70 whitespace-nowrap ml-2">{ex.durationMin} min</span>
-                     </div>
-                     {extraAttribution && (
-                       <div className="text-xs text-(--text) opacity-60 mt-1"
-                         dangerouslySetInnerHTML={{ __html: extraAttribution }}
-                       />
-                     )}
-                   </div>
+                   </button>
                  </li>
                );
              })}

@@ -636,16 +636,29 @@ export function useWorkoutPlan(options: UseWorkoutPlanOptions = {}): UseWorkoutP
   };
 
   const handleExerciseChange = (day: DayKey, exerciseId: string) => {
-    updatePlan(prev => ({
-      ...prev,
-      [day]: {
-        ...prev[day],
-        exerciseId,
-        activity: safeGetExerciseActivity(exerciseId),
-        duration: suggestedDuration(exerciseId),
-        exercises: [{ exerciseId, durationMin: parseDuration(suggestedDuration(exerciseId)), order: 0 }]
+    updatePlan(prev => {
+      const dayPlan = prev[day];
+      const newExercises = dayPlan.exercises ? [...dayPlan.exercises] : [];
+      const durationMin = parseDuration(suggestedDuration(exerciseId));
+
+      // Update or create the main exercise (first in array)
+      if (newExercises.length > 0) {
+        newExercises[0] = { ...newExercises[0], exerciseId, durationMin };
+      } else {
+        newExercises.push({ exerciseId, durationMin, order: 0 });
       }
-    }));
+
+      return {
+        ...prev,
+        [day]: {
+          ...dayPlan,
+          exerciseId,
+          activity: safeGetExerciseActivity(exerciseId),
+          duration: suggestedDuration(exerciseId),
+          exercises: newExercises
+        }
+      };
+    });
   };
 
   const handleDurationChange = (day: DayKey, duration: string) => {

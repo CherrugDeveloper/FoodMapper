@@ -66,7 +66,6 @@ export default function WorkoutPlan() {
           />
         ))}
       </div>
-
       <div className="mt-8 pt-6 border-t border-(--border)">
         <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
           <span className="text-sm text-(--text)">
