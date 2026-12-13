@@ -1,4 +1,16 @@
-## [2.12.253] - 2026-12-13
+## [2.12.255] - 2026-12-13
+
+### Fixed
+- **package.json**: Fixed merge conflict markers (`>>>> REPLACE`) that made the JSON invalid by removing corrupted block and cleaning up dependencies.
+- **WorkoutSettingsPanel**: Equipment filter now correctly respects empty array selection (`[]`) as a valid user choice instead of treating it as uninitialized state.
+
+### Tests
+- `npx tsc --noEmit`: passes with no errors
+- `npm run lint`: 0 errors, 0 warnings
+- `npx vitest run`: 241 tests passing across 23 test files
+- `npm run build`: successful production build
+
+## [2.12.254] - 2026-12-13
 
 ### Fixed
 - **WorkoutSettingsPanel empty-selection bug**: `getEquipmentSelected()` now uses `userData.workoutEquipment !== undefined && userData.workoutEquipment !== null` instead of `userData.workoutEquipment?.length > 0`, so an explicit empty array (`[]` from "Deseleziona tutti") is correctly respected as a user choice rather than being treated as uninitialized state and defaulted back to all equipment.

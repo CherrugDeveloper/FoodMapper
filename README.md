@@ -4,7 +4,9 @@
 
 - [Overview](#overview)
 - [Features](#features)
-- [Latest Release (v2.12.253)](#latest-release-v212253)
+- [Latest Release (v2.12.255)](#latest-release-v212255)
+- [Previous Release (v2.12.254)](#previous-release-v212254)
+- [Previous Release (v2.12.253)](#previous-release-v212253)
 - [Previous Release (v2.12.252)](#previous-release-v212252)
 - [Previous Release (v2.12.251)](#previous-release-v212251)
 - [Previous Release (v2.12.250)](#previous-release-v212250)
@@ -82,7 +84,31 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **Multi-language Support**: Available in Italian, English, German, French, and Spanish
 
 
-## Latest Release (v2.12.253)
+## Latest Release (v2.12.255)
+
+### Fixed
+- **package.json**: Fixed merge conflict markers (`>>>> REPLACE`) that made the JSON invalid by removing corrupted block and cleaning up dependencies.
+- **WorkoutSettingsPanel**: Equipment filter now correctly respects empty array selection (`[]`) as a valid user choice instead of treating it as uninitialized state.
+
+### Tests
+- `npx tsc --noEmit`: passes with no errors
+- `npm run lint`: 0 errors, 0 warnings
+- `npx vitest run`: 241 tests passing across 23 test files
+- `npm run build`: successful production build
+
+## Previous Release (v2.12.254)
+
+### Fixed
+- **WorkoutSettingsPanel empty-selection bug**: `getEquipmentSelected()` now uses `userData.workoutEquipment !== undefined && userData.workoutEquipment !== null` instead of `userData.workoutEquipment?.length > 0`, so an explicit empty array (`[]` from "Deseleziona tutti") is correctly respected as a user choice rather than being treated as uninitialized state and defaulted back to all equipment.
+- **WorkoutSettingsPanel filter fallback**: The empty-array `filter` state (initial default `[]` from `useWorkoutPlan`, meaning "no saved filter") now falls through to the default all-equipment selection instead of showing an empty MultiSelect, fixing the equipment filter rendering unpopulated on first render.
+
+### Tests
+- `npx tsc --noEmit`: passes with no errors
+- `npm run lint`: 0 errors, 0 warnings
+- `npx vitest run`: 241 tests passing across 23 test files
+- `npm run build`: successful production build
+
+## Previous Release (v2.12.253)
 
 ### Fixed
 - **WorkoutSettingsPanel empty-selection bug**: `getEquipmentSelected()` now uses `userData.workoutEquipment !== undefined && userData.workoutEquipment !== null` instead of `userData.workoutEquipment?.length > 0`, so an explicit empty array (`[]` from "Deseleziona tutti") is correctly respected as a user choice rather than being treated as uninitialized state and defaulted back to all equipment.
