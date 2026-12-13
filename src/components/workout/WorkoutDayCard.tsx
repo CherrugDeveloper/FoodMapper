@@ -92,10 +92,10 @@ export default function WorkoutDayCard({
               className="w-full sm:w-auto px-3 py-2 rounded-lg border border-(--border) bg-(--bg) text-(--text-h) focus:outline-none focus:ring-2 focus:ring-(--accent) text-sm"
             >
               {filteredExerciseIds.map(id => {
-                const exercise = getExerciseById(id);
+                const optionExercise = getExerciseById(id);
                 return (
                   <option key={id} value={id}>
-                    {exercise?.name ?? id}
+                    {safeT(`workout_${id}_name`, { defaultValue: optionExercise?.name ?? id })}
                   </option>
                 );
               })}
@@ -111,56 +111,106 @@ export default function WorkoutDayCard({
         </div>
       </div>
 
-      <div className="relative h-64 sm:h-72 lg:h-80 w-full overflow-hidden rounded-lg bg-(--bg) mb-4">
-                  {embedUrl ? (
-                    <iframe
-                      src={embedUrl}
-                      title={safeT(`workout_${exerciseId}_name`, { defaultValue: exerciseId })}
-                      className="w-full h-full object-contain"
-                      frameBorder={0}
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-                      allowFullScreen
-                      loading="lazy"
-                    />
-                  ) : gifUrls ? (
-                    <img
-                      src={gifUrls.gif}
-                      alt={safeT(`workout_${exerciseId}_name`, { defaultValue: exerciseId })}
-                      className="w-full h-full object-contain"
-                      onError={(e) => {
-                        (e.target as HTMLImageElement).src = gifUrls.fallback;
-                      }}
-                    />
-                  ) : (
-                    <ExerciseFigure
-                      anim={exercise?.anim ?? 'free'}
-                      className="h-full w-full object-contain"
-                      useGif={false}
-                    />
-                  )}
-                </div>
+       {/* Media Container */}
+       <div className="relative h-64 sm:h-72 lg:h-80 w-full overflow-hidden rounded-lg bg-(--bg) mb-4">
+         {embedUrl ? (
+           <iframe
+             src={embedUrl}
+             title={safeT(`workout_${exerciseId}_name`, { defaultValue: exercise?.name ?? exerciseId })}
+             className="w-full h-full object-contain"
+             frameBorder={0}
+             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+             allowFullScreen
+             loading="lazy"
+           />
+         ) : gifUrls ? (
+           <img
+             src={gifUrls.gif}
+             alt={safeT(`workout_${exerciseId}_name`, { defaultValue: exercise?.name ?? exerciseId })}
+             className="w-full h-full object-contain"
+             onError={(e) => {
+               (e.target as HTMLImageElement).src = gifUrls.fallback;
+             }}
+           />
+         ) : (
+           <ExerciseFigure
+             anim={exercise?.anim ?? 'free'}
+             className="h-full w-full object-contain"
+             useGif={false}
+           />
+         )}
 
-            {/* Image Attribution */}
-            {exerciseAttribution && (
-              <div
-                className="absolute bottom-2 left-2 text-xs text-white bg-black/50 backdrop-blur-sm rounded py-1 px-2 text-center"
-                dangerouslySetInnerHTML={{ __html: exerciseAttribution }}
-              />
-            )}
+         {/* Image Attribution */}
+         {exerciseAttribution && (
+           <div
+             className="absolute bottom-2 left-2 text-xs text-white bg-black/50 backdrop-blur-sm rounded py-1 px-2 text-center"
+             dangerouslySetInnerHTML={{ __html: exerciseAttribution }}
+           />
+         )}
+       </div>
 
-      {plan.exercises && plan.exercises.length > 1 && (
-            <div className="mt-2 p-3 rounded-lg border border-(--border)/50 bg-(--bg)/50">
-              <p className="text-xs font-medium text-(--text-h) mb-2">{safeT('workout_exercises_list', { defaultValue: 'Esercizi:' })}</p>
-              <ul className="text-sm text-(--text) space-y-1">
-                {plan.exercises.map((ex, idx) => (
-                  <li key={idx} className="flex justify-between items-center">
-                    <span>{safeT(`workout_${ex.exerciseId}_name`, { defaultValue: ex.exerciseId })}</span>
-                    <span className="text-xs opacity-70">{ex.durationMin} min</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
+       {/* Extra Exercises Section */}
+       {plan.exercises && plan.exercises.length > 1 && (
+         <div className="mt-4 p-3 rounded-lg border border-(--border)/50 bg-(--bg)/50">
+           <p className="text-xs font-medium text-(--text-h) mb-3">{safeT('workout_exercises_list', { defaultValue: 'Esercizi:' })}</p>
+           <ul className="space-y-3">
+             {plan.exercises.map((ex, idx) => {
+               const extraExercise = getExerciseById(ex.exerciseId);
+               const extraGifUrls = getExerciseGifUrl(ex.exerciseId);
+               const extraEmbedUrl = getVideoEmbedUrl(extraExercise?.videoUrl);
+               const extraAttribution = getExerciseAttribution(ex.exerciseId);
+               
+               return (
+                 <li key={idx} className="flex items-start gap-3">
+                   {extraEmbedUrl || extraGifUrls ? (
+                     <div className="w-16 h-16 rounded-lg overflow-hidden bg-(--bg) flex-shrink-0">
+                       {extraEmbedUrl ? (
+                         <iframe
+                           src={extraEmbedUrl}
+                           title={safeT(`workout_${ex.exerciseId}_name`, { defaultValue: extraExercise?.name ?? ex.exerciseId })}
+                           className="w-full h-full object-contain"
+                           frameBorder={0}
+                           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                           allowFullScreen
+                           loading="lazy"
+                         />
+                       ) : (
+                         <img
+                           src={extraGifUrls?.gif}
+                           alt={safeT(`workout_${ex.exerciseId}_name`, { defaultValue: extraExercise?.name ?? ex.exerciseId })}
+                           className="w-full h-full object-contain"
+                           onError={(e) => {
+                             (e.target as HTMLImageElement).src = extraGifUrls?.fallback ?? '/placeholder-exercise.png';
+                           }}
+                         />
+                       )}
+                     </div>
+                   ) : (
+                     <div className="w-16 h-16 rounded-lg overflow-hidden bg-(--bg) flex-shrink-0 flex items-center justify-center">
+                       <span className="text-xs text-(--text) text-center px-1">
+                         {extraExercise?.name ?? ex.exerciseId}
+                       </span>
+                     </div>
+                   )}
+                   <div className="flex-1 min-w-0">
+                     <div className="flex justify-between items-start">
+                       <span className="text-sm font-medium text-(--text-h)">
+                         {safeT(`workout_${ex.exerciseId}_name`, { defaultValue: extraExercise?.name ?? ex.exerciseId })}
+                       </span>
+                       <span className="text-xs opacity-70 whitespace-nowrap ml-2">{ex.durationMin} min</span>
+                     </div>
+                     {extraAttribution && (
+                       <div className="text-xs text-(--text) opacity-60 mt-1"
+                         dangerouslySetInnerHTML={{ __html: extraAttribution }}
+                       />
+                     )}
+                   </div>
+                 </li>
+               );
+             })}
+           </ul>
+         </div>
+       )}
 
       <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="text-sm text-(--text)">

@@ -1,9 +1,13 @@
 # FoodMapper
 
-## v2.12.259
+## v2.12.260
 
-### Optimized
-- **Workout Exercise Lookup**: Memoized exercise dataset using a Map cache to improve lookup performance to O(1).
+### Changed
+- **WorkoutDayCard UI/UX**:
+  - Fixed HTML structure (proper `div` closure) in `WorkoutDayCard.tsx`.
+  - Improved display of multiple exercises with thumbnails, names (with translation fallback), and duration.
+  - Added proper attribution display for secondary exercises.
+  - Updated translation fallbacks to use `exercise?.name` instead of raw ID.
 
 ### Tests
 - `npx tsc --noEmit`: passes with no errors

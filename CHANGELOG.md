@@ -1,7 +1,12 @@
-## [2.12.259] - 2026-12-13
+## [2.12.260] - 2026-12-13
 
 ### Changed
-- **Workout Exercise Lookup Optimization**: Replaced direct `EXERCISES` object access with memoized `getExerciseById()`, `getAllExerciseIds()`, and `getExerciseMap()` functions in `src/utils/workoutData.ts`. These functions use a cached Map for O(1) lookup performance and improved code maintainability. Updated all call sites in `WorkoutDayCard.tsx`, `useWorkoutPlan.ts`, and `tests/workout.test.ts` to use the new functions.
+- **WorkoutDayCard UI/UX**:
+  - Fixed HTML structure in `WorkoutDayCard.tsx` (proper `div` closure).
+  - Improved display of multiple exercises: layout now includes thumbnails, names (with translation fallback), and duration for each exercise.
+  - Enabled proper attribution display for secondary exercises using `getExerciseAttribution()`.
+  - Updated translation fallbacks to use `exercise?.name` instead of raw ID.
+- **Documentation**: Added reference to `EXERCISES_ATTRIBUTION.md` in developer documentation.
 
 ### Tests
 - `npx tsc --noEmit`: passes with no errors
