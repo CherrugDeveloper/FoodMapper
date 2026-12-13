@@ -1,11 +1,9 @@
 import { useEffect, useState } from 'react';
-import ExerciseFigure from '../ExerciseFigure';
-import { getExerciseGifUrl, getVideoEmbedUrl } from '../../utils/exerciseGifHelpers';
 import { parseDuration } from '../../hooks/useWorkoutPlan';
 import type { DayKey, DayPlan } from '../../hooks/useWorkoutPlan';
 import { getExerciseById, calculateExerciseCalories, type EquipmentFilter } from '../../utils/workoutData';
 import { EDUCATIONAL_ARTICLES } from '../../utils/educationalData';
-import { getExerciseAttribution, ensureExerciseMetadataLoaded } from '../../utils/exerciseImageMetadata';
+import { ensureExerciseMetadataLoaded } from '../../utils/exerciseImageMetadata';
 import { useSafeTranslation } from '../../hooks/useSafeTranslation';
 import ExerciseDetailModal from './ExerciseDetailModal';
 
@@ -18,7 +16,6 @@ interface WorkoutDayCardProps {
   onExerciseChange: (day: DayKey, exerciseId: string) => void;
   onDurationChange: (day: DayKey, duration: string) => void;
   onNoteChange: (day: DayKey, note: string) => void;
-  onExcludeExercise: (day: DayKey, exerciseId: string) => void;
 }
 
 export default function WorkoutDayCard({
@@ -30,7 +27,6 @@ export default function WorkoutDayCard({
   onExerciseChange,
   onDurationChange,
   onNoteChange,
-  onExcludeExercise,
 }: WorkoutDayCardProps) {
   const { t } = useSafeTranslation();
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
@@ -64,8 +60,6 @@ export default function WorkoutDayCard({
     (Array.isArray(filter)
       ? exercise?.equipment?.some(eq => filter.includes(eq))
       : exercise?.equipment?.includes(filter));
-  const gifUrls = getExerciseGifUrl(exerciseId);
-  const embedUrl = getVideoEmbedUrl(exercise?.videoUrl);
   const durationMin = parseDuration(plan.duration);
   const caloriesBurned = userData ? calculateExerciseCalories(exerciseId, userData.weightKg, durationMin) : 0;
 

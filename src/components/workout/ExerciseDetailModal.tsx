@@ -3,8 +3,6 @@ import { getExerciseGifUrl, getVideoEmbedUrl } from '../../utils/exerciseGifHelp
 import { getExerciseById } from '../../utils/workoutData';
 import { getExerciseAttribution } from '../../utils/exerciseImageMetadata';
 import { useSafeTranslation } from '../../hooks/useSafeTranslation';
-import type { ExerciseInfo } from '../../utils/workoutData';
-
 interface ExerciseDetailModalProps {
   exerciseId: string;
   isOpen: boolean;
