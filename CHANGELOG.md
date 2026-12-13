@@ -1,3 +1,18 @@
+## [2.12.251] - 2026-12-13
+
+### Added
+- **WorkoutSettingsPanel default selections**: Added default selected values for equipment filter, workout preferences, and focus areas so new users see a pre-populated form instead of empty multi-select dropdowns.
+  - **Equipment filter**: Defaults to all available equipment types (`bodyweight`, `dumbbells`, `bands`, `barbell`, `kettlebell`, `pullup_bar`, `bench`, `machine`, `cardio_machine`) when `userData.workoutEquipment` is unset.
+  - **Workout preferences**: Defaults to `MIXED` when `userData.workoutPreferences` is empty.
+  - **Focus areas**: Defaults to `UPPER_BODY` and `LEGS` when `userData.workoutFocusAreas` is empty.
+- **WorkoutSettingsPanel type safety**: Explicitly typed `equipmentFilterOptions` as `{ value: EquipmentType; label: string; disabled: boolean }[]` so `DEFAULT_EQUIPMENTS` compiles as `EquipmentType[]` under TypeScript strict mode.
+
+### Tests
+- `npx tsc --noEmit`: passes with no errors
+- `npm run lint`: 0 errors, 0 warnings
+- `npx vitest run`: 241 tests passing across 23 test files
+- `npm run build`: successful production build
+
 ## [2.12.250] - 2026-12-12
 
 ### Fixed
