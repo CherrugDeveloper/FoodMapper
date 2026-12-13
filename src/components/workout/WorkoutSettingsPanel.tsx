@@ -151,16 +151,23 @@ export default function WorkoutSettingsPanel({
 
   // Helper per determinare quali opzioni sono selezionate nel MultiSelect
   const getEquipmentSelected = (): string[] => {
-    // Se userData ha già attrezzature impostate, usa quelle
-    if (userData.workoutEquipment?.length > 0) {
+    // Priorità 1: se userData ha workoutEquipment DEFINITO (anche [] quando
+    // l'utente ha cliccato "Deseleziona tutti"), rispetta la scelta esplicita.
+    // NB: usare `!== undefined` e NON `?.length > 0` — altrimenti un array
+    // vuoto esplicito verrebbe confuso con lo stato iniziale non configurato,
+    // perdendo la selezione vuota dell'utente.
+    if (userData.workoutEquipment !== undefined && userData.workoutEquipment !== null) {
       return userData.workoutEquipment;
     }
-    // Quando filter è 'all' (retrocompatibilità), seleziona TUTTE le attrezzature disponibili
+    // Priorità 2: quando filter è 'all' (retrocompatibilità storage), seleziona TUTTE
     if (filter === 'all') {
       return equipmentFilterOptions.map(o => o.value);
     }
-    // Se filter è un array (es. "deseleziona tutti"), usalo direttamente
-    if (Array.isArray(filter)) {
+    // Priorità 3: se filter è un array NON VUOTO, usalo direttamente.
+    // NB: un array vuoto ([]) è lo stato iniziale del filtro in useWorkoutPlan
+    // (default []) e corrisponde a "nessun filtro salvato": mostrarlo vuoto
+    // causava il bug del filtro attrezzatura non popolato al primo render.
+    if (Array.isArray(filter) && filter.length > 0) {
       return filter;
     }
     // Default: seleziona tutte le attrezzature disponibili
