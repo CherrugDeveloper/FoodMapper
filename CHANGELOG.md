@@ -1,3 +1,15 @@
+## [2.12.252] - 2026-12-13
+
+### Fixed
+- **WorkoutSettingsPanel**: Removed unused `DEFAULT_EQUIPMENTS` variable that caused ESLint error `@typescript-eslint/no-unused-vars`. `getEquipmentSelected()` now checks `userData.workoutEquipment` BEFORE the `filter` prop, ensuring the equipment filter shows the default selection (all available equipment) when no user values are set.
+- **WorkoutSettingsPanel**: The remaining `DEFAULT_PREFERENCES` and `DEFAULT_FOCUS_AREAS` defaults are now used directly in the MultiSelect `selected` props, so unused-variable regressions cannot reappear.
+
+### Tests
+- `npx tsc --noEmit`: passes with no errors
+- `npm run lint`: 0 errors, 0 warnings
+- `npx vitest run`: 241 tests passing across 23 test files
+- `npm run build`: successful production build
+
 ## [2.12.251] - 2026-12-13
 
 ### Added
@@ -147,7 +159,7 @@
 ## [2.12.240] - 2026-12-11
 
 ### Fixed
-- **E2E**: Risolti i test falliti su Mobile Safari e Chromium dovuti all'interazione errata con il toggle "Abilita piano di dieta" (pattern `sr-only peer`). Modificato `ensureDietEnabled` per interagire con il `<label>` che avvolge il checkbox, garantendo la propagazione corretta dell'evento `onChange` di React 19.
+- **E2E**: Risolti i test falliti su Mobile Safari e Chromium dovuti all'interazione errata con il toggle "Abilita piano di dieta" (pattern `sr-only peer`). Modificato `ensureDietEnabled` per interagire con il `<label>` che avvolge la checkbox, garantendo la propagazione corretta dell'evento `onChange` di React 19.
 
 ### Tests
 - Playwright E2E: 134 test superati (eseguiti su Chromium e Firefox)

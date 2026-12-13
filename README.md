@@ -4,7 +4,8 @@
 
 - [Overview](#overview)
 - [Features](#features)
-- [Latest Release (v2.12.251)](#latest-release-v212251)
+- [Latest Release (v2.12.252)](#latest-release-v212252)
+- [Previous Release (v2.12.251)](#previous-release-v212251)
 - [Previous Release (v2.12.250)](#previous-release-v212250)
 - [Previous Release (v2.12.249)](#previous-release-v212249)
 - [Previous Release (v2.12.247)](#previous-release-v212247)
@@ -80,7 +81,18 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **Multi-language Support**: Available in Italian, English, German, French, and Spanish
 
 
-## Latest Release (v2.12.251)
+## Latest Release (v2.12.252)
+
+### Fixed
+- **WorkoutSettingsPanel**: Removed unused `DEFAULT_EQUIPMENTS` variable that caused ESLint error `@typescript-eslint/no-unused-vars`. `getEquipmentSelected()` now checks `userData.workoutEquipment` BEFORE the `filter` prop, ensuring the equipment filter shows the default selection (all available equipment) when no user values are set.
+
+### Tests
+- `npx tsc --noEmit`: passes with no errors
+- `npm run lint`: 0 errors, 0 warnings
+- `npx vitest run`: 241 tests passing across 23 test files
+- `npm run build`: successful production build
+
+## Previous Release (v2.12.251)
 
 ### Added
 - **WorkoutSettingsPanel default selections**: Added default selected values for equipment filter, workout preferences, and focus areas so new users see a pre-populated form instead of empty multi-select dropdowns.

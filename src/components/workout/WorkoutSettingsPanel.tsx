@@ -146,25 +146,25 @@ export default function WorkoutSettingsPanel({
     onFilterChange(selected as EquipmentType[]);
   };
 
-  // Default equipment selections - all available equipment when no values set in userData
-  const DEFAULT_EQUIPMENTS: EquipmentType[] = equipmentFilterOptions.map(o => o.value);
   const DEFAULT_PREFERENCES: WorkoutType[] = [WORKOUT_TYPES.MIXED];
   const DEFAULT_FOCUS_AREAS: FocusArea[] = [FOCUS_AREAS.UPPER_BODY, FOCUS_AREAS.LEGS];
 
   // Helper per determinare quali opzioni sono selezionate nel MultiSelect
   const getEquipmentSelected = (): string[] => {
+    // Se userData ha già attrezzature impostate, usa quelle
+    if (userData.workoutEquipment?.length > 0) {
+      return userData.workoutEquipment;
+    }
     // Quando filter è 'all' (retrocompatibilità), seleziona TUTTE le attrezzature disponibili
-    // Se userData.workoutEquipment è vuoto/non impostato, usa tutte le attrezzature di default
     if (filter === 'all') {
       return equipmentFilterOptions.map(o => o.value);
     }
+    // Se filter è un array (es. "deseleziona tutti"), usalo direttamente
     if (Array.isArray(filter)) {
       return filter;
     }
-    // Default: usa le attrezzature da userData o tutte le attrezzature di default
-    return userData.workoutEquipment?.length > 0
-      ? userData.workoutEquipment
-      : DEFAULT_EQUIPMENTS;
+    // Default: seleziona tutte le attrezzature disponibili
+    return equipmentFilterOptions.map(o => o.value);
   };
 
   // Gestione modifica impostazioni - converte i nomi interni ai nomi di UserData
