@@ -49,7 +49,8 @@ export default function WorkoutDayCard({
       ? exercise?.equipment?.some(eq => filter.includes(eq))
       : exercise?.equipment?.includes(filter));
   const durationMin = parseDuration(plan.duration);
-  const caloriesBurned = userData ? calculateExerciseCalories(exerciseId, userData.weightKg, durationMin) : 0;
+  const weightKg = userData?.weightKg ?? 70; // Default 70kg se non specificato
+  const caloriesBurned = calculateExerciseCalories(exerciseId, weightKg, durationMin);
 
   // Carica metadati al montaggio
   useEffect(() => {
@@ -74,9 +75,13 @@ export default function WorkoutDayCard({
             {!isCompatible && (
               <p className="text-xs text-(--accent) mt-1">{safeT('workout_incompatible_filter', { defaultValue: 'Esercizio non compatibile' })}</p>
             )}
-            {userData && (
+            {userData ? (
               <p className="text-xs text-(--accent) font-medium mt-1">
                 {safeT('workout_calories_burned', { defaultValue: '🔥 ~{calories} kcal', calories: caloriesBurned })}
+              </p>
+            ) : (
+              <p className="text-xs text-(--text-timestamp) mt-1 italic opacity-60">
+                {safeT('workout_calories_enter_weight', { defaultValue: 'Inserisci il peso per vedere le calorie bruciate' })}
               </p>
             )}
           </div>
@@ -113,10 +118,11 @@ export default function WorkoutDayCard({
 
         {/* Unified Exercises List */}
         <div className="mt-4 space-y-3">
-          {[
-            { id: exerciseId, duration: plan.duration },
-            ...(plan.exercises?.map(ex => ({ id: ex.exerciseId, duration: `${ex.durationMin} min` })) ?? [])
-          ].map((ex, idx) => {
+          {Array.from(new Map([
+            [exerciseId, plan.duration],
+            ...(plan.exercises?.map(ex => [ex.exerciseId, `${ex.durationMin} min`] as const) ?? [])
+          ]).entries()).map(([id, duration], idx) => {
+            const ex = { id, duration };
             const exData = getExerciseById(ex.id);
             const isExcluded = plan.excludedExerciseIds?.includes(ex.id);
 
@@ -204,7 +210,7 @@ export default function WorkoutDayCard({
                 {safeT('hub_info')}
               </button>
               <span className="text-xs text-(--text) opacity-70">
-                {safeT(`workout_${exercise.id}_info_desc`, { defaultValue: 'Informazioni scientifiche sull\'esercizio' })}
+                {safeT(`workout_${exercise.id}_info_desc`)}
               </span>
             </div>
           </div>
