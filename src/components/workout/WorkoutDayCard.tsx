@@ -70,87 +70,95 @@ export default function WorkoutDayCard({
   }, []);
 
   return (
-    <div className="p-4 sm:p-5 rounded-xl border border-(--border) bg-(--code-bg)">
-      <div className="flex flex-col sm:flex-row justify-between items-start gap-4 mb-4">
-        <div className="min-w-0">
-          <h3 className="text-base sm:text-lg font-semibold text-(--text-h)">{safeT(`days.${day}`)}</h3>
-                  <p className="text-sm text-(--text)">{safeT(`workout_activity_${plan.activity}`, { defaultValue: plan.activity })}</p>
-                  {!isCompatible && (
-                    <p className="text-xs text-(--accent) mt-1">{safeT('workout_incompatible_filter', { defaultValue: 'Esercizio non compatibile' })}</p>
-                  )}
-                  {userData && (
-                    <p className="text-xs text-(--accent) font-medium mt-1">
-                      {safeT('workout_calories_burned', { defaultValue: '🔥 ~{calories} kcal', calories: caloriesBurned })}
-                    </p>
-                  )}
-        </div>
-        <div className="flex flex-col sm:flex-row w-full sm:w-auto gap-2 sm:gap-3">
-          <div className="flex items-center gap-2 w-full sm:w-auto">
-            <select
-              value={exerciseId}
-              onChange={(e) => onExerciseChange(day, e.target.value)}
-              className="w-full sm:w-auto px-3 py-2 rounded-lg border border-(--border) bg-(--bg) text-(--text-h) focus:outline-none focus:ring-2 focus:ring-(--accent) text-sm"
-            >
-              {filteredExerciseIds.map(id => {
-                const optionExercise = getExerciseById(id);
-                return (
-                  <option key={id} value={id}>
-                    {safeT(`workout_${id}_name`, { defaultValue: optionExercise?.name ?? id })}
-                  </option>
-                );
-              })}
-            </select>
+  <div className="p-4 sm:p-5 rounded-xl border border-(--border) bg-(--code-bg)">
+    <div className="flex flex-col sm:flex-row justify-between items-start gap-4 mb-4">
+      <div className="min-w-0">
+        <h3 className="text-base sm:text-lg font-semibold text-(--text-h)">{safeT(`days.${day}`)}</h3>
+                <p className="text-sm text-(--text)">{safeT(`workout_activity_${plan.activity}`, { defaultValue: plan.activity })}</p>
+                {!isCompatible && (
+                  <p className="text-xs text-(--accent) mt-1">{safeT('workout_incompatible_filter', { defaultValue: 'Esercizio non compatibile' })}</p>
+                )}
+                {userData && (
+                  <p className="text-xs text-(--accent) font-medium mt-1">
+                    {safeT('workout_calories_burned', { defaultValue: '🔥 ~{calories} kcal', calories: caloriesBurned })}
+                  </p>
+                )}
+      </div>
+    </div>
+
+    {/* Dropdown and Duration Select - positioned after main header to avoid overlap */}
+    <div className="flex flex-col sm:flex-row w-full sm:w-auto gap-2 sm:gap-3 mb-4">
+      <div className="flex items-center gap-2 w-full sm:w-auto">
+        <select
+          value={exerciseId}
+          onChange={(e) => onExerciseChange(day, e.target.value)}
+          className="w-full sm:w-auto px-3 py-2 rounded-lg border border-(--border) bg-(--bg) text-(--text-h) focus:outline-none focus:ring-2 focus:ring-(--accent) text-sm"
+        >
+          {filteredExerciseIds.map(id => {
+            const optionExercise = getExerciseById(id);
+            return (
+              <option key={id} value={id}>
+                {safeT(`workout_${id}_name`, { defaultValue: optionExercise?.name ?? id })}
+              </option>
+            );
+          })}
+        </select>
+      </div>
+      <input
+        type="text"
+        value={plan.duration}
+        onChange={(e) => onDurationChange(day, e.target.value)}
+        className="w-full sm:w-auto px-3 py-2 rounded-lg border border-(--border) bg-(--bg) text-(--text-h) focus:outline-none focus:ring-2 focus:ring-(--accent) text-sm"
+        placeholder={safeT('workout_duration_placeholder', { defaultValue: '30 min' })}
+      />
+    </div>
+
+    {/* Main Exercise Section with GIF */}
+      <div className="mt-4">
+        <div className="flex items-start gap-4">
+          <div className="w-24 h-24 rounded-lg overflow-hidden bg-(--bg) flex-shrink-0">
+            {embedUrl ? (
+              <iframe
+                src={embedUrl}
+                title={safeT(`workout_${exerciseId}_name`, { defaultValue: exercise?.name ?? exerciseId })}
+                className="w-full h-full object-contain"
+                frameBorder={0}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                allowFullScreen
+                loading="lazy"
+              />
+            ) : gifUrls ? (
+              <img
+                src={gifUrls.gif}
+                alt={safeT(`workout_${exerciseId}_name`, { defaultValue: exercise?.name ?? exerciseId })}
+                className="w-full h-full object-contain"
+                onError={(e) => {
+                  (e.target as HTMLImageElement).src = gifUrls.fallback;
+                }}
+              />
+            ) : (
+              <ExerciseFigure
+                anim={exercise?.anim ?? 'free'}
+                className="h-full w-full object-contain"
+                useGif={false}
+              />
+            )}
           </div>
-          <input
-            type="text"
-            value={plan.duration}
-            onChange={(e) => onDurationChange(day, e.target.value)}
-            className="w-full sm:w-auto px-3 py-2 rounded-lg border border-(--border) bg-(--bg) text-(--text-h) focus:outline-none focus:ring-2 focus:ring-(--accent) text-sm"
-            placeholder={safeT('workout_duration_placeholder', { defaultValue: '30 min' })}
-          />
+          <div className="flex-1 min-w-0">
+            <h4 className="text-lg font-semibold text-(--text-h) mb-1">
+              {safeT(`workout_${exerciseId}_name`, { defaultValue: exercise?.name ?? exerciseId })}
+            </h4>
+            {exerciseAttribution && (
+              <div className="text-xs text-(--text) opacity-60 mb-2"
+                dangerouslySetInnerHTML={{ __html: exerciseAttribution }}
+              />
+            )}
+          </div>
         </div>
       </div>
 
-       {/* Media Container */}
-       <div className="relative h-64 sm:h-72 lg:h-80 w-full overflow-hidden rounded-lg bg-(--bg) mb-4">
-         {embedUrl ? (
-           <iframe
-             src={embedUrl}
-             title={safeT(`workout_${exerciseId}_name`, { defaultValue: exercise?.name ?? exerciseId })}
-             className="w-full h-full object-contain"
-             frameBorder={0}
-             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-             allowFullScreen
-             loading="lazy"
-           />
-         ) : gifUrls ? (
-           <img
-             src={gifUrls.gif}
-             alt={safeT(`workout_${exerciseId}_name`, { defaultValue: exercise?.name ?? exerciseId })}
-             className="w-full h-full object-contain"
-             onError={(e) => {
-               (e.target as HTMLImageElement).src = gifUrls.fallback;
-             }}
-           />
-         ) : (
-           <ExerciseFigure
-             anim={exercise?.anim ?? 'free'}
-             className="h-full w-full object-contain"
-             useGif={false}
-           />
-         )}
-
-         {/* Image Attribution */}
-         {exerciseAttribution && (
-           <div
-             className="absolute bottom-2 left-2 text-xs text-white bg-black/50 backdrop-blur-sm rounded py-1 px-2 text-center"
-             dangerouslySetInnerHTML={{ __html: exerciseAttribution }}
-           />
-         )}
-       </div>
-
-       {/* Extra Exercises Section */}
-       {plan.exercises && plan.exercises.length > 1 && (
+      {/* Extra Exercises Section */}
+      {plan.exercises && plan.exercises.length > 1 && (
          <div className="mt-4 p-3 rounded-lg border border-(--border)/50 bg-(--bg)/50">
            <p className="text-xs font-medium text-(--text-h) mb-3">{safeT('workout_exercises_list', { defaultValue: 'Esercizi:' })}</p>
            <ul className="space-y-3">
@@ -216,8 +224,8 @@ export default function WorkoutDayCard({
             <div className="text-sm text-(--text)">
               <p className="font-medium text-(--text-h) mb-1">{safeT('workout_description')}</p>
               <p>{getTranslationWithFallback(
-                [`workout_${exerciseId}_desc`, `workout_${exerciseId}_instructions`, `workout_no_instructions`
-              ], 'No instructions available')}</p>
+                              [`workout_${exerciseId}_desc`, `workout_${exerciseId}_instructions`, `workout_no_instructions`
+                            ], safeT('workout_no_instructions', { defaultValue: 'Nessuna istruzione disponibile' }))}</p>
               {exercise && (
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   <span className="px-2 py-0.5 text-xs rounded bg-(--accent) text-white">

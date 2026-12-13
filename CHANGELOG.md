@@ -1,12 +1,28 @@
 ## [2.12.260] - 2026-12-13
 
+### Removed
+- **Fitness Integration**: Removed `useFitnessIntegration` hook and its usage from `DietPlan.tsx`, `WorkoutPlan.tsx`, and `useWorkoutPlan.ts`.
+- **WorkoutSummary Component**: Deleted `src/components/workout/WorkoutSummary.tsx` as it's no longer needed with simplified workout plan display.
+
 ### Changed
 - **WorkoutDayCard UI/UX**:
   - Fixed HTML structure in `WorkoutDayCard.tsx` (proper `div` closure).
   - Improved display of multiple exercises: layout now includes thumbnails, names (with translation fallback), and duration for each exercise.
   - Enabled proper attribution display for secondary exercises using `getExerciseAttribution()`.
   - Updated translation fallbacks to use `exercise?.name` instead of raw ID.
+- **WorkoutDayCard Layout**:
+  - Removed large media container, replaced with compact card design.
+  - Positioned dropdown and duration input to prevent overlap with exercise list.
+  - Display descriptions and GIFs for all exercises in column layout.
+  - Ensured Italian translation support for exercise names and raw strings.
 - **Documentation**: Added reference to `EXERCISES_ATTRIBUTION.md` in developer documentation.
+
+### Added
+- **i18n**: Added Italian translations for workout intensity badges:
+  - `workout_intensity_low`: "Bassa"
+  - `workout_intensity_moderate`: "Moderata"
+  - `workout_intensity_high`: "Alta"
+  - `workout_intensity_very_high`: "Molto alta"
 
 ### Tests
 - `npx tsc --noEmit`: passes with no errors

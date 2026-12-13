@@ -7,7 +7,6 @@ import { MealCard } from './dietPlan/MealCard';
 import { PhaseProgress } from './dietPlan/PhaseProgress';
 import { DaySummary } from './dietPlan/DaySummary';
 import InfoPopup from './InfoPopup';
-import { useFitnessIntegration } from '../hooks/useFitnessIntegration';
 import { useToast } from '../hooks/useToast';
 import { Toast } from './Toast';
 import { navigateTo } from '../utils/navigation';
@@ -22,7 +21,6 @@ export default function DietPlan() {
   // All hooks must be called at the top level, before any early returns
   // This is critical for React 19 Concurrent Mode compatibility
   const { calcResults, dietPlan, isDietEnabled } = useAppContext();
-  const fitness = useFitnessIntegration();
   const { toasts, showToast, removeToast } = useToast();
 
   useEffect(() => {
@@ -152,15 +150,6 @@ export default function DietPlan() {
   const handleModifyMeal = useCallback((dayIndex: number, mealKey: string, modifications: Partial<import('../types/dietPlan').MealPortion>[]) => {
     modifyMealRef.current(dayIndex, mealKey, modifications);
   }, []);
-
-  const getWorkoutCaloriesForDay = useCallback((date: string): number => {
-    return fitness.getDailyCaloriesBurned(date);
-  }, [fitness]);
-
-  const weeklyWorkoutCalories = fitness.getWeeklyCaloriesBurned();
-  const compensateCalories = fitness.preferences?.syncWorkouts ?? false;
-  const currentDayDate = currentDay?.date;
-  const workoutCaloriesToday = currentDayDate ? getWorkoutCaloriesForDay(currentDayDate) : 0;
 
   // Day name mapping for copy operation
   const dayNameMap: Record<string, string> = {
@@ -308,46 +297,8 @@ export default function DietPlan() {
           <DaySummary
             day={currentDay}
             results={calcResults}
-            workoutCaloriesBurned={workoutCaloriesToday}
-            compensateCalories={compensateCalories}
             onUnconfirmDay={handleUnconfirmDay}
           />
-
-          {(weeklyWorkoutCalories > 0 || workoutCaloriesToday > 0) && (
-            <div className="mt-4 p-4 rounded-xl bg-(--code-bg) border border-(--border)">
-              <h4 className="text-sm font-bold text-(--text-h) mb-3 flex items-center gap-2">
-                <svg className="w-5 h-5 text-(--accent)" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-                </svg>
-                {t('workout_weekly_summary')}
-              </h4>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
-                <div className="p-3 bg-(--bg) rounded-lg">
-                  <p className="text-(--text) opacity-70">{t('workout_calories_today')}</p>
-                  <p className="font-bold text-orange-600">{workoutCaloriesToday} {t('unit_calories')}</p>
-                </div>
-                <div className="p-3 bg-(--bg) rounded-lg">
-                  <p className="text-(--text) opacity-70">{t('workout_calories_week')}</p>
-                  <p className="font-bold text-(--accent)">{weeklyWorkoutCalories} {t('unit_calories')}</p>
-                </div>
-                <div className="p-3 bg-(--bg) rounded-lg">
-                  <p className="text-(--text) opacity-70">{t('diet_base_target')}</p>
-                  <p className="font-bold text-(--text-h)">{calcResults.targetCaloriesKcal} {t('unit_calories')}</p>
-                </div>
-                <div className="p-3 bg-(--bg) rounded-lg">
-                  <p className="text-(--text) opacity-70">{t('diet_adjusted_target')}</p>
-                  <p className="font-bold text-(--text-h)">
-                    {compensateCalories ? calcResults.targetCaloriesKcal + workoutCaloriesToday : calcResults.targetCaloriesKcal} {t('unit_calories')}
-                  </p>
-                </div>
-              </div>
-              {compensateCalories && (
-                <p className="mt-2 text-xs text-green-600 flex items-center gap-1">
-                  ✓ {t('workout_compensated_active')}
-                </p>
-              )}
-            </div>
-          )}
 
           <div className="mt-6">
             <div className="flex items-center justify-between mb-4">

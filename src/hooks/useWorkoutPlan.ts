@@ -13,7 +13,6 @@ import {
   getExerciseById,
 } from '../utils/workoutData';
 import { type PlanGenerationApproach } from '../constants/workout';
-import { useFitnessIntegration } from '../hooks/useFitnessIntegration';
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 
 const STORAGE_KEY = 'foodmapper_workout_v3';
@@ -345,8 +344,6 @@ interface UseWorkoutPlanReturn {
   handleGoToCalculator: () => void;
   generatePersonalizedPlan: () => void;
   computePersonalizedPlan: () => { dayPlans: Record<DayKey, DayPlan>; weeklyCaloriesBurned: number } | null;
-  // Fitness integration
-  fitness: ReturnType<typeof useFitnessIntegration>;
   calcResults: NutritionalResults | null;
   userData: UserData | null;
 }
@@ -355,7 +352,6 @@ export function useWorkoutPlan(options: UseWorkoutPlanOptions = {}): UseWorkoutP
   const { t } = useSafeTranslation();
   const navigate = useNavigate();
   const { calcResults, userData } = useAppContext();
-  const fitness = useFitnessIntegration();
 
   const handleGoToDiet = options.onNavigateToDiet ?? (() => navigate('/diet'));
   const handleGoToCalculator = options.onNavigateToCalculator ?? (() => navigate('/calc'));
@@ -767,7 +763,6 @@ export function useWorkoutPlan(options: UseWorkoutPlanOptions = {}): UseWorkoutP
     handleGoToCalculator,
     generatePersonalizedPlan,
     computePersonalizedPlan,
-    fitness,
     calcResults,
     userData,
     // Nuovi valori esportati
