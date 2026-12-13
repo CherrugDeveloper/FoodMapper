@@ -475,7 +475,7 @@ export function useWorkoutPlan(options: UseWorkoutPlanOptions = {}): UseWorkoutP
     } catch {
       // ignore
     }
-    return [];
+    return 'all';
   });
 
   const [currentDay, setCurrentDay] = useState<DayKey>('mon');

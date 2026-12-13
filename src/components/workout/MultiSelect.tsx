@@ -68,8 +68,9 @@ export function MultiSelect({
     options.filter(opt => !opt.disabled).every(opt => selected.includes(opt.value));
   const isSelected = (value: string) => (selected ?? []).includes(value);
   const getDisplayLabel = () => {
+    // Quando nessuna selezione, mostra un placeholder chiaro
     if (selected.length === 0) {
-      return '';
+      return safeT('multi_select_empty', { defaultValue: 'Nessuna selezione' });
     }
     if (selected.length === 1) {
       const opt = options.find(o => o.value === selected[0]);
@@ -78,7 +79,15 @@ export function MultiSelect({
     if (isAllEnabledSelected) {
       return safeT('multi_select_all', { defaultValue: 'Tutti' });
     }
-    return `${selected.length} selezionati`;
+    // Mostra il conteggio delle selezioni quando ce ne sono molte
+    if (selected.length > 3) {
+      return `${selected.length} selezionati`;
+    }
+    const selectedLabels = selected.map(val => {
+      const opt = options.find(o => o.value === val);
+      return opt ? safeT(opt.label, { defaultValue: opt.label }) : val;
+    });
+    return selectedLabels.join(', ');
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {

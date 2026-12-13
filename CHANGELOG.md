@@ -1,3 +1,14 @@
+## [2.12.256] - 2026-12-13
+
+### Fixed
+- **MultiSelect**: La funzione `getDisplayLabel` ora mostra il placeholder "Nessuna selezione" invece di una stringa vuota, migliorando l'usabilità del filtro attrezzatura in `WorkoutSettingsPanel.tsx`.
+
+### Tests
+- `npx tsc --noEmit`: passes with no errors
+- `npm run lint`: 0 errors, 0 warnings
+- `npx vitest run`: 241 tests passing across 23 test files
+- `npm run build`: successful production build
+
 ## [2.12.255] - 2026-12-13
 
 ### Fixed

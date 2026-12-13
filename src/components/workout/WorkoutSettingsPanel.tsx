@@ -143,7 +143,9 @@ export default function WorkoutSettingsPanel({
   // finché non viene selezionata almeno un'attrezzatura
   const handleFilterChange = (selected: string[]) => {
     setHasInteracted(true);
-    onFilterChange(selected as EquipmentType[]);
+    // Quando l'utente deseleziona tutto, passa un array vuoto che sarà
+    // interpretato da getEquipmentSelected come "nessuna attrezzatura selezionata"
+    onFilterChange(selected.length === 0 ? [] : (selected as EquipmentType[]));
   };
 
   const DEFAULT_PREFERENCES: WorkoutType[] = [WORKOUT_TYPES.MIXED];
@@ -168,7 +170,11 @@ export default function WorkoutSettingsPanel({
       return filter;
     }
     // Priorità 4: stato iniziale (filter [] + userData.workoutEquipment undefined)
-    // Significa "nessun filtro applicato" -> mostra tutte le attrezzature
+    // Se l'utente ha interagito e ha deselezionato tutto, mostra vuoto
+    if (hasInteracted && Array.isArray(filter) && filter.length === 0) {
+      return [];
+    }
+    // Altro caso: nessun filtro applicato -> mostra tutte le attrezzature
     return equipmentFilterOptions.map(o => o.value);
   };
 

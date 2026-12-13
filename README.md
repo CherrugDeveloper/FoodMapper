@@ -4,7 +4,8 @@
 
 - [Overview](#overview)
 - [Features](#features)
-- [Latest Release (v2.12.255)](#latest-release-v212255)
+- [Latest Release (v2.12.256)](#latest-release-v212256)
+- [Previous Release (v2.12.255)](#previous-release-v212255)
 - [Previous Release (v2.12.254)](#previous-release-v212254)
 - [Previous Release (v2.12.253)](#previous-release-v212253)
 - [Previous Release (v2.12.252)](#previous-release-v212252)
@@ -84,7 +85,18 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **Multi-language Support**: Available in Italian, English, German, French, and Spanish
 
 
-## Latest Release (v2.12.255)
+## Latest Release (v2.12.256)
+
+### Fixed
+- **MultiSelect**: La funzione `getDisplayLabel` ora mostra il placeholder "Nessuna selezione" invece di una stringa vuota, migliorando l'usabilità del filtro attrezzatura in `WorkoutSettingsPanel.tsx`.
+
+### Tests
+- `npx tsc --noEmit`: passes with no errors
+- `npm run lint`: 0 errors, 0 warnings
+- `npx vitest run`: 241 tests passing across 23 test files
+- `npm run build`: successful production build
+
+## Previous Release (v2.12.255)
 
 ### Fixed
 - **package.json**: Fixed merge conflict markers (`>>>> REPLACE`) that made the JSON invalid by removing corrupted block and cleaning up dependencies.
