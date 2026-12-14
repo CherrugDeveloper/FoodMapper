@@ -79,6 +79,7 @@ npm run test:e2e # Run E2E tests (Playwright)
 - `Changelog.tsx` `parseChangelog()` parses `CHANGELOG.md` dynamically — removed hardcoded `changelogData.ts` (2192 lines).
 - `WorkoutDayCard.tsx` media display fallback chain: embed video (`iframe`) → animated GIF `<img>` (onError swaps to `gifUrls.fallback`) → `ExerciseFigure` SVG (v2.12.217 deprecated the `ExerciseGif` wrapper).
 - `exerciseGifHelpers.ts` `getVideoEmbedUrl()` converts YouTube/Vimeo URLs to embed URLs — supports `watch?v=`, `youtu.be/`, `embed/`, and `vimeo.com/` formats.
+- `exercisesDataset.ts` gymVisual dataset integration: uses ID-based GIF lookup (`{id}-{mediaId}.gif`) via `getExerciseGifInfo()` when `getExerciseGifUrl()` (manual lookup) fails.
 - `NutritionalCalculator.tsx` recalculation warning uses `showRecalculateWarning`, `pendingFormData`, `hasPreviousResults` state with modal confirmation dialog.
 - `SettingSelect`, `MultiSelect`, and `CheckboxGroup` treat `option.label` as an i18n translation key rendered through `safeT`; never put raw display text in `label`.
 - `NutritionalCalculator.tsx` submit unifies workout and nutrition calculation: when workout is enabled it calls `computePersonalizedPlan()` before `calculateNutritionalNeeds()` and uses the returned fresh `weeklyCaloriesBurned`.
