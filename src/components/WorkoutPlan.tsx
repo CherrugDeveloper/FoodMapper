@@ -8,8 +8,8 @@ export default function WorkoutPlan() {
     filter,
     workoutPlan,
     filteredExerciseIds,
-    handleExerciseChange,
-    handleDurationChange,
+    handleAddExercise,
+    handleRemoveExercise,
     handleNoteChange,
     handleGoToDiet,
     handleGoToCalculator,
@@ -56,8 +56,8 @@ export default function WorkoutPlan() {
             filter={filter}
             filteredExerciseIds={filteredExerciseIds}
             userData={userData}
-            onExerciseChange={handleExerciseChange}
-            onDurationChange={handleDurationChange}
+            onAddExercise={handleAddExercise}
+            onRemoveExercise={handleRemoveExercise}
             onNoteChange={handleNoteChange}
           />
         ))}

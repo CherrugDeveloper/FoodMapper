@@ -203,7 +203,7 @@ function parseDuration(durationStr: string): number {
   const secMatch = durationStr.match(/(\d+(?:\.\d+)?)\s*sec/i);
   if (secMatch) return parseFloat(secMatch[1]) / 60;
 
-  const numMatch = durationStr.match(/^(\d+(?:\.\d+)?)$/);
+  const numMatch = durationStr.match(/^\d+(?:\.\d+)?$/);
   if (numMatch) return parseFloat(numMatch[1]);
 
   return 30;
@@ -338,6 +338,8 @@ interface UseWorkoutPlanReturn {
   handleSettingChange: <K extends keyof WorkoutPlanSettings>(key: K, value: WorkoutPlanSettings[K]) => void;
   handleFilterChange: (nextFilter: EquipmentFilter) => void;
   handleExerciseChange: (day: DayKey, exerciseId: string) => void;
+  handleAddExercise: (day: DayKey, exerciseId: string, durationMin: number) => void;
+  handleRemoveExercise: (day: DayKey, exerciseId: string) => void;
   handleDurationChange: (day: DayKey, duration: string) => void;
   handleNoteChange: (day: DayKey, note: string) => void;
   handleExcludeExercise: (day: DayKey, exerciseId: string) => void;
@@ -579,17 +581,19 @@ export function useWorkoutPlan(options: UseWorkoutPlanOptions = {}): UseWorkoutP
     );
   }, [filter]);
 
-  // Calculate calories burned for current plan
+  // Calculate calories burned for current plan - using ALL exercises in the plan
   const weeklyCaloriesBurned = useMemo(() => {
     if (!userData) return 0;
-    const exercises: PlannedExercise[] = DAYS.map(day => {
+    const exercises: PlannedExercise[] = DAYS.flatMap(day => {
       const dayPlan = workoutPlan?.[day];
-      if (!dayPlan) return { exerciseId: 'rest', durationMin: 15, order: DAYS.indexOf(day) };
-      return {
-        exerciseId: dayPlan.exerciseId,
-        durationMin: parseDuration(dayPlan.duration),
-        order: DAYS.indexOf(day),
-      };
+      if (!dayPlan) return [];
+      // Include all exercises for this day, not just the main one
+      const dayExercises = (dayPlan.exercises || [{ exerciseId: dayPlan.exerciseId, durationMin: parseDuration(dayPlan.duration), order: 0 }]);
+      return dayExercises.map((ex, idx) => ({
+        exerciseId: ex.exerciseId,
+        durationMin: ex.durationMin ?? parseDuration(dayPlan.duration),
+        order: ex.order ?? idx
+      }));
     });
     return calculateWorkoutCalories(exercises, userData.weightKg);
   }, [workoutPlan, userData]);
@@ -661,6 +665,71 @@ export function useWorkoutPlan(options: UseWorkoutPlanOptions = {}): UseWorkoutP
     });
   };
 
+  // Aggiungi un esercizio alla giornata (aggiorna durata se esiste già)
+  const handleAddExercise = (day: DayKey, exerciseId: string, durationMin: number) => {
+    updatePlan(prev => {
+      const currentPlan = prev[day];
+      const existingExercises = currentPlan.exercises || [];
+      
+      // Check if exercise already exists
+      const exists = existingExercises.some(ex => ex.exerciseId === exerciseId);
+      
+      if (exists) {
+        // Update duration if exists
+        const updatedExercises = existingExercises.map(ex =>
+          ex.exerciseId === exerciseId ? { ...ex, durationMin } : ex
+        );
+        
+        return {
+          ...prev,
+          [day]: {
+            ...currentPlan,
+            exercises: updatedExercises
+          }
+        };
+      }
+      
+      // Add new exercise
+      const newExercises = [...existingExercises, { exerciseId, durationMin, order: existingExercises.length }];
+      
+      return {
+        ...prev,
+        [day]: {
+          ...currentPlan,
+          exercises: newExercises,
+          // Ensure main exerciseId is synced with first exercise
+          exerciseId: newExercises[0].exerciseId
+        }
+      };
+    });
+  };
+
+  // Rimuovi un esercizio dalla giornata
+  const handleRemoveExercise = (day: DayKey, exerciseId: string) => {
+    updatePlan(prev => {
+      const currentPlan = prev[day];
+      const newExercises = (currentPlan.exercises || []).filter(ex => ex.exerciseId !== exerciseId);
+      
+      // Update the main exerciseId to first exercise or 'rest'
+      const newMainExerciseId = newExercises.length > 0 ? newExercises[0]!.exerciseId : 'rest';
+      
+      return {
+        ...prev,
+        [day]: {
+          ...currentPlan,
+          exerciseId: newMainExerciseId,
+          activity: newMainExerciseId === 'rest'
+            ? safeGetExerciseActivity('rest')
+            : safeGetExerciseActivity(newMainExerciseId),
+          duration: newMainExerciseId === 'rest' ? '15 min' : suggestedDuration(newMainExerciseId),
+          exercises: newExercises.length > 0
+            ? [...newExercises.map((e, index) => ({ ...e, order: index }))]
+            : [{ exerciseId: 'rest', durationMin: 15, order: 0 }]
+        }
+      };
+    });
+  };
+
   const handleDurationChange = (day: DayKey, duration: string) => {
     updatePlan(prev => ({
       ...prev,
@@ -715,11 +784,16 @@ export function useWorkoutPlan(options: UseWorkoutPlanOptions = {}): UseWorkoutP
     const plan = buildPersonalizedPlan(options, t ?? ((key: string) => key), userData.weightKg);
     const dayPlans = planToDayPlans(plan, t ?? ((key: string) => key));
 
-    const exercises: PlannedExercise[] = DAYS.map(day => ({
-      exerciseId: dayPlans[day]?.exerciseId ?? 'rest',
-      durationMin: parseDuration(dayPlans[day]?.duration ?? '15 min'),
-      order: DAYS.indexOf(day),
-    }));
+    const exercises: PlannedExercise[] = DAYS.flatMap(day => {
+      const dayPlan = dayPlans[day];
+      if (!dayPlan) return [];
+      const dayExercises = (dayPlan.exercises || [{ exerciseId: dayPlan.exerciseId, durationMin: parseDuration(dayPlan.duration), order: 0 }]);
+      return dayExercises.map((ex, idx) => ({
+        exerciseId: ex.exerciseId,
+        durationMin: ex.durationMin ?? parseDuration(dayPlan.duration),
+        order: ex.order ?? idx
+      }));
+    });
 
     return {
       dayPlans,
@@ -789,6 +863,8 @@ export function useWorkoutPlan(options: UseWorkoutPlanOptions = {}): UseWorkoutP
     handleSettingChange,
     handleFilterChange,
     handleExerciseChange,
+    handleAddExercise,
+    handleRemoveExercise,
     handleDurationChange,
     handleNoteChange,
     handleExcludeExercise,

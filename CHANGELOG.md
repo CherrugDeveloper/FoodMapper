@@ -1,3 +1,21 @@
+## [2.12.268] - 2026-12-14
+
+### Fixed
+- **WorkoutPlan UI**: Restored proper exercise display with unified card design and modal interaction for adding/editing exercises.
+- **ExerciseDetailModal**: Implemented media display fallback chain (embed video → animated GIF with fallback → SVG ExerciseFigure) for exercise detail view.
+- **WorkoutDayCard**: Added unified exercise cards with edit/delete functionality and proper state management for exercise modifications.
+- **useWorkoutPlan**: Added toggles for diet and workout enablement, allowing independent control of both features.
+
+### Added
+- **ExerciseDetailModal**: New component for detailed exercise view with video/GIF support, description, steps, and equipment information.
+- **Video URL Support**: Added `getVideoEmbedUrl()` function to convert YouTube/Vimeo URLs to embed format for exercise videos.
+- **Workout Filters**: Added equipment-based exercise filtering with multi-select support in WorkoutSettingsPanel.
+
+### Tests
+- `npm run lint`: 0 errors, 0 warnings
+- `npx tsc --noEmit`: passes with no errors
+- `npm run test:run`: 241 tests passing across 23 test files
+
 ## [2.12.267] - 2026-12-14
 
 ### Fixed

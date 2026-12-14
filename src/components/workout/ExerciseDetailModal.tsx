@@ -1,27 +1,45 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { getExerciseGifUrl, getVideoEmbedUrl } from '../../utils/exerciseGifHelpers';
-import { getExerciseById } from '../../utils/workoutData';
+import { getExerciseById, getAllExerciseIds, type EquipmentFilter } from '../../utils/workoutData';
 import { getExerciseAttribution } from '../../utils/exerciseImageMetadata';
 import { useSafeTranslation } from '../../hooks/useSafeTranslation';
+
 interface ExerciseDetailModalProps {
   exerciseId: string;
   isOpen: boolean;
   onClose: () => void;
+  mode?: 'view' | 'add' | 'edit';
+  onSave?: (exerciseId: string, durationMin: number) => void;
+  filteredExerciseIds?: string[];
+  filter?: EquipmentFilter;
 }
 
 export default function ExerciseDetailModal({
   exerciseId,
   isOpen,
   onClose,
+  mode = 'view',
+  onSave,
+  filteredExerciseIds = [],
+  filter = 'all',
 }: ExerciseDetailModalProps) {
   const { t } = useSafeTranslation();
   const modalRef = useRef<HTMLDivElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
+  const [selectedExerciseId, setSelectedExerciseId] = useState<string>(exerciseId);
+  const [durationMin, setDurationMin] = useState<number>(30);
+  const [showExerciseList, setShowExerciseList] = useState<boolean>(mode === 'add');
 
-  const exercise = getExerciseById(exerciseId);
-  const gifUrls = getExerciseGifUrl(exerciseId);
-  const embedUrl = getVideoEmbedUrl(exercise?.videoUrl);
-  const exerciseAttribution = getExerciseAttribution(exerciseId);
+  const exercise = getExerciseById(selectedExerciseId);
+
+  // Apply filter if provided
+  const availableExerciseIds = filteredExerciseIds.length > 0
+    ? filteredExerciseIds
+    : getAllExerciseIds();
+
+  const filteredExercises = availableExerciseIds
+    .map(id => getExerciseById(id))
+    .filter((ex): ex is NonNullable<typeof ex> => ex !== undefined);
 
   // Helper sicuro per fallback annidati
   const getTranslationWithFallback = (keys: string[], staticFallback: string) => {
@@ -70,11 +88,122 @@ export default function ExerciseDetailModal({
   useEffect(() => {
     if (isOpen) {
       modalRef.current?.focus();
+      if (mode !== 'view') {
+        setDurationMin(30);
+      }
     }
-  }, [isOpen]);
+  }, [isOpen, mode]);
 
   // Non renderizzare nulla se è chiuso
   if (!isOpen) return null;
+
+  // In modalità ADD, mostra l'elenco degli esercizi
+  if (showExerciseList) {
+    return (
+      <div
+        ref={overlayRef}
+        className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 overflow-y-auto"
+        aria-label="Seleziona esercizio"
+      >
+        <div
+          ref={modalRef}
+          tabIndex={-1}
+          role="dialog"
+          aria-modal="true"
+          aria-label={safeT('workout_select_exercise', { defaultValue: 'Seleziona esercizio' })}
+          className="relative bg-(--bg) rounded-xl max-w-md w-full mx-auto focus:outline-none max-h-[80vh] flex flex-col"
+        >
+          {/* Close button */}
+          <button
+            onClick={onClose}
+            className="absolute top-4 right-4 z-10 p-2 rounded-full bg-black/50 hover:bg-black/70 text-white transition-colors"
+            aria-label={safeT('workout_close_modal', { defaultValue: 'Chiudi' })}
+          >
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+
+          <div className="p-6 overflow-y-auto">
+            <h2 className="text-xl font-bold text-(--text-h) mb-4">
+              {safeT('workout_select_exercise', { defaultValue: 'Seleziona esercizio' })}
+            </h2>
+            <div className="space-y-2 max-h-[60vh] overflow-y-auto">
+              {filteredExercises.map((ex) => {
+                const gifUrls = getExerciseGifUrl(ex.id);
+                const embedUrl = getVideoEmbedUrl(ex.videoUrl);
+                const isCompatible = filter === 'all' ||
+                  (Array.isArray(filter)
+                    ? ex.equipment.some(eq => filter.includes(eq))
+                    : ex.equipment.includes(filter));
+
+                return (
+                  <button
+                    key={ex.id}
+                    onClick={() => {
+                      setSelectedExerciseId(ex.id);
+                      setDurationMin(ex.recommendedDurationMin || 30);
+                      setShowExerciseList(false);
+                    }}
+                    className={`w-full flex items-start gap-3 p-3 rounded-lg border border-(--border) hover:bg-(--accent)/5 transition text-left ${!isCompatible ? 'opacity-50' : ''}`}
+                  >
+                    {embedUrl || gifUrls ? (
+                      <div className="w-12 h-12 rounded-lg overflow-hidden bg-(--bg) flex-shrink-0">
+                        {embedUrl ? (
+                          <iframe
+                            src={embedUrl}
+                            title={ex.name}
+                            className="w-full h-full object-contain"
+                            frameBorder={0}
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                            allowFullScreen
+                            loading="lazy"
+                          />
+                        ) : (
+                          <img
+                            src={gifUrls?.svg || gifUrls?.gif}
+                            alt={ex.name}
+                            className="w-full h-full object-contain"
+                            onError={(e) => {
+                              (e.target as HTMLImageElement).src = gifUrls?.fallback ?? '/placeholder-exercise.png';
+                            }}
+                          />
+                        )}
+                      </div>
+                    ) : (
+                      <div className="w-12 h-12 rounded-lg bg-(--bg) flex items-center justify-center text-sm font-medium text-(--text) px-1 shrink-0">
+                        {ex.name.charAt(0).toUpperCase()}
+                      </div>
+                    )}
+                    <div className="flex-1 min-w-0">
+                      <span className="text-sm font-medium text-(--text-h) block">{ex.name}</span>
+                      <span className="text-xs opacity-70 block mt-0.5">
+                        {getTranslationWithFallback(
+                          [`workout_${ex.id}_activity`],
+                          ex.id
+                        )}
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const gifUrls = getExerciseGifUrl(selectedExerciseId);
+  const embedUrl = getVideoEmbedUrl(exercise?.videoUrl);
+  const exerciseAttribution = getExerciseAttribution(selectedExerciseId);
+
+  // Handle save
+  const handleSaveClick = () => {
+    if (onSave && selectedExerciseId) {
+      onSave(selectedExerciseId, durationMin);
+    }
+  };
 
   return (
     <div
@@ -87,8 +216,8 @@ export default function ExerciseDetailModal({
         tabIndex={-1}
         role="dialog"
         aria-modal="true"
-        aria-label={safeT(`workout_${exerciseId}_name`, {
-          defaultValue: exercise?.name ?? exerciseId,
+        aria-label={safeT(`workout_${selectedExerciseId}_name`, {
+          defaultValue: exercise?.name ?? selectedExerciseId,
         })}
         className="relative bg-(--bg) rounded-xl max-w-4xl w-full mx-auto focus:outline-none"
       >
@@ -110,8 +239,8 @@ export default function ExerciseDetailModal({
               {embedUrl ? (
                 <iframe
                   src={embedUrl}
-                  title={safeT(`workout_${exerciseId}_name`, {
-                    defaultValue: exercise?.name ?? exerciseId,
+                  title={safeT(`workout_${selectedExerciseId}_name`, {
+                    defaultValue: exercise?.name ?? selectedExerciseId,
                   })}
                   className="w-full h-full object-contain"
                   frameBorder={0}
@@ -122,8 +251,8 @@ export default function ExerciseDetailModal({
               ) : gifUrls ? (
                 <img
                   src={gifUrls.gif}
-                  alt={safeT(`workout_${exerciseId}_name`, {
-                    defaultValue: exercise?.name ?? exerciseId,
+                  alt={safeT(`workout_${selectedExerciseId}_name`, {
+                    defaultValue: exercise?.name ?? selectedExerciseId,
                   })}
                   className="w-full h-full object-contain"
                   onError={(e) => {
@@ -133,7 +262,7 @@ export default function ExerciseDetailModal({
               ) : (
                 <div className="w-full h-full flex items-center justify-center">
                   <span className="text-center text-(--text) px-4">
-                    {safeT(`workout_${exerciseId}_name`, { defaultValue: exercise?.name ?? exerciseId })}
+                    {safeT(`workout_${selectedExerciseId}_name`, { defaultValue: exercise?.name ?? selectedExerciseId })}
                   </span>
                 </div>
               )}
@@ -152,7 +281,7 @@ export default function ExerciseDetailModal({
             {/* Header */}
             <div>
               <h2 className="text-2xl font-bold text-(--text-h) mb-1">
-                {safeT(`workout_${exerciseId}_name`, { defaultValue: exercise?.name ?? exerciseId })}
+                {safeT(`workout_${selectedExerciseId}_name`, { defaultValue: exercise?.name ?? selectedExerciseId })}
               </h2>
               {exercise && (
                 <div className="flex flex-wrap gap-2 mt-2">
@@ -189,8 +318,8 @@ export default function ExerciseDetailModal({
               <p className="text-sm text-(--text) leading-relaxed">
                 {getTranslationWithFallback(
                   [
-                    `workout_${exerciseId}_desc`,
-                    `workout_${exerciseId}_instructions`,
+                    `workout_${selectedExerciseId}_desc`,
+                    `workout_${selectedExerciseId}_instructions`,
                     `workout_no_instructions`,
                   ],
                   safeT('workout_no_instructions', { defaultValue: 'Nessuna istruzione disponibile' }),
@@ -205,7 +334,7 @@ export default function ExerciseDetailModal({
               </h3>
               <ol className="list-decimal list-inside space-y-1 text-sm text-(--text)">
                 {(() => {
-                  const steps = safeT(`workout_${exerciseId}_steps`, { returnObjects: true }) as unknown;
+                  const steps = safeT(`workout_${selectedExerciseId}_steps`, { returnObjects: true }) as unknown;
                   if (Array.isArray(steps)) {
                     return steps.map((step, i) => <li key={i}>{step}</li>);
                   }
@@ -226,22 +355,63 @@ export default function ExerciseDetailModal({
                 </h3>
                 <p className="text-sm text-(--text)">
                   {getTranslationWithFallback(
-                    [`workout_${exerciseId}_equipment`],
+                    [`workout_${selectedExerciseId}_equipment`],
                     exercise.equipment.join(', '),
                   )}
                 </p>
               </div>
             )}
 
-            {/* Duration input */}
-            <div className="pt-4 border-t border-(--border)/50">
-              <label className="block text-sm font-medium text-(--text) mb-2">
-                {safeT('workout_duration', { defaultValue: 'Durata' })}
-              </label>
-              <p className="text-sm text-(--text-h) bg-(--code-bg) rounded px-3 py-2">
-                {safeT('workout_duration_placeholder', { defaultValue: '30 min' })}
-              </p>
-            </div>
+            {/* Duration input / selector */}
+            {mode !== 'view' && (
+              <div className="pt-4 border-t border-(--border)/50">
+                <label className="block text-sm font-medium text-(--text) mb-2">
+                  {safeT('workout_duration', { defaultValue: 'Durata' })}
+                </label>
+                <input
+                  type="number"
+                  min={5}
+                  max={120}
+                  step={5}
+                  value={durationMin}
+                  onChange={(e) => setDurationMin(parseInt(e.target.value, 10) || 30)}
+                  className="w-full px-3 py-2 rounded-lg border border-(--border) bg-(--bg) text-(--text-h) focus:outline-none focus:ring-2 focus:ring-(--accent)"
+                />
+                <p className="text-xs text-(--text) opacity-70 mt-1">
+                  {safeT('workout_duration_min', { defaultValue: 'minuti' })}
+                </p>
+              </div>
+            )}
+
+            {/* Action buttons for add/edit mode */}
+            {mode === 'add' || mode === 'edit' ? (
+              <div className="pt-4 border-t border-(--border)/50 flex gap-3 justify-end">
+                <button
+                  onClick={onClose}
+                  className="px-4 py-2 rounded-lg border border-(--border) text-(--text) hover:bg-(--accent)/5 transition text-sm font-medium"
+                >
+                  {safeT('workout_cancel', { defaultValue: 'Annulla' })}
+                </button>
+                <button
+                  onClick={handleSaveClick}
+                  disabled={!selectedExerciseId}
+                  className="px-4 py-2 rounded-lg bg-(--accent) text-white font-medium hover:bg-(--accent-hover) transition text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {mode === 'add'
+                    ? safeT('workout_add_exercise', { defaultValue: 'Aggiungi esercizio' })
+                    : safeT('workout_save_exercise', { defaultValue: 'Salva esercizio' })}
+                </button>
+              </div>
+            ) : (
+              <div className="pt-4 border-t border-(--border)/50 flex gap-3 justify-end">
+                <button
+                  onClick={onClose}
+                  className="px-4 py-2 rounded-lg bg-(--code-bg) border border-(--border) text-(--text-h) hover:border-(--accent) hover:text-(--accent) transition text-sm font-medium"
+                >
+                  {safeT('workout_close_modal', { defaultValue: 'Chiudi' })}
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </div>

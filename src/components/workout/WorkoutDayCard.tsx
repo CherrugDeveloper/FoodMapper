@@ -14,9 +14,9 @@ interface WorkoutDayCardProps {
   filter: EquipmentFilter;
   filteredExerciseIds: string[];
   userData: { weightKg: number } | null;
-  onExerciseChange: (day: DayKey, exerciseId: string) => void;
-  onDurationChange: (day: DayKey, duration: string) => void;
   onNoteChange: (day: DayKey, note: string) => void;
+  onAddExercise: (day: DayKey, exerciseId: string, durationMin: number) => void;
+  onRemoveExercise: (day: DayKey, exerciseId: string) => void;
 }
 
 export default function WorkoutDayCard({
@@ -25,12 +25,14 @@ export default function WorkoutDayCard({
   filter,
   filteredExerciseIds,
   userData,
-  onExerciseChange,
-  onDurationChange,
+  // onExerciseChange e onDurationChange non più usati - le logiche sono state spostate in Modal
   onNoteChange,
+  onAddExercise,
+  onRemoveExercise,
 }: WorkoutDayCardProps) {
   const { t } = useSafeTranslation();
   const [selectedExerciseId, setSelectedExerciseId] = useState<string | null>(null);
+  const [modalMode, setModalMode] = useState<'view' | 'add' | 'edit'>('view');
 
   // Helper per protezione t() in React 19 Concurrent Mode
   type SafeTOptions = { defaultValue?: string; returnObjects?: boolean; [key: string]: unknown };
@@ -41,20 +43,49 @@ export default function WorkoutDayCard({
     return (t as any)(key, options);
   };
 
+  // Calcola tutte le calorie degli esercizi del giorno
+  const allExercises = [
+    { exerciseId: plan.exerciseId, durationMin: parseDuration(plan.duration) },
+    ...(plan.exercises?.map(ex => ({ exerciseId: ex.exerciseId, durationMin: ex.durationMin })) || [])
+  ];
+  
+  const weightKg = userData?.weightKg ?? 70;
+  const totalCaloriesBurned = allExercises.reduce((total, ex) => {
+    return total + calculateExerciseCalories(ex.exerciseId, weightKg, ex.durationMin);
+  }, 0);
+
   const exerciseId = plan.exerciseId;
   const exercise = getExerciseById(exerciseId);
   const isCompatible = filter === 'all' ||
     (Array.isArray(filter)
       ? exercise?.equipment?.some(eq => filter.includes(eq))
       : exercise?.equipment?.includes(filter));
-  const durationMin = parseDuration(plan.duration);
-  const weightKg = userData?.weightKg ?? 70; // Default 70kg se non specificato
-  const caloriesBurned = calculateExerciseCalories(exerciseId, weightKg, durationMin);
 
   // Carica metadati al montaggio
   useEffect(() => {
     ensureExerciseMetadataLoaded();
   }, []);
+
+  const handleOpenModal = (id: string, mode: 'view' | 'add' | 'edit') => {
+    setSelectedExerciseId(id);
+    setModalMode(mode);
+  };
+
+  const handleCloseModal = () => {
+    setSelectedExerciseId(null);
+    setModalMode('view');
+  };
+
+  const handleSaveExercise = (exerciseId: string, durationMin: number) => {
+    if (modalMode === 'add') {
+      onAddExercise(day, exerciseId, durationMin);
+    } else if (modalMode === 'edit' && selectedExerciseId) {
+      // Per modifica, rimuoviamo il vecchio e aggiungiamo il nuovo
+      onRemoveExercise(day, selectedExerciseId);
+      onAddExercise(day, exerciseId, durationMin);
+    }
+    handleCloseModal();
+  };
 
   return (
     <>
@@ -66,94 +97,92 @@ export default function WorkoutDayCard({
               <p className="text-xs text-(--accent) mt-1">{safeT('workout_incompatible_filter', { defaultValue: 'Esercizio non compatibile' })}</p>
             )}
             <p className="text-xs text-(--accent) font-medium mt-1">
-              {safeT('workout_calories_burned', { defaultValue: '🔥 ~{calories} kcal', calories: caloriesBurned })}
+              {safeT('workout_calories_burned', { defaultValue: '🔥 ~{calories} kcal', calories: totalCaloriesBurned })}
             </p>
           </div>
         </div>
 
-        {/* Dropdown and Duration Select */}
-        <div className="flex flex-col sm:flex-row w-full sm:w-auto gap-2 sm:gap-3 mb-4">
-          <div className="flex items-center gap-2 w-full sm:w-auto">
-            <select
-              value={exerciseId}
-              onChange={(e) => onExerciseChange(day, e.target.value)}
-              className="w-full sm:w-auto px-3 py-2 rounded-lg border border-(--border) bg-(--bg) text-(--text-h) focus:outline-none focus:ring-2 focus:ring-(--accent) text-sm"
-            >
-              {filteredExerciseIds.map(id => {
-                const optionExercise = getExerciseById(id);
-                return (
-                  <option key={id} value={id}>
-                    {safeT(`workout_${id}_name`, { defaultValue: optionExercise?.name ?? id })}
-                  </option>
-                );
-              })}
-            </select>
-          </div>
-          <input
-            type="text"
-            value={plan.duration}
-            onChange={(e) => onDurationChange(day, e.target.value)}
-            className="w-full sm:w-auto px-3 py-2 rounded-lg border border-(--border) bg-(--bg) text-(--text-h) focus:outline-none focus:ring-2 focus:ring-(--accent) text-sm"
-            placeholder={safeT('workout_duration_placeholder', { defaultValue: '30 min' })}
-          />
-        </div>
+        {/* Tasto Aggiungi Esercizio */}
+        <button
+          onClick={() => handleOpenModal('ADD_NEW', 'add')}
+          className="w-full py-2 px-4 rounded-lg border border-dashed border-(--border) text-(--accent) hover:bg-(--accent)/10 transition text-sm font-medium flex items-center justify-center gap-2 mb-4"
+        >
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+          </svg>
+          {safeT('workout_add_exercise', { defaultValue: 'Aggiungi esercizio' })}
+        </button>
 
         {/* Unified Exercises List */}
         <div className="mt-4 space-y-3">
-          {Array.from(new Map([
-            [exerciseId, plan.duration],
-            ...(plan.exercises?.map(ex => [ex.exerciseId, `${ex.durationMin} min`] as const) ?? [])
-          ]).entries()).map(([id, duration], idx) => {
-            const ex = { id, duration };
-            const exData = getExerciseById(ex.id);
-            const isExcluded = plan.excludedExerciseIds?.includes(ex.id);
+          {allExercises.map((ex, idx) => {
+            const exData = getExerciseById(ex.exerciseId);
+            const isExcluded = plan.excludedExerciseIds?.includes(ex.exerciseId);
+            const isMain = idx === 0;
 
             return (
-              <button
-                key={`${ex.id}-${idx}`}
-                onClick={() => setSelectedExerciseId(ex.id)}
-                className={`w-full flex items-start gap-3 p-3 rounded-lg border border-(--border) hover:bg-(--accent)/5 transition text-left ${isExcluded ? 'opacity-50' : ''}`}
+              <div
+                key={`${ex.exerciseId}-${idx}`}
+                className={`flex items-start gap-3 p-3 rounded-lg border border-(--border) hover:bg-(--accent)/5 transition text-left ${isExcluded ? 'opacity-50' : ''}`}
               >
-                {(() => {
-                  const exGifUrls = getExerciseGifUrl(ex.id);
-                  const exEmbedUrl = getVideoEmbedUrl(exData?.videoUrl);
+                <button
+                  onClick={() => handleOpenModal(ex.exerciseId, 'edit')}
+                  className="flex-1 flex items-start gap-3"
+                >
+                  {(() => {
+                    const exGifUrls = getExerciseGifUrl(ex.exerciseId);
+                    const exEmbedUrl = getVideoEmbedUrl(exData?.videoUrl);
 
-                  return exEmbedUrl || exGifUrls ? (
-                    <div className="w-12 h-12 rounded-lg overflow-hidden bg-(--bg) flex-shrink-0">
-                      {exEmbedUrl ? (
-                        <iframe
-                          src={exEmbedUrl}
-                          title={safeT(`workout_${ex.id}_name`, { defaultValue: exData?.name ?? ex.id })}
-                          className="w-full h-full object-contain"
-                          frameBorder={0}
-                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-                          allowFullScreen
-                          loading="lazy"
-                        />
-                      ) : (
-                        <img
-                          src={exGifUrls?.gif}
-                          alt={safeT(`workout_${ex.id}_name`, { defaultValue: exData?.name ?? ex.id })}
-                          className="w-full h-full object-contain"
-                          onError={(e) => {
-                            (e.target as HTMLImageElement).src = exGifUrls?.fallback ?? '/placeholder-exercise.png';
-                          }}
-                        />
-                      )}
-                    </div>
-                  ) : (
-                    <div className="w-12 h-12 rounded-lg bg-(--bg) flex items-center justify-center text-xs text-(--text) px-1 shrink-0">
-                      {exData?.name ?? ex.id}
-                    </div>
-                  );
-                })()}
-                <div className="flex-1 min-w-0">
-                  <span className="text-sm font-medium text-(--text-h) block truncate">
-                    {safeT(`workout_${ex.id}_name`, { defaultValue: exData?.name ?? ex.id })}
-                  </span>
-                  <span className="text-xs opacity-70 block mt-0.5">{ex.duration}</span>
-                </div>
-              </button>
+                    return exEmbedUrl || exGifUrls ? (
+                      <div className="w-12 h-12 rounded-lg overflow-hidden bg-(--bg) flex-shrink-0">
+                        {exEmbedUrl ? (
+                          <iframe
+                            src={exEmbedUrl}
+                            title={safeT(`workout_${ex.exerciseId}_name`, { defaultValue: exData?.name ?? ex.exerciseId })}
+                            className="w-full h-full object-contain"
+                            frameBorder={0}
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                            allowFullScreen
+                            loading="lazy"
+                          />
+                        ) : (
+                          <img
+                            src={exGifUrls?.gif}
+                            alt={safeT(`workout_${ex.exerciseId}_name`, { defaultValue: exData?.name ?? ex.exerciseId })}
+                            className="w-full h-full object-contain"
+                            onError={(e) => {
+                              (e.target as HTMLImageElement).src = exGifUrls?.fallback ?? '/placeholder-exercise.png';
+                            }}
+                          />
+                        )}
+                      </div>
+                    ) : (
+                      <div className="w-12 h-12 rounded-lg bg-(--bg) flex items-center justify-center text-xs text-(--text) px-1 shrink-0">
+                        {exData?.name ?? ex.exerciseId}
+                      </div>
+                    );
+                  })()}
+                  <div className="flex-1 min-w-0">
+                    <span className="text-sm font-medium text-(--text-h) block truncate">
+                      {safeT(`workout_${ex.exerciseId}_name`, { defaultValue: exData?.name ?? ex.exerciseId })}
+                    </span>
+                    <span className="text-xs opacity-70 block mt-0.5">{ex.durationMin} min</span>
+                  </div>
+                </button>
+                
+                {/* Remove button - hide for main exercise if it's the only one */}
+                {!(isMain && allExercises.length === 1) && (
+                  <button
+                    onClick={() => onRemoveExercise(day, ex.exerciseId)}
+                    className="p-1.5 rounded-full hover:bg-red-500/10 text-red-500 transition-colors shrink-0"
+                    aria-label={safeT('workout_remove_exercise', { defaultValue: 'Rimuovi esercizio' })}
+                  >
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                )}
+              </div>
             );
           })}
         </div>
@@ -202,9 +231,12 @@ export default function WorkoutDayCard({
       {/* Modal for Exercise Details */}
       {selectedExerciseId && (
         <ExerciseDetailModal
-          exerciseId={selectedExerciseId}
+          exerciseId={selectedExerciseId === 'ADD_NEW' ? '' : selectedExerciseId}
           isOpen={!!selectedExerciseId}
-          onClose={() => setSelectedExerciseId(null)}
+          onClose={handleCloseModal}
+          mode={modalMode}
+          onSave={handleSaveExercise}
+          filteredExerciseIds={filteredExerciseIds}
         />
       )}
     </>
