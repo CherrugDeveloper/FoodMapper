@@ -498,6 +498,16 @@
     "Lift heels as high as possible",
     "Lower slowly and repeat"
   ],
+  "workout_alternate_lateral_pulldown_name": "Alternate lateral pulldown",
+  "workout_alternate_lateral_pulldown_desc": "Back exercise that alternates lateral work for greater symmetry.",
+  "workout_alternate_lateral_pulldown_instructions": "Perform the pull by alternating sides for targeted lat engagement.",
+  "workout_alternate_lateral_pulldown_steps": [
+    "Grip the bar or cables",
+    "Position yourself stably",
+    "Pull by alternating arms",
+    "Control the return of the weight"
+  ],
+  "workout_load_kg": "Estimated load (kg)",
   "workout_strength": "Strength",
   "workout_yoga": "Yoga / Mobility",
   "workout_swim": "Swimming",
@@ -1629,7 +1639,7 @@
   },
   "caffeine_scientific_title": "Safe Caffeine Intake (EFSA)",
   "caffeine_plain_explanation": "According to EFSA guidelines, safe caffeine consumption up to {{mg}} mg per day (approximately 4 mg per kg of body weight) is well tolerated by {{group}}. Caffeine remains active in the body for several hours; moderating dosage helps prevent nervousness and elevated heart rate.",
-  "workout_calories_burned": "Workout Calories Burned",
+  "workout_calories_burned": "Workout Calories Burned: ~{{calories}} kcal",
   "workout_calories_enter_weight": "Enter your weight to see calories burned",
   "diet_adjusted_target": "Diet Adjusted Target",
   "medication_recognition_button": "Recognize medication",

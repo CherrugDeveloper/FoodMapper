@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { parseDuration } from '../../hooks/useWorkoutPlan';
 import type { DayKey, DayPlan } from '../../hooks/useWorkoutPlan';
-import { getExerciseById, calculateExerciseCalories, type EquipmentFilter, type PlannedExercise } from '../../utils/workoutData';
+import { getExerciseById, calculateExerciseCalories, type EquipmentFilter, type PlannedExercise, formatSetsReps } from '../../utils/workoutData';
 import { ensureExerciseMetadataLoaded } from '../../utils/exerciseImageMetadata';
 import { useSafeTranslation } from '../../hooks/useSafeTranslation';
 import { getExerciseGifUrl, getVideoEmbedUrl } from '../../utils/exerciseGifHelpers';
@@ -44,9 +44,9 @@ export default function WorkoutDayCard({
 
   // Calcola tutte le calorie degli esercizi del giorno
   // Usa plan.exercises se disponibile, altrimenti crea un array con il singolo esercizio
-  const allExercises: { exerciseId: string; durationMin: number }[] = plan.exercises?.length
-    ? plan.exercises.map(ex => ({ exerciseId: ex.exerciseId, durationMin: ex.durationMin ?? parseDuration(plan.duration) }))
-    : [{ exerciseId: plan.exerciseId, durationMin: parseDuration(plan.duration) }];
+  const allExercises: PlannedExercise[] = plan.exercises?.length
+    ? plan.exercises.map(ex => ({ ...ex, durationMin: ex.durationMin ?? parseDuration(plan.duration) }))
+    : [{ exerciseId: plan.exerciseId, durationMin: parseDuration(plan.duration), order: 0 }];
 
   const weightKg = userData?.weightKg ?? 70;
   const totalCaloriesBurned = allExercises.reduce((total, ex) => {
@@ -165,8 +165,14 @@ export default function WorkoutDayCard({
                       {safeT(`workout_${ex.exerciseId}_name`, { defaultValue: exData?.name ?? ex.exerciseId })}
                     </span>
                     <span className="text-xs opacity-70 block mt-0.5">
-                      {exData?.recommendedSetsReps || (ex.durationMin ? `${ex.durationMin} min` : '')}
+                      {exData?.recommendedSetsReps ? formatSetsReps(exData.recommendedSetsReps) : (ex.durationMin ? `${ex.durationMin} min` : '')}
                     </span>
+                    {/* Carico stimato - visualizzazione separata */}
+                    {ex.estimatedLoadKg && ex.estimatedLoadKg > 0 && (
+                      <span className="text-xs opacity-60 block mt-0.25 text-(--text)">
+                        {ex.estimatedLoadKg} kg
+                      </span>
+                    )}
                   </div>
                 </button>
                 

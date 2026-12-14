@@ -1,0 +1,12 @@
+{
+  "workout_alternate_lateral_pulldown_name": "Trazioni laterali alternate",
+  "workout_alternate_lateral_pulldown_desc": "Esercizio per il dorso che alterna il lavoro laterale per una maggiore simmetria.",
+  "workout_alternate_lateral_pulldown_instructions": "Eseguire la trazione alternando i lati per un coinvolgimento mirato del gran dorsale.",
+  "workout_alternate_lateral_pulldown_steps": [
+    "Impugna la barra o i cavi",
+    "Tira verso il basso con un lato",
+    "Controlla il ritorno in posizione",
+    "Alterna con l'altro lato"
+  ],
+  "workout_load_kg": "Carico stimato (kg)"
+}

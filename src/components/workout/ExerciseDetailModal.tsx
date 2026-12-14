@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { getExerciseGifUrl, getVideoEmbedUrl } from '../../utils/exerciseGifHelpers';
-import { getExerciseById, getAllExerciseIds, type EquipmentFilter, type PlannedExercise } from '../../utils/workoutData';
+import { getExerciseById, getAllExerciseIds, type EquipmentFilter, type PlannedExercise, formatSetsReps } from '../../utils/workoutData';
 import { getExerciseAttribution } from '../../utils/exerciseImageMetadata';
 import { useSafeTranslation } from '../../hooks/useSafeTranslation';
 
@@ -205,19 +205,19 @@ export default function ExerciseDetailModal({
 
   // Handle save
   const handleSaveClick = () => {
-    if (onSave && selectedExerciseId) {
-      onSave({
-        exerciseId: selectedExerciseId,
-        durationMin,
-        sets,
-        reps,
-        restSec,
-        holdSec,
-        estimatedLoadKg,
-        order: 0
-      });
-    }
-  };
+  if (onSave && selectedExerciseId) {
+    onSave({
+      exerciseId: selectedExerciseId,
+      durationMin,
+      sets,
+      reps: formatSetsReps(`${sets} x ${reps}`),
+      restSec,
+      holdSec,
+      estimatedLoadKg,
+      order: 0
+    });
+  }
+};
 
   return (
     <div
@@ -420,8 +420,12 @@ export default function ExerciseDetailModal({
                         type="text"
                         value={reps}
                         onChange={(e) => setReps(e.target.value)}
+                        placeholder="10-12"
                         className="w-full px-3 py-2 rounded-lg border border-(--border) bg-(--bg) text-(--text-h) focus:outline-none focus:ring-2 focus:ring-(--accent)"
                       />
+                      <p className="text-[10px] text-(--text) opacity-60 mt-1">
+                        {formatSetsReps(`${sets} x ${reps}`)}
+                      </p>
                     </div>
                     <div>
                       <label className="block text-xs text-(--text) mb-1">
@@ -451,18 +455,21 @@ export default function ExerciseDetailModal({
                         />
                       </div>
                     )}
-                    <div>
+                    <div className="col-span-2">
                       <label className="block text-xs text-(--text) mb-1">
-                        {safeT('workout_load_kg', { defaultValue: 'Carico (kg)' })}
+                        {safeT('workout_load_kg', { defaultValue: 'Carico stimato (kg)' })}
                       </label>
-                      <input
-                        type="number"
-                        min={0}
-                        max={500}
-                        value={estimatedLoadKg}
-                        onChange={(e) => setEstimatedLoadKg(parseInt(e.target.value, 10) || 0)}
-                        className="w-full px-3 py-2 rounded-lg border border-(--border) bg-(--bg) text-(--text-h) focus:outline-none focus:ring-2 focus:ring-(--accent)"
-                      />
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="number"
+                          min={0}
+                          max={500}
+                          value={estimatedLoadKg}
+                          onChange={(e) => setEstimatedLoadKg(parseInt(e.target.value, 10) || 0)}
+                          className="flex-1 px-3 py-2 rounded-lg border border-(--border) bg-(--bg) text-(--text-h) focus:outline-none focus:ring-2 focus:ring-(--accent)"
+                        />
+                        <span className="text-sm text-(--text)">kg</span>
+                      </div>
                     </div>
                   </div>
                 )}

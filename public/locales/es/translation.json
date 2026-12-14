@@ -565,6 +565,16 @@
     "Eleva los talones lo más alto posible",
     "Baja lentamente y repite"
   ],
+  "workout_alternate_lateral_pulldown_name": "Jalón lateral alterno",
+  "workout_alternate_lateral_pulldown_desc": "Ejercicio de espalda que alterna el trabajo lateral para mayor simetría.",
+  "workout_alternate_lateral_pulldown_instructions": "Realiza el jalón alternando los lados para un trabajo dirigido del dorsal.",
+  "workout_alternate_lateral_pulldown_steps": [
+    "Agarra la barra o los cables",
+    "Colócate de forma estable",
+    "Tira alternando los brazos",
+    "Controla el retorno del peso"
+  ],
+  "workout_load_kg": "Carga estimada (kg)",
   "workout_strength": "Fuerza",
   "workout_yoga": "Yoga / Movilidad",
   "workout_swim": "Natación",

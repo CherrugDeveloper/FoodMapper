@@ -565,6 +565,16 @@
     "Lever les talons le plus haut possible",
     "Redescendre lentement et répéter"
   ],
+  "workout_alternate_lateral_pulldown_name": "Tirage latéral alterné",
+  "workout_alternate_lateral_pulldown_desc": "Exercice au dos qui alterne le travail latéral pour une meilleure symétrie.",
+  "workout_alternate_lateral_pulldown_instructions": "Effectuez le tir en alternant les côtés pour un engagement ciblé des latissimus.",
+  "workout_alternate_lateral_pulldown_steps": [
+    "Saupoudrez la barre ou les câbles",
+    "Positionnez-vous stablement",
+    " tirez en alternant les bras",
+    "Contrôlez le retour du poids"
+  ],
+  "workout_load_kg": "Charge estimée (kg)",
   "workout_strength": "Renforcement",
   "workout_yoga": "Yoga / Mobilité",
   "workout_swim": "Natation",

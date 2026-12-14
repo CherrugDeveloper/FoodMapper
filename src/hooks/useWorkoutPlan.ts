@@ -79,6 +79,7 @@ export type WorkoutPlanSettings = {
   focusAreas: NonNullable<UserData['workoutFocusAreas']>;
   compensateCalories: NonNullable<UserData['workoutCompensateCalories']>;
   planGenerationApproach: PlanGenerationApproach;
+  weeks: number;
 };
 
 const DAYS: DayKey[] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
@@ -94,6 +95,7 @@ const DEFAULT_SETTINGS: WorkoutPlanSettings = {
   focusAreas: [],
   compensateCalories: false,
   planGenerationApproach: 'linear',
+  weeks: 4,
 };
 
 const DEFAULT_ACTIVITIES: Record<string, string> = {
@@ -398,6 +400,7 @@ export function useWorkoutPlan(options: UseWorkoutPlanOptions = {}): UseWorkoutP
         intensity: userData.workoutIntensity ?? prev.intensity,
         focusAreas: userData.workoutFocusAreas ?? prev.focusAreas,
         compensateCalories: userData.workoutCompensateCalories ?? prev.compensateCalories,
+        weeks: prev.weeks,
       }));
     }
   }, [userData]);
@@ -776,21 +779,22 @@ export function useWorkoutPlan(options: UseWorkoutPlanOptions = {}): UseWorkoutP
   };
 
   // Calcola (in modo sincrono) il piano personalizzato dalle impostazioni correnti
-  // e le calorie bruciate associate — usato dal calcolo requisiti per evitare valori stale
-  const computePersonalizedPlan = useCallback((): { dayPlans: Record<DayKey, DayPlan>; weeklyCaloriesBurned: number } | null => {
-    if (!userData?.weightKg) return null;
-    const options = {
-      activityLevel: settings.activityLevel,
-      goal: settings.goal,
-      preferences: settings.preferences,
-      equipment: settings.equipment,
-      daysPerWeek: settings.daysPerWeek,
-      sessionDurationMin: settings.sessionDurationMin,
-      intensity: settings.intensity,
-      focusAreas: settings.focusAreas,
-    };
-
-    const plan = buildPersonalizedPlan(options, t ?? ((key: string) => key), userData.weightKg);
+    // e le calorie bruciate associate — usato dal calcolo requisiti per evitare valori stale
+    const computePersonalizedPlan = useCallback((): { dayPlans: Record<DayKey, DayPlan>; weeklyCaloriesBurned: number } | null => {
+      if (!userData?.weightKg) return null;
+      const options = {
+        activityLevel: settings.activityLevel,
+        goal: settings.goal,
+        preferences: settings.preferences,
+        equipment: settings.equipment,
+        daysPerWeek: settings.daysPerWeek,
+        sessionDurationMin: settings.sessionDurationMin,
+        intensity: settings.intensity,
+        focusAreas: settings.focusAreas,
+        weeks: settings.weeks,
+      };
+  
+      const plan = buildPersonalizedPlan(options, t ?? ((key: string) => key), userData.weightKg);
     const dayPlans = planToDayPlans(plan, t ?? ((key: string) => key));
 
     const exercises: PlannedExercise[] = DAYS.flatMap(day => {

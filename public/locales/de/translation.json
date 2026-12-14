@@ -497,6 +497,16 @@
     "Ferse so hoch wie möglich heben",
     "Langsam senken und wiederholen"
   ],
+  "workout_alternate_lateral_pulldown_name": "Alternierender lateraler Pull-down",
+  "workout_alternate_lateral_pulldown_desc": "Rückenübung, die laterale Arbeit für größere Symmetrie alterniert.",
+  "workout_alternate_lateral_pulldown_instructions": "Führen Sie die Ziehbewegung durch alternierende Seiten für gezielte Lat-Engagement durch.",
+  "workout_alternate_lateral_pulldown_steps": [
+    "Greifen Sie den Ring oder die Kabel",
+    "Positionieren Sie sich stabil",
+    "Ziehen Sie durch alternative Arme",
+    "Steuern Sie die Rückkehr des Gewichts"
+  ],
+  "workout_load_kg": "Geschätzte Beladung (kg)",
   "workout_strength": "Kraft",
   "workout_yoga": "Yoga / Mobilität",
   "workout_swim": "Schwimmen",

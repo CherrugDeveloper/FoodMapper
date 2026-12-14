@@ -83,6 +83,7 @@ export interface WeeklyWorkoutPlan {
   totalSessionsPerWeek: number;
   estimatedWeeklyCaloriesBurned: number;
   notes: string;
+  weeks?: number;
 }
 
 export interface DayWorkout {
@@ -121,6 +122,30 @@ export interface BuildPlanOptions {
   focusAreas?: string[];
   intensity?: WorkoutPlanInput['intensity'];
   preferences?: WorkoutPlanInput['preferences'];
+  weeks?: number;
+}
+
+// ============================================
+// HELPER DI FORMATTAZIONE
+// ============================================
+
+/**
+ * Unisce il formato di serie e ripetizioni trasformando "3 x 12-15" in "3×12-15"
+ * Gestisce anche formati diversi come minuti, secondi, "per lato", "totali", ecc.
+ */
+export function formatSetsReps(input: string): string {
+  if (!input || typeof input !== 'string') return input || '';
+  // Sostituisce " x " con "×" mantenendo tutto il resto intatto
+  return input.replace(/\s*x\s+/g, '×');
+}
+
+/**
+ * Estrae il numero di serie da un formato sets×reps
+ * Ritorna undefined se il formato non contiene serie
+ */
+export function extractSets(repsStr: string): number | undefined {
+  const match = repsStr.match(/^(\d+)\s*×/);
+  return match ? parseInt(match[1], 10) : undefined;
 }
 
 // ============================================
@@ -517,8 +542,33 @@ export const EXERCISES: Record<string, ExerciseInfo> = {
     ],
     gifUrl: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
     recommendedDurationMin: 10,
-    recommendedSetsReps: '3 x 12-15',
+    recommendedSetsReps: '3×12-15',
     notes: 'Peso leggero, movimento controllato',
+  },
+  alternate_lateral_pulldown: {
+    id: 'alternate_lateral_pulldown',
+    name: 'workout_alternate_lateral_pulldown_name',
+    anim: 'row',
+    category: 'strength_upper',
+    type: 'strength',
+    equipment: ['bands', 'machine', 'bodyweight'],
+    met: 3.5,
+    caloriesPerMinute: 4.5,
+    intensity: 'moderate',
+    difficulty: 'intermediate',
+    targetMuscles: ['muscles.lats', 'muscles.biceps'],
+    secondaryMuscles: ['muscles.rear_delts', 'muscles.traps', 'muscles.core'],
+    instructions: 'workout_alternate_lateral_pulldown_instructions',
+    steps: [
+      'workout_alternate_lateral_pulldown_step_1',
+      'workout_alternate_lateral_pulldown_step_2',
+      'workout_alternate_lateral_pulldown_step_3',
+      'workout_alternate_lateral_pulldown_step_4',
+    ],
+    gifUrl: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0007-4IKbhHV.gif',
+    recommendedDurationMin: 12,
+    recommendedSetsReps: '3×10-12',
+    notes: 'Alterna la larghezza del passo per attivare differenti fasci del trapunto',
   },
   row: {
     id: 'row',
@@ -542,7 +592,7 @@ export const EXERCISES: Record<string, ExerciseInfo> = {
     ],
     gifUrl: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
     recommendedDurationMin: 15,
-    recommendedSetsReps: '3 x 10-12',
+    recommendedSetsReps: '3×10-12',
     notes: 'Tira verso l\'ombelico, scapole retratte',
   },
   biceps_curl: {
@@ -1647,7 +1697,7 @@ export const EXERCISE_ORDER: string[] = [
   'pullup', 'chinup', 'dip',
   'bench_press', 'dumbbell_bench_press',
   'shoulder_press', 'lateral_raise', 'face_pull',
-  'row', 'biceps_curl', 'triceps_extension',
+  'row', 'alternate_lateral_pulldown', 'biceps_curl', 'triceps_extension',
   // Strength Lower
   'squat', 'goblet_squat', 'lunge', 'reverse_lunge', 'bulgarian_split_squat',
   'deadlift', 'romanian_deadlift', 'hip_thrust', 'glute_bridge', 'calf_raise', 'leg_press',
@@ -1721,7 +1771,7 @@ export function buildPersonalizedPlan(
   t?: TranslationFunction,
   weightKg?: number
 ): WeeklyWorkoutPlan {
-  const { activityLevel, goal, equipment, daysPerWeek, sessionDurationMin, focusAreas = [] } = options;
+  const { activityLevel, goal, equipment, daysPerWeek, sessionDurationMin, focusAreas = [], weeks = 4 } = options;
   
   // Helper per traduzione sicura
   const safeT = (key: string, defaultText: string): string => {
@@ -1934,12 +1984,13 @@ export function buildPersonalizedPlan(
   });
   
   const plan: WeeklyWorkoutPlan = {
-    days: Object.fromEntries(planDays.map(d => [d.day, d])),
-    totalSessionsPerWeek: daysPerWeek,
-    estimatedWeeklyCaloriesBurned: totalWeeklyCalories,
-    notes: safeT('workout_plan_generated_note', `Piano generato per ${activityLevel}, obiettivo ${goal}, ${daysPerWeek} giorni/settimana`),
-  };
-  return plan;
+      days: Object.fromEntries(planDays.map(d => [d.day, d])),
+      totalSessionsPerWeek: daysPerWeek,
+      estimatedWeeklyCaloriesBurned: totalWeeklyCalories,
+      notes: safeT('workout_plan_generated_note', `Piano generato per ${activityLevel}, obiettivo ${goal}, ${daysPerWeek} giorni/settimana`),
+      weeks,
+    };
+    return plan;
 }
 
 // ============================================
