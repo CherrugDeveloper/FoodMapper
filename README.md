@@ -1,5 +1,15 @@
 # FoodMapper
 
+## v2.12.267
+
+### Fixed
+- **WorkoutDayCard**: Removed unused `isEditing` state variable and its import, resolving ESLint warnings about declared but never used values.
+
+### Tests
+- `npm run lint`: 0 errors, 0 warnings
+- `npx tsc --noEmit`: passes with no errors
+- `npm run test:run`: 241 tests passing across 23 test files
+
 ## v2.12.264
 
 ### Added
