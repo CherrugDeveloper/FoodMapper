@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
 import { parseDuration } from '../../hooks/useWorkoutPlan';
 import type { DayKey, DayPlan } from '../../hooks/useWorkoutPlan';
-import { getExerciseById, calculateExerciseCalories, type EquipmentFilter } from '../../utils/workoutData';
-import { EDUCATIONAL_ARTICLES } from '../../utils/educationalData';
+import { getExerciseById, calculateExerciseCalories, type EquipmentFilter, type PlannedExercise } from '../../utils/workoutData';
 import { ensureExerciseMetadataLoaded } from '../../utils/exerciseImageMetadata';
 import { useSafeTranslation } from '../../hooks/useSafeTranslation';
 import { getExerciseGifUrl, getVideoEmbedUrl } from '../../utils/exerciseGifHelpers';
@@ -15,7 +14,7 @@ interface WorkoutDayCardProps {
   filteredExerciseIds: string[];
   userData: { weightKg: number } | null;
   onNoteChange: (day: DayKey, note: string) => void;
-  onAddExercise: (day: DayKey, exerciseId: string, durationMin: number) => void;
+  onAddExercise: (day: DayKey, exerciseId: string, prescription: PlannedExercise) => void;
   onRemoveExercise: (day: DayKey, exerciseId: string) => void;
 }
 
@@ -76,13 +75,13 @@ export default function WorkoutDayCard({
     setModalMode('view');
   };
 
-  const handleSaveExercise = (exerciseId: string, durationMin: number) => {
+  const handleSaveExercise = (exercise: PlannedExercise) => {
     if (modalMode === 'add') {
-      onAddExercise(day, exerciseId, durationMin);
+      onAddExercise(day, exercise.exerciseId, exercise);
     } else if (modalMode === 'edit' && selectedExerciseId) {
       // Per modifica, rimuoviamo il vecchio e aggiungiamo il nuovo
       onRemoveExercise(day, selectedExerciseId);
-      onAddExercise(day, exerciseId, durationMin);
+      onAddExercise(day, exercise.exerciseId, exercise);
     }
     handleCloseModal();
   };
@@ -118,7 +117,6 @@ export default function WorkoutDayCard({
           {allExercises.map((ex, idx) => {
             const exData = getExerciseById(ex.exerciseId);
             const isExcluded = plan.excludedExerciseIds?.includes(ex.exerciseId);
-            const isMain = idx === 0;
 
             return (
               <div

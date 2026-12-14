@@ -215,22 +215,8 @@ function getDefaultPrescription(category: ExerciseCategory): DefaultPrescription
   }
 }
 
-function getDefaultRestSec(category: ExerciseCategory): number {
-  switch (category) {
-    case 'strength_upper':
-    case 'strength_lower':
-      return 90;
-    case 'strength_core':
-      return 60;
-    case 'hiit':
-      return 30;
-    default:
-      return 60;
-  }
-}
-
 /**
- * Calcola durata stimata in minuti per un esercizio di forza/core
+* Calcola durata stimata in minuti per un esercizio di forza/core
  * basato su serie, ripetizioni, hold time e recuperi
  */
 export function calculateStrengthDuration(
