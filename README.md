@@ -1,5 +1,17 @@
 # FoodMapper
 
+## v2.12.270
+
+### Fixed
+- **ExerciseDetailModal**: Fixed unused variable `setEstimatedLoadKg` that was declared but never used in the modal component.
+- **WorkoutDayCard**: Fixed unused parameter `onExerciseClick` in the exercise card click handler.
+- **exercisesDataset.ts**: Fixed unused variable `exercisesDataset` that caused ESLint warnings.
+
+### Tests
+- `npm run lint`: 0 errors, 0 warnings
+- `npx tsc --noEmit`: passes with no errors
+- `npm run test:run`: 241 tests passing across 23 test files
+
 ## v2.12.269
 
 ### Changed

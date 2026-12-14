@@ -1,3 +1,15 @@
+## [2.12.270] - 2026-12-14
+
+### Fixed
+- **ExerciseDetailModal**: Fixed unused variable `setEstimatedLoadKg` that was declared but never used in the modal component.
+- **WorkoutDayCard**: Fixed unused parameter `onExerciseClick` in the exercise card click handler.
+- **exercisesDataset.ts**: Fixed unused variable `exercisesDataset` that caused ESLint warnings.
+
+### Tests
+- `npm run lint`: 0 errors, 0 warnings
+- `npx tsc --noEmit`: passes with no errors
+- `npm run test:run`: 241 tests passing across 23 test files
+
 ## [2.12.269] - 2026-12-14
 
 ### Changed
@@ -10,7 +22,7 @@
 ### Fixed
 - **ExerciseDetailModal**: Fixed `onSave` handler signature to accept single `PlannedExercise` object instead of separate parameters.
 - **useWorkoutPlan**: Updated `handleAddExercise` to accept `Partial<PlannedExercise>` for flexible exercise prescription.
-- **WorkoutDayCard duplicati**: Resolved issue with duplicate exercise display caused by improper state management.
+- **WorkoutDayCard**: Resolved issue with duplicate exercise display caused by improper state management.
 
 ### Tests
 - `npm run lint`: 0 errors, 0 warnings
