@@ -63,27 +63,12 @@ export default function WorkoutDayCard({
         <div className="flex flex-col sm:flex-row justify-between items-start gap-4 mb-4">
           <div className="min-w-0 flex-1">
             <h3 className="text-base sm:text-lg font-semibold text-(--text-h)">{safeT(`days.${day}`)}</h3>
-            <div className="flex justify-between items-center gap-2">
-              <p className="text-sm text-(--text)">{safeT(`workout_activity_${plan.activity}`, { defaultValue: plan.activity })}</p>
-              <button
-                onClick={() => setIsEditing(!isEditing)}
-                className="text-xs text-(--accent) hover:underline"
-              >
-                {isEditing ? safeT('workout_done') : safeT('workout_edit')}
-              </button>
-            </div>
             {!isCompatible && (
               <p className="text-xs text-(--accent) mt-1">{safeT('workout_incompatible_filter', { defaultValue: 'Esercizio non compatibile' })}</p>
             )}
-            {userData ? (
-              <p className="text-xs text-(--accent) font-medium mt-1">
-                {safeT('workout_calories_burned', { defaultValue: '🔥 ~{calories} kcal', calories: caloriesBurned })}
-              </p>
-            ) : (
-              <p className="text-xs text-(--text-timestamp) mt-1 italic opacity-60">
-                {safeT('workout_calories_enter_weight', { defaultValue: 'Inserisci il peso per vedere le calorie bruciate' })}
-              </p>
-            )}
+            <p className="text-xs text-(--accent) font-medium mt-1">
+              {safeT('workout_calories_burned', { defaultValue: '🔥 ~{calories} kcal', calories: caloriesBurned })}
+            </p>
           </div>
         </div>
 
@@ -210,7 +195,7 @@ export default function WorkoutDayCard({
                 {safeT('hub_info')}
               </button>
               <span className="text-xs text-(--text) opacity-70">
-                {safeT(`workout_${exercise.id}_info_desc`)}
+                {safeT(`workout_${exercise.id}_desc`)}
               </span>
             </div>
           </div>

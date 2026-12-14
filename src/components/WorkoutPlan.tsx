@@ -62,13 +62,6 @@ export default function WorkoutPlan() {
           />
         ))}
       </div>
-
-      {/* Footer with GIF credit */}
-      <div className="mt-8 pt-6 border-t border-(--border)">
-        <div className="text-center text-xs text-(--text) opacity-60">
-          {t('workout_gif_credit', { defaultValue: 'Esercizi GIF © hasaneyldrm/exercises-dataset / Creative Commons 4.0' })}
-        </div>
-      </div>
     </div>
   );
 }

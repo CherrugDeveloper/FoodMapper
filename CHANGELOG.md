@@ -1,3 +1,19 @@
+## [2.12.266] - 2026-12-14
+
+### Fixed
+- **WorkoutDayCard UI/UX**:
+  - Fixed calorie display: now shows calculated calories always instead of requiring userData.
+  - Removed activity name label from below day title.
+  - Fixed raw translation key display: changed `workout_${id}_info_desc` to `workout_${id}_desc`.
+- **WorkoutPlan**: Removed "Crediti GIF" footer section.
+
+### Added
+- **i18n**: Added `workout_alternate_lateral_pulldown_name` translation key for Italian locale.
+
+### Tests
+- `npx tsc --noEmit`: passes with no errors
+- `npm run test:run`: 241 tests passing across 23 test files
+
 ## [2.12.264] - 2026-12-13
 
 ### Added
