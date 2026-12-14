@@ -161,7 +161,7 @@ export default function ExerciseDetailModal({
                           />
                         ) : (
                           <img
-                            src={gifUrls?.svg || gifUrls?.gif}
+                            src={gifUrls?.gif}
                             alt={ex.name}
                             className="w-full h-full object-contain"
                             onError={(e) => {
