@@ -1,7 +1,7 @@
 ## [2.12.270] - 2026-12-14
 
 ### Fixed
-- **ExerciseDetailModal**: Fixed unused variable `setEstimatedLoadKg` that was declared but never used in the modal component.
+- **ExerciseDetailModal**: Added missing `useState` declaration for `estimatedLoadKg` to fix TypeScript error "No value exists in scope for the shorthand property".
 - **WorkoutDayCard**: Fixed unused parameter `onExerciseClick` in the exercise card click handler.
 - **exercisesDataset.ts**: Fixed unused variable `exercisesDataset` that caused ESLint warnings.
 

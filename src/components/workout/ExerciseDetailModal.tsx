@@ -32,6 +32,7 @@ export default function ExerciseDetailModal({
   const [reps, setReps] = useState<string>('10-12');
   const [restSec, setRestSec] = useState<number>(90);
   const [holdSec, setHoldSec] = useState<number>(30);
+  const [estimatedLoadKg, setEstimatedLoadKg] = useState<number>(0);
   const [showExerciseList, setShowExerciseList] = useState<boolean>(mode === 'add');
 
   const exercise = getExerciseById(selectedExerciseId);

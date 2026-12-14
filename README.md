@@ -3,7 +3,7 @@
 ## v2.12.270
 
 ### Fixed
-- **ExerciseDetailModal**: Fixed unused variable `setEstimatedLoadKg` that was declared but never used in the modal component.
+- **ExerciseDetailModal**: Added missing `estimatedLoadKg` state and initializer to resolve TypeScript errors and correctly handle exercise load data.
 - **WorkoutDayCard**: Fixed unused parameter `onExerciseClick` in the exercise card click handler.
 - **exercisesDataset.ts**: Fixed unused variable `exercisesDataset` that caused ESLint warnings.
 
