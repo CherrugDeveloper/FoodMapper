@@ -35,6 +35,27 @@ export const EQUIPMENT_MAPPING: Record<string, EquipmentType[]> = {
   'rowing machine': ['cardio_machine'],
   'elliptical': ['cardio_machine'],
   'stair master': ['cardio_machine'],
+  'assisted': ['machine'],
+  'band': ['bands'],
+  'bosu ball': ['bodyweight'],
+  'ez barbell': ['barbell'],
+  'hammer': ['dumbbells'],
+  'leverage machine': ['machine'],
+  'medicine ball': ['dumbbells'],
+  'olympic barbell': ['barbell'],
+  'roller': ['bodyweight'],
+  'rope': ['machine'],
+  'skierg machine': ['cardio_machine'],
+  'sled machine': ['machine'],
+  'smith machine': ['machine'],
+  'stability ball': ['bodyweight'],
+  'stepmill machine': ['cardio_machine'],
+  'tire': ['bodyweight'],
+  'trap bar': ['barbell'],
+  'upper body ergometer': ['cardio_machine'],
+  'weighted': ['bodyweight'],
+  'wheel roller': ['bodyweight'],
+  'resistance band': ['bands'],
 };
 
 // Mapping categoria dal dataset esterno ai categorie interne
@@ -73,6 +94,10 @@ export const CATEGORY_MAPPING: Record<string, ExerciseCategory> = {
   'hiit': 'hiit',
   'plyometrics': 'hiit',
   'rest': 'rest',
+  // GymVisual categories
+  'lower arms': 'strength_core',
+  'neck': 'strength_core',
+  'upper legs': 'strength_lower',
 };
 
 // Mapping target muscle dal dataset esterno ai muscoli interni
