@@ -1,7 +1,7 @@
 ## [2.12.267] - 2026-12-14
 
 ### Fixed
-- **WorkoutDayCard**: Removed unused `isEditing` state variable and its import, resolving ESLint warnings about declared but never used values.
+- **WorkoutDayCard**: Restored `useState` import from React that was removed during refactoring, resolving `Cannot find name 'useState'` TypeScript errors.
 
 ### Tests
 - `npm run lint`: 0 errors, 0 warnings
