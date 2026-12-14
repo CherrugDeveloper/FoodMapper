@@ -222,7 +222,7 @@ function planToDayPlans(
         day,
         exerciseId: mainEx.exerciseId,
         activity: getExerciseActivity(t, mainEx.exerciseId),
-        duration: `${mainEx.durationMin} min`,
+        duration: mainEx.durationMin ? `${mainEx.durationMin} min` : `${mainEx.sets} x ${mainEx.reps}`,
         exercises: dayWorkout.exercises,
       };
     } else {
@@ -338,7 +338,7 @@ interface UseWorkoutPlanReturn {
   handleSettingChange: <K extends keyof WorkoutPlanSettings>(key: K, value: WorkoutPlanSettings[K]) => void;
   handleFilterChange: (nextFilter: EquipmentFilter) => void;
   handleExerciseChange: (day: DayKey, exerciseId: string) => void;
-  handleAddExercise: (day: DayKey, exerciseId: string, durationMin: number) => void;
+  handleAddExercise: (day: DayKey, exerciseId: string, prescription?: Partial<PlannedExercise>) => void;
   handleRemoveExercise: (day: DayKey, exerciseId: string) => void;
   handleDurationChange: (day: DayKey, duration: string) => void;
   handleNoteChange: (day: DayKey, note: string) => void;
@@ -665,8 +665,8 @@ export function useWorkoutPlan(options: UseWorkoutPlanOptions = {}): UseWorkoutP
     });
   };
 
-  // Aggiungi un esercizio alla giornata (aggiorna durata se esiste già)
-  const handleAddExercise = (day: DayKey, exerciseId: string, durationMin: number) => {
+  // Aggiungi un esercizio alla giornata (aggiorna prescrizione se esiste già)
+  const handleAddExercise = (day: DayKey, exerciseId: string, prescription?: Partial<PlannedExercise>) => {
     updatePlan(prev => {
       const currentPlan = prev[day];
       const existingExercises = currentPlan.exercises || [];
@@ -675,9 +675,9 @@ export function useWorkoutPlan(options: UseWorkoutPlanOptions = {}): UseWorkoutP
       const exists = existingExercises.some(ex => ex.exerciseId === exerciseId);
       
       if (exists) {
-        // Update duration if exists
+        // Update prescription if exists
         const updatedExercises = existingExercises.map(ex =>
-          ex.exerciseId === exerciseId ? { ...ex, durationMin } : ex
+          ex.exerciseId === exerciseId ? { ...ex, ...prescription } : ex
         );
         
         return {
@@ -689,8 +689,17 @@ export function useWorkoutPlan(options: UseWorkoutPlanOptions = {}): UseWorkoutP
         };
       }
       
-      // Add new exercise
-      const newExercises = [...existingExercises, { exerciseId, durationMin, order: existingExercises.length }];
+      // Add new exercise with prescription
+      const newExercises = [...existingExercises, {
+        exerciseId,
+        order: existingExercises.length,
+        durationMin: prescription?.durationMin,
+        sets: prescription?.sets,
+        reps: prescription?.reps,
+        restSec: prescription?.restSec,
+        holdSec: prescription?.holdSec,
+        estimatedLoadKg: prescription?.estimatedLoadKg
+      }];
       
       return {
         ...prev,

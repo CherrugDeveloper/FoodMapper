@@ -1,5 +1,20 @@
 # FoodMapper
 
+## v2.12.269
+
+### Changed
+- **Workout Data Model Migration**: Migrated exercise prescription model from simple "duration in minutes" to comprehensive "sets/reps/weight/rest" model supporting cardio (durationMin), strength (sets, reps, estimatedLoadKg, restSec), core (sets, holdSec), and HIIT (sets, reps, restSec).
+
+### Fixed
+- **ExerciseDetailModal**: Fixed `onSave` handler signature to accept single `PlannedExercise` object.
+- **useWorkoutPlan**: Updated `handleAddExercise` to accept `Partial<PlannedExercise>` for flexible exercise prescription.
+- **WorkoutDayCard**: Resolved duplicate exercise display issue caused by improper state management.
+
+### Tests
+- `npm run lint`: 0 errors, 0 warnings
+- `npx tsc --noEmit`: passes with no errors
+- `npm run test:run`: 241 tests passing across 23 test files
+
 ## v2.12.267
 
 ### Fixed
@@ -9,7 +24,6 @@
 - `npm run lint`: 0 errors, 0 warnings
 - `npx tsc --noEmit`: passes with no errors
 - `npm run test:run`: 241 tests passing across 23 test files
-
 ## v2.12.264
 
 ### Added

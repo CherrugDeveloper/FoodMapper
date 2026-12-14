@@ -135,10 +135,21 @@ export interface ExternalExercise {
 
 function calculateMET(name: string, _equipment: EquipmentType[], _category: ExerciseCategory): number {
   const nameLower = name.toLowerCase();
-  if (nameLower.includes('run')) return 9.0;
+  if (nameLower.includes('run') || nameLower.includes('jog') || nameLower.includes('sprint')) return 9.0;
   if (nameLower.includes('walk')) return 3.5;
+  if (nameLower.includes('bike') || nameLower.includes('cycling') || nameLower.includes('cycle')) return 7.0;
+  if (nameLower.includes('swim')) return 6.0;
   if (nameLower.includes('push')) return 3.8;
   if (nameLower.includes('squat')) return 5.0;
+  if (nameLower.includes('deadlift')) return 6.0;
+  if (nameLower.includes('lunge')) return 4.5;
+  if (nameLower.includes('plank')) return 3.0;
+  if (nameLower.includes('pull') || nameLower.includes('chin')) return 8.0;
+  if (nameLower.includes('bench')) return 5.0;
+  if (nameLower.includes('burpee') || nameLower.includes('jump')) return 10.0;
+  if (nameLower.includes('yoga') || nameLower.includes('stretch')) return 2.0;
+  if (nameLower.includes('curl') || nameLower.includes('raise') || nameLower.includes('extension')) return 3.0;
+  if (nameLower.includes('row')) return 4.5;
   
   return 5.0;
 }
@@ -174,10 +185,82 @@ function getRecommendedSetsReps(_category: ExerciseCategory, _equipment: Equipme
   return '3 serie - 10-12 rip';
 }
 
+interface DefaultPrescription {
+  sets?: number;
+  reps?: string;
+  holdSec?: number;
+  restSec?: number;
+  durationMin?: number;
+}
+
+function getDefaultPrescription(category: ExerciseCategory): DefaultPrescription {
+  switch (category) {
+    case 'cardio':
+      return { durationMin: 30 };
+    case 'strength_upper':
+    case 'strength_lower':
+      return { sets: 3, reps: '10-12', restSec: 90 };
+    case 'strength_core':
+      return { sets: 3, reps: '30-45', holdSec: 40, restSec: 60 };
+    case 'mobility':
+    case 'yoga':
+    case 'stretching':
+      return { durationMin: 5 };
+    case 'hiit':
+      return { sets: 4, reps: '30', restSec: 30, durationMin: 10 };
+    case 'rest':
+      return { durationMin: 15 };
+    default:
+      return { sets: 3, reps: '10-12', restSec: 90 };
+  }
+}
+
+function getDefaultRestSec(category: ExerciseCategory): number {
+  switch (category) {
+    case 'strength_upper':
+    case 'strength_lower':
+      return 90;
+    case 'strength_core':
+      return 60;
+    case 'hiit':
+      return 30;
+    default:
+      return 60;
+  }
+}
+
+/**
+ * Calcola durata stimata in minuti per un esercizio di forza/core
+ * basato su serie, ripetizioni, hold time e recuperi
+ */
+export function calculateStrengthDuration(
+  sets: number,
+  repsPerSet: number,
+  restSec: number,
+  holdSec?: number
+): number {
+  const workTimeSec = holdSec ? sets * holdSec : sets * repsPerSet * 3; // 3 sec per rep
+  const totalRestSec = (sets - 1) * restSec;
+  return Math.round((workTimeSec + totalRestSec) / 60 * 10) / 10; // 1 decimale
+}
+
+/**
+ * Estrae reps numeriche da stringa (es. "12-15" -> 13.5)
+ */
+export function parseRepsRange(reps: string): number {
+  if (reps.includes('-')) {
+    const [min, max] = reps.split('-').map(Number);
+    return (min + max) / 2;
+  }
+  const num = parseInt(reps, 10);
+  return isNaN(num) ? 10 : num;
+}
+
 export function convertExercise(ext: ExternalExercise): ExerciseInfo {
   const mappedEquipment = EQUIPMENT_MAPPING[ext.equipment] || ['bodyweight'];
   const mappedCategory = CATEGORY_MAPPING[ext.category] || 'strength_upper';
   const met = calculateMET(ext.name, mappedEquipment, mappedCategory);
+  const prescription = getDefaultPrescription(mappedCategory);
   
   return {
     id: ext.id,
@@ -195,7 +278,7 @@ export function convertExercise(ext: ExternalExercise): ExerciseInfo {
     instructions: ext.instructions.en || ext.instructions.it || '',
     steps: ext.instruction_steps.en || ext.instruction_steps.it || [],
     gifUrl: ext.gif_url,
-    recommendedDurationMin: getRecommendedDuration(mappedCategory, met),
+    recommendedDurationMin: prescription.durationMin ?? getRecommendedDuration(mappedCategory, met),
     recommendedSetsReps: getRecommendedSetsReps(mappedCategory, mappedEquipment),
   };
 }

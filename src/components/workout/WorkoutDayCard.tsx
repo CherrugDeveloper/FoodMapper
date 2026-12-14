@@ -44,11 +44,11 @@ export default function WorkoutDayCard({
   };
 
   // Calcola tutte le calorie degli esercizi del giorno
-  const allExercises = [
-    { exerciseId: plan.exerciseId, durationMin: parseDuration(plan.duration) },
-    ...(plan.exercises?.map(ex => ({ exerciseId: ex.exerciseId, durationMin: ex.durationMin })) || [])
-  ];
-  
+  // Usa plan.exercises se disponibile, altrimenti crea un array con il singolo esercizio
+  const allExercises: { exerciseId: string; durationMin: number }[] = plan.exercises?.length
+    ? plan.exercises.map(ex => ({ exerciseId: ex.exerciseId, durationMin: ex.durationMin ?? parseDuration(plan.duration) }))
+    : [{ exerciseId: plan.exerciseId, durationMin: parseDuration(plan.duration) }];
+
   const weightKg = userData?.weightKg ?? 70;
   const totalCaloriesBurned = allExercises.reduce((total, ex) => {
     return total + calculateExerciseCalories(ex.exerciseId, weightKg, ex.durationMin);
@@ -166,22 +166,22 @@ export default function WorkoutDayCard({
                     <span className="text-sm font-medium text-(--text-h) block truncate">
                       {safeT(`workout_${ex.exerciseId}_name`, { defaultValue: exData?.name ?? ex.exerciseId })}
                     </span>
-                    <span className="text-xs opacity-70 block mt-0.5">{ex.durationMin} min</span>
+                    <span className="text-xs opacity-70 block mt-0.5">
+                      {exData?.recommendedSetsReps || (ex.durationMin ? `${ex.durationMin} min` : '')}
+                    </span>
                   </div>
                 </button>
                 
-                {/* Remove button - hide for main exercise if it's the only one */}
-                {!(isMain && allExercises.length === 1) && (
-                  <button
-                    onClick={() => onRemoveExercise(day, ex.exerciseId)}
-                    className="p-1.5 rounded-full hover:bg-red-500/10 text-red-500 transition-colors shrink-0"
-                    aria-label={safeT('workout_remove_exercise', { defaultValue: 'Rimuovi esercizio' })}
-                  >
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                  </button>
-                )}
+                {/* Remove button */}
+                <button
+                  onClick={() => onRemoveExercise(day, ex.exerciseId)}
+                  className="p-1.5 rounded-full hover:bg-red-500/10 text-red-500 transition-colors shrink-0"
+                  aria-label={safeT('workout_remove_exercise', { defaultValue: 'Rimuovi esercizio' })}
+                >
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
               </div>
             );
           })}
@@ -198,34 +198,6 @@ export default function WorkoutDayCard({
             placeholder={safeT('workout_note_placeholder', { defaultValue: 'Note...' })}
           />
         </div>
-
-        {/* Scientific Info Integration */}
-        {exercise && (
-          <div className="mt-3 p-3 rounded-xl bg-(--code-bg) border border-(--border) animate-fade-in">
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => {
-                  const articleId = `workout_${exercise.id}_info`;
-                  const foundArticle = EDUCATIONAL_ARTICLES.find(a => a.id === articleId);
-                  if (foundArticle) {
-                    window.open(`/educational/${articleId}`, '_blank');
-                  }
-                }}
-                className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm font-medium text-(--accent) hover:bg-(--accent)/10 transition-all cursor-pointer"
-                aria-label="Visualizza informazioni scientifiche"
-              >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-5h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 7.5l3.134 5.318m0 0-3.134 5.318m0-10.636 3.134 5.318" />
-                </svg>
-                {safeT('hub_info')}
-              </button>
-              <span className="text-xs text-(--text) opacity-70">
-                {safeT(`workout_${exercise.id}_desc`)}
-              </span>
-            </div>
-          </div>
-        )}
       </div>
 
       {/* Modal for Exercise Details */}

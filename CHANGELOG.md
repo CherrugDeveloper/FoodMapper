@@ -1,3 +1,22 @@
+## [2.12.269] - 2026-12-14
+
+### Changed
+- **Workout Data Model Migration**: Migrated exercise prescription model from simple "duration in minutes" to comprehensive "sets/reps/weight/rest" model supporting:
+  - Cardio exercises: `durationMin` field
+  - Strength exercises: `sets`, `reps`, `estimatedLoadKg`, `restSec` fields
+  - Core/Isometric exercises: `sets`, `holdSec` fields
+  - HIIT workouts: `sets`, `reps`, `restSec` fields
+
+### Fixed
+- **ExerciseDetailModal**: Fixed `onSave` handler signature to accept single `PlannedExercise` object instead of separate parameters.
+- **useWorkoutPlan**: Updated `handleAddExercise` to accept `Partial<PlannedExercise>` for flexible exercise prescription.
+- **WorkoutDayCard duplicati**: Resolved issue with duplicate exercise display caused by improper state management.
+
+### Tests
+- `npm run lint`: 0 errors, 0 warnings
+- `npx tsc --noEmit`: passes with no errors
+- `npm run test:run`: 241 tests passing across 23 test files
+
 ## [2.12.268] - 2026-12-14
 
 ### Fixed
@@ -5,6 +24,7 @@
 - **ExerciseDetailModal**: Implemented media display fallback chain (embed video → animated GIF with fallback → SVG ExerciseFigure) for exercise detail view.
 - **WorkoutDayCard**: Added unified exercise cards with edit/delete functionality and proper state management for exercise modifications.
 - **useWorkoutPlan**: Added toggles for diet and workout enablement, allowing independent control of both features.
+- **ExerciseDetailModal**: Fixed TypeScript error where `gifUrls?.svg` was used but the type only includes `gif` and `fallback` properties.
 
 ### Added
 - **ExerciseDetailModal**: New component for detailed exercise view with video/GIF support, description, steps, and equipment information.
@@ -15,7 +35,6 @@
 - `npm run lint`: 0 errors, 0 warnings
 - `npx tsc --noEmit`: passes with no errors
 - `npm run test:run`: 241 tests passing across 23 test files
-
 ## [2.12.267] - 2026-12-14
 
 ### Fixed

@@ -95,10 +95,18 @@ export interface DayWorkout {
 
 export interface PlannedExercise {
   exerciseId: string;
+  /** Numero di serie (per esercizi di forza/core) */
   sets?: number;
-  reps?: string; // es. "12-15" o "30 sec"
+  /** Ripetizioni o tempo di mantenimento. Es: "12-15", "30 sec" */
+  reps?: string;
+  /** Durata in minuti (per cardio/mobilità). Derivata da sets×reps×holdSec per forza */
   durationMin?: number;
+  /** Recupero tra serie in secondi */
   restSec?: number;
+  /** Tempo di mantenimento isometrico in secondi (per core/plank) */
+  holdSec?: number;
+  /** Carico stimato in kg (per esercizi con pesi) */
+  estimatedLoadKg?: number;
   order: number;
   notes?: string;
 }

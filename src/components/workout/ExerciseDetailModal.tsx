@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { getExerciseGifUrl, getVideoEmbedUrl } from '../../utils/exerciseGifHelpers';
-import { getExerciseById, getAllExerciseIds, type EquipmentFilter } from '../../utils/workoutData';
+import { getExerciseById, getAllExerciseIds, type EquipmentFilter, type PlannedExercise } from '../../utils/workoutData';
 import { getExerciseAttribution } from '../../utils/exerciseImageMetadata';
 import { useSafeTranslation } from '../../hooks/useSafeTranslation';
 
@@ -9,7 +9,7 @@ interface ExerciseDetailModalProps {
   isOpen: boolean;
   onClose: () => void;
   mode?: 'view' | 'add' | 'edit';
-  onSave?: (exerciseId: string, durationMin: number) => void;
+  onSave?: (exercise: PlannedExercise) => void;
   filteredExerciseIds?: string[];
   filter?: EquipmentFilter;
 }
@@ -28,6 +28,11 @@ export default function ExerciseDetailModal({
   const overlayRef = useRef<HTMLDivElement>(null);
   const [selectedExerciseId, setSelectedExerciseId] = useState<string>(exerciseId);
   const [durationMin, setDurationMin] = useState<number>(30);
+  const [sets, setSets] = useState<number>(3);
+  const [reps, setReps] = useState<string>('10-12');
+  const [restSec, setRestSec] = useState<number>(90);
+  const [holdSec, setHoldSec] = useState<number>(30);
+  const [estimatedLoadKg, setEstimatedLoadKg] = useState<number>(0);
   const [showExerciseList, setShowExerciseList] = useState<boolean>(mode === 'add');
 
   const exercise = getExerciseById(selectedExerciseId);
@@ -201,7 +206,16 @@ export default function ExerciseDetailModal({
   // Handle save
   const handleSaveClick = () => {
     if (onSave && selectedExerciseId) {
-      onSave(selectedExerciseId, durationMin);
+      onSave({
+        exerciseId: selectedExerciseId,
+        durationMin,
+        sets,
+        reps,
+        restSec,
+        holdSec,
+        estimatedLoadKg,
+        order: 0
+      });
     }
   };
 
@@ -362,24 +376,83 @@ export default function ExerciseDetailModal({
               </div>
             )}
 
-            {/* Duration input / selector */}
-            {mode !== 'view' && (
-              <div className="pt-4 border-t border-(--border)/50">
-                <label className="block text-sm font-medium text-(--text) mb-2">
-                  {safeT('workout_duration', { defaultValue: 'Durata' })}
-                </label>
-                <input
-                  type="number"
-                  min={5}
-                  max={120}
-                  step={5}
-                  value={durationMin}
-                  onChange={(e) => setDurationMin(parseInt(e.target.value, 10) || 30)}
-                  className="w-full px-3 py-2 rounded-lg border border-(--border) bg-(--bg) text-(--text-h) focus:outline-none focus:ring-2 focus:ring-(--accent)"
-                />
-                <p className="text-xs text-(--text) opacity-70 mt-1">
-                  {safeT('workout_duration_min', { defaultValue: 'minuti' })}
-                </p>
+            {/* Exercise prescription inputs */}
+            {mode !== 'view' && exercise && (
+              <div className="pt-4 border-t border-(--border)/50 space-y-4">
+                <h3 className="text-sm font-medium text-(--text)">
+                  {safeT('workout_prescription', { defaultValue: 'Prescrizione' })}
+                </h3>
+                {exercise.category.includes('cardio') ? (
+                  <div>
+                    <label className="block text-xs text-(--text) mb-1">
+                      {safeT('workout_duration', { defaultValue: 'Durata (min)' })}
+                    </label>
+                    <input
+                      type="number"
+                      min={5}
+                      max={120}
+                      step={5}
+                      value={durationMin}
+                      onChange={(e) => setDurationMin(parseInt(e.target.value, 10) || 30)}
+                      className="w-full px-3 py-2 rounded-lg border border-(--border) bg-(--bg) text-(--text-h) focus:outline-none focus:ring-2 focus:ring-(--accent)"
+                    />
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs text-(--text) mb-1">
+                        {safeT('workout_sets', { defaultValue: 'Serie' })}
+                      </label>
+                      <input
+                        type="number"
+                        min={1}
+                        max={10}
+                        value={sets}
+                        onChange={(e) => setSets(parseInt(e.target.value, 10) || 3)}
+                        className="w-full px-3 py-2 rounded-lg border border-(--border) bg-(--bg) text-(--text-h) focus:outline-none focus:ring-2 focus:ring-(--accent)"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs text-(--text) mb-1">
+                        {safeT('workout_reps', { defaultValue: 'Reps/Sec' })}
+                      </label>
+                      <input
+                        type="text"
+                        value={reps}
+                        onChange={(e) => setReps(e.target.value)}
+                        className="w-full px-3 py-2 rounded-lg border border-(--border) bg-(--bg) text-(--text-h) focus:outline-none focus:ring-2 focus:ring-(--accent)"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs text-(--text) mb-1">
+                        {safeT('workout_rest', { defaultValue: 'Riposo (sec)' })}
+                      </label>
+                      <input
+                        type="number"
+                        min={0}
+                        max={180}
+                        value={restSec}
+                        onChange={(e) => setRestSec(parseInt(e.target.value, 10) || 90)}
+                        className="w-full px-3 py-2 rounded-lg border border-(--border) bg-(--bg) text-(--text-h) focus:outline-none focus:ring-2 focus:ring-(--accent)"
+                      />
+                    </div>
+                    {exercise.category === 'strength_core' && (
+                      <div>
+                        <label className="block text-xs text-(--text) mb-1">
+                          {safeT('workout_hold', { defaultValue: 'Mantenimento (sec)' })}
+                        </label>
+                        <input
+                          type="number"
+                          min={0}
+                          max={120}
+                          value={holdSec}
+                          onChange={(e) => setHoldSec(parseInt(e.target.value, 10) || 30)}
+                          className="w-full px-3 py-2 rounded-lg border border-(--border) bg-(--bg) text-(--text-h) focus:outline-none focus:ring-2 focus:ring-(--accent)"
+                        />
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             )}
 
