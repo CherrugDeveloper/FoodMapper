@@ -79,6 +79,7 @@ export interface WorkoutPlanInput {
 }
 
 export interface WeeklyWorkoutPlan {
+  weekIndex: number;
   days: Record<string, DayWorkout>;
   totalSessionsPerWeek: number;
   estimatedWeeklyCaloriesBurned: number;
@@ -130,7 +131,7 @@ export interface BuildPlanOptions {
 // ============================================
 
 /**
- * Unisce il formato di serie e ripetizioni trasformando "3 x 12-15" in "3×12-15"
+ * Unisce il formato di serie e ripetizioni trasformando "3×12-15" in "3×12-15"
  * Gestisce anche formati diversi come minuti, secondi, "per lato", "totali", ecc.
  */
 export function formatSetsReps(input: string): string {
@@ -273,7 +274,7 @@ export const EXERCISES: Record<string, ExerciseInfo> = {
     ],
     gifUrl: 'https://media.giphy.com/media/3o6Zt0gK1u0Q7vCI6A/giphy.gif',
     recommendedDurationMin: 15,
-    recommendedSetsReps: '5 x 2 min',
+    recommendedSetsReps: '5×2 min',
     notes: 'Alto impatto - evitare se problemi ginocchia/caviglie',
   },
 
@@ -300,7 +301,7 @@ export const EXERCISES: Record<string, ExerciseInfo> = {
     ],
     gifUrl: 'https://media.giphy.com/media/ZcpLmSQs5ACLVcyg5N/giphy.gif',
     recommendedDurationMin: 15,
-    recommendedSetsReps: '3 x 10-15',
+    recommendedSetsReps: '3×10-15',
     notes: 'Modifica: ginocchia a terra se troppo difficile',
   },
   pushup_knee: {
@@ -324,7 +325,7 @@ export const EXERCISES: Record<string, ExerciseInfo> = {
     ],
     gifUrl: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
     recommendedDurationMin: 15,
-    recommendedSetsReps: '3 x 12-20',
+    recommendedSetsReps: '3×12-20',
     notes: 'Versione facilitata per principianti',
   },
   pushup_incline: {
@@ -348,7 +349,7 @@ export const EXERCISES: Record<string, ExerciseInfo> = {
     ],
     gifUrl: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
     recommendedDurationMin: 15,
-    recommendedSetsReps: '3 x 12-15',
+    recommendedSetsReps: '3×12-15',
     notes: 'Focus su petto superiore - mani su superficie elevata',
   },
   pushup_decline: {
@@ -372,7 +373,7 @@ export const EXERCISES: Record<string, ExerciseInfo> = {
     ],
     gifUrl: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
     recommendedDurationMin: 15,
-    recommendedSetsReps: '3 x 8-12',
+    recommendedSetsReps: '3×8-12',
     notes: 'Focus su petto inferiore - piedi elevati',
   },
   pullup: {
@@ -397,7 +398,7 @@ export const EXERCISES: Record<string, ExerciseInfo> = {
     ],
     gifUrl: 'https://media.giphy.com/media/h8INkq8LVPpSrcAbWT/giphy.gif',
     recommendedDurationMin: 15,
-    recommendedSetsReps: '3 x 5-10',
+    recommendedSetsReps: '3×5-10',
     notes: 'Usa banda elastica per assistenza se necessario',
   },
   chinup: {
@@ -421,7 +422,7 @@ export const EXERCISES: Record<string, ExerciseInfo> = {
     ],
     gifUrl: 'https://media.giphy.com/media/h8INkq8LVPpSrcAbWT/giphy.gif',
     recommendedDurationMin: 15,
-    recommendedSetsReps: '3 x 5-10',
+    recommendedSetsReps: '3×5-10',
     notes: 'Presa supina - più focus bicipiti',
   },
   dip: {
@@ -445,7 +446,7 @@ export const EXERCISES: Record<string, ExerciseInfo> = {
     ],
     gifUrl: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
     recommendedDurationMin: 15,
-    recommendedSetsReps: '3 x 8-12',
+    recommendedSetsReps: '3×8-12',
     notes: 'Su panche parallele o bordo sedia/panchina',
   },
   bench_press: {
@@ -470,7 +471,7 @@ export const EXERCISES: Record<string, ExerciseInfo> = {
     ],
     gifUrl: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
     recommendedDurationMin: 20,
-    recommendedSetsReps: '3 x 8-12',
+    recommendedSetsReps: '3×8-12',
     notes: 'Esercizio base per forza petto',
   },
   dumbbell_bench_press: {
@@ -494,7 +495,7 @@ export const EXERCISES: Record<string, ExerciseInfo> = {
     ],
     gifUrl: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
     recommendedDurationMin: 20,
-    recommendedSetsReps: '3 x 10-12',
+    recommendedSetsReps: '3×10-12',
     notes: 'Maggior range of motion rispetto al bilanciere',
   },
   shoulder_press: {
@@ -518,7 +519,7 @@ export const EXERCISES: Record<string, ExerciseInfo> = {
     ],
     gifUrl: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
     recommendedDurationMin: 15,
-    recommendedSetsReps: '3 x 10-12',
+    recommendedSetsReps: '3×10-12',
     notes: 'In piedi o seduto - core contratto',
   },
   lateral_raise: {
@@ -616,7 +617,7 @@ export const EXERCISES: Record<string, ExerciseInfo> = {
     ],
     gifUrl: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
     recommendedDurationMin: 10,
-    recommendedSetsReps: '3 x 12-15',
+    recommendedSetsReps: '3×12-15',
     notes: 'Gomiti fissi ai lati, niente slancio',
   },
   triceps_extension: {
@@ -640,7 +641,7 @@ export const EXERCISES: Record<string, ExerciseInfo> = {
     ],
     gifUrl: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
     recommendedDurationMin: 10,
-    recommendedSetsReps: '3 x 12-15',
+    recommendedSetsReps: '3×12-15',
     notes: 'Overhead o pushdown - gomiti vicini alla testa',
   },
   face_pull: {
@@ -664,7 +665,7 @@ export const EXERCISES: Record<string, ExerciseInfo> = {
     ],
     gifUrl: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
     recommendedDurationMin: 10,
-    recommendedSetsReps: '3 x 15-20',
+    recommendedSetsReps: '3×15-20',
     notes: 'Fondamentale per salute spalla e postura',
   },
 
@@ -691,7 +692,7 @@ export const EXERCISES: Record<string, ExerciseInfo> = {
     ],
     gifUrl: 'https://media.giphy.com/media/13qNgjjIAYSwLe/giphy.gif',
     recommendedDurationMin: 20,
-    recommendedSetsReps: '3 x 12-15',
+    recommendedSetsReps: '3×12-15',
     notes: 'Re del esercizi per gambe - scendi fino a parallelo',
   },
   goblet_squat: {
@@ -715,7 +716,7 @@ export const EXERCISES: Record<string, ExerciseInfo> = {
     ],
     gifUrl: 'https://media.giphy.com/media/3oKIPvcdnW1xs9m5IA/giphy.gif',
     recommendedDurationMin: 20,
-    recommendedSetsReps: '3 x 12-15',
+    recommendedSetsReps: '3×12-15',
     notes: 'Peso al petto - insegna pattern corretto',
   },
   lunge: {
@@ -740,7 +741,7 @@ export const EXERCISES: Record<string, ExerciseInfo> = {
     ],
     gifUrl: 'https://media.giphy.com/media/r0WOepedKqxNjS3zM0/giphy.gif',
     recommendedDurationMin: 15,
-    recommendedSetsReps: '3 x 10-12 per gamba',
+    recommendedSetsReps: '3×10-12 per gamba',
     notes: 'Ginocchio non oltre la punta del piede',
   },
   reverse_lunge: {
@@ -764,7 +765,7 @@ export const EXERCISES: Record<string, ExerciseInfo> = {
     ],
     gifUrl: 'https://media.giphy.com/media/r0WOepedKqxNjS3zM0/giphy.gif',
     recommendedDurationMin: 15,
-    recommendedSetsReps: '3 x 10-12 per gamba',
+    recommendedSetsReps: '3×10-12 per gamba',
     notes: 'Meno stress su ginocchia rispetto affondi frontali',
   },
   bulgarian_split_squat: {
@@ -788,7 +789,7 @@ export const EXERCISES: Record<string, ExerciseInfo> = {
     ],
     gifUrl: 'https://media.giphy.com/media/l4FGFlC4VincVei1q/giphy.gif',
     recommendedDurationMin: 15,
-    recommendedSetsReps: '3 x 8-10 per gamba',
+    recommendedSetsReps: '3×8-10 per gamba',
     notes: 'Piede posteriore su panca - molto intenso',
   },
   deadlift: {
@@ -813,7 +814,7 @@ export const EXERCISES: Record<string, ExerciseInfo> = {
     ],
     gifUrl: 'https://media.giphy.com/media/xT0xenc4lKQlhf1Ohi/giphy.gif',
     recommendedDurationMin: 20,
-    recommendedSetsReps: '3 x 8-10',
+    recommendedSetsReps: '3×8-10',
     notes: 'Schiena neutra, spingi con i talloni',
   },
   romanian_deadlift: {
@@ -837,7 +838,7 @@ export const EXERCISES: Record<string, ExerciseInfo> = {
     ],
     gifUrl: 'https://media.giphy.com/media/6GQVQG3FsmbDrszX4M/giphy.gif',
     recommendedDurationMin: 15,
-    recommendedSetsReps: '3 x 10-12',
+    recommendedSetsReps: '3×10-12',
     notes: 'Focus catena posteriore - ginocchia leggermente flesse',
   },
   hip_thrust: {
@@ -861,7 +862,7 @@ export const EXERCISES: Record<string, ExerciseInfo> = {
     ],
     gifUrl: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
     recommendedDurationMin: 15,
-    recommendedSetsReps: '3 x 12-15',
+    recommendedSetsReps: '3×12-15',
     notes: 'Miglior esercizio per glutei - spingi talloni',
   },
   glute_bridge: {
@@ -885,7 +886,7 @@ export const EXERCISES: Record<string, ExerciseInfo> = {
     ],
     gifUrl: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
     recommendedDurationMin: 10,
-    recommendedSetsReps: '3 x 15-20',
+    recommendedSetsReps: '3×15-20',
     notes: 'Versione base hip thrust - a terra',
   },
   calf_raise: {
@@ -909,7 +910,7 @@ export const EXERCISES: Record<string, ExerciseInfo> = {
     ],
     gifUrl: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
     recommendedDurationMin: 10,
-    recommendedSetsReps: '3 x 15-20',
+    recommendedSetsReps: '3×15-20',
     notes: 'Punta piedi dritta, in dentro, in fuori per completo sviluppo',
   },
   leg_press: {
@@ -933,7 +934,7 @@ export const EXERCISES: Record<string, ExerciseInfo> = {
     ],
     gifUrl: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
     recommendedDurationMin: 15,
-    recommendedSetsReps: '3 x 12-15',
+    recommendedSetsReps: '3×12-15',
     notes: 'Macchina - sicuro per carichi alti',
   },
 
@@ -959,7 +960,7 @@ export const EXERCISES: Record<string, ExerciseInfo> = {
     ],
     gifUrl: 'https://media.giphy.com/media/CLjw2mHysNEYw/giphy.gif',
     recommendedDurationMin: 10,
-    recommendedSetsReps: '3 x 30-60 sec',
+    recommendedSetsReps: '3×30-60 sec',
     notes: 'Corpo in linea retta, ombelico verso colonna',
   },
   side_plank: {
@@ -983,7 +984,7 @@ export const EXERCISES: Record<string, ExerciseInfo> = {
     ],
     gifUrl: 'https://media.giphy.com/media/3o6gDUTsbepOYTqTRK/giphy.gif',
     recommendedDurationMin: 10,
-    recommendedSetsReps: '3 x 20-40 sec per lato',
+    recommendedSetsReps: '3×20-40 sec per lato',
     notes: 'Fianchi alti, non ruotare in avanti',
   },
   crunch: {
@@ -1007,7 +1008,7 @@ export const EXERCISES: Record<string, ExerciseInfo> = {
     ],
     gifUrl: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
     recommendedDurationMin: 10,
-    recommendedSetsReps: '3 x 15-20',
+    recommendedSetsReps: '3×15-20',
     notes: 'Sollevare solo scapole, non tirare collo',
   },
   russian_twist: {
@@ -1031,7 +1032,7 @@ export const EXERCISES: Record<string, ExerciseInfo> = {
     ],
     gifUrl: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
     recommendedDurationMin: 10,
-    recommendedSetsReps: '3 x 20 totali',
+    recommendedSetsReps: '3×20 totali',
     notes: 'Piedi a terra se principiante, sollevati se avanzato',
   },
   leg_raise: {
@@ -1055,7 +1056,7 @@ export const EXERCISES: Record<string, ExerciseInfo> = {
     ],
     gifUrl: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
     recommendedDurationMin: 10,
-    recommendedSetsReps: '3 x 10-15',
+    recommendedSetsReps: '3×10-15',
     notes: 'Schiena premuta a terra, non inarcare lombari',
   },
   mountain_climber: {
@@ -1079,7 +1080,7 @@ export const EXERCISES: Record<string, ExerciseInfo> = {
     ],
     gifUrl: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
     recommendedDurationMin: 10,
-    recommendedSetsReps: '3 x 30-45 sec',
+    recommendedSetsReps: '3×30-45 sec',
     notes: 'Anche cardio - mantieni bacino stabile',
   },
   bird_dog: {
@@ -1103,7 +1104,7 @@ export const EXERCISES: Record<string, ExerciseInfo> = {
     ],
     gifUrl: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
     recommendedDurationMin: 10,
-    recommendedSetsReps: '3 x 10 per lato',
+    recommendedSetsReps: '3×10 per lato',
     notes: 'Stabilità colonna - opposto braccio/gamba',
   },
   dead_bug: {
@@ -1127,7 +1128,7 @@ export const EXERCISES: Record<string, ExerciseInfo> = {
     ],
     gifUrl: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
     recommendedDurationMin: 10,
-    recommendedSetsReps: '3 x 10 per lato',
+    recommendedSetsReps: '3×10 per lato',
     notes: 'Lombari incollati a terra - anti-estensione',
   },
   hollow_body: {
@@ -1151,7 +1152,7 @@ export const EXERCISES: Record<string, ExerciseInfo> = {
     ],
     gifUrl: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
     recommendedDurationMin: 10,
-    recommendedSetsReps: '3 x 20-30 sec',
+    recommendedSetsReps: '3×20-30 sec',
     notes: 'Posizione ginnastica - lombari a terra',
   },
 
@@ -1272,7 +1273,7 @@ export const EXERCISES: Record<string, ExerciseInfo> = {
     ],
     gifUrl: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
     recommendedDurationMin: 5,
-    recommendedSetsReps: '3 x 15-30 sec',
+    recommendedSetsReps: '3×15-30 sec',
     notes: 'Estensione colonna - non forzare lombari',
   },
   pigeon_pose: {
@@ -1372,7 +1373,7 @@ export const EXERCISES: Record<string, ExerciseInfo> = {
     ],
     gifUrl: 'https://media.giphy.com/media/sdPLLtuVeRdJ9DyCej/giphy.gif',
     recommendedDurationMin: 10,
-    recommendedSetsReps: '4 x 30 sec / 30 sec riposo',
+    recommendedSetsReps: '4×30 sec / 30 sec riposo',
     notes: 'Esercizio completo ad alta intensità - modifica: no salto',
   },
   jumping_jacks: {
@@ -1396,7 +1397,7 @@ export const EXERCISES: Record<string, ExerciseInfo> = {
     ],
     gifUrl: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
     recommendedDurationMin: 10,
-    recommendedSetsReps: '3 x 45 sec',
+    recommendedSetsReps: '3×45 sec',
     notes: 'Riscaldamento o cardio HIIT',
   },
   high_knees: {
@@ -1420,7 +1421,7 @@ export const EXERCISES: Record<string, ExerciseInfo> = {
     ],
     gifUrl: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
     recommendedDurationMin: 10,
-    recommendedSetsReps: '3 x 30-45 sec',
+    recommendedSetsReps: '3×30-45 sec',
     notes: 'Ginocchia al petto - braccia opposte',
   },
   butt_kickers: {
@@ -1444,7 +1445,7 @@ export const EXERCISES: Record<string, ExerciseInfo> = {
     ],
     gifUrl: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
     recommendedDurationMin: 10,
-    recommendedSetsReps: '3 x 45 sec',
+    recommendedSetsReps: '3×45 sec',
     notes: 'Talloni ai glutei - corsa sul posto',
   },
   squat_jump: {
@@ -1468,7 +1469,7 @@ export const EXERCISES: Record<string, ExerciseInfo> = {
     ],
     gifUrl: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
     recommendedDurationMin: 10,
-    recommendedSetsReps: '3 x 10-15',
+    recommendedSetsReps: '3×10-15',
     notes: 'Atterra morbido - assorbi con ginocchia',
   },
 
@@ -1984,13 +1985,14 @@ export function buildPersonalizedPlan(
   });
   
   const plan: WeeklyWorkoutPlan = {
+      weekIndex: 0,
       days: Object.fromEntries(planDays.map(d => [d.day, d])),
       totalSessionsPerWeek: daysPerWeek,
       estimatedWeeklyCaloriesBurned: totalWeeklyCalories,
       notes: safeT('workout_plan_generated_note', `Piano generato per ${activityLevel}, obiettivo ${goal}, ${daysPerWeek} giorni/settimana`),
       weeks,
-    };
-    return plan;
+  };
+  return plan;
 }
 
 // ============================================

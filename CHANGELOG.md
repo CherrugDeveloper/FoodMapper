@@ -1,3 +1,14 @@
+## [2.12.271] - 2026-12-14
+
+### Added
+- **Week Index Support**: Added `weekIndex` property to `WeeklyWorkoutPlan` interface for multi-week planning support.
+- **Exercise Format Unification**: Unified sets/reps format in `exercisesDataset.ts` to use multiplication symbol (×) instead of "x".
+
+### Tests
+- `npm run lint`: 0 errors, 0 warnings
+- `npx tsc --noEmit`: passes with no errors
+- `npm run test:run`: 241 tests passing across 23 test files
+
 ## [2.12.270] - 2026-12-14
 
 ### Fixed

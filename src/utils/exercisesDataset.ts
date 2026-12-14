@@ -1,6 +1,7 @@
 import exercisesDataset from '../assets/exercises_dataset.json';
 export { exercisesDataset };
 
+import { formatSetsReps } from './workoutData';
 import type {
   ExerciseInfo,
   ExerciseCategory,
@@ -181,8 +182,12 @@ function getRecommendedDuration(_category: ExerciseCategory, _met: number): numb
   return 30;
 }
 
-function getRecommendedSetsReps(_category: ExerciseCategory, _equipment: EquipmentType[]): string {
-  return '3 serie - 10-12 rip';
+function getRecommendedSetsReps(category: ExerciseCategory, _equipment: EquipmentType[]): string {
+  const prescription = getDefaultPrescription(category);
+  if (prescription.sets && prescription.reps) {
+    return formatSetsReps(`${prescription.sets} x ${prescription.reps}`);
+  }
+  return '3×10-12';
 }
 
 interface DefaultPrescription {

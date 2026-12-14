@@ -792,6 +792,7 @@ export function useWorkoutPlan(options: UseWorkoutPlanOptions = {}): UseWorkoutP
         intensity: settings.intensity,
         focusAreas: settings.focusAreas,
         weeks: settings.weeks,
+        weekIndex: 0, // Inizializzato a 0
       };
   
       const plan = buildPersonalizedPlan(options, t ?? ((key: string) => key), userData.weightKg);
