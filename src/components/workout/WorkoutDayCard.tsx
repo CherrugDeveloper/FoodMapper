@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useEffect } from 'react';
 import { parseDuration } from '../../hooks/useWorkoutPlan';
 import type { DayKey, DayPlan } from '../../hooks/useWorkoutPlan';
 import { getExerciseById, calculateExerciseCalories, type EquipmentFilter } from '../../utils/workoutData';
@@ -30,7 +30,6 @@ export default function WorkoutDayCard({
   onNoteChange,
 }: WorkoutDayCardProps) {
   const { t } = useSafeTranslation();
-  const [isEditing, setIsEditing] = useState(false);
   const [selectedExerciseId, setSelectedExerciseId] = useState<string | null>(null);
 
   // Helper per protezione t() in React 19 Concurrent Mode
