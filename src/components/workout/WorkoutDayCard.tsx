@@ -31,7 +31,6 @@ export default function WorkoutDayCard({
 }: WorkoutDayCardProps) {
   const { t } = useSafeTranslation();
   const [selectedExerciseId, setSelectedExerciseId] = useState<string | null>(null);
-  const [isEditing, setIsEditing] = useState(false);
 
   // Helper per protezione t() in React 19 Concurrent Mode
   type SafeTOptions = { defaultValue?: string; returnObjects?: boolean; [key: string]: unknown };
@@ -72,34 +71,32 @@ export default function WorkoutDayCard({
           </div>
         </div>
 
-        {/* Dropdown and Duration Select - visible only in edit mode */}
-        {isEditing && (
-          <div className="flex flex-col sm:flex-row w-full sm:w-auto gap-2 sm:gap-3 mb-4">
-            <div className="flex items-center gap-2 w-full sm:w-auto">
-              <select
-                value={exerciseId}
-                onChange={(e) => onExerciseChange(day, e.target.value)}
-                className="w-full sm:w-auto px-3 py-2 rounded-lg border border-(--border) bg-(--bg) text-(--text-h) focus:outline-none focus:ring-2 focus:ring-(--accent) text-sm"
-              >
-                {filteredExerciseIds.map(id => {
-                  const optionExercise = getExerciseById(id);
-                  return (
-                    <option key={id} value={id}>
-                      {safeT(`workout_${id}_name`, { defaultValue: optionExercise?.name ?? id })}
-                    </option>
-                  );
-                })}
-              </select>
-            </div>
-            <input
-              type="text"
-              value={plan.duration}
-              onChange={(e) => onDurationChange(day, e.target.value)}
+        {/* Dropdown and Duration Select */}
+        <div className="flex flex-col sm:flex-row w-full sm:w-auto gap-2 sm:gap-3 mb-4">
+          <div className="flex items-center gap-2 w-full sm:w-auto">
+            <select
+              value={exerciseId}
+              onChange={(e) => onExerciseChange(day, e.target.value)}
               className="w-full sm:w-auto px-3 py-2 rounded-lg border border-(--border) bg-(--bg) text-(--text-h) focus:outline-none focus:ring-2 focus:ring-(--accent) text-sm"
-              placeholder={safeT('workout_duration_placeholder', { defaultValue: '30 min' })}
-            />
+            >
+              {filteredExerciseIds.map(id => {
+                const optionExercise = getExerciseById(id);
+                return (
+                  <option key={id} value={id}>
+                    {safeT(`workout_${id}_name`, { defaultValue: optionExercise?.name ?? id })}
+                  </option>
+                );
+              })}
+            </select>
           </div>
-        )}
+          <input
+            type="text"
+            value={plan.duration}
+            onChange={(e) => onDurationChange(day, e.target.value)}
+            className="w-full sm:w-auto px-3 py-2 rounded-lg border border-(--border) bg-(--bg) text-(--text-h) focus:outline-none focus:ring-2 focus:ring-(--accent) text-sm"
+            placeholder={safeT('workout_duration_placeholder', { defaultValue: '30 min' })}
+          />
+        </div>
 
         {/* Unified Exercises List */}
         <div className="mt-4 space-y-3">
