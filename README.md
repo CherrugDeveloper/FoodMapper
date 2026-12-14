@@ -1,5 +1,17 @@
 # FoodMapper
 
+## v2.12.272
+
+### Changed
+- **GymVisual Integration**: Completely replaced existing exercise dataset with GymVisual (1324 exercises, ID-based with multilingual support).
+- **Workout UI**: Updated `ExerciseFigure` and `WorkoutDayCard` to support dynamic GIF lookup using GymVisual ID-based pattern.
+- **Attribution**: Updated `EXERCISES_ATTRIBUTION.md` to credit GymVisual.
+
+### Tests
+- `npm run lint`: 0 errors, 0 warnings
+- `npx tsc --noEmit`: passes with no errors
+- `npm run test:run`: 241 tests passing across 23 test files
+
 ## v2.12.271
 
 ### Added

@@ -1,3 +1,15 @@
+## [2.12.272] - 2026-12-14
+
+### Changed
+- **GymVisual Integration**: Completely replaced existing `exercises_dataset.json` with the GymVisual dataset (1324 exercises, ID-based).
+- **Workout UI**: Updated `ExerciseFigure` and `WorkoutDayCard` to support dynamic GIF lookup using GymVisual ID-based pattern.
+- **Attribution**: Updated `EXERCISES_ATTRIBUTION.md` to credit GymVisual.
+
+### Tests
+- `npm run lint`: 0 errors, 0 warnings
+- `npx tsc --noEmit`: passes with no errors
+- `npm run test:run`: 241 tests passing across 23 test files
+
 ## [2.12.271] - 2026-12-14
 
 ### Added

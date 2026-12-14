@@ -5,6 +5,7 @@ import { getExerciseById, calculateExerciseCalories, type EquipmentFilter, type 
 import { ensureExerciseMetadataLoaded } from '../../utils/exerciseImageMetadata';
 import { useSafeTranslation } from '../../hooks/useSafeTranslation';
 import { getExerciseGifUrl, getVideoEmbedUrl } from '../../utils/exerciseGifHelpers';
+import { getExerciseGifInfo } from '../../utils/exercisesDataset';
 import ExerciseDetailModal from './ExerciseDetailModal';
 
 interface WorkoutDayCardProps {
@@ -128,10 +129,13 @@ export default function WorkoutDayCard({
                   className="flex-1 flex items-start gap-3"
                 >
                   {(() => {
+                    // Prima prova il lookup manuale, poi quello dal dataset GymVisual
                     const exGifUrls = getExerciseGifUrl(ex.exerciseId);
+                    const datasetGifInfo = getExerciseGifInfo(ex.exerciseId);
+                    const finalGifUrls = exGifUrls || datasetGifInfo;
                     const exEmbedUrl = getVideoEmbedUrl(exData?.videoUrl);
 
-                    return exEmbedUrl || exGifUrls ? (
+                    return exEmbedUrl || finalGifUrls ? (
                       <div className="w-12 h-12 rounded-lg overflow-hidden bg-(--bg) flex-shrink-0">
                         {exEmbedUrl ? (
                           <iframe
@@ -145,11 +149,11 @@ export default function WorkoutDayCard({
                           />
                         ) : (
                           <img
-                            src={exGifUrls?.gif}
+                            src={finalGifUrls?.gif}
                             alt={safeT(`workout_${ex.exerciseId}_name`, { defaultValue: exData?.name ?? ex.exerciseId })}
                             className="w-full h-full object-contain"
                             onError={(e) => {
-                              (e.target as HTMLImageElement).src = exGifUrls?.fallback ?? '/placeholder-exercise.png';
+                              (e.target as HTMLImageElement).src = finalGifUrls?.fallback ?? '/placeholder-exercise.png';
                             }}
                           />
                         )}

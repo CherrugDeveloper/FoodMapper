@@ -1,17 +1,40 @@
 import { useEffect } from 'react';
 
 /**
+ * Base URL per le GIF del dataset GymVisual
+ * Sorgente: https://github.com/hasaneyldrm/exercises-dataset
+ * Attribuzione: © Gym visual — https://gymvisual.com/
+ */
+const GYM_VISUAL_GIF_BASE = 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main';
+
+/**
  * Hook per pre-caricare le GIF degli esercizi
  */
 export function usePreloadExerciseGifs(exerciseIds: string[], baseUrl?: string) {
   useEffect(() => {
     exerciseIds.forEach(id => {
       const entry = EXERCISE_GIF_URLS[id];
-      if (!entry) return;
+      if (!entry) {
+        // Per ID numerici del dataset GymVisual, costruisci l'URL dinamicamente
+        if (/^\d{4}$/.test(id)) {
+          const img = new Image();
+          img.src = getGymVisualGifUrl(id);
+        }
+        return;
+      }
       const img = new Image();
       img.src = entry.gif;
     });
   }, [exerciseIds, baseUrl]);
+}
+
+/**
+ * Costruisce l'URL GIF per un ID esercizio del dataset GymVisual
+ * @param exerciseId - ID esercizio nel formato "0001", "0002", ecc.
+ * @returns URL completo della GIF
+ */
+export function getGymVisualGifUrl(exerciseId: string): string {
+  return `${GYM_VISUAL_GIF_BASE}/videos/${exerciseId}-XXX.gif`;
 }
 
 /**
@@ -276,9 +299,32 @@ export const EXERCISE_GIF_URLS: Record<string, { gif: string; fallback: string }
 
 /**
  * Funzione helper per ottenere l'URL della GIF per un esercizio
+ * Per ID numerici del dataset GymVisual (es. "0001"), costruisce l'URL dinamicamente
+ * @param exerciseId - ID esercizio
+ * @param mediaId - Codice video opzionale per costruire l'URL (formato: "2gPfomN")
+ * @returns Oggetto con URL GIF e fallback, o null se non trovato
  */
-export function getExerciseGifUrl(exerciseId: string): { gif: string; fallback: string } | null {
-  return EXERCISE_GIF_URLS[exerciseId] || null;
+export function getExerciseGifUrl(exerciseId: string, mediaId?: string): { gif: string; fallback: string } | null {
+  // Prima controlla la mappatura manuale
+  const manualEntry = EXERCISE_GIF_URLS[exerciseId];
+  if (manualEntry) {
+    return manualEntry;
+  }
+  
+  // Per ID numerici del dataset GymVisual (4 cifre), costruisci l'URL dinamicamente
+  // Usa mediaId se fornito, altrimenti genera un placeholder
+  const numericIdPattern = /^\d{4}$/;
+  if (numericIdPattern.test(exerciseId)) {
+    const code = mediaId || 'GIF';
+    const baseUrl = 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main';
+    const gifUrl = `${baseUrl}/videos/${exerciseId}-${code}.gif`;
+    return {
+      gif: gifUrl,
+      fallback: gifUrl
+    };
+  }
+  
+  return null;
 }
 
 /**

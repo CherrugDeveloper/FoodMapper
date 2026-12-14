@@ -247,6 +247,41 @@ export function parseRepsRange(reps: string): number {
   return isNaN(num) ? 10 : num;
 }
 
+/**
+ * Base URL per le GIF del dataset GymVisual
+ * Sorgente: https://github.com/hasaneyldrm/exercises-dataset
+ * Attribuzione: © Gym visual — https://gymvisual.com/
+ */
+const GYM_VISUAL_GIF_BASE = 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main';
+
+/**
+ * Recupera le informazioni GIF per un esercizio dato l'ID
+ * @param exerciseId - ID esercizio (es. "0001")
+ * @returns Oggetto con URL GIF e fallback, o null se l'esercizio non è trovato
+ */
+export function getExerciseGifInfo(exerciseId: string): { gif: string; fallback: string } | null {
+  const exercise = (exercisesDataset as ExternalExercise[]).find(e => e.id === exerciseId);
+  if (!exercise) {
+    return null;
+  }
+  
+  const gifUrl = `${GYM_VISUAL_GIF_BASE}/${exercise.gif_url}`;
+  return {
+    gif: gifUrl,
+    fallback: gifUrl
+  };
+}
+
+/**
+ * Recupera il media_id per un esercizio dato l'ID
+ * @param exerciseId - ID esercizio (es. "0001")
+ * @returns Codice video (es. "2gPfomN") o null se non trovato
+ */
+export function getExerciseMediaId(exerciseId: string): string | null {
+  const exercise = (exercisesDataset as ExternalExercise[]).find(e => e.id === exerciseId);
+  return exercise?.media_id || null;
+}
+
 export function convertExercise(ext: ExternalExercise): ExerciseInfo {
   const mappedEquipment = EQUIPMENT_MAPPING[ext.equipment] || ['bodyweight'];
   const mappedCategory = CATEGORY_MAPPING[ext.category] || 'strength_upper';
