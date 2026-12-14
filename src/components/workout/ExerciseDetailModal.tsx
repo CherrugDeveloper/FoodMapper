@@ -451,6 +451,19 @@ export default function ExerciseDetailModal({
                         />
                       </div>
                     )}
+                    <div>
+                      <label className="block text-xs text-(--text) mb-1">
+                        {safeT('workout_load_kg', { defaultValue: 'Carico (kg)' })}
+                      </label>
+                      <input
+                        type="number"
+                        min={0}
+                        max={500}
+                        value={estimatedLoadKg}
+                        onChange={(e) => setEstimatedLoadKg(parseInt(e.target.value, 10) || 0)}
+                        className="w-full px-3 py-2 rounded-lg border border-(--border) bg-(--bg) text-(--text-h) focus:outline-none focus:ring-2 focus:ring-(--accent)"
+                      />
+                    </div>
                   </div>
                 )}
               </div>
