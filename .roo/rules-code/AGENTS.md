@@ -1,4 +1,7 @@
 # Project Coding Rules (Non-Obvious Only)
+- `ExerciseDetailModal.tsx`: `safeT`/`getTranslationWithFallback` helper functions used in `filteredExercises` filter MUST be declared BEFORE `const exercise = getExerciseById(selectedExerciseId)` — otherwise temporal dead zone causes "Cannot access 'safeT' before initialization" errors.
+- `ExerciseDetailModal.tsx`: Category `MultiSelect` `onChange` prop MUST use `setCategoryFilter` (local state setter), NOT `handleCategoryChange` which is undefined in this component.
+- `ExerciseDetailModal.tsx`: Exercise names in add-exercise modal `{ex.name}` MUST use `safeT(\`workout_${ex.id}_name\`, { defaultValue: ex.name })` for proper translation display.
 - `useDietPlan()` in `src/context/AppContext.tsx` MUST be wrapped in `useMemo(() => useDietPlan(...), [calcResults, userData, dietStartDate])` — calling it directly during render causes infinite re-render via `regenerateDays()` → `setState` → new `dietPlan` identity
 - `navigateTo()` in `src/utils/navigation.ts` dispatches `app-navigation` CustomEvent as fallback when `navigateRef` is null (React Router v7 compatibility)
 - i18next `HttpBackend` only loads the active language bundle unless `preload: ['it', 'en', 'de', 'es', 'fr']` is added to `src/i18n.ts`
