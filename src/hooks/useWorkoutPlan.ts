@@ -461,7 +461,6 @@ export function useWorkoutPlan(options: UseWorkoutPlanOptions = {}): UseWorkoutP
     const plan = buildPersonalizedPlan(options, t ?? ((key: string) => key), userData.weightKg);
     setGeneratedPlan(plan);
     setWorkoutPlan(() => planToDayPlans(plan, t ?? ((key: string) => key)));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [weekIndex]);
   
   // Initialize workoutPlan with safe defaults, handling t being undefined during hydration
