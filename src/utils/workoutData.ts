@@ -143,6 +143,7 @@ export interface BuildPlanOptions {
   intensity?: WorkoutPlanInput['intensity'];
   preferences?: WorkoutPlanInput['preferences'];
   weeks?: number;
+  weekIndex: number;
 }
 
 // ============================================
@@ -1791,7 +1792,7 @@ export function buildPersonalizedPlan(
   t?: TranslationFunction,
   weightKg?: number
 ): WeeklyWorkoutPlan {
-  const { activityLevel, goal, equipment, daysPerWeek, sessionDurationMin, focusAreas = [], weeks = 4 } = options;
+  const { activityLevel, goal, equipment, daysPerWeek, sessionDurationMin, focusAreas = [], weeks = 4, weekIndex = 0 } = options;
   
   // Helper per traduzione sicura
   const safeT = (key: string, defaultText: string): string => {
@@ -1842,12 +1843,36 @@ export function buildPersonalizedPlan(
     byCategory[ex.category].push(ex);
   });
   
+  // Helper per distribuire uniformemente i giorni attivi
+  const getEvenlySpacedActiveDays = (numActiveDays: number): string[] => {
+    const allDays = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
+    const totalDays = 7;
+    
+    if (numActiveDays >= totalDays) {
+      return [...allDays];
+    }
+    
+    if (numActiveDays <= 0) {
+      return [];
+    }
+    
+    const step = totalDays / numActiveDays;
+    const activeDays: string[] = [];
+    
+    for (let i = 0; i < numActiveDays; i++) {
+      const dayIndex = Math.round(i * step);
+      activeDays.push(allDays[dayIndex]);
+    }
+    
+    return activeDays;
+  };
+  
   // Seleziona esercizi per giorno
   const planDays: DayWorkout[] = [];
   let totalWeeklyCalories = 0;
   
-  const dayNames: string[] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'].slice(0, daysPerWeek);
-  const restDays = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'].slice(daysPerWeek);
+  const dayNames = getEvenlySpacedActiveDays(daysPerWeek);
+  const restDays = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'].filter(d => !dayNames.includes(d));
   
   dayNames.forEach((day, dayIndex) => {
     let dayExercises: PlannedExercise[];
@@ -2004,12 +2029,12 @@ export function buildPersonalizedPlan(
   });
   
   const plan: WeeklyWorkoutPlan = {
-      weekIndex: 0,
-      days: Object.fromEntries(planDays.map(d => [d.day, d])),
-      totalSessionsPerWeek: daysPerWeek,
-      estimatedWeeklyCaloriesBurned: totalWeeklyCalories,
-      notes: safeT('workout_plan_generated_note', `Piano generato per ${activityLevel}, obiettivo ${goal}, ${daysPerWeek} giorni/settimana`),
-      weeks,
+    weekIndex,
+    days: Object.fromEntries(planDays.map(d => [d.day, d])),
+    totalSessionsPerWeek: daysPerWeek,
+    estimatedWeeklyCaloriesBurned: totalWeeklyCalories,
+    notes: safeT('workout_plan_generated_note', `Piano generato per ${activityLevel}, obiettivo ${goal}, ${daysPerWeek} giorni/settimana`),
+    weeks,
   };
   return plan;
 }

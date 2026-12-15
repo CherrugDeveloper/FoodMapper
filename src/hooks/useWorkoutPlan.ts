@@ -321,6 +321,16 @@ interface UseWorkoutPlanReturn {
   };
   filteredExerciseIds: string[];
   weeklyCaloriesBurned: number;
+  /** Indice settimana corrente (0-based). Navigazione tra le settimane del piano */
+  weekIndex: number;
+  /** Numero totale di settimane del piano (es. 4) */
+  totalWeeks: number;
+  /** Passa alla settimana precedente (torna all'ultima se sei sulla prima) */
+  goToPreviousWeek: () => void;
+  /** Passa alla settimana successiva (torna alla prima se sei sull'ultima) */
+  goToNextWeek: () => void;
+  /** Vai direttamente a una settimana specifica (0-based) */
+  goToWeek: (index: number) => void;
   // Derived
   dayLabel: (day: DayKey) => string;
   equipmentOptions: { value: EquipmentType; label: string }[];
@@ -410,6 +420,49 @@ export function useWorkoutPlan(options: UseWorkoutPlanOptions = {}): UseWorkoutP
 
   // State for generated workout plan (for personalized/suggested plans)
   const [generatedPlan, setGeneratedPlan] = useState<WeeklyWorkoutPlan | null>(null);
+
+  // Stato per la navigazione tra settimane del piano
+  const [weekIndex, setWeekIndex] = useState(0);
+
+  // Deriva il numero totale di settimane dalle impostazioni (default 4)
+  const totalWeeks = settings.weeks || 4;
+
+  // Funzioni di navigazione settimana
+  const goToPreviousWeek = useCallback(() => {
+    setWeekIndex(prev => (prev - 1 + totalWeeks) % totalWeeks);
+  }, [totalWeeks]);
+
+  const goToNextWeek = useCallback(() => {
+    setWeekIndex(prev => (prev + 1) % totalWeeks);
+  }, [totalWeeks]);
+
+  const goToWeek = useCallback((index: number) => {
+    const clamped = Math.max(0, Math.min(index, totalWeeks - 1));
+    setWeekIndex(clamped);
+  }, [totalWeeks]);
+
+  // Rigenera il piano quando cambia la settimana visualizzata.
+  // Questo garantisce che navigare tra settimane mostri piani diversi
+  // (es. progressione del carico, variazione degli esercizi).
+  useEffect(() => {
+    if (!userData?.weightKg) return;
+    const options = {
+      activityLevel: settings.activityLevel,
+      goal: settings.goal,
+      preferences: settings.preferences,
+      equipment: settings.equipment,
+      daysPerWeek: settings.daysPerWeek,
+      sessionDurationMin: settings.sessionDurationMin,
+      intensity: settings.intensity,
+      focusAreas: settings.focusAreas,
+      weeks: settings.weeks,
+      weekIndex,
+    };
+    const plan = buildPersonalizedPlan(options, t ?? ((key: string) => key), userData.weightKg);
+    setGeneratedPlan(plan);
+    setWorkoutPlan(() => planToDayPlans(plan, t ?? ((key: string) => key)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [weekIndex]);
   
   // Initialize workoutPlan with safe defaults, handling t being undefined during hydration
   // This prevents "Cannot read properties of undefined (reading 'length')" errors in React 19 Concurrent Mode
@@ -440,20 +493,22 @@ export function useWorkoutPlan(options: UseWorkoutPlanOptions = {}): UseWorkoutP
       return;
     }
     if (calcResults && userData) {
-      const options = {
-        activityLevel: userData.activityLevel ?? settings.activityLevel,
-        goal: userData.dietGoal === 'deficit' ? 'weight_loss' : userData.dietGoal === 'surplus' ? 'muscle_gain' : settings.goal,
-        preferences: settings.preferences,
-        equipment: settings.equipment,
-        daysPerWeek: settings.daysPerWeek,
-        sessionDurationMin: settings.sessionDurationMin,
-        intensity: settings.intensity,
-        focusAreas: settings.focusAreas,
-      };
-      const plan = buildPersonalizedPlan(options, t, userData?.weightKg);
-      setGeneratedPlan(plan);
-      setWorkoutPlan(() => planToDayPlans(plan, t));
-    }
+        const options = {
+          activityLevel: userData.activityLevel ?? settings.activityLevel,
+          goal: userData.dietGoal === 'deficit' ? 'weight_loss' : userData.dietGoal === 'surplus' ? 'muscle_gain' : settings.goal,
+          preferences: settings.preferences,
+          equipment: settings.equipment,
+          daysPerWeek: settings.daysPerWeek,
+          sessionDurationMin: settings.sessionDurationMin,
+          intensity: settings.intensity,
+          focusAreas: settings.focusAreas,
+          weeks: settings.weeks,
+          weekIndex,
+        };
+        const plan = buildPersonalizedPlan(options, t, userData?.weightKg);
+        setGeneratedPlan(plan);
+        setWorkoutPlan(() => planToDayPlans(plan, t));
+      }
   }, [calcResults, userData, t, settings]);
 
   // Persist settings
@@ -792,7 +847,7 @@ export function useWorkoutPlan(options: UseWorkoutPlanOptions = {}): UseWorkoutP
         intensity: settings.intensity,
         focusAreas: settings.focusAreas,
         weeks: settings.weeks,
-        weekIndex: 0, // Inizializzato a 0
+        weekIndex, // Usa lo stato weekIndex per la navigazione
       };
   
       const plan = buildPersonalizedPlan(options, t ?? ((key: string) => key), userData.weightKg);
@@ -813,7 +868,7 @@ export function useWorkoutPlan(options: UseWorkoutPlanOptions = {}): UseWorkoutP
       dayPlans,
       weeklyCaloriesBurned: calculateWorkoutCalories(exercises, userData.weightKg),
     };
-  }, [settings, t, userData?.weightKg]);
+  }, [settings, t, userData?.weightKg, weekIndex]);
 
   const generatePersonalizedPlan = () => {
     const result = computePersonalizedPlan();
@@ -865,6 +920,11 @@ export function useWorkoutPlan(options: UseWorkoutPlanOptions = {}): UseWorkoutP
     suggestion,
     filteredExerciseIds,
     weeklyCaloriesBurned,
+    weekIndex,
+    totalWeeks,
+    goToPreviousWeek,
+    goToNextWeek,
+    goToWeek,
     dayLabel,
     equipmentOptions,
     setSettings,

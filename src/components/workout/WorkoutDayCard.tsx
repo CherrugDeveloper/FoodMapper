@@ -18,6 +18,7 @@ interface WorkoutDayCardProps {
   onNoteChange: (day: DayKey, note: string) => void;
   onAddExercise: (day: DayKey, exerciseId: string, prescription: PlannedExercise) => void;
   onRemoveExercise: (day: DayKey, exerciseId: string) => void;
+  sessionDurationMin?: number;
 }
 
 export default function WorkoutDayCard({
@@ -30,6 +31,7 @@ export default function WorkoutDayCard({
   onNoteChange,
   onAddExercise,
   onRemoveExercise,
+  sessionDurationMin = 30,
 }: WorkoutDayCardProps) {
   const { t } = useSafeTranslation();
   const [selectedExerciseId, setSelectedExerciseId] = useState<string | null>(null);
@@ -220,6 +222,8 @@ export default function WorkoutDayCard({
           mode={modalMode}
           onSave={handleSaveExercise}
           filteredExerciseIds={filteredExerciseIds}
+          filter={filter}
+          sessionDurationMin={sessionDurationMin}
         />
       )}
     </>

@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useMemo } from 'react';
 import { getExerciseGifUrl, getVideoEmbedUrl } from '../../utils/exerciseGifHelpers';
 import { getExerciseGifInfo } from '../../utils/exercisesDataset';
 import { resolveDatasetId } from '../../utils/exerciseMappings';
-import { getExerciseById, getAllExerciseIds, type EquipmentFilter, type PlannedExercise, formatSetsReps } from '../../utils/workoutData';
+import { getExerciseById, getAllExerciseIds, getAllExercises, type EquipmentFilter, type PlannedExercise, formatSetsReps, type EquipmentType } from '../../utils/workoutData';
 import { getExerciseAttribution } from '../../utils/exerciseImageMetadata';
 import { useSafeTranslation } from '../../hooks/useSafeTranslation';
 import { MultiSelect } from './MultiSelect';
@@ -15,6 +15,7 @@ interface ExerciseDetailModalProps {
   onSave?: (exercise: PlannedExercise) => void;
   filteredExerciseIds?: string[];
   filter?: EquipmentFilter;
+  sessionDurationMin?: number;
 }
 
 export default function ExerciseDetailModal({
@@ -25,68 +26,150 @@ export default function ExerciseDetailModal({
   onSave,
   filteredExerciseIds = [],
   filter = 'all',
+  sessionDurationMin = 30,
 }: ExerciseDetailModalProps) {
-  const { t } = useSafeTranslation();
-  const modalRef = useRef<HTMLDivElement>(null);
-  const overlayRef = useRef<HTMLDivElement>(null);
-  const [selectedExerciseId, setSelectedExerciseId] = useState<string>(exerciseId);
-  const [durationMin, setDurationMin] = useState<number>(30);
-  const [sets, setSets] = useState<number>(3);
-  const [reps, setReps] = useState<string>('10-12');
-  const [restSec, setRestSec] = useState<number>(90);
-  const [holdSec, setHoldSec] = useState<number>(30);
-  const [estimatedLoadKg, setEstimatedLoadKg] = useState<number>(0);
-  const [showExerciseList, setShowExerciseList] = useState<boolean>(mode === 'add');
-    const [searchQuery, setSearchQuery] = useState<string>('');
-    const [categoryFilter, setCategoryFilter] = useState<string[]>([]);
-  
-    // Helper sicuro per fallback annidati (definiti prima dell'uso nei filtri)
-    const getTranslationWithFallback = (keys: string[], staticFallback: string) => {
-      if (!t) return staticFallback;
-      for (const key of keys) {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const result = (t as any)(key);
-        if (result && result !== key) return result;
-      }
-      return staticFallback;
-    };
-  
-    // Safe translate function for concurrent mode
-    const safeT = (key: string, options?: { defaultValue?: string; [key: string]: unknown }) => {
-      if (!t) return options?.defaultValue ?? key;
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      return (t as any)(key, options);
-    };
-  
-    const exercise = getExerciseById(selectedExerciseId);
-    
-    // Apply filter if provided
-    const availableExerciseIds = filteredExerciseIds.length > 0
-      ? filteredExerciseIds
-      : getAllExerciseIds();
-    
-    const allExercises = availableExerciseIds
-      .map(id => getExerciseById(id))
-      .filter((ex): ex is NonNullable<typeof ex> => ex !== undefined);
-  
-    // Applica ricerca testuale e filtro categoria
-    const filteredExercises = allExercises.filter((ex) => {
-      // Ricerca testuale sul nome tradotto o sull'ID
-      const translatedName = safeT(`workout_${ex.id}_name`, { defaultValue: ex.name });
-      const matchesSearch = searchQuery.trim() === '' ||
-        translatedName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        ex.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        ex.name.toLowerCase().includes(searchQuery.toLowerCase());
-  
-      // Filtro categoria
-      const matchesCategory = categoryFilter.length === 0 || categoryFilter.includes(ex.category);
-  
-      return matchesSearch && matchesCategory;
-    });
-  
-    // Estrai categorie uniche per il filtro
-    const uniqueCategories = Array.from(new Set(allExercises.map(ex => ex.category)));
-  
+const { t } = useSafeTranslation();
+const modalRef = useRef<HTMLDivElement>(null);
+const overlayRef = useRef<HTMLDivElement>(null);
+const [selectedExerciseId, setSelectedExerciseId] = useState<string>(exerciseId);
+const [durationMin, setDurationMin] = useState<number>(sessionDurationMin);
+const [sets, setSets] = useState<number>(3);
+const [reps, setReps] = useState<string>('10-12');
+const [restSec, setRestSec] = useState<number>(90);
+const [holdSec, setHoldSec] = useState<number>(30);
+const [estimatedLoadKg, setEstimatedLoadKg] = useState<number>(0);
+const [showExerciseList, setShowExerciseList] = useState<boolean>(mode === 'add');
+const [searchQuery, setSearchQuery] = useState<string>('');
+
+// Stato per filtri (gli stessi di WorkoutSettingsPanel)
+// Inizializza selectedEquipment basato sul filtro passato
+// - Se filter === 'all': seleziona tutte le attrezzature disponibili
+// - Se filter è un array: usa direttamente il filtro (es. ['dumbbell', 'barbell'])
+// - Altrimenti: niente selezionato inizialmente
+const [selectedEquipment, setSelectedEquipment] = useState<EquipmentType[]>(() => {
+  if (filter === 'all') {
+    const allExercises = getAllExercises();
+    const equipmentSet = new Set<EquipmentType>();
+    allExercises.forEach(ex => ex.equipment.forEach(eq => equipmentSet.add(eq)));
+    return Array.from(equipmentSet);
+  }
+  if (Array.isArray(filter) && filter.length > 0) {
+    return filter;
+  }
+  return [];
+});
+const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+const [selectedMuscles, setSelectedMuscles] = useState<string[]>([]);
+
+// Opzioni per filtro attrezzatura dinamiche
+const equipmentFilterOptions = useMemo(() => {
+  const allExercises = getAllExercises();
+  const equipmentSet = new Set<EquipmentType>();
+  allExercises.forEach(ex => ex.equipment.forEach(eq => equipmentSet.add(eq)));
+  return Array.from(equipmentSet).map(eq => ({
+    value: eq,
+    label: `workout_equip_${eq}`,
+    disabled: false
+  }));
+}, []);
+
+// Opzioni per categorie esercizi (dal dataset GymVisual)
+const categoryFilterOptions = [
+  { value: 'back', label: 'workout_cat_back' },
+  { value: 'cardio', label: 'workout_cat_cardio' },
+  { value: 'chest', label: 'workout_cat_chest' },
+  { value: 'lower_arms', label: 'workout_cat_lower_arms' },
+  { value: 'lower_legs', label: 'workout_cat_lower_legs' },
+  { value: 'neck', label: 'workout_cat_neck' },
+  { value: 'shoulders', label: 'workout_cat_shoulders' },
+  { value: 'upper_arms', label: 'workout_cat_upper_arms' },
+  { value: 'upper_legs', label: 'workout_cat_upper_legs' },
+  { value: 'waist', label: 'workout_cat_waist' }
+];
+
+// Opzioni per muscoli target (dal dataset GymVisual)
+const muscleFilterOptions = [
+  { value: 'abductors', label: 'muscle_abductors' },
+  { value: 'abs', label: 'muscle_abs' },
+  { value: 'adductors', label: 'muscle_adductors' },
+  { value: 'biceps', label: 'muscle_biceps' },
+  { value: 'calves', label: 'muscle_calves' },
+  { value: 'cardiovascular system', label: 'muscle_cardio' },
+  { value: 'delts', label: 'muscle_delts' },
+  { value: 'forearms', label: 'muscle_forearms' },
+  { value: 'glutes', label: 'muscle_glutes' },
+  { value: 'hamstrings', label: 'muscle_hamstrings' },
+  { value: 'lats', label: 'muscle_lats' },
+  { value: 'levator scapulae', label: 'muscle_levator_scapulae' },
+  { value: 'pectorals', label: 'muscle_pectorals' },
+  { value: 'quads', label: 'muscle_quads' },
+  { value: 'serratus anterior', label: 'muscle_serratus_anterior' },
+  { value: 'spine', label: 'muscle_spine' },
+  { value: 'traps', label: 'muscle_traps' },
+  { value: 'triceps', label: 'muscle_triceps' },
+  { value: 'upper back', label: 'muscle_upper_back' }
+];
+
+// Helper sicuro per fallback annidati (definiti prima dell'uso nei filtri)
+const getTranslationWithFallback = (keys: string[], staticFallback: string) => {
+  if (!t) return staticFallback;
+  for (const key of keys) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const result = (t as any)(key);
+    if (result && result !== key) return result;
+  }
+  return staticFallback;
+};
+
+// Safe translate function for concurrent mode
+const safeT = (key: string, options?: { defaultValue?: string; [key: string]: unknown }) => {
+  if (!t) return options?.defaultValue ?? key;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return (t as any)(key, options);
+};
+
+const exercise = getExerciseById(selectedExerciseId);
+
+// Apply filter if provided
+const availableExerciseIds = filteredExerciseIds.length > 0
+  ? filteredExerciseIds
+  : getAllExerciseIds();
+
+const allExercises = availableExerciseIds
+  .map(id => getExerciseById(id))
+  .filter((ex): ex is NonNullable<typeof ex> => ex !== undefined);
+
+// Applica filtri per attrezzatura, categoria e muscoli
+// Quando selectedEquipment è vuoto (nessun filtro applicato), mostriamo tutti gli esercizi
+// Quando selectedEquipment ha valori, mostriamo solo gli esercizi compatibili
+const filteredByEquipment = selectedEquipment.length === 0
+  ? allExercises
+  : allExercises.filter(ex => ex.equipment.some(eq => selectedEquipment.includes(eq)));
+
+const filteredByCategory = selectedCategories.length === 0
+  ? filteredByEquipment
+  : filteredByEquipment.filter(ex => selectedCategories.includes(ex.category));
+
+const filteredByMuscle = selectedMuscles.length === 0
+  ? filteredByCategory
+  : filteredByCategory.filter(ex =>
+    selectedMuscles.some(m =>
+      ex.targetMuscles.includes(m) ||
+      (ex.secondaryMuscles || []).includes(m)
+    )
+  );
+
+// Applica ricerca testuale
+const filteredExercises = filteredByMuscle.filter((ex) => {
+  const translatedName = safeT(`workout_${ex.id}_name`, { defaultValue: ex.name });
+  const matchesSearch = searchQuery.trim() === '' ||
+    translatedName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    ex.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    ex.name.toLowerCase().includes(searchQuery.toLowerCase());
+
+  return matchesSearch;
+});
+
 
   // Chiudi con ESC
   useEffect(() => {
@@ -118,10 +201,10 @@ export default function ExerciseDetailModal({
     if (isOpen) {
       modalRef.current?.focus();
       if (mode !== 'view') {
-        setDurationMin(30);
+        setDurationMin(sessionDurationMin);
       }
     }
-  }, [isOpen, mode]);
+  }, [isOpen, mode, sessionDurationMin]);
 
   // Non renderizzare nulla se è chiuso
   if (!isOpen) return null;
@@ -169,14 +252,39 @@ export default function ExerciseDetailModal({
             />
           </div>
 
+          {/* Filtro per attrezzatura */}
+          <div className="mb-3">
+            <MultiSelect
+              id="equipment-filter-modal"
+              label={safeT('workout_filter_label', { defaultValue: 'Filtra per attrezzatura' })}
+              infoKey="workout_filter_label"
+              options={equipmentFilterOptions}
+              selected={selectedEquipment}
+              onChange={(selected) => setSelectedEquipment(selected as EquipmentType[])}
+            />
+          </div>
+
           {/* Filtro per categoria */}
           <div className="mb-3">
             <MultiSelect
               id="category-filter-modal"
-              label={safeT('workout_filter_by_category', { defaultValue: 'Filtra per categoria' })}
-              options={uniqueCategories.map(cat => ({ value: cat, label: safeT(`workout_category_${cat}`, { defaultValue: cat }), disabled: false }))}
-              selected={categoryFilter}
-              onChange={setCategoryFilter}
+              label={safeT('workout_category_filter_label', { defaultValue: 'Filtra per categoria' })}
+              infoKey="workout_category_filter_label"
+              options={categoryFilterOptions}
+              selected={selectedCategories}
+              onChange={(selected) => setSelectedCategories(selected)}
+            />
+          </div>
+
+          {/* Filtro per muscoli */}
+          <div className="mb-3">
+            <MultiSelect
+              id="muscle-filter-modal"
+              label={safeT('workout_muscle_filter_label', { defaultValue: 'Filtra per muscoli' })}
+              infoKey="workout_muscle_filter_label"
+              options={muscleFilterOptions}
+              selected={selectedMuscles}
+              onChange={(selected) => setSelectedMuscles(selected)}
             />
           </div>
 

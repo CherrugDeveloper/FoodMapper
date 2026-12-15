@@ -204,12 +204,12 @@ export const EXERCISE_GIF_URLS: Record<string, { gif: string; fallback: string }
     fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0464-CosupLu.gif'
   },
   pullup: {
-    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/3293-72BC5Za.gif',
-    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/3293-72BC5Za.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0652-lBDjFxJ.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0652-lBDjFxJ.gif'
   },
   pushup: {
-    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0662-8i2z9uQ.gif',
-    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0662-8i2z9uQ.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0662-I4hDWkc.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0662-I4hDWkc.gif'
   },
   pushup_decline: {
     gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/1274-vptOQ4N.gif',

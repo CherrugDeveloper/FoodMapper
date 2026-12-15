@@ -7,36 +7,16 @@ import type { EquipmentType, EquipmentFilter } from '../../utils/workoutData';
 import { getAllExercises } from '../../utils/workoutData';
 import type { UserData } from '../../utils/nutritionEngine';
 import {
-  WORKOUT_TYPES,
-  FOCUS_AREAS,
   WORKOUT_GOALS,
   INTENSITIES,
   PLAN_GENERATION_APPROACHES,
-  type WorkoutType,
-  type FocusArea,
   type WorkoutGoal,
   type Intensity,
   type PlanGenerationApproach
 } from '../../constants/workout';
 
-// Helper per mappare WorkoutPlanSettings -> UserData (senza prefisso)
+// Tipo per i campi di UserData usati nelle props del componente
 type WorkoutPlanFieldName = keyof UserData;
-
-const toUserDataKey = (key: string): WorkoutPlanFieldName => {
-  const mapping: Record<string, WorkoutPlanFieldName> = {
-    'activityLevel': 'activityLevel',
-    'goal': 'workoutGoal',
-    'preferences': 'workoutPreferences',
-    'equipment': 'workoutEquipment',
-    'daysPerWeek': 'workoutDaysPerWeek',
-    'sessionDurationMin': 'workoutSessionDurationMin',
-    'intensity': 'workoutIntensity',
-    'focusAreas': 'workoutFocusAreas',
-    'compensateCalories': 'workoutCompensateCalories',
-    'planGenerationApproach': 'planGenerationApproach',
-  };
-  return mapping[key] as WorkoutPlanFieldName;
-};
 
 interface WorkoutSettingsPanelProps {
   userData: UserData;
@@ -80,12 +60,12 @@ export default function WorkoutSettingsPanel({
     { value: 'back', label: 'workout_cat_back' },
     { value: 'cardio', label: 'workout_cat_cardio' },
     { value: 'chest', label: 'workout_cat_chest' },
-    { value: 'lower arms', label: 'workout_cat_lower_arms' },
-    { value: 'lower legs', label: 'workout_cat_lower_legs' },
+    { value: 'lower_arms', label: 'workout_cat_lower_arms' },
+    { value: 'lower_legs', label: 'workout_cat_lower_legs' },
     { value: 'neck', label: 'workout_cat_neck' },
     { value: 'shoulders', label: 'workout_cat_shoulders' },
-    { value: 'upper arms', label: 'workout_cat_upper_arms' },
-    { value: 'upper legs', label: 'workout_cat_upper_legs' },
+    { value: 'upper_arms', label: 'workout_cat_upper_arms' },
+    { value: 'upper_legs', label: 'workout_cat_upper_legs' },
     { value: 'waist', label: 'workout_cat_waist' }
   ];
 
@@ -110,24 +90,6 @@ export default function WorkoutSettingsPanel({
     { value: 'traps', label: 'muscle_traps' },
     { value: 'triceps', label: 'muscle_triceps' },
     { value: 'upper back', label: 'muscle_upper_back' }
-  ];
-
-  // Opzioni per le preferenze di workout (dropdown multiplo)
-  const preferenceOptions = [
-    { value: WORKOUT_TYPES.CARDIO, label: 'workout_pref_cardio', disabled: false },
-    { value: WORKOUT_TYPES.STRENGTH, label: 'workout_pref_strength', disabled: false },
-    { value: WORKOUT_TYPES.YOGA, label: 'workout_pref_yoga', disabled: false },
-    { value: WORKOUT_TYPES.MIXED, label: 'workout_pref_mixed', disabled: false }
-  ];
-
-  // Opzioni per le aree di focus (dropdown multiplo)
-  const focusAreaOptions = [
-    { value: FOCUS_AREAS.CORE, label: 'workout_focus_core', disabled: false },
-    { value: FOCUS_AREAS.GLUTES, label: 'workout_focus_glutes', disabled: false },
-    { value: FOCUS_AREAS.UPPER_BODY, label: 'workout_focus_upper_body', disabled: false },
-    { value: FOCUS_AREAS.LEGS, label: 'workout_focus_legs', disabled: false },
-    { value: FOCUS_AREAS.CARDIO, label: 'workout_focus_cardio', disabled: false },
-    { value: FOCUS_AREAS.MOBILITY, label: 'workout_focus_mobility', disabled: false }
   ];
 
   // Opzioni per obiettivi (con placeholder iniziale)
@@ -175,6 +137,20 @@ export default function WorkoutSettingsPanel({
     { value: '60', label: '60' }
   ];
 
+  // Stato per filtri category e muscle
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+  const [selectedMuscles, setSelectedMuscles] = useState<string[]>([]);
+
+  const handleCategoryChange = (selected: string[]) => {
+    setHasInteracted(true);
+    setSelectedCategories(selected);
+  };
+
+  const handleMuscleChange = (selected: string[]) => {
+    setHasInteracted(true);
+    setSelectedMuscles(selected);
+  };
+
   // Gestione filtro attrezzatura
   // Nessun default di attrezzatura: l'utente deve selezionare manualmente.
   // Quando selected è vuoto significa che l'utente ha usato "Deseleziona tutti"
@@ -184,9 +160,6 @@ export default function WorkoutSettingsPanel({
     setHasInteracted(true);
     onFilterChange(selected.length === 0 ? [] : (selected as EquipmentType[]));
   };
-
-  const DEFAULT_PREFERENCES: WorkoutType[] = [WORKOUT_TYPES.MIXED];
-  const DEFAULT_FOCUS_AREAS: FocusArea[] = [FOCUS_AREAS.UPPER_BODY, FOCUS_AREAS.LEGS];
 
   // Helper per determinare quali opzioni sono selezionate nel MultiSelect
   const getEquipmentSelected = (): string[] => {
@@ -207,45 +180,16 @@ export default function WorkoutSettingsPanel({
       return filter;
     }
     // Priorità 4: stato iniziale (filter [] + userData.workoutEquipment undefined)
-      // Se l'utente ha interagito e ha deselezionato tutto, mostra vuoto
-      if (hasInteracted && Array.isArray(filter) && filter.length === 0) {
-        return [];
-      }
-      // Altro caso: nessun filtro applicato -> NIENTE selezionato inizialmente
+    // Se l'utente ha interagito e ha deselezionato tutto, mostra vuoto
+    if (hasInteracted && Array.isArray(filter) && filter.length === 0) {
       return [];
-    };
-
-  // Gestione modifica impostazioni - converte i nomi interni ai nomi di UserData
-  const handleSettingChange = <K extends WorkoutPlanFieldName>(key: string, value: UserData[K]) => {
-    setHasInteracted(true);
-    onSettingChange(toUserDataKey(key), value);
+    }
+    // Altro caso: nessun filtro applicato -> NIENTE selezionato inizialmente
+    return [];
   };
 
-  // Gestione preferenze workout - riceve direttamente l'array selezionato
-  const handlePreferenceChange = (selected: string[]) => {
-    setHasInteracted(true);
-    handleSettingChange('preferences', selected as WorkoutType[]);
-  };
-
-  // Gestione aree di focus - riceve direttamente l'array selezionato
-  const handleFocusAreaChange = (selected: string[]) => {
-    setHasInteracted(true);
-    handleSettingChange('focusAreas', selected as FocusArea[]);
-  };
-
-  // Stato per filtri category e muscle
-  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
-  const [selectedMuscles, setSelectedMuscles] = useState<string[]>([]);
-
-  const handleCategoryChange = (selected: string[]) => {
-    setHasInteracted(true);
-    setSelectedCategories(selected);
-  };
-
-  const handleMuscleChange = (selected: string[]) => {
-    setHasInteracted(true);
-    setSelectedMuscles(selected);
-  };
+  // Nota: handleSettingChange rimosso - il componente usa ora handler dedicati
+  // (handleFilterChange, handleCategoryChange, handleMuscleChange) per ciascun filtro
 
   // Helper per protezione t() in React 19 Concurrent Mode
   type SafeTOptions = { defaultValue?: string; returnObjects?: boolean; [key: string]: unknown };
@@ -299,23 +243,23 @@ export default function WorkoutSettingsPanel({
       )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
-              <MultiSelect
-                id="category-filter"
-                label="workout_category_filter_label"
-                infoKey="workout_category_filter_label"
-                options={categoryFilterOptions}
-                selected={selectedCategories}
-                onChange={handleCategoryChange}
-              />
-              <MultiSelect
-                id="muscle-filter"
-                label="workout_muscle_filter_label"
-                infoKey="workout_muscle_filter_label"
-                options={muscleFilterOptions}
-                selected={selectedMuscles}
-                onChange={handleMuscleChange}
-              />
-            </div>
+        <MultiSelect
+          id="category-filter"
+          label="workout_category_filter_label"
+          infoKey="workout_category_filter_label"
+          options={categoryFilterOptions}
+          selected={selectedCategories}
+          onChange={handleCategoryChange}
+        />
+        <MultiSelect
+          id="muscle-filter"
+          label="workout_muscle_filter_label"
+          infoKey="workout_muscle_filter_label"
+          options={muscleFilterOptions}
+          selected={selectedMuscles}
+          onChange={handleMuscleChange}
+        />
+      </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
         <SettingSelect
@@ -352,26 +296,6 @@ export default function WorkoutSettingsPanel({
           infoKey="workout_intensity"
         />
       </div>
-
-      {/* Preferenze workout come dropdown multiplo */}
-      <MultiSelect
-        id="workout-preferences"
-        label="workout_preferences"
-        infoKey="workout_preferences"
-        options={preferenceOptions}
-        selected={userData.workoutPreferences?.length > 0 ? userData.workoutPreferences : DEFAULT_PREFERENCES}
-        onChange={handlePreferenceChange}
-      />
-
-      {/* Aree di focus come dropdown multiplo */}
-      <MultiSelect
-        id="workout-focus-areas"
-        label="workout_focus_areas"
-        infoKey="workout_focus_areas"
-        options={focusAreaOptions}
-        selected={userData.workoutFocusAreas?.length > 0 ? userData.workoutFocusAreas : DEFAULT_FOCUS_AREAS}
-        onChange={handleFocusAreaChange}
-      />
 
       <div>
         <label className="flex items-center gap-2 cursor-pointer">

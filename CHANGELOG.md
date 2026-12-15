@@ -1,3 +1,20 @@
+## [2.12.276] - 2026-12-15
+
+### Added
+- **Workout Weekly Navigation**: Added support for multi-week workout plans with a new navigation UI in `WorkoutPlan.tsx`, allowing users to browse through different weeks of their training cycle.
+- **Workout Hooks**: Updated `useWorkoutPlan` with `weekIndex` state and navigation functions (`goToWeek`, `goToNextWeek`, `goToPreviousWeek`).
+- **Workout Generator**: Updated `buildPersonalizedPlan` in `workoutData.ts` to accept `weekIndex` and return a week-specific plan, enabling cargo progression and exercise variety across weeks.
+
+### Fixed
+- **WorkoutSettingsPanel**: Removed unused `toUserDataKey` helper function and cleaned up dead code resolving TS6133 warnings.
+- **TypeScript Safety**: Fixed multiple type errors in `useWorkoutPlan.ts` and `WorkoutPlan.tsx` related to `sessionDurationMin` and `weekIndex` parameter handling.
+- **WorkoutDayCard**: Verified and ensured day names are correctly translated via `safeT`.
+
+### Tests
+- `npx tsc --noEmit`: passes with no errors
+- `npm run test:run`: 241 tests passing across 23 test files
+- `npm run build`: successful production build
+
 ## [2.12.275] - 2026-12-15
 
 ### Fixed
