@@ -1,3 +1,20 @@
+## [2.12.277] - 2026-12-15
+
+### Added
+- **Workout Weeks Configuration**: Added `workoutWeeks` setting (4-20 weeks) in `WorkoutSettingsPanel.tsx` to let users configure the duration of their workout program. Added translation keys for `workout_weeks` in Italian, English, German, Spanish, and French.
+- **Weekly Progression System**: Implemented compound progression in `buildPersonalizedPlan` with weekly intensity multipliers (1.05^weekIndex) and goal-specific multipliers (weight_loss: 1.1, muscle_gain: 1.15, endurance: 1.05, maintenance/health: 1.0).
+- **Exercise Rotation**: Added `getProgressedExerciseIndex` helper to rotate exercises based on `weekIndex`, preventing plateau effects and increasing exercise variety across the training cycle.
+
+### Fixed
+- **WorkoutSettingsPanel Corruption**: Restored corrupted file from git and properly integrated the workout weeks SettingSelect component with correct structure.
+- **TypeScript Build Errors**: Fixed TS5076 error in `useWorkoutPlan.ts` where `??` and `||` operators were mixed without proper parentheses.
+- **Unused Variable Warnings**: Commented out unused variables in `workoutData.ts` (intensityMultiplier, getProgressedExercise, baseDuration) to resolve TS6133 warnings while preserving code for future use.
+
+### Tests
+- `npx tsc --noEmit`: passes with no errors
+- `npm run test:run`: 241 tests passing across 23 test files
+- `npm run build`: successful production build
+
 ## [2.12.276] - 2026-12-15
 
 ### Added

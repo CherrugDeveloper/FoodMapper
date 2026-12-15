@@ -295,9 +295,24 @@ export default function WorkoutSettingsPanel({
           options={intensityOptions as { value: string; label: string; disabled?: boolean }[]}
           infoKey="workout_intensity"
         />
-      </div>
-
-      <div>
+  
+        <SettingSelect
+          id="workout-weeks"
+          label="workout_weeks"
+          value={String(userData.workoutWeeks ?? 4)}
+          onChange={(value) => onSettingChange('workoutWeeks', parseInt(value, 10))}
+          options={[
+            { value: '4', label: '4' },
+            { value: '8', label: '8' },
+            { value: '12', label: '12' },
+            { value: '16', label: '16' },
+            { value: '20', label: '20' }
+          ]}
+          infoKey="workout_weeks"
+        />
+        </div>
+  
+        <div>
         <label className="flex items-center gap-2 cursor-pointer">
           <input
             type="checkbox"

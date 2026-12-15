@@ -56,6 +56,7 @@ export interface UserData {
   workoutIntensity?: 'low' | 'moderate' | 'high';
   workoutFocusAreas?: string[];
   workoutCompensateCalories?: boolean;
+  workoutWeeks?: number;  // Numero settimane piano (default 4, max 20)
   planGenerationApproach?: PlanGenerationApproach;
 }
 

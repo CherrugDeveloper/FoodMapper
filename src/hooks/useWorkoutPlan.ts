@@ -410,22 +410,22 @@ export function useWorkoutPlan(options: UseWorkoutPlanOptions = {}): UseWorkoutP
         intensity: userData.workoutIntensity ?? prev.intensity,
         focusAreas: userData.workoutFocusAreas ?? prev.focusAreas,
         compensateCalories: userData.workoutCompensateCalories ?? prev.compensateCalories,
-        weeks: prev.weeks,
+        weeks: userData.workoutWeeks ?? prev.weeks,
       }));
-    }
-  }, [userData]);
-
-  // Auto-regenerate workout plan when calcResults or userData update
-  const isWorkoutInitialMountRef = useRef(true);
-
-  // State for generated workout plan (for personalized/suggested plans)
-  const [generatedPlan, setGeneratedPlan] = useState<WeeklyWorkoutPlan | null>(null);
-
-  // Stato per la navigazione tra settimane del piano
-  const [weekIndex, setWeekIndex] = useState(0);
-
-  // Deriva il numero totale di settimane dalle impostazioni (default 4)
-  const totalWeeks = settings.weeks || 4;
+      }
+    }, [userData]);
+    
+      // Auto-regenerate workout plan when calcResults or userData update
+      const isWorkoutInitialMountRef = useRef(true);
+    
+      // State for generated workout plan (for personalized/suggested plans)
+      const [generatedPlan, setGeneratedPlan] = useState<WeeklyWorkoutPlan | null>(null);
+    
+      // Stato per la navigazione tra settimane del piano
+      const [weekIndex, setWeekIndex] = useState(0);
+    
+      // Deriva il numero totale di settimane da userData (default 4)
+      const totalWeeks = userData?.workoutWeeks ?? (settings.weeks || 4);
 
   // Funzioni di navigazione settimana
   const goToPreviousWeek = useCallback(() => {

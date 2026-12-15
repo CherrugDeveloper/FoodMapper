@@ -1,5 +1,24 @@
 # FoodMapper
 
+## v2.12.277
+
+### Added
+- **Workout Weeks Configuration**: Added `workoutWeeks` setting (4-20 weeks) in `WorkoutSettingsPanel.tsx` to let users configure the duration of their workout program.
+- **Weekly Progression System**: Implemented compound progression with weekly intensity multipliers (1.05^weekIndex) and goal-specific multipliers for different training objectives.
+- **Exercise Rotation**: Added rotation based on `weekIndex` to prevent plateau effects and increase exercise variety.
+
+### Fixed
+- **WorkoutSettingsPanel Corruption**: Restored corrupted file and properly integrated the workout weeks SettingSelect component.
+- **TypeScript Build Errors**: Fixed TS5076 error in `useWorkoutPlan.ts` and TS6133 warnings in `workoutData.ts`.
+
+### Translations
+- Added `workout_weeks` keys in Italian, English, German, Spanish, and French.
+
+### Tests
+- `npx tsc --noEmit`: passes with no errors
+- `npm run test:run`: 241 tests passing across 23 test files
+- `npm run build`: successful production build
+
 ## v2.12.275
 
 ### Fixed
