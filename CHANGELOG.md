@@ -1,3 +1,13 @@
+## [2.12.278] - 2026-12-15
+
+### Changed
+- **Exercise Dataset Updates**: Updated exercise GIF URLs across multiple workout exercises to reflect newer media assets from the exercises dataset.
+
+### Tests
+- `npx tsc --noEmit`: passes with no errors
+- `npm run test:run`: 241 tests passing across 23 test files
+- `npm run build`: successful production build
+
 ## [2.12.277] - 2026-12-15
 
 ### Added

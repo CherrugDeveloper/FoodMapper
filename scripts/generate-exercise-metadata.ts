@@ -24,7 +24,7 @@ interface ExerciseDatasetItem {
   created_at: string;
 }
 
-const EXERCISES_DATASET_PATH = join(process.cwd(), 'public/exercises_dataset.json');
+const EXERCISES_DATASET_PATH = join(process.cwd(), 'src/assets/exercises_dataset.json');
 const METADATA_OUTPUT_PATH = join(process.cwd(), 'public/exercise-images-metadata.json');
 
 function generateMetadata() {
@@ -43,7 +43,7 @@ function generateMetadata() {
         exerciseName: ex.name,
         imageUrl: `https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/images/${ex.id}-${ex.media_id}.jpg`,
         source: 'github',
-        sourceUrl: `https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/${ex.gif_url}`,
+        sourceUrl: `https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/${ex.gif_url}`,
         attribution: ex.attribution,
         category: ex.category,
         target: ex.target,
