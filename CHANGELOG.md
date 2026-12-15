@@ -1,10 +1,21 @@
-## [2.12.272] - 2026-12-14
+## [2.12.273] - 2026-12-14
 
 ### Changed
-- **GymVisual Integration**: Completely replaced existing `exercises_dataset.json` with the GymVisual dataset (1324 exercises, ID-based).
-- **Workout UI**: Updated `ExerciseFigure` and `WorkoutDayCard` to support dynamic GIF lookup using GymVisual ID-based pattern.
-- **Attribution**: Updated `EXERCISES_ATTRIBUTION.md` to credit GymVisual.
-- **Data Mapping**: Updated `EQUIPMENT_MAPPING` and `CATEGORY_MAPPING` in `exercisesDataset.ts` to support GymVisual data structure.
+- **GymVisual Equipment Mapping**: Updated `EQUIPMENT_MAPPING` in `exercisesDataset.ts` to map 19 specific GymVisual equipment types to their dedicated `EquipmentType` values (ez_barbell, hammer, smith_machine, sled_machine, etc.) instead of collapsing them into generic categories.
+- **Exercise GIF Rendering**: Updated `ExerciseDetailModal.tsx` to use `getExerciseGifInfo` for proper GymVisual GIF lookup, ensuring all 1324 exercises display correctly.
+- **i18n Translations**: Added missing translation keys for 19 new equipment types in both Italian and English locales.
+
+### Tests
+- `npm run lint`: 0 errors, 0 warnings
+- `npx tsc --noEmit`: passes with no errors
+- `npm run test:run`: 241 tests passing across 23 test files
+
+## [2.12.273] - 2026-12-15
+
+### Fixed
+- **WorkoutSettingsPanel**: Corrected equipment filtering logic to support all GymVisual equipment types instead of collapsing them into generic categories.
+- **ExerciseDetailModal**: Updated GIF lookup to use `getExerciseGifInfo` ensuring correct animation display for all 1324 exercises.
+- **Translations**: Added full Italian/English translations for 19 new equipment types.
 
 ### Tests
 - `npm run lint`: 0 errors, 0 warnings

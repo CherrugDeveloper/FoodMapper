@@ -11,7 +11,26 @@ export type EquipmentType =
   | 'kettlebell'
   | 'pullup_bar'
   | 'bench'
-  | 'cardio_machine';
+  | 'cardio_machine'
+  | 'ez_barbell'
+  | 'hammer'
+  | 'assisted'
+  | 'leverage_machine'
+  | 'smith_machine'
+  | 'sled_machine'
+  | 'rope'
+  | 'roller'
+  | 'stability_ball'
+  | 'tire'
+  | 'trap_bar'
+  | 'medicine_ball'
+  | 'upper_body_ergometer'
+  | 'skierg_machine'
+  | 'elliptical_machine'
+  | 'stationary_bike'
+  | 'stepmill_machine'
+  | 'wheel_roller'
+  | 'resistance_band';
 
 export type EquipmentFilter = EquipmentType[] | 'all';
 

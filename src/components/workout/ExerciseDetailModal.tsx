@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { getExerciseGifUrl, getVideoEmbedUrl } from '../../utils/exerciseGifHelpers';
+import { getExerciseGifInfo } from '../../utils/exercisesDataset';
 import { getExerciseById, getAllExerciseIds, type EquipmentFilter, type PlannedExercise, formatSetsReps } from '../../utils/workoutData';
 import { getExerciseAttribution } from '../../utils/exerciseImageMetadata';
 import { useSafeTranslation } from '../../hooks/useSafeTranslation';
@@ -135,7 +136,7 @@ export default function ExerciseDetailModal({
             </h2>
             <div className="space-y-2 max-h-[60vh] overflow-y-auto">
               {filteredExercises.map((ex) => {
-                const gifUrls = getExerciseGifUrl(ex.id);
+                const gifUrls = getExerciseGifInfo(ex.id) || getExerciseGifUrl(ex.id);
                 const embedUrl = getVideoEmbedUrl(ex.videoUrl);
                 const isCompatible = filter === 'all' ||
                   (Array.isArray(filter)
@@ -199,7 +200,7 @@ export default function ExerciseDetailModal({
     );
   }
 
-  const gifUrls = getExerciseGifUrl(selectedExerciseId);
+  const gifInfo = getExerciseGifInfo(selectedExerciseId) || getExerciseGifUrl(selectedExerciseId);
   const embedUrl = getVideoEmbedUrl(exercise?.videoUrl);
   const exerciseAttribution = getExerciseAttribution(selectedExerciseId);
 
@@ -262,15 +263,15 @@ export default function ExerciseDetailModal({
                   allowFullScreen
                   loading="lazy"
                 />
-              ) : gifUrls ? (
+              ) : gifInfo ? (
                 <img
-                  src={gifUrls.gif}
+                  src={gifInfo.gif}
                   alt={safeT(`workout_${selectedExerciseId}_name`, {
                     defaultValue: exercise?.name ?? selectedExerciseId,
                   })}
                   className="w-full h-full object-contain"
                   onError={(e) => {
-                    (e.target as HTMLImageElement).src = gifUrls.fallback;
+                    (e.target as HTMLImageElement).src = gifInfo.fallback;
                   }}
                 />
               ) : (

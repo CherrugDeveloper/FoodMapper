@@ -1,11 +1,11 @@
 # FoodMapper
 
-## v2.12.272
+## v2.12.273
 
-### Changed
-- **GymVisual Integration**: Completely replaced existing exercise dataset with GymVisual (1324 exercises, ID-based with multilingual support).
-- **Workout UI**: Updated `ExerciseFigure` and `WorkoutDayCard` to support dynamic GIF lookup using GymVisual ID-based pattern.
-- **Attribution**: Updated `EXERCISES_ATTRIBUTION.md` to credit GymVisual.
+### Fixed
+- **WorkoutSettingsPanel**: Corrected equipment filtering logic to support all GymVisual equipment types instead of collapsing them into generic categories.
+- **ExerciseDetailModal**: Updated GIF lookup to use `getExerciseGifInfo` ensuring correct animation display for all 1324 exercises.
+- **Translations**: Added full Italian/English translations for 19 new equipment types.
 
 ### Tests
 - `npm run lint`: 0 errors, 0 warnings
