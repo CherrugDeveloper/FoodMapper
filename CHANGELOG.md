@@ -1,3 +1,15 @@
+## [2.12.275] - 2026-12-15
+
+### Fixed
+- **ExerciseDetailModal**: Resolved `handleCategoryChange` undefined handler by wiring the category `MultiSelect` to the local `setCategoryFilter` setter.
+- **ExerciseDetailModal**: Fixed temporal dead zone usage of `safeT`/`getTranslationWithFallback` by declaring them before `getExerciseById()` so the exercise filter logic can translate names correctly.
+- **ExerciseDetailModal**: Exercise names in the add-exercise list are now translated via `safeT(\`workout_${ex.id}_name\`, { defaultValue: ex.name })` instead of showing raw English names.
+- **add-exercise modal**: Added search input and category `MultiSelect` to the "Aggiungi esercizio" list to help users find exercises faster.
+
+### Tests
+- `npx tsc --noEmit`: passes with no errors
+- `npm run test:run -- tests/workout.test.ts`: 14 tests passing
+
 ## [2.12.274] - 2026-12-15
 
 ### Added

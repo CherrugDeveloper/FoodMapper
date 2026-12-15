@@ -1,5 +1,21 @@
 # FoodMapper
 
+## v2.12.275
+
+### Fixed
+- **ExerciseDetailModal**: Resolved `handleCategoryChange` undefined handler by wiring the category `MultiSelect` to the local `setCategoryFilter` setter.
+- **ExerciseDetailModal**: Fixed temporal dead zone usage of `safeT`/`getTranslationWithFallback` by declaring them before `getExerciseById()`.
+- **ExerciseDetailModal**: Exercise names in the add-exercise list now display in the user's language via i18n translation.
+- **add-exercise modal**: Added search input and category filter to help users find exercises faster.
+
+### Translations
+- Added `workout_search_exercises`, `workout_filter_by_category`, and `workout_select_exercise` keys in Italian, English, German, Spanish, and French.
+
+### Tests
+- `npm run lint`: 0 errors, 0 warnings
+- `npx tsc --noEmit`: passes with no errors
+- `npm run test:run -- tests/workout.test.ts`: 14 tests passing
+
 ## v2.12.274
 
 ### Added

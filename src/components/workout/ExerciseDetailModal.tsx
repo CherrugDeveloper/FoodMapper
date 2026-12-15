@@ -5,6 +5,7 @@ import { resolveDatasetId } from '../../utils/exerciseMappings';
 import { getExerciseById, getAllExerciseIds, type EquipmentFilter, type PlannedExercise, formatSetsReps } from '../../utils/workoutData';
 import { getExerciseAttribution } from '../../utils/exerciseImageMetadata';
 import { useSafeTranslation } from '../../hooks/useSafeTranslation';
+import { MultiSelect } from './MultiSelect';
 
 interface ExerciseDetailModalProps {
   exerciseId: string;
@@ -36,35 +37,56 @@ export default function ExerciseDetailModal({
   const [holdSec, setHoldSec] = useState<number>(30);
   const [estimatedLoadKg, setEstimatedLoadKg] = useState<number>(0);
   const [showExerciseList, setShowExerciseList] = useState<boolean>(mode === 'add');
-
-  const exercise = getExerciseById(selectedExerciseId);
-
-  // Apply filter if provided
-  const availableExerciseIds = filteredExerciseIds.length > 0
-    ? filteredExerciseIds
-    : getAllExerciseIds();
-
-  const filteredExercises = availableExerciseIds
-    .map(id => getExerciseById(id))
-    .filter((ex): ex is NonNullable<typeof ex> => ex !== undefined);
-
-  // Helper sicuro per fallback annidati
-  const getTranslationWithFallback = (keys: string[], staticFallback: string) => {
-    if (!t) return staticFallback;
-    for (const key of keys) {
+    const [searchQuery, setSearchQuery] = useState<string>('');
+    const [categoryFilter, setCategoryFilter] = useState<string[]>([]);
+  
+    // Helper sicuro per fallback annidati (definiti prima dell'uso nei filtri)
+    const getTranslationWithFallback = (keys: string[], staticFallback: string) => {
+      if (!t) return staticFallback;
+      for (const key of keys) {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const result = (t as any)(key);
+        if (result && result !== key) return result;
+      }
+      return staticFallback;
+    };
+  
+    // Safe translate function for concurrent mode
+    const safeT = (key: string, options?: { defaultValue?: string; [key: string]: unknown }) => {
+      if (!t) return options?.defaultValue ?? key;
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const result = (t as any)(key);
-      if (result && result !== key) return result;
-    }
-    return staticFallback;
-  };
-
-  // Safe translate function for concurrent mode
-  const safeT = (key: string, options?: { defaultValue?: string; [key: string]: unknown }) => {
-    if (!t) return options?.defaultValue ?? key;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    return (t as any)(key, options);
-  };
+      return (t as any)(key, options);
+    };
+  
+    const exercise = getExerciseById(selectedExerciseId);
+    
+    // Apply filter if provided
+    const availableExerciseIds = filteredExerciseIds.length > 0
+      ? filteredExerciseIds
+      : getAllExerciseIds();
+    
+    const allExercises = availableExerciseIds
+      .map(id => getExerciseById(id))
+      .filter((ex): ex is NonNullable<typeof ex> => ex !== undefined);
+  
+    // Applica ricerca testuale e filtro categoria
+    const filteredExercises = allExercises.filter((ex) => {
+      // Ricerca testuale sul nome tradotto o sull'ID
+      const translatedName = safeT(`workout_${ex.id}_name`, { defaultValue: ex.name });
+      const matchesSearch = searchQuery.trim() === '' ||
+        translatedName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        ex.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        ex.name.toLowerCase().includes(searchQuery.toLowerCase());
+  
+      // Filtro categoria
+      const matchesCategory = categoryFilter.length === 0 || categoryFilter.includes(ex.category);
+  
+      return matchesSearch && matchesCategory;
+    });
+  
+    // Estrai categorie uniche per il filtro
+    const uniqueCategories = Array.from(new Set(allExercises.map(ex => ex.category)));
+  
 
   // Chiudi con ESC
   useEffect(() => {
@@ -132,10 +154,33 @@ export default function ExerciseDetailModal({
           </button>
 
           <div className="p-6 overflow-y-auto">
-            <h2 className="text-xl font-bold text-(--text-h) mb-4">
-              {safeT('workout_select_exercise', { defaultValue: 'Seleziona esercizio' })}
-            </h2>
-            <div className="space-y-2 max-h-[60vh] overflow-y-auto">
+          <h2 className="text-xl font-bold text-(--text-h) mb-4">
+            {safeT('workout_select_exercise', { defaultValue: 'Seleziona esercizio' })}
+          </h2>
+          
+          {/* Campo di ricerca */}
+          <div className="mb-3">
+            <input
+              type="text"
+              placeholder={safeT('workout_search_exercises', { defaultValue: 'Cerca esercizi...' })}
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full px-3 py-2 rounded-lg border border-(--border) bg-(--bg) text-(--text-h) focus:outline-none focus:ring-2 focus:ring-(--accent)"
+            />
+          </div>
+
+          {/* Filtro per categoria */}
+          <div className="mb-3">
+            <MultiSelect
+              id="category-filter-modal"
+              label={safeT('workout_filter_by_category', { defaultValue: 'Filtra per categoria' })}
+              options={uniqueCategories.map(cat => ({ value: cat, label: safeT(`workout_category_${cat}`, { defaultValue: cat }), disabled: false }))}
+              selected={categoryFilter}
+              onChange={setCategoryFilter}
+            />
+          </div>
+
+          <div className="space-y-2 max-h-[60vh] overflow-y-auto">
               {filteredExercises.map((ex) => {
                 const resolvedId = resolveDatasetId(ex.id);
                 const gifUrls = getExerciseGifInfo(ex.id) || getExerciseGifInfo(resolvedId) || getExerciseGifUrl(ex.id) || getExerciseGifUrl(resolvedId) || (ex.gifUrl ? { gif: ex.gifUrl, fallback: ex.gifUrl } : null);
@@ -184,7 +229,9 @@ export default function ExerciseDetailModal({
                       </div>
                     )}
                     <div className="flex-1 min-w-0">
-                      <span className="text-sm font-medium text-(--text-h) block">{ex.name}</span>
+                      <span className="text-sm font-medium text-(--text-h) block">
+                        {safeT(`workout_${ex.id}_name`, { defaultValue: ex.name })}
+                      </span>
                       <span className="text-xs opacity-70 block mt-0.5">
                         {getTranslationWithFallback(
                           [`workout_${ex.id}_activity`],

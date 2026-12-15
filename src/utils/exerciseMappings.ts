@@ -2,8 +2,8 @@
  * Mapping centralizzato tra ID legacy/slug di allenamento e ID del dataset GymVisual.
  */
 export const LEGACY_TO_GYM_VISUAL_MAP: Record<string, string> = {
-  'walk': '2133', // farmers walk
-  'pushup': '3294', // archer push up
+  'walk': '0685', // run (camminata/corsa)
+  'pushup': '0662', // push-up standard
   'alternate_lateral_pulldown': '0007', // alternate lateral pulldown
   'pullup': '0009', // pull up
   'squat': '0025', // barbell squat

@@ -39,12 +39,12 @@ export const generateDynamicMetadata = (exerciseId: string): ExerciseImageMetada
   
   // Mappa di riferimento per alcuni esercizi principali
   const exerciseReferences: Record<string, { filename: string; alternateName?: string }> = {
-    walk: { filename: '2133-qPEzJjA.gif' },
+    walk: { filename: '0685-oLrKqDH.gif' },
     run: { filename: '0685-oLrKqDH.gif' },
     bike: { filename: '2138-H1PESYI.gif' },
     bench_press: { filename: '0025-EIeI8Vf.gif' },
     biceps_curl: { filename: '0968-3omWx6P.gif' },
-    pushup: { filename: '3294-A9qxk2F.gif' },
+    pushup: { filename: '0662-8i2z9uQ.gif' },
     pullup: { filename: '3293-72BC5Za.gif' },
     squat: { filename: '3168-3xK09Sk.gif' },
     deadlift: { filename: '0032-ila4NZS.gif' },

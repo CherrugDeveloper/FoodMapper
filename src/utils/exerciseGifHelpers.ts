@@ -208,8 +208,8 @@ export const EXERCISE_GIF_URLS: Record<string, { gif: string; fallback: string }
     fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/3293-72BC5Za.gif'
   },
   pushup: {
-    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/3294-A9qxk2F.gif',
-    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/3294-A9qxk2F.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0662-8i2z9uQ.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0662-8i2z9uQ.gif'
   },
   pushup_decline: {
     gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/1274-vptOQ4N.gif',
@@ -288,8 +288,8 @@ export const EXERCISE_GIF_URLS: Record<string, { gif: string; fallback: string }
     fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0817-uOV3Itw.gif'
   },
   walk: {
-    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/2133-qPEzJjA.gif',
-    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/2133-qPEzJjA.gif'
+    gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0685-oLrKqDH.gif',
+    fallback: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0685-oLrKqDH.gif'
   },
   yoga: {
     gif: 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/1494-bWlZvXh.gif',

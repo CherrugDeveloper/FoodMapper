@@ -176,13 +176,12 @@ export default function WorkoutSettingsPanel({
   ];
 
   // Gestione filtro attrezzatura
+  // Nessun default di attrezzatura: l'utente deve selezionare manualmente.
   // Quando selected è vuoto significa che l'utente ha usato "Deseleziona tutti"
   // Passiamo direttamente l'array vuoto; la validazione bloccherà il calcolo
   // finché non viene selezionata almeno un'attrezzatura
   const handleFilterChange = (selected: string[]) => {
     setHasInteracted(true);
-    // Quando l'utente deseleziona tutto, passa un array vuoto che sarà
-    // interpretato da getEquipmentSelected come "nessuna attrezzatura selezionata"
     onFilterChange(selected.length === 0 ? [] : (selected as EquipmentType[]));
   };
 
@@ -208,13 +207,13 @@ export default function WorkoutSettingsPanel({
       return filter;
     }
     // Priorità 4: stato iniziale (filter [] + userData.workoutEquipment undefined)
-    // Se l'utente ha interagito e ha deselezionato tutto, mostra vuoto
-    if (hasInteracted && Array.isArray(filter) && filter.length === 0) {
+      // Se l'utente ha interagito e ha deselezionato tutto, mostra vuoto
+      if (hasInteracted && Array.isArray(filter) && filter.length === 0) {
+        return [];
+      }
+      // Altro caso: nessun filtro applicato -> NIENTE selezionato inizialmente
       return [];
-    }
-    // Altro caso: nessun filtro applicato -> mostra tutte le attrezzature
-    return equipmentFilterOptions.map(o => o.value);
-  };
+    };
 
   // Gestione modifica impostazioni - converte i nomi interni ai nomi di UserData
   const handleSettingChange = <K extends WorkoutPlanFieldName>(key: string, value: UserData[K]) => {
@@ -232,6 +231,20 @@ export default function WorkoutSettingsPanel({
   const handleFocusAreaChange = (selected: string[]) => {
     setHasInteracted(true);
     handleSettingChange('focusAreas', selected as FocusArea[]);
+  };
+
+  // Stato per filtri category e muscle
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+  const [selectedMuscles, setSelectedMuscles] = useState<string[]>([]);
+
+  const handleCategoryChange = (selected: string[]) => {
+    setHasInteracted(true);
+    setSelectedCategories(selected);
+  };
+
+  const handleMuscleChange = (selected: string[]) => {
+    setHasInteracted(true);
+    setSelectedMuscles(selected);
   };
 
   // Helper per protezione t() in React 19 Concurrent Mode
@@ -286,23 +299,23 @@ export default function WorkoutSettingsPanel({
       )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
-        <MultiSelect
-          id="category-filter"
-          label="workout_category_filter_label"
-          infoKey="workout_category_filter_label"
-          options={categoryFilterOptions}
-          selected={[]}
-          onChange={() => {}}
-        />
-        <MultiSelect
-          id="muscle-filter"
-          label="workout_muscle_filter_label"
-          infoKey="workout_muscle_filter_label"
-          options={muscleFilterOptions}
-          selected={[]}
-          onChange={() => {}}
-        />
-      </div>
+              <MultiSelect
+                id="category-filter"
+                label="workout_category_filter_label"
+                infoKey="workout_category_filter_label"
+                options={categoryFilterOptions}
+                selected={selectedCategories}
+                onChange={handleCategoryChange}
+              />
+              <MultiSelect
+                id="muscle-filter"
+                label="workout_muscle_filter_label"
+                infoKey="workout_muscle_filter_label"
+                options={muscleFilterOptions}
+                selected={selectedMuscles}
+                onChange={handleMuscleChange}
+              />
+            </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
         <SettingSelect
