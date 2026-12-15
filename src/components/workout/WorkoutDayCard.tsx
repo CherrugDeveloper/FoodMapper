@@ -6,6 +6,7 @@ import { ensureExerciseMetadataLoaded } from '../../utils/exerciseImageMetadata'
 import { useSafeTranslation } from '../../hooks/useSafeTranslation';
 import { getExerciseGifUrl, getVideoEmbedUrl } from '../../utils/exerciseGifHelpers';
 import { getExerciseGifInfo } from '../../utils/exercisesDataset';
+import { resolveDatasetId } from '../../utils/exerciseMappings';
 import ExerciseDetailModal from './ExerciseDetailModal';
 
 interface WorkoutDayCardProps {
@@ -129,10 +130,12 @@ export default function WorkoutDayCard({
                   className="flex-1 flex items-start gap-3"
                 >
                   {(() => {
-                    // Prima prova il lookup manuale, poi quello dal dataset GymVisual
-                    const exGifUrls = getExerciseGifUrl(ex.exerciseId);
-                    const datasetGifInfo = getExerciseGifInfo(ex.exerciseId);
-                    const finalGifUrls = exGifUrls || datasetGifInfo;
+                    // Prima prova il lookup manuale, poi quello dal dataset GymVisual con risoluzione ID
+                    const resolvedId = resolveDatasetId(ex.exerciseId);
+                    const exGifUrls = getExerciseGifUrl(ex.exerciseId) || getExerciseGifUrl(resolvedId);
+                    const datasetGifInfo = getExerciseGifInfo(ex.exerciseId) || getExerciseGifInfo(resolvedId);
+                    const directGifUrl = exData?.gifUrl;
+                    const finalGifUrls = exGifUrls || datasetGifInfo || (directGifUrl ? { gif: directGifUrl, fallback: directGifUrl } : null);
                     const exEmbedUrl = getVideoEmbedUrl(exData?.videoUrl);
 
                     return exEmbedUrl || finalGifUrls ? (

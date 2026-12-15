@@ -1,5 +1,20 @@
 # FoodMapper
 
+## v2.12.274
+
+### Added
+- **Workout Dataset Filters**: Added Category and Target Muscle filters to `WorkoutSettingsPanel.tsx` covering the full GymVisual dataset — 10 exercise categories and 19 target muscles.
+
+### Fixed
+- **GIF Fallback Chain**: `WorkoutDayCard.tsx` and `ExerciseDetailModal.tsx` now resolve legacy slug IDs through `resolveGymVisualId()` before GIF lookup, fixing mismatches where "Camminata" resolved to the farmer's walk dataset entry and "pushup" resolved to the archer push-up.
+- **alternate lateral pulldown GIF**: Fixed missing GIF integration in `WorkoutDayCard.tsx`.
+
+### Tests
+- `npm run lint`: 0 errors, 0 warnings
+- `npx tsc --noEmit`: passes with no errors
+- `npm run test:run`: 241 tests passing across 23 test files
+- `npm run build`: successful production build
+
 ## v2.12.273
 
 ### Fixed

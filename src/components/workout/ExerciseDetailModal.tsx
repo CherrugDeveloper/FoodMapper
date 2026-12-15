@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { getExerciseGifUrl, getVideoEmbedUrl } from '../../utils/exerciseGifHelpers';
 import { getExerciseGifInfo } from '../../utils/exercisesDataset';
+import { resolveDatasetId } from '../../utils/exerciseMappings';
 import { getExerciseById, getAllExerciseIds, type EquipmentFilter, type PlannedExercise, formatSetsReps } from '../../utils/workoutData';
 import { getExerciseAttribution } from '../../utils/exerciseImageMetadata';
 import { useSafeTranslation } from '../../hooks/useSafeTranslation';
@@ -136,7 +137,8 @@ export default function ExerciseDetailModal({
             </h2>
             <div className="space-y-2 max-h-[60vh] overflow-y-auto">
               {filteredExercises.map((ex) => {
-                const gifUrls = getExerciseGifInfo(ex.id) || getExerciseGifUrl(ex.id);
+                const resolvedId = resolveDatasetId(ex.id);
+                const gifUrls = getExerciseGifInfo(ex.id) || getExerciseGifInfo(resolvedId) || getExerciseGifUrl(ex.id) || getExerciseGifUrl(resolvedId) || (ex.gifUrl ? { gif: ex.gifUrl, fallback: ex.gifUrl } : null);
                 const embedUrl = getVideoEmbedUrl(ex.videoUrl);
                 const isCompatible = filter === 'all' ||
                   (Array.isArray(filter)
@@ -200,7 +202,8 @@ export default function ExerciseDetailModal({
     );
   }
 
-  const gifInfo = getExerciseGifInfo(selectedExerciseId) || getExerciseGifUrl(selectedExerciseId);
+  const resolvedSelectedId = selectedExerciseId ? resolveDatasetId(selectedExerciseId) : '';
+  const gifInfo = selectedExerciseId ? (getExerciseGifInfo(selectedExerciseId) || getExerciseGifInfo(resolvedSelectedId) || getExerciseGifUrl(selectedExerciseId) || getExerciseGifUrl(resolvedSelectedId) || (exercise?.gifUrl ? { gif: exercise.gifUrl, fallback: exercise.gifUrl } : null)) : null;
   const embedUrl = getVideoEmbedUrl(exercise?.videoUrl);
   const exerciseAttribution = getExerciseAttribution(selectedExerciseId);
 

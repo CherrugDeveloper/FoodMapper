@@ -1,3 +1,20 @@
+## [2.12.274] - 2026-12-15
+
+### Added
+- **Workout Dataset Filters**: Added Category and Target Muscle filters to `WorkoutSettingsPanel.tsx` covering the full GymVisual dataset — 10 exercise categories (`back`, `cardio`, `chest`, `lower arms`, `lower legs`, `neck`, `shoulders`, `upper arms`, `upper legs`, `waist`) and 19 target muscles (`abductors`, `abs`, `adductors`, `biceps`, `calves`, `cardiovascular system`, `delts`, `forearms`, `glutes`, `hamstrings`, `lats`, `levator scapulae`, `pectorals`, `quads`, `serratus anterior`, `spine`, `traps`, `triceps`, `upper back`).
+- **Centralized Exercise Mapping**: Created `src/utils/exerciseMappings.ts` as single source of truth for legacy exercise ID → GymVisual 4-digit ID resolution, preventing dataset ID scattering across components.
+- **i18n Translations**: Added 48 new flat top-level keys (`workout_cat_*` and `muscle_*`) plus filter labels (`workout_category_filter_label`, `workout_muscle_filter_label`) in Italian and English locales.
+
+### Fixed
+- **GIF Fallback Chain**: `WorkoutDayCard.tsx` and `ExerciseDetailModal.tsx` now resolve legacy slug IDs (`walk`, `pushup`, `squat`, `plank`) through `resolveGymVisualId()` before GIF lookup, fixing mismatches where "Camminata" resolved to the farmer's walk dataset entry and "pushup" resolved to the archer push-up.
+- **alternate lateral pulldown GIF**: Fixed missing GIF integration in `WorkoutDayCard.tsx` by adding dataset ID resolution as fallback between legacy URL and the `ExerciseFigure` SVG.
+
+### Tests
+- `npm run lint`: 0 errors, 0 warnings
+- `npx tsc --noEmit`: passes with no errors
+- `npm run test:run`: 241 tests passing across 23 test files
+- `npm run build`: successful production build
+
 ## [2.12.273] - 2026-12-14
 
 ### Changed

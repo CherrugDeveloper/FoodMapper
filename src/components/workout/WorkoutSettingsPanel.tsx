@@ -75,6 +75,43 @@ export default function WorkoutSettingsPanel({
     }));
   }, []);
 
+  // Opzioni per categorie esercizi (dal dataset GymVisual)
+  const categoryFilterOptions = [
+    { value: 'back', label: 'workout_cat_back' },
+    { value: 'cardio', label: 'workout_cat_cardio' },
+    { value: 'chest', label: 'workout_cat_chest' },
+    { value: 'lower arms', label: 'workout_cat_lower_arms' },
+    { value: 'lower legs', label: 'workout_cat_lower_legs' },
+    { value: 'neck', label: 'workout_cat_neck' },
+    { value: 'shoulders', label: 'workout_cat_shoulders' },
+    { value: 'upper arms', label: 'workout_cat_upper_arms' },
+    { value: 'upper legs', label: 'workout_cat_upper_legs' },
+    { value: 'waist', label: 'workout_cat_waist' }
+  ];
+
+  // Opzioni per muscoli target (dal dataset GymVisual)
+  const muscleFilterOptions = [
+    { value: 'abductors', label: 'muscle_abductors' },
+    { value: 'abs', label: 'muscle_abs' },
+    { value: 'adductors', label: 'muscle_adductors' },
+    { value: 'biceps', label: 'muscle_biceps' },
+    { value: 'calves', label: 'muscle_calves' },
+    { value: 'cardiovascular system', label: 'muscle_cardio' },
+    { value: 'delts', label: 'muscle_delts' },
+    { value: 'forearms', label: 'muscle_forearms' },
+    { value: 'glutes', label: 'muscle_glutes' },
+    { value: 'hamstrings', label: 'muscle_hamstrings' },
+    { value: 'lats', label: 'muscle_lats' },
+    { value: 'levator scapulae', label: 'muscle_levator_scapulae' },
+    { value: 'pectorals', label: 'muscle_pectorals' },
+    { value: 'quads', label: 'muscle_quads' },
+    { value: 'serratus anterior', label: 'muscle_serratus_anterior' },
+    { value: 'spine', label: 'muscle_spine' },
+    { value: 'traps', label: 'muscle_traps' },
+    { value: 'triceps', label: 'muscle_triceps' },
+    { value: 'upper back', label: 'muscle_upper_back' }
+  ];
+
   // Opzioni per le preferenze di workout (dropdown multiplo)
   const preferenceOptions = [
     { value: WORKOUT_TYPES.CARDIO, label: 'workout_pref_cardio', disabled: false },
@@ -247,6 +284,25 @@ export default function WorkoutSettingsPanel({
           {safeT('workout_equipment_validation', { defaultValue: 'Seleziona almeno un tipo di attrezzatura' })}
         </p>
       )}
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+        <MultiSelect
+          id="category-filter"
+          label="workout_category_filter_label"
+          infoKey="workout_category_filter_label"
+          options={categoryFilterOptions}
+          selected={[]}
+          onChange={() => {}}
+        />
+        <MultiSelect
+          id="muscle-filter"
+          label="workout_muscle_filter_label"
+          infoKey="workout_muscle_filter_label"
+          options={muscleFilterOptions}
+          selected={[]}
+          onChange={() => {}}
+        />
+      </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
         <SettingSelect
