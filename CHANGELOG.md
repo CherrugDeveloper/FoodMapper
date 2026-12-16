@@ -1,3 +1,15 @@
+## [2.12.287] - 2026-12-16
+
+### Fixed
+- **React Error #311 (Rendered fewer hooks than expected)**: Fixed critical React Hooks violation in `AppContext.tsx` where `useDietPlan` was being called inside `useMemo`, causing variable hook counts between renders and preventing the app from rendering. The hook is now called directly as a regular hook, following React's Rules of Hooks.
+
+### Tests
+- `npx tsc --noEmit`: passes with no errors
+- `npm run test:run`: 251 tests passing across 23 test files
+- E2E tests: 26 tests passing on Chromium (navigation.spec.ts, diet-plan.spec.ts, diary.spec.ts)
+- `npm run build`: successful production build
+- `npm run lint`: 0 errors, 0 warnings
+
 ## [2.12.286] - 2026-12-16
 
 ### Added

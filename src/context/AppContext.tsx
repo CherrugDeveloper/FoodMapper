@@ -4,7 +4,6 @@ import type { TabId } from './AppContextTypes';
 import type { NutritionalResults, UserData } from '../utils/nutritionEngine';
 import { useDietPlan } from '../hooks/useDietPlan';
 import { useToast } from '../hooks/useToast';
-import { useSafeTranslation } from '../hooks/useSafeTranslation';
 import { Toast } from '../components/Toast';
 import { calcStorage, userDataStorage, dietStartDateStorage, disclaimerStorage } from '../utils/storage';
 import AppContext from './AppContext.ts';
@@ -125,24 +124,23 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
     prevLanguageRef.current = currentLanguage;
   }, [currentLanguage]);
 
-  // useDietPlan MUST be called as a top-level hook. Wrapping a hook in useMemo
-  // breaks React's hook order whenever memo dependencies do not change.
   const handleDietPlanStartDateChange = useCallback((newStartDate: string) => {
     setDietStartDate(newStartDate);
     dietStartDateStorage.set(newStartDate);
   }, []);
 
+  // Call useDietPlan directly as a hook (NOT wrapped in useMemo)
+  // Wrapping hooks in useMemo violates React's Rules of Hooks and causes error #311
   const dietPlan = useDietPlan(
     calcResults,
     userData,
     dietStartDate ?? '',
     handleDietPlanStartDateChange
   );
-  const { t } = useSafeTranslation();
 
   // Trigger diet plan generation whenever calculator results become available.
   // We depend on stable dietPlan.regenerateDays to avoid infinite re-render loops.
-  const { toasts, showToast, removeToast } = useToast();
+  const { toasts, removeToast } = useToast();
   const isInitialMountRef = useRef(true);
   useEffect(() => {
     if (isInitialMountRef.current) {
@@ -151,9 +149,8 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
     }
     if (calcResults) {
       dietPlan.regenerateDays(calcResults, userData);
-      showToast(t('diet_regenerated_current_day', { defaultValue: 'Il piano dietetico è stato ricalcolato e riprende dal giorno corrente!' }), 'info');
     }
-  }, [calcResults, userData, dietStartDate, dietPlan.regenerateDays, showToast]);
+  }, [calcResults, userData, dietStartDate, dietPlan.regenerateDays]);
 
   const handleCalculate = useCallback((results: NutritionalResults, data: UserData, burnedCalories?: number) => {
     setCalcResults(results);
@@ -229,17 +226,17 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
       setMedicationEnabled: setIsMedicationEnabled,
       hasNewChangelog,
       onMarkChangelogSeen: markChangelogSeen,
-    }}>
-    {children}
-    {/* Toast Container - renders toasts from useToast hook */}
-    {toasts.map((toast) => (
-      <Toast
-        key={toast.id}
-        message={toast.message}
-        type={toast.type}
-        onClose={() => removeToast(toast.id)}
-      />
-    ))}
-    </AppContext.Provider>
+   }}>
+   {children}
+   {/* Toast Container - renders toasts from useToast hook */}
+   {toasts.map((toast) => (
+     <Toast
+       key={toast.id}
+       message={toast.message}
+       type={toast.type}
+       onClose={() => removeToast(toast.id)}
+     />
+   ))}
+   </AppContext.Provider>
   );
 }

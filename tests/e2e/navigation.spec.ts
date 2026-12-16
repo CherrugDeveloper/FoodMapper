@@ -51,7 +51,9 @@ test.describe('Navigation Between Routes', () => {
   });
 
   test('should navigate to developer tab', async ({ page }) => {
-    await page.getByRole('button', { name: 'Sviluppatore' }).click();
+    // Scope to navigation to avoid strict mode violation with the
+    // FloatingFooter's developer button (data-testid="footer-developer-btn")
+    await page.getByRole('navigation').getByRole('button', { name: 'Sviluppatore' }).click();
     await page.waitForLoadState('networkidle');
     await expect(page.getByRole('heading', { name: /Cherrug Developer/ })).toBeVisible({ timeout: 15000 });
   });

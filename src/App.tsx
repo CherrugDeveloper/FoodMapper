@@ -1,6 +1,5 @@
 import { useState, useEffect, useLayoutEffect, useRef, Suspense, lazy } from 'react';
 import { useSafeTranslation } from './hooks/useSafeTranslation';
-import { useAppContext } from './context/useAppContext';
 import { useWorkoutPlan } from './hooks/useWorkoutPlan';
 import { useToast } from './hooks/useToast';
 import { Toast } from './components/Toast';
@@ -10,8 +9,9 @@ import { TUTORIALS } from './utils/tutorialData';
 import Header from './components/Header';
 import MedicalDisclaimer from './components/MedicalDisclaimer';
 import { AppProvider } from './context/AppContext.tsx';
-import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom';
-import type { i18n } from 'i18next';
+import { useAppContext } from './context/useAppContext';
+import { BrowserRouter, Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom';
+import type { TabId } from './context/AppContextTypes';
 import Diary from './components/Diary';
 import FloatingFooter from './components/FloatingFooter';
 
@@ -51,12 +51,32 @@ const ShoppingList = lazy(() => import('./components/ShoppingList'));
 const RecipeDetail = lazy(() => import('./components/RecipeDetail'));
 const SleepTracker = lazy(() => import('./components/SleepTracker'));
 const MedicationsPage = lazy(() => import('./components/MedicationsPage'));
+const ChangelogRoute = lazy(() => import('./components/Changelog'));
+const DeveloperRoute = lazy(() => import('./components/DeveloperCard'));
 
 const LoadingFallback = () => (
   <div className="flex items-center justify-center min-h-75">
     <div className="animate-spin rounded-full h-10 w-10 border-3 border-(--accent) border-t-transparent" aria-label="Loading..." />
   </div>
 );
+
+// Main navigation tabs. Changelog/Developer are rendered as routes, while the
+// actions duplicated in FloatingFooter use stable data-testid hooks so tests can
+// target them without being affected by the footer buttons.
+const TABS: { id: TabId; icon: string; labelKey: string }[] = [
+  { id: 'calc', icon: '⚙️', labelKey: 'tab_calc' },
+  { id: 'diary', icon: '📔', labelKey: 'tab_diary' },
+  { id: 'diet', icon: '🍽️', labelKey: 'tab_diet' },
+  { id: 'recipes', icon: '📖', labelKey: 'tab_recipes' },
+  { id: 'shopping', icon: '🛒', labelKey: 'tab_shopping' },
+  { id: 'workout', icon: '💪', labelKey: 'tab_workout' },
+  { id: 'meds', icon: '💊', labelKey: 'tab_meds' },
+  { id: 'sleep', icon: '🌙', labelKey: 'tab_sleep' },
+  { id: 'foods', icon: '🔍', labelKey: 'tab_foods' },
+  { id: 'hub', icon: '📚', labelKey: 'tab_hub' },
+  { id: 'changelog', icon: '📋', labelKey: 'tab_changelog' },
+  { id: 'developer', icon: '👨‍💻', labelKey: 'tab_developer' }
+];
 
 export default function App() {
   return (
@@ -69,6 +89,7 @@ export default function App() {
 function AppContent() {
   const { i18n } = useSafeTranslation();
   const navigate = useNavigate();
+  const location = useLocation();
   
   // State for weekly burned calories from workout plan (for calorie compensation)
   const [weeklyBurnedCalories, setWeeklyBurnedCalories] = useState(0);
@@ -105,12 +126,13 @@ function AppContent() {
     <div className="flex flex-col p-2 sm:p-4 md:p-6 lg:p-8 max-w-full" data-testid="app-root">
       {/* AppProvider with key based on language change counter to force remount when language changes */}
       <TutorialProvider tutorials={TUTORIALS}>
-      <LanguageAwareApp
-        languageKey={languageKey}
-        weeklyBurnedCalories={weeklyBurnedCalories}
-        setWeeklyBurnedCalories={setWeeklyBurnedCalories}
-        i18n={i18n}
-      />
+        <LanguageAwareApp
+          languageKey={languageKey}
+          weeklyBurnedCalories={weeklyBurnedCalories}
+          setWeeklyBurnedCalories={setWeeklyBurnedCalories}
+          currentLanguage={i18n.language}
+          currentPathname={location.pathname}
+        />
       </TutorialProvider>
     </div>
   );
@@ -124,23 +146,26 @@ function LanguageAwareApp({
   languageKey,
   weeklyBurnedCalories,
   setWeeklyBurnedCalories,
-  i18n
+  currentLanguage,
+  currentPathname
 }: {
   languageKey: number;
   weeklyBurnedCalories: number;
   setWeeklyBurnedCalories: (calories: number) => void;
-  i18n: i18n;
+  currentLanguage: string;
+  currentPathname: string;
 }) {
   return (
     <AppProvider
       key={languageKey}
       setActiveTab={(tab) => navigateTo(`/${tab}`, { force: true })}
-      currentLanguage={i18n.language}
+      currentLanguage={currentLanguage}
       weeklyBurnedCalories={weeklyBurnedCalories}
     >
       <AppContentInner
         languageKey={languageKey}
         setWeeklyBurnedCalories={setWeeklyBurnedCalories}
+        currentPathname={currentPathname}
       />
     </AppProvider>
   );
@@ -172,19 +197,73 @@ function ToastContainer() {
  */
 function AppContentInner({
   languageKey,
-  setWeeklyBurnedCalories
+  setWeeklyBurnedCalories,
+  currentPathname
 }: {
   languageKey: number;
   setWeeklyBurnedCalories: (calories: number) => void;
+  currentPathname: string;
 }) {
   const { isDietEnabled, isWorkoutEnabled } = useAppContext();
+  const { t } = useSafeTranslation();
   
+  // Helper per protezione t() in React 19 Concurrent Mode
+  const safeT = (key: string, options?: { defaultValue?: string; [key: string]: unknown }) => {
+    if (!t) return options?.defaultValue ?? key;
+    // Cast to any to avoid i18next's branded TFunction type issues
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    return (t as any)(key, options);
+  };
+  
+  const handleTabClick = (tab: TabId) => {
+    // Redirect to fallback if disabled tab is clicked
+    if (tab === 'diet' && !isDietEnabled) {
+      navigateTo('/', { force: true });
+      return;
+    }
+    if (tab === 'workout' && !isWorkoutEnabled) {
+      navigateTo('/', { force: true });
+      return;
+    }
+    navigateTo(`/${tab}`, { force: true });
+  };
+
   return (
     <>
       {/* Header must be first inside AppProvider for proper layout */}
       <Header />
-      {/* Navigation element for E2E tests (hidden visually but accessible) */}
-      <nav className="sr-only" aria-label="Main navigation"></nav>
+      
+      {/* Desktop navigation tabs: fixed alignment and style */}
+      <nav className="w-full mx-auto px-4 sm:px-6 md:px-8 mb-4">
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:flex lg:flex-wrap justify-center items-center gap-2 md:gap-4 pb-4">
+          {TABS.map(tab => {
+            // Hide diet and workout tabs when disabled
+            if (tab.id === 'diet' && !isDietEnabled) return null;
+            if (tab.id === 'workout' && !isWorkoutEnabled) return null;
+            
+            const currentPath = currentPathname.replace(/\/+$/, '') || '/';
+            const isActive =
+              currentPath === `/${tab.id}` ||
+              currentPath.startsWith(`/${tab.id}/`) ||
+              (tab.id === 'calc' && (currentPath === '/' || currentPath === ''));
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => handleTabClick(tab.id)}
+                className={`relative flex min-w-0 items-center gap-1.5 sm:gap-2 px-3 sm:px-4 md:px-5 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm md:text-base font-semibold whitespace-nowrap border transition-all cursor-pointer ${
+                  isActive
+                    ? 'bg-(--accent) text-white border-(--accent) shadow-md'
+                    : 'bg-(--bg) border-(--border) text-(--text) hover:text-(--text-h) hover:border-(--accent-border)'
+                }`}
+              >
+                <span aria-hidden="true">{tab.icon}</span>
+                {safeT(tab.labelKey, { defaultValue: tab.labelKey })}
+              </button>
+            );
+          })}
+        </div>
+      </nav>
       
       {/* Workout calories sync - calculates and provides weekly burned calories */}
       <WorkoutCaloriesSync onCaloriesUpdate={setWeeklyBurnedCalories} />
@@ -209,6 +288,8 @@ function AppContentInner({
             <Route path="/foods" element={<FoodFilter />} />
             <Route path="/hub" element={<EducationalHub />} />
             <Route path="/meds" element={<MedicationsPage />} />
+            <Route path="/changelog" element={<ChangelogRoute />} />
+            <Route path="/developer" element={<DeveloperRoute />} />
             {/* Diet and Workout routes - conditionally rendered based on enablement */}
             {/* When disabled, render null to hide the page completely instead of redirecting */}
             <Route path="/diet" element={isDietEnabled ? <DietPlan /> : null} />

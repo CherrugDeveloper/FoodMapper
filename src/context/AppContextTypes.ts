@@ -1,5 +1,6 @@
 import type { NutritionalResults, UserData } from '../utils/nutritionEngine';
 import type { DietPlanState, DayPlan, MealPortion } from '../types/dietPlan';
+import type { ReactNode } from 'react';
 
 export type TabId = 'calc' | 'diary' | 'diet' | 'recipes' | 'shopping' | 'workout' | 'foods' | 'devices' | 'hub' | 'changelog' | 'developer' | 'sleep' | 'meds';
 
@@ -47,4 +48,15 @@ export interface AppContextValue {
   // Changelog notification badge
   hasNewChangelog: boolean;
   onMarkChangelogSeen: () => void;
+}
+
+export interface AppProviderProps {
+  children: ReactNode;
+  setActiveTab?: (tab: TabId) => void;
+  /** Current i18n language - used to detect language changes and reset disclaimer state */
+  currentLanguage?: string;
+  /** Counter that increments on language change - forces remount and disclaimer reset */
+  languageKey?: number;
+  /** Calorie bruciate settimanali dal workout (per compensazione) */
+  weeklyBurnedCalories?: number;
 }
