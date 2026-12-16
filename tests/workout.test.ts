@@ -368,4 +368,78 @@ describe('buildPersonalizedPlan', () => {
     expect(plan).toBeDefined();
     expect(Object.keys(plan.days)).toHaveLength(7);
   });
+
+  // ========== REGRESSION TEST FOR IDENTICAL WEEKS BUG ==========
+  it('should generate DIFFERENT exercises for different weekIndex (regression test for identical weeks bug)', () => {
+    // Test for moderately_active level (the default)
+    const week0Plan = buildPersonalizedPlan({
+      activityLevel: 'moderately_active',
+      goal: 'maintenance',
+      equipment: ['bodyweight', 'dumbbells'],
+      daysPerWeek: 3,
+      sessionDurationMin: 30,
+      weeks: 4,
+      weekIndex: 0,
+    }, undefined, 70);
+
+    const week1Plan = buildPersonalizedPlan({
+      activityLevel: 'moderately_active',
+      goal: 'maintenance',
+      equipment: ['bodyweight', 'dumbbells'],
+      daysPerWeek: 3,
+      sessionDurationMin: 30,
+      weeks: 4,
+      weekIndex: 1,
+    }, undefined, 70);
+
+    const week2Plan = buildPersonalizedPlan({
+      activityLevel: 'moderately_active',
+      goal: 'maintenance',
+      equipment: ['bodyweight', 'dumbbells'],
+      daysPerWeek: 3,
+      sessionDurationMin: 30,
+      weeks: 4,
+      weekIndex: 2,
+    }, undefined, 70);
+
+    const week3Plan = buildPersonalizedPlan({
+      activityLevel: 'moderately_active',
+      goal: 'maintenance',
+      equipment: ['bodyweight', 'dumbbells'],
+      daysPerWeek: 3,
+      sessionDurationMin: 30,
+      weeks: 4,
+      weekIndex: 3,
+    }, undefined, 70);
+
+    // Helper to get all exercise IDs from a plan
+    const getAllExerciseIds = (plan: typeof week0Plan) => {
+      return Object.values(plan.days).flatMap(day =>
+        day.exercises.map(ex => ex.exerciseId)
+      ).filter(id => id !== 'rest');
+    };
+
+    const week0Ids = getAllExerciseIds(week0Plan);
+    const week1Ids = getAllExerciseIds(week1Plan);
+    const week2Ids = getAllExerciseIds(week2Plan);
+    const week3Ids = getAllExerciseIds(week3Plan);
+
+    // The bug was that all weeks had IDENTICAL exercises
+    // After the fix, at least some weeks should have DIFFERENT exercises
+    // We check that not all 4 weeks are identical
+    const allWeeksIdentical = 
+      JSON.stringify(week0Ids.sort()) === JSON.stringify(week1Ids.sort()) &&
+      JSON.stringify(week1Ids.sort()) === JSON.stringify(week2Ids.sort()) &&
+      JSON.stringify(week2Ids.sort()) === JSON.stringify(week3Ids.sort());
+
+    expect(allWeeksIdentical).toBe(false);
+
+    // Also verify that at least one pair of consecutive weeks has different exercises
+    const hasAtLeastOneDifference = 
+      JSON.stringify(week0Ids.sort()) !== JSON.stringify(week1Ids.sort()) ||
+      JSON.stringify(week1Ids.sort()) !== JSON.stringify(week2Ids.sort()) ||
+      JSON.stringify(week2Ids.sort()) !== JSON.stringify(week3Ids.sort());
+
+    expect(hasAtLeastOneDifference).toBe(true);
+  });
 });

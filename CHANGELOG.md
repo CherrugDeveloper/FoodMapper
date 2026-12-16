@@ -1,13 +1,11 @@
-## [2.12.280] - 2026-12-16
+## [2.12.281] - 2026-12-16
 
-### Added
-- **Workout Category and Muscle Filters**: Added `selectedCategories` and `selectedMuscles` filter options to `BuildPlanOptions` interface in `workoutData.ts`, enabling users to filter workout exercises by category and target muscle groups.
-- **Workout Plan Filter Propagation**: Updated `useWorkoutPlan.ts` to pass `selectedCategories` and `selectedMuscles` filters to `buildPersonalizedPlan`, ensuring user-selected filters are properly applied when generating personalized workout plans.
-- **Workout Regression Tests**: Added 9 new regression tests in `tests/workout.test.ts` to verify filter propagation, duration consistency, week configuration, and weekly progression logic.
+### Changed
+- **Exercise Rotation Enhancement**: Improved weekly exercise rotation in `buildPersonalizedPlan` by adding `getRotatedExercises` helper function that deterministically rotates exercises based on `weekIndex`, preventing plateau effects and increasing exercise variety across training cycles for all activity levels.
 
 ### Tests
 - `npx tsc --noEmit`: passes with no errors
-- `npm run test:run`: 250 tests passing across 23 test files
+- `npm run test:run`: 251 tests passing across 23 test files
 - `npm run build`: successful production build
 
 ## [2.12.279] - 2026-12-16

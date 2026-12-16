@@ -1928,6 +1928,18 @@ export function buildPersonalizedPlan(
     return activeDays;
   };
   
+  // ============================================
+  // HELPER PER VARIAZIONE ESERCIZI MULTI-SETTIMANA
+  // ============================================
+  
+  // Helper per selezionare esercizi in modo deterministico basato su weekIndex
+  // Usa una rotazione per variare gli esercizi tra le settimane
+  const getRotatedExercises = <T>(pool: T[], weekIndex: number, offset: number = 0): T[] => {
+    if (pool.length === 0) return [];
+    const effectiveIndex = (weekIndex + offset) % pool.length;
+    return [...pool.slice(effectiveIndex), ...pool.slice(0, effectiveIndex)];
+  };
+  
   // Seleziona esercizi per giorno
   const planDays: DayWorkout[] = [];
   let totalWeeklyCalories = 0;
@@ -1944,29 +1956,38 @@ export function buildPersonalizedPlan(
     if (activityLevel === 'sedentary') {
       // Sedentario: 3 giorni - mobilità + cardio leggero + core
       if (dayIndex === 0) { // Cardio leggero
-        const ex = byCategory.cardio.find(e => e.intensity === 'low') || byCategory.cardio[0] || getFallbackExercise('walk', 'walk');
+        const lowIntensityCards = byCategory.cardio.filter(e => e.intensity === 'low');
+        const cardioPool = getRotatedExercises(lowIntensityCards.length > 0 ? lowIntensityCards : byCategory.cardio, weekIndex, 0);
+        const ex = cardioPool[0] || getFallbackExercise('walk', 'walk');
         dayExercises = [{ exerciseId: ex.id, durationMin: sessionDurationMin, order: 0 }];
         dayFocus = safeT('workout_focus_cardio_light', 'Cardio leggero');
       } else if (dayIndex === 1) { // Mobilità/Yoga
-        const ex = byCategory.mobility[0] || byCategory.yoga[0] || getFallbackExercise('yoga', 'yoga');
+        const mobilityPool = getRotatedExercises(byCategory.mobility.length > 0 ? byCategory.mobility : byCategory.yoga, weekIndex, 0);
+        const ex = mobilityPool[0] || getFallbackExercise('yoga', 'yoga');
         dayExercises = [{ exerciseId: ex.id, durationMin: sessionDurationMin, order: 0 }];
         dayFocus = safeT('workout_focus_mobility', 'Mobilità');
       } else { // Core + stretching
-        const ex = byCategory.strength_core[0] || getFallbackExercise('plank', 'plank');
+        const corePool = getRotatedExercises(byCategory.strength_core, weekIndex, 0);
+        const stretchPool = getRotatedExercises(byCategory.stretching, weekIndex, dayIndex);
+        const ex = corePool[0] || getFallbackExercise('plank', 'plank');
         dayExercises = [{ exerciseId: ex.id, durationMin: Math.min(sessionDurationMin, 20), order: 0 }];
-        const stretchEx = byCategory.stretching[0] || getFallbackExercise('hamstring_stretch', 'hamstring_stretch');
+        const stretchEx = stretchPool[0] || getFallbackExercise('hamstring_stretch', 'hamstring_stretch');
         dayExercises.push({ exerciseId: stretchEx.id, durationMin: 10, order: 1 });
         dayFocus = safeT('workout_focus_core_stretch', 'Core e stretching');
       }
     } else if (activityLevel === 'lightly_active') {
       // Leggero: 3-4 giorni - mix cardio/forza
       if (dayIndex % 2 === 0) { // Cardio
-        const ex = byCategory.cardio.find(e => e.intensity !== 'very_high') || byCategory.cardio[0] || getFallbackExercise('walk', 'walk');
+        const moderateCards = byCategory.cardio.filter(e => e.intensity !== 'very_high');
+        const cardioPool = getRotatedExercises(moderateCards.length > 0 ? moderateCards : byCategory.cardio, weekIndex, 0);
+        const ex = cardioPool[0] || getFallbackExercise('walk', 'walk');
         dayExercises = [{ exerciseId: ex.id, durationMin: sessionDurationMin, order: 0 }];
         dayFocus = safeT('workout_focus_cardio', 'Cardio');
       } else { // Forza full body
-        const upper = byCategory.strength_upper[0] || getFallbackExercise('pushup', 'pushup');
-        const lower = byCategory.strength_lower[0] || getFallbackExercise('squat', 'squat');
+        const upperPool = getRotatedExercises(byCategory.strength_upper, weekIndex, 0);
+        const lowerPool = getRotatedExercises(byCategory.strength_lower, weekIndex, 0);
+        const upper = upperPool[0] || getFallbackExercise('pushup', 'pushup');
+        const lower = lowerPool[0] || getFallbackExercise('squat', 'squat');
         dayExercises = [
           { exerciseId: upper.id, durationMin: Math.floor(sessionDurationMin / 2), order: 0 },
           { exerciseId: lower.id, durationMin: Math.floor(sessionDurationMin / 2), order: 1 },
@@ -1977,9 +1998,10 @@ export function buildPersonalizedPlan(
       // Moderato: 4 giorni - split upper/lower
       const isUpper = dayIndex % 2 === 0;
       if (isUpper) {
-        const push = byCategory.strength_upper.find(e => e.targetMuscles.some(m => m.includes('chest') || m.includes('push'))) || byCategory.strength_upper[0] || getFallbackExercise('pushup', 'pushup');
-        const pull = byCategory.strength_upper.find(e => e.targetMuscles.some(m => m.includes('back') || m.includes('pull'))) || byCategory.strength_upper[1] || getFallbackExercise('row', 'row');
-        const shoulder = byCategory.strength_upper.find(e => e.targetMuscles.some(m => m.includes('shoulder'))) || getFallbackExercise('shoulder_press', 'shoulder_press');
+        const upperPool = getRotatedExercises(byCategory.strength_upper, weekIndex, dayIndex);
+        const push = upperPool.find(e => e.targetMuscles.some(m => m.includes('chest') || m.includes('push'))) || upperPool[0] || getFallbackExercise('pushup', 'pushup');
+        const pull = upperPool.find(e => e.targetMuscles.some(m => m.includes('back') || m.includes('pull'))) || upperPool[1] || getFallbackExercise('row', 'row');
+        const shoulder = upperPool.find(e => e.targetMuscles.some(m => m.includes('shoulder'))) || getFallbackExercise('shoulder_press', 'shoulder_press');
         dayExercises = [
           { exerciseId: push.id, durationMin: Math.floor(sessionDurationMin / 3), order: 0 },
           { exerciseId: pull.id, durationMin: Math.floor(sessionDurationMin / 3), order: 1 },
@@ -1987,9 +2009,11 @@ export function buildPersonalizedPlan(
         ];
         dayFocus = safeT('workout_focus_upper_body', 'Parte superiore');
       } else {
-        const squat = byCategory.strength_lower.find(e => e.targetMuscles.some(m => m.includes('quads'))) || byCategory.strength_lower[0] || getFallbackExercise('squat', 'squat');
-        const hinge = byCategory.strength_lower.find(e => e.targetMuscles.some(m => m.includes('hamstrings') || m.includes('glutes'))) || getFallbackExercise('romanian_deadlift', 'romanian_deadlift');
-        const core = byCategory.strength_core[0] || getFallbackExercise('plank', 'plank');
+        const lowerPool = getRotatedExercises(byCategory.strength_lower, weekIndex, dayIndex);
+        const corePool = getRotatedExercises(byCategory.strength_core, weekIndex, dayIndex);
+        const squat = lowerPool.find(e => e.targetMuscles.some(m => m.includes('quads'))) || lowerPool[0] || getFallbackExercise('squat', 'squat');
+        const hinge = lowerPool.find(e => e.targetMuscles.some(m => m.includes('hamstrings') || m.includes('glutes'))) || getFallbackExercise('romanian_deadlift', 'romanian_deadlift');
+        const core = corePool[0] || getFallbackExercise('plank', 'plank');
         dayExercises = [
           { exerciseId: squat.id, durationMin: Math.floor(sessionDurationMin / 3), order: 0 },
           { exerciseId: hinge.id, durationMin: Math.floor(sessionDurationMin / 3), order: 1 },
@@ -1998,23 +2022,27 @@ export function buildPersonalizedPlan(
         dayFocus = safeT('workout_focus_lower_body', 'Parte inferiore');
       }
     } else if (activityLevel === 'very_active') {
-      // Attivo: 5 giorni - split specifico + HIIT
+      // Attivo: 5 giorni - split specifico + HIIT con rotazione settimanale
       const splitType = dayIndex % 3;
       if (splitType === 0) { // Push
-        const exercises = byCategory.strength_upper.filter(e =>
+        const pushPool = getRotatedExercises(byCategory.strength_upper.filter(e =>
           e.targetMuscles.some(m => m.includes('chest') || m.includes('shoulder') || m.includes('triceps'))
-        ).slice(0, 3);
+        ), weekIndex);
+        const exercises = pushPool.slice(0, 3);
         dayExercises = exercises.map((ex, i) => ({ exerciseId: ex.id, durationMin: Math.floor(sessionDurationMin / exercises.length), order: i }));
         dayFocus = safeT('workout_focus_push', 'Push');
       } else if (splitType === 1) { // Pull
-        const exercises = byCategory.strength_upper.filter(e =>
+        const pullPool = getRotatedExercises(byCategory.strength_upper.filter(e =>
           e.targetMuscles.some(m => m.includes('back') || m.includes('biceps') || m.includes('rear_delts'))
-        ).slice(0, 3);
+        ), weekIndex);
+        const exercises = pullPool.slice(0, 3);
         dayExercises = exercises.map((ex, i) => ({ exerciseId: ex.id, durationMin: Math.floor(sessionDurationMin / exercises.length), order: i }));
         dayFocus = safeT('workout_focus_pull', 'Pull');
       } else { // Legs + HIIT
-        const legEx = byCategory.strength_lower.slice(0, 2);
-        const hiitEx = byCategory.hiit[0] || getFallbackExercise('burpees', 'burpees');
+        const legPool = getRotatedExercises(byCategory.strength_lower, weekIndex);
+        const legEx = legPool.slice(0, 2);
+        const hiitPool = getRotatedExercises(byCategory.hiit, weekIndex);
+        const hiitEx = hiitPool[0] || getFallbackExercise('burpees', 'burpees');
         dayExercises = [
           ...legEx.map((ex, i) => ({ exerciseId: ex.id, durationMin: Math.floor(sessionDurationMin * 0.6 / legEx.length), order: i })),
           { exerciseId: hiitEx.id, durationMin: Math.floor(sessionDurationMin * 0.4), order: legEx.length },
@@ -2031,14 +2059,17 @@ export function buildPersonalizedPlan(
         dayExercises = [{ exerciseId: ex.id, durationMin: sessionDurationMin, order: 0 }];
         dayFocus = safeT('workout_focus_recovery', 'Recupero');
       } else if (phase === 'endurance') {
-        const ex = byCategory.cardio.find(e => e.intensity === 'high') || byCategory.hiit[0] || getFallbackExercise('run', 'run');
+        const endurancePool = getRotatedExercises(byCategory.cardio.filter(e => e.intensity === 'high'), weekIndex);
+        const ex = endurancePool[0] || byCategory.hiit[0] || getFallbackExercise('run', 'run');
         dayExercises = [{ exerciseId: ex.id, durationMin: sessionDurationMin, order: 0 }];
         dayFocus = safeT('workout_focus_endurance', 'Resistenza');
       } else {
-        // Strength/Hypertrophy/Power - full body compound
+        // Strength/Hypertrophy/Power - full body compound con rotazione settimanale
+        const lowerPool = getRotatedExercises(byCategory.strength_lower, weekIndex);
+        const upperPool = getRotatedExercises(byCategory.strength_upper, weekIndex);
         const compound = [
-          byCategory.strength_lower.find(e => e.id === 'squat' || e.id === 'deadlift') || getFallbackExercise('squat', 'squat'),
-          byCategory.strength_upper.find(e => e.id === 'bench_press' || e.id === 'pullup') || getFallbackExercise('pushup', 'pushup'),
+          lowerPool.find(e => e.id === 'squat' || e.id === 'deadlift') || lowerPool[0] || getFallbackExercise('squat', 'squat'),
+          upperPool.find(e => e.id === 'bench_press' || e.id === 'pullup') || upperPool[0] || getFallbackExercise('pushup', 'pushup'),
           byCategory.strength_core[0] || getFallbackExercise('plank', 'plank'),
         ];
         dayExercises = compound.map((ex, i) => ({ exerciseId: ex.id, durationMin: Math.floor(sessionDurationMin / compound.length), order: i }));
