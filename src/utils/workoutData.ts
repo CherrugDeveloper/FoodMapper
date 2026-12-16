@@ -144,6 +144,9 @@ export interface BuildPlanOptions {
   preferences?: WorkoutPlanInput['preferences'];
   weeks?: number;
   weekIndex: number;
+  selectedCategories?: string[]; // Filtri per categoria esercizi
+  selectedMuscles?: string[]; // Filtri per muscoli target
+  planGenerationApproach?: 'linear' | 'periodized' | 'autoregulated';
 }
 
 // ============================================
@@ -1792,7 +1795,18 @@ export function buildPersonalizedPlan(
   t?: TranslationFunction,
   weightKg?: number
 ): WeeklyWorkoutPlan {
-  const { activityLevel, goal, equipment, daysPerWeek, sessionDurationMin, focusAreas = [], weeks = 4, weekIndex = 0 } = options;
+  const {
+    activityLevel,
+    goal,
+    equipment,
+    daysPerWeek,
+    sessionDurationMin,
+    focusAreas = [],
+    weeks = 4,
+    weekIndex = 0,
+    selectedCategories = [],
+    selectedMuscles = []
+  } = options;
   
   // Helper per traduzione sicura
   const safeT = (key: string, defaultText: string): string => {
@@ -1800,7 +1814,7 @@ export function buildPersonalizedPlan(
   };
   
   // ============================================
-  // LOGICA DI PROGRESSIONE SETTIMANALE
+  // LOGICA DI PROGRESSIONE SETTIMANAALE
   // ============================================
   
   // Moltiplicatore obiettivo-specifico
@@ -1811,6 +1825,10 @@ export function buildPersonalizedPlan(
     maintenance: 1.0,
     health: 1.0,
   };
+  
+  // ============================================
+  // HELPER PER FILTRO CATEGORIE/MUSCOLI
+  // ============================================
   
   // Helper per fallback sicuro - cerca in entrambi i dataset
   const getFallbackExercise = (id: string, fallbackId: string): ExerciseInfo => {
@@ -1825,9 +1843,32 @@ export function buildPersonalizedPlan(
   
   // Filtra esercizi per attrezzatura disponibile - usa tutti gli esercizi
   const allExercises = getAllExercises();
-  const availableExercises = allExercises.filter(ex =>
+  let availableExercises = allExercises.filter(ex =>
     ex.equipment.some(eq => equipment.includes(eq))
   );
+  
+  // ===========================
+  // FILTRA PER CATEGORIE/MUSCOLI
+  // ===========================
+  
+  // Applia filtro per categorie selezionate (se specificato)
+  if (selectedCategories.length > 0) {
+    availableExercises = availableExercises.filter(ex =>
+      selectedCategories.includes(ex.category)
+    );
+  }
+  
+  // Applica filtro per muscoli selezionati (se specificato)
+  if (selectedMuscles.length > 0) {
+    availableExercises = availableExercises.filter(ex =>
+      ex.targetMuscles.some(m => selectedMuscles.includes(m)) ||
+      ex.secondaryMuscles?.some(m => selectedMuscles.includes(m))
+    );
+  }
+  
+  // ===========================
+  // FILTRA PER DIFFICOLTÀ
+  // ===========================
   
   // Filtra per difficoltà in base al livello attività
   let maxDifficulty: DifficultyLevel = 'beginner';
@@ -1839,7 +1880,10 @@ export function buildPersonalizedPlan(
   
   const suitableExercises = availableExercises.filter(ex => allowedDifficulties.includes(ex.difficulty));
   
-  // Raggruppa per categoria
+  // ===========================
+  // RAGGRUPPA PER CATEGORIA
+  // ===========================
+  
   const byCategory: Record<ExerciseCategory, typeof suitableExercises> = {
     cardio: [],
     strength_upper: [],
@@ -1855,6 +1899,10 @@ export function buildPersonalizedPlan(
   suitableExercises.forEach(ex => {
     byCategory[ex.category].push(ex);
   });
+  
+  // ===========================
+  // GENERA GIORNI ATTIVI
+  // ===========================
   
   // Helper per distribuire uniformemente i giorni attivi
   const getEvenlySpacedActiveDays = (numActiveDays: number): string[] => {

@@ -137,18 +137,38 @@ export default function WorkoutSettingsPanel({
     { value: '60', label: '60' }
   ];
 
-  // Stato per filtri category e muscle
-  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
-  const [selectedMuscles, setSelectedMuscles] = useState<string[]>([]);
+  // Stato per filtri category e muscle (con sincronizzazione con userData)
+  const [selectedCategories, setSelectedCategories] = useState<string[]>(() => {
+    // Usa selectedCategories da userData se disponibile, altrimenti array vuoto
+    return userData.selectedCategories ?? [];
+  });
+  const [selectedMuscles, setSelectedMuscles] = useState<string[]>(() => {
+    // Usa selectedMuscles da userData se disponibile, altrimenti array vuoto
+    return userData.selectedMuscles ?? [];
+  });
+
+  // Sincronizza lo stato locale con userData quando questo cambia
+  useEffect(() => {
+    if (userData.selectedCategories !== undefined) {
+      setSelectedCategories(userData.selectedCategories);
+    }
+    if (userData.selectedMuscles !== undefined) {
+      setSelectedMuscles(userData.selectedMuscles);
+    }
+  }, [userData.selectedCategories, userData.selectedMuscles]);
 
   const handleCategoryChange = (selected: string[]) => {
     setHasInteracted(true);
     setSelectedCategories(selected);
+    // Propaga il cambiamento al genitore
+    onSettingChange('selectedCategories', selected);
   };
 
   const handleMuscleChange = (selected: string[]) => {
     setHasInteracted(true);
     setSelectedMuscles(selected);
+    // Propaga il cambiamento al genitore
+    onSettingChange('selectedMuscles', selected);
   };
 
   // Gestione filtro attrezzatura
@@ -187,9 +207,6 @@ export default function WorkoutSettingsPanel({
     // Altro caso: nessun filtro applicato -> NIENTE selezionato inizialmente
     return [];
   };
-
-  // Nota: handleSettingChange rimosso - il componente usa ora handler dedicati
-  // (handleFilterChange, handleCategoryChange, handleMuscleChange) per ciascun filtro
 
   // Helper per protezione t() in React 19 Concurrent Mode
   type SafeTOptions = { defaultValue?: string; returnObjects?: boolean; [key: string]: unknown };

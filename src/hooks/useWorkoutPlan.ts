@@ -70,7 +70,7 @@ function isValidEquipmentType(value: string): value is EquipmentType {
 
 // Interface now maps directly to UserData fields
 export type WorkoutPlanSettings = {
-  activityLevel: 'sedentary' | 'lightly_active' | 'moderately_active' | 'very_active';
+  activityLevel: 'sedentary' | 'lightly_active' | 'moderately_active' | 'very_active' | 'extremely_active';
   goal: NonNullable<UserData['workoutGoal']>;
   preferences: NonNullable<UserData['workoutPreferences']>;
   equipment: NonNullable<UserData['workoutEquipment']>;
@@ -78,6 +78,8 @@ export type WorkoutPlanSettings = {
   sessionDurationMin: NonNullable<UserData['workoutSessionDurationMin']>;
   intensity: NonNullable<UserData['workoutIntensity']>;
   focusAreas: NonNullable<UserData['workoutFocusAreas']>;
+  selectedCategories: string[]; // Filtri per categoria esercizi
+  selectedMuscles: string[]; // Filtri per muscoli target
   compensateCalories: NonNullable<UserData['workoutCompensateCalories']>;
   planGenerationApproach: PlanGenerationApproach;
   weeks: number;
@@ -94,6 +96,8 @@ const DEFAULT_SETTINGS: WorkoutPlanSettings = {
   sessionDurationMin: 30,
   intensity: 'moderate',
   focusAreas: [],
+  selectedCategories: [],
+  selectedMuscles: [],
   compensateCalories: false,
   planGenerationApproach: 'linear',
   weeks: 4,
@@ -326,6 +330,10 @@ export function useWorkoutPlan(options: UseWorkoutPlanOptions = {}): UseWorkoutP
         intensity: userData.workoutIntensity ?? 'moderate',
         focusAreas: userData.workoutFocusAreas ?? [],
         compensateCalories: userData.workoutCompensateCalories ?? false,
+        selectedCategories: userData.selectedCategories ?? [],
+        selectedMuscles: userData.selectedMuscles ?? [],
+        planGenerationApproach: userData.planGenerationApproach ?? DEFAULT_SETTINGS.planGenerationApproach,
+        weeks: userData.workoutWeeks ?? DEFAULT_SETTINGS.weeks,
       };
     }
     return DEFAULT_SETTINGS;
@@ -346,6 +354,8 @@ export function useWorkoutPlan(options: UseWorkoutPlanOptions = {}): UseWorkoutP
         focusAreas: userData.workoutFocusAreas ?? prev.focusAreas,
         compensateCalories: userData.workoutCompensateCalories ?? prev.compensateCalories,
         weeks: userData.workoutWeeks ?? prev.weeks,
+        selectedCategories: userData.selectedCategories ?? prev.selectedCategories,
+        selectedMuscles: userData.selectedMuscles ?? prev.selectedMuscles,
       }));
     }
   }, [userData]);
@@ -418,6 +428,9 @@ export function useWorkoutPlan(options: UseWorkoutPlanOptions = {}): UseWorkoutP
       focusAreas: settings.focusAreas,
       weeks: userData.workoutWeeks ?? settings.weeks,
       weekIndex,
+      selectedCategories: settings.selectedCategories,
+      selectedMuscles: settings.selectedMuscles,
+      planGenerationApproach: settings.planGenerationApproach,
     };
     const plan = buildPersonalizedPlan(options, t ?? ((key: string) => key), userData.weightKg);
     setGeneratedPlan(plan);
@@ -761,6 +774,9 @@ export function useWorkoutPlan(options: UseWorkoutPlanOptions = {}): UseWorkoutP
       focusAreas: settings.focusAreas,
       weeks: settings.weeks,
       weekIndex, // Usa lo stato weekIndex per la navigazione
+      selectedCategories: settings.selectedCategories,
+      selectedMuscles: settings.selectedMuscles,
+      planGenerationApproach: settings.planGenerationApproach,
     };
 
     const plan = buildPersonalizedPlan(options, t ?? ((key: string) => key), userData.weightKg);

@@ -58,6 +58,8 @@ export interface UserData {
   workoutCompensateCalories?: boolean;
   workoutWeeks?: number;  // Numero settimane piano (default 4, max 20)
   planGenerationApproach?: PlanGenerationApproach;
+  selectedCategories?: string[]; // Filtri per categoria esercizi (back, chest, cardio, ecc.)
+  selectedMuscles?: string[]; // Filtri per muscoli target (abs, biceps, ecc.)
 }
 
 export interface StructuredMedication {

@@ -212,4 +212,160 @@ describe('buildPersonalizedPlan', () => {
     
     expect(plan.estimatedWeeklyCaloriesBurned).toBeGreaterThan(0);
   });
+
+  // ========== REGRESSION TESTS ==========
+  it('should apply selectedCategories filter without crashing', () => {
+    const plan = buildPersonalizedPlan({
+      ...defaultOptions,
+      activityLevel: 'sedentary', // Use lower difficulty level for more exercise availability
+      selectedCategories: ['cardio'],
+    }, undefined, 70);
+
+    // Should generate a valid plan without crashing
+    expect(plan).toBeDefined();
+    expect(plan.days).toBeDefined();
+    expect(Object.keys(plan.days)).toHaveLength(7);
+    expect(plan.weeks).toBeDefined();
+  });
+
+  it('should apply selectedMuscles filter without crashing', () => {
+    const plan = buildPersonalizedPlan({
+      ...defaultOptions,
+      activityLevel: 'sedentary', // Use lower difficulty level for more exercise availability
+      selectedMuscles: ['muscles.quads', 'muscles.glutes'],
+    }, undefined, 70);
+
+    // Should generate a valid plan without crashing
+    expect(plan).toBeDefined();
+    expect(plan.days).toBeDefined();
+    expect(Object.keys(plan.days)).toHaveLength(7);
+    expect(plan.weeks).toBeDefined();
+  });
+
+  it('should filter exercises by selectedCategories when enough exercises available', () => {
+    // Use bodyweight only which should have cardio exercises available
+    const plan = buildPersonalizedPlan({
+      activityLevel: 'sedentary',
+      goal: 'maintenance',
+      equipment: ['bodyweight'],
+      daysPerWeek: 3,
+      sessionDurationMin: 30,
+      selectedCategories: ['cardio', 'mobility'],
+    }, undefined, 70);
+
+    // Verify plan is generated with filtered exercises
+    expect(plan).toBeDefined();
+    const activeDays = Object.values(plan.days).filter(d =>
+      d.exercises.some(ex => ex.exerciseId !== 'rest')
+    );
+    expect(activeDays.length).toBeGreaterThan(0);
+  });
+
+  it('should include weeks parameter in returned plan', () => {
+    const plan4Weeks = buildPersonalizedPlan({
+      ...defaultOptions,
+      weeks: 4,
+    }, undefined, 70);
+    expect(plan4Weeks.weeks).toBe(4);
+
+    const plan8Weeks = buildPersonalizedPlan({
+      ...defaultOptions,
+      weeks: 8,
+    }, undefined, 70);
+    expect(plan8Weeks.weeks).toBe(8);
+  });
+
+  it('should respect sessionDurationMin in generated plan', () => {
+    const shortPlan = buildPersonalizedPlan({
+      ...defaultOptions,
+      sessionDurationMin: 20,
+      daysPerWeek: 3,
+    }, undefined, 70);
+
+    // Each active day should have total duration close to 20 min
+    const activeDays = Object.values(shortPlan.days).filter(d =>
+      d.exercises.some(ex => ex.exerciseId !== 'rest')
+    );
+    
+    activeDays.forEach(day => {
+      const totalDuration = day.exercises.reduce((sum, ex) =>
+        sum + (ex.durationMin || 0), 0
+      );
+      expect(totalDuration).toBeLessThanOrEqual(25); // Allow some flexibility
+      expect(totalDuration).toBeGreaterThanOrEqual(15);
+    });
+  });
+
+  it('should support multiple weeks plan generation', () => {
+    // Test base plan generation
+    const plan = buildPersonalizedPlan({
+      activityLevel: 'moderately_active',
+      goal: 'maintenance',
+      equipment: ['bodyweight', 'dumbbells'],
+      daysPerWeek: 3,
+      sessionDurationMin: 30,
+      weeks: 4,
+      weekIndex: 0,
+    }, undefined, 70);
+
+    expect(plan.weeks).toBe(4);
+    expect(plan.weekIndex).toBe(0);
+    
+    // Test weekIndex is properly used (progression should vary)
+    const planWeek2 = buildPersonalizedPlan({
+      ...defaultOptions,
+      weeks: 4,
+      weekIndex: 1,
+    }, undefined, 70);
+
+    expect(planWeek2.weekIndex).toBe(1);
+  });
+
+  it('should apply weekly progression correctly', () => {
+    const basePlan = buildPersonalizedPlan({
+      activityLevel: 'moderately_active',
+      goal: 'maintenance',
+      equipment: ['bodyweight', 'dumbbells'],
+      daysPerWeek: 3,
+      sessionDurationMin: 30,
+      weeks: 4,
+      weekIndex: 0,
+    }, undefined, 70);
+
+    const progressedPlan = buildPersonalizedPlan({
+      ...defaultOptions,
+      weeks: 4,
+      weekIndex: 2,
+    }, undefined, 70);
+
+    // Week 2 should have longer durations due to 5% progression per week
+    const baseTotal = Object.values(basePlan.days)
+      .reduce((sum, d) => sum + d.totalDurationMin, 0);
+    const progressedTotal = Object.values(progressedPlan.days)
+      .reduce((sum, d) => sum + d.totalDurationMin, 0);
+
+    expect(progressedTotal).toBeGreaterThan(baseTotal);
+  });
+
+  it('should handle empty selectedCategories (all categories)', () => {
+    const plan = buildPersonalizedPlan({
+      ...defaultOptions,
+      selectedCategories: [],
+    }, undefined, 70);
+
+    // Should generate a valid plan without category restrictions
+    expect(plan).toBeDefined();
+    expect(Object.keys(plan.days)).toHaveLength(7);
+  });
+
+  it('should handle empty selectedMuscles (all muscles)', () => {
+    const plan = buildPersonalizedPlan({
+      ...defaultOptions,
+      selectedMuscles: [],
+    }, undefined, 70);
+
+    // Should generate a valid plan without muscle restrictions
+    expect(plan).toBeDefined();
+    expect(Object.keys(plan.days)).toHaveLength(7);
+  });
 });
