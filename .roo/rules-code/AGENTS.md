@@ -1,47 +1,66 @@
 # Project Coding Rules (Non-Obvious Only)
-- `ExerciseDetailModal.tsx`: `safeT`/`getTranslationWithFallback` helper functions used in `filteredExercises` filter MUST be declared BEFORE `const exercise = getExerciseById(selectedExerciseId)` — otherwise temporal dead zone causes "Cannot access 'safeT' before initialization" errors.
-- `ExerciseDetailModal.tsx`: Category `MultiSelect` `onChange` prop MUST use `setCategoryFilter` (local state setter), NOT `handleCategoryChange` which is undefined in this component.
-- `ExerciseDetailModal.tsx`: Exercise names in add-exercise modal `{ex.name}` MUST use `safeT(\`workout_${ex.id}_name\`, { defaultValue: ex.name })` for proper translation display.
-- `useDietPlan()` in `src/context/AppContext.tsx` MUST be wrapped in `useMemo(() => useDietPlan(...), [calcResults, userData, dietStartDate])` — calling it directly during render causes infinite re-render via `regenerateDays()` → `setState` → new `dietPlan` identity
-- `navigateTo()` in `src/utils/navigation.ts` dispatches `app-navigation` CustomEvent as fallback when `navigateRef` is null (React Router v7 compatibility)
-- i18next `HttpBackend` only loads the active language bundle unless `preload: ['it', 'en', 'de', 'es', 'fr']` is added to `src/i18n.ts`
-- `localStorage.ibs_disclaimer_accepted` uses no prefix; all other `localStorage` keys use `foodmapper_` prefix
-- Tailwind v4: use logical properties (`margin-block-*`) for vertical spacing instead of `margin-top/bottom`
-- `DayNavigator.tsx`: calendar day matching must use `d.dayIndex === currentDayIndex`, never date string comparison
-- `FoodFilter` / `useFoodSearch` must match both localized names and raw `food.name`
-- `FoodNutrition` interface uses `fat` (singular); all `FOODS_DATABASE` nutrition objects must use `fat:` key (never `fats:`)
-- `recipesData.ts` `createPortion()` must use `food.nutrition.fat` (singular) — never `fats`
-- `mealGenerator.ts` fat portion generation must use `p.nutrition` directly (no re-scaling with `scale(..., p.grams)`)
-- `nutritionCalculator.ts` must use `totals.totalFats` (plural) matching the interface
-- `MealCard.tsx` `generateRecipeName`: specific name branches must come BEFORE the generic `mainIngredientCount >= 3` fallback, otherwise generic names override specific ones
-- `MealCard.tsx` `ensureInstructionCoverage`: must respect `recipe ⊆ meal` constraint — not all meal foods need to be in the recipe, but all recipe ingredients must be part of the meal
-- `MealCard.tsx` `ensureInstructionCoverage` skip list: mais, fruit, nuts, seeds, olives, chocolate, yogurt should not get forced "preparare X" steps
-- `MealCard.tsx` Italian grammar: articles must match gender/number of food names (e.g., "la Arances" is wrong, use "Arances"; "i Mais dolce" is wrong, use "Mais dolce")
-- `mealGenerator.ts` `snapToWholeUnits`: foods without unitMap entries (e.g., chicken breast ID 33) MUST return `units: 0` (not `Math.round(grams)`) so callers apply `roundToPracticalGrams` — otherwise raw floating-point grams (e.g., `185.1851851851852g`) leak into UI output
-- `mealGenerator.ts` `isFoodFodmapCompatible`: Phase 0 MUST exclude `fodmapLevel === 'medium'` and `'high'` foods (e.g., mais dolce ID 234b, cavolini di Bruxelles ID 232b) — these are reintroduced in later phases
-- `mealCopyFormatter.ts` `FOOD_SPECIFIC_WEIGHTS.mandorle` MUST be `1` (not `5`) to match `FOODS_DATABASE` ID 38 `unitWeight`
-- `mealCopyFormatter.ts` tofu panetto weight MUST be `150g` (not `125g`) in `getSpecialUnitDisplay`, `formatPortionDisplay`, and `WHOLE_UNIT_WEIGHTS` — aligned with `FOODS_DATABASE` ID 35 `unitWeight`
-- `mealCopyFormatter.ts` `getSpecialUnitDisplay`: name matching for mais/polenta MUST exclude `dolce`/`fresco` variants — "Mais dolce" (FODMAP medium, ID 234b) must NOT be labeled as "porzioni di polenta di mais"
-- `MealCard.tsx` `findOrCreateRecipeForMeal`: MUST apply `Math.round(p.grams)` when creating recipe portions — eliminates floating-point gram output (e.g., `185.1851851851852g`) in auto-generated recipe ingredients
-- `useDietPlan.ts` localStorage cache `VERSION` MUST be bumped to force plan regeneration after generation-time fixes (currently at 7)
-- `mealGenerator.ts` `pickRotating`: fallback logic MUST handle exhausted pools (same food type) to prevent duplicate ingredients (e.g., gallette di riso in both snacks)
-- `mealGenerator.ts` `pickRotating`: map tofu and tempeh to shared "soia" food type for daily deduplication — prevents duplicate soy proteins in same day
-- `mealGenerator.ts`: IBS-D protein cap at 1.4 g/kg — do NOT scale capped protein back up to `results.proteins` after capping (v2.12.189)
-- `mealGenerator.ts`: IBS-D fiber cap is 25g (not 30g) — must match `nutritionEngine.ts` (v2.12.189)
-- `mealGenerator.ts`: tofu (ID 35) limited to 150g (1 panetto) per meal
-- `mealGenerator.ts`: snack fruit is 80g, `SNACK_CARB_MIN_GRAMS = 30`
-- `nutritionEngine.ts` `UserData.ibsType` and `mealGenerator.ts` `getMealPool` options `ibsType` include `'none'` — users without IBS get standard diet recommendations without FODMAP filtering or IBS-specific caps (v2.12.188)
-- `nutritionEngine.ts` `ibsRecommendationKey` logic: `ibsType === 'none' ? 'ibs_rec_none' : \`ibs_rec_\${ibsType === 'unknown' ? 'unknown' : ibsType.slice(-1).toLowerCase()}\`` — must handle `'none'` case explicitly
-- `NutritionalCalculator.tsx`: IBS select has `<option value="none">{t('calc_ibs_none')}</option>` as first option
-- `mealCopyFormatter.ts` `formatAllMealsForCopy`: includes meal count info line `📊 Pasti al giorno (N pasti)` after phase label
-- IBS-D sodium: implement daily cap at 2000mg/giorno with accumulation tracking, NOT exclusion of foods >400mg/100g; use `SODIUM_DAILY_TARGET = 2000` constant with `Math.min(rawSodium, SODIUM_DAILY_TARGET)` normalization
-- `mealGenerator.ts` `scale()` and `add()` functions must include `sugar` field — missing sugar tracking caused calorie double-counting bug
-- `Changelog.tsx` `CHANGELOG_CONTENT` template literal contains backticks that must be escaped as `\`` — unescaped backticks break TypeScript compilation
-- `Changelog.tsx` `parseChangelog()` parses `CHANGELOG.md` dynamically — removed hardcoded `changelogData.ts` (2192 lines)
-- `WorkoutDayCard.tsx` media display fallback chain: embed video (`iframe`) → animated GIF `<img>` (onError swaps to `gifUrls.fallback`) → `ExerciseFigure` SVG (v2.12.217 deprecated the `ExerciseGif` wrapper)
-- `exerciseGifHelpers.ts` `getVideoEmbedUrl()` converts YouTube/Vimeo URLs to embed URLs — supports `watch?v=`, `youtu.be/`, `embed/`, and `vimeo.com/` formats
-- `NutritionalCalculator.tsx` recalculation warning uses `showRecalculateWarning`, `pendingFormData`, `hasPreviousResults` state with modal confirmation dialog
+
+## React Hooks Rules (v2.12.287)
+
+⚠️ **CRITICAL**: Hooks MUST be called directly at the top level of components. NEVER wrap hooks in `useMemo`, `useCallback`, or any other wrapper function. This was the root cause of React error #311 ("Rendered fewer hooks than expected") in v2.12.287.
+
+### useDietPlan() Rule Changes
+
+**v2.12.287 FIX**: `useDietPlan()` in `src/context/AppContext.tsx` MUST be called directly:
+```tsx
+const dietPlan = useDietPlan(calcResults, userData, dietStartDate ?? '', handleDietPlanStartDateChange);
+```
+
+Never wrap it in `useMemo`. Doing so causes variable hook counts between renders.
+
+## Component-Specific Rules
+
+### ExerciseDetailModal.tsx
+- `safeT`/`getTranslationWithFallback` helper functions used in `filteredExercises` filter MUST be declared BEFORE `const exercise = getExerciseById(selectedExerciseId)` — otherwise temporal dead zone causes "Cannot access 'safeT' before initialization" errors.
+- Category `MultiSelect` `onChange` prop MUST use `setCategoryFilter` (local state setter), NOT `handleCategoryChange` which is undefined in this component.
+- Exercise names in add-exercise modal `{ex.name}` MUST use `safeT(\`workout_${ex.id}_name\`, { defaultValue: ex.name })` for proper translation display.
+
+### MealCard.tsx
+- `generateRecipeName`: specific name branches must come BEFORE the generic `mainIngredientCount >= 3` fallback, otherwise generic names override specific ones
+- `ensureInstructionCoverage`: must respect `recipe ⊆ meal` constraint — not all meal foods need to be in the recipe, but all recipe ingredients must be part of the meal
+- `ensureInstructionCoverage` skip list: mais, fruit, nuts, seeds, olives, chocolate, yogurt should not get forced "preparare X" steps
+- Italian grammar: articles must match gender/number of food names (e.g., "la Aranges" is wrong, use "Arances"; "i Mais dolce" is wrong, use "Mais dolce")
+- `findOrCreateRecipeForMeal`: MUST apply `Math.round(p.grams)` when creating recipe portions — eliminates floating-point gram output
+
+### mealGenerator.ts
+- `snapToWholeUnits`: foods without unitMap entries (e.g., chicken breast ID 33) MUST return `units: 0` (not `Math.round(grams)`) so callers apply `roundToPracticalGrams`
+- `isFoodFodmapCompatible`: Phase 0 MUST exclude `fodmapLevel === 'medium'` and `'high'` foods (e.g., mais dolce ID 234b, cavolini di Bruxelles ID 232b)
+- `pickRotating`: fallback logic MUST handle exhausted pools (same food type) to prevent duplicate ingredients
+- `pickRotating`: map tofu and tempeh to shared "soia" food type for daily deduplication
+- IBS-D protein cap at 1.4 g/kg — do NOT scale capped protein back up
+- IBS-D fiber cap is 25g (not 30g)
+- tofu (ID 35) limited to 150g (1 panetto) per meal
+- snack fruit is 80g, `SNACK_CARB_MIN_GRAMS = 30`
+- `scale()` and `add()` functions must include `sugar` field
+
+### mealCopyFormatter.ts
+- `FOOD_SPECIFIC_WEIGHTS.mandorle` MUST be `1` (not `5`)
+- tofu panetto weight MUST be `150g` in `getSpecialUnitDisplay`, `formatPortionDisplay`, and `WHOLE_UNIT_WEIGHTS`
+- `getSpecialUnitDisplay`: name matching for mais/polenta MUST exclude `dolce`/`fresco` variants
+
+### nutritionEngine.ts
+- `UserData.ibsType` and `getMealPool` options `ibsType` include `'none'` — users without IBS get standard diet recommendations
+- `ibsRecommendationKey` logic: `ibsType === 'none' ? 'ibs_rec_none' : \`ibs_rec_${ibsType === 'unknown' ? 'unknown' : ibsType.slice(-1).toLowerCase()}\``
+
+## I18n Rules
+
+- i18next `HttpBackend` only loads the active language bundle unless `preload: ['it', 'en', 'de', 'es', 'fr']`
 - `SettingSelect`, `MultiSelect`, and `CheckboxGroup` treat `option.label` as an i18n translation key rendered through `safeT`; never put raw display text in `label`
-- `NutritionalCalculator.tsx` submit unifies workout and nutrition calculation: when workout is enabled it calls `computePersonalizedPlan()` before `calculateNutritionalNeeds()` and uses the returned fresh `weeklyCaloriesBurned`
-- Do not read the memoized `weeklyCaloriesBurned` immediately after regenerating a plan in the same submit handler; it still reflects the previous render. Use `computePersonalizedPlan()`'s synchronous return value
-- When removing JSX blocks with `apply_diff`, include adjacent closing tags in both SEARCH and REPLACE when needed to preserve the parent element structure; verify with `npx tsc --noEmit` immediately afterward
+- `FoodFilter` / `useFoodSearch` must match both localized names and raw `food.name`
+- `recipesData.ts` `createPortion()` must use `food.nutrition.fat` (singular)
+- `nutritionCalculator.ts` must use `totals.totalFats` (plural)
+
+## Storage Rules
+- `localStorage.ibs_disclaimer_accepted` uses no prefix; all other keys use `foodmapper_` prefix
+
+## Tailwind Rules
+- Use logical properties (`margin-block-*`) for vertical spacing instead of `margin-top/bottom`
+
+## Date/Navigation Rules
+- `DayNavigator.tsx`: calendar day matching must use `d.dayIndex === currentDayIndex`, never date string comparison
+- `navigateTo()` in `src/utils/navigation.ts` dispatches `app-navigation` CustomEvent as fallback when `navigateRef` is null (React Router v7 compatibility)
