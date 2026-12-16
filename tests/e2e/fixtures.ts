@@ -24,11 +24,11 @@ export const DISCLAIMER_TITLE: Record<SupportedLanguage, string> = {
 };
 
 export const CALC_BTN_LABEL: Record<SupportedLanguage, string> = {
-  it: 'Calcola Requisiti Strutturali',
-  en: 'Calculate Structural Requirements',
-  de: 'Strukturelle Anforderungen berechnen',
-  es: 'Calcular requerimientos estructurales',
-  fr: 'Calculer les besoins structurels',
+  it: 'Calcola',
+  en: 'Calculate',
+  de: 'Berechnen',
+  es: 'Calcular',
+  fr: 'Calculer',
 };
 
 export const REPORT_TITLE: Record<SupportedLanguage, string> = {
