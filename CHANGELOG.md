@@ -1,3 +1,17 @@
+## [2.12.284] - 2026-12-16
+
+### Fixed
+- **MedicationSelector Recognition Flow**: Fixed critical bug where `recognizedMeds` was initialized as a constant empty array and never populated, breaking the entire medication recognition workflow. Converted to proper React state with `setRecognizedMeds` setter and added `handleStartRecognition()` callback to initialize the modal flow with detected medications from the therapy text input.
+- **MedicationSelector UX Improvements**: Added `clearTherapyText()` helper to automatically clear the therapy text box after completing the recognition flow or skipping it. Replaced the text-based "Remove" button with an iconic "×" button (44×44px touch target) with proper accessibility attributes (`aria-label`, `title`).
+
+### Changed
+- **Medication Recognition Button**: Now properly initializes the recognition modal with detected medications via `handleStartRecognition`. Button is disabled when no medications are detected in the therapy text.
+- **Medication List Display**: The remove button in the structured medications list now uses a compact icon design for better visual consistency.
+
+### Tests
+- `npx tsc --noEmit`: passes with no errors
+- `npm run test:run`: 251 tests passing across 23 test files
+
 ## [2.12.283] - 2026-12-16
 
 ### Fixed

@@ -42,7 +42,7 @@ export default function MedicationSelector({ formData, onChange }: MedicationSel
   const [structuredMeds, setStructuredMeds] = useState<StructuredMedication[]>(formData.structuredMedications ?? []);
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [showRecognitionModal, setShowRecognitionModal] = useState(false);
-  const [recognizedMeds] = useState<RecognizedMedication[]>([]);
+  const [recognizedMeds, setRecognizedMeds] = useState<RecognizedMedication[]>([]);
   const [currentRecognitionIndex, setCurrentRecognitionIndex] = useState(0);
 
   // Form state for adding/editing medication
@@ -128,6 +128,12 @@ export default function MedicationSelector({ formData, onChange }: MedicationSel
     }
   }, [structuredMeds, editingIndex, onChange]);
 
+  // Clear the therapy text box (used after the recognition flow completes)
+  const clearTherapyText = useCallback(() => {
+    setTherapyText('');
+    onChange({ medications: '' });
+  }, [onChange]);
+
   const handleRecognitionSave = useCallback(() => {
     const med = recognizedMeds[currentRecognitionIndex];
     if (!med) return;
@@ -143,39 +149,82 @@ export default function MedicationSelector({ formData, onChange }: MedicationSel
     setShowRecognitionModal(false);
   }, [recognizedMeds, currentRecognitionIndex]);
 
-  const handleRecognitionSaveAndNotify = useCallback(async () => {
+  const handleRecognitionSaveAndAdd = useCallback(() => {
     const med = recognizedMeds[currentRecognitionIndex];
     if (!med) return;
 
-    // Request notification permission
+    // Ask for notification permission
     if ('Notification' in window && Notification.permission !== 'granted') {
-      await Notification.requestPermission();
+      Notification.requestPermission();
     }
 
-    // Pre-fill form with recognized medication
-    setSelectedMedKey(med.key);
-    setSelectedBrand(med.brand);
+    // Add medication directly with default values
+    const newMed: StructuredMedication = {
+      key: med.key,
+      brand: med.brand,
+      dose: 0, // User needs to set the dose
+      unit: 'mg',
+      frequency: 'once_daily',
+      time: '08:00'
+    };
+
+    const updated = [...structuredMeds, newMed];
+    setStructuredMeds(updated);
+    onChange({ structuredMedications: updated });
+
+    // Reset form for next medication
+    setSelectedMedKey(null);
+    setSelectedBrand('');
     setDose('');
     setUnit('mg');
     setFrequency('once_daily');
     setTime('08:00');
     setEditingIndex(null);
-    setShowRecognitionModal(false);
-  }, [recognizedMeds, currentRecognitionIndex]);
+
+    // Move to next medication in recognition flow
+    if (currentRecognitionIndex < recognizedMeds.length - 1) {
+      setCurrentRecognitionIndex(prev => prev + 1);
+    } else {
+      setShowRecognitionModal(false);
+      setRecognizedMeds([]);
+      setCurrentRecognitionIndex(0);
+      clearTherapyText();
+    }
+  }, [recognizedMeds, currentRecognitionIndex, structuredMeds, onChange, clearTherapyText]);
 
   const handleRecognitionSkip = useCallback(() => {
     if (recognizedMeds.length > 0 && currentRecognitionIndex < recognizedMeds.length - 1) {
       setCurrentRecognitionIndex(prev => prev + 1);
     } else {
       setShowRecognitionModal(false);
+      setRecognizedMeds([]);
+      setCurrentRecognitionIndex(0);
+      clearTherapyText();
     }
-  }, [currentRecognitionIndex, recognizedMeds.length]);
+  }, [currentRecognitionIndex, recognizedMeds.length, clearTherapyText]);
 
   const handleTherapyTextChange = useCallback((e: React.ChangeEvent<HTMLTextAreaElement>) => {
     const value = e.target.value;
     setTherapyText(value);
     onChange({ medications: value });
   }, [onChange]);
+
+  // Initialize the recognition modal flow with detected medications
+  const handleStartRecognition = useCallback(() => {
+    const fromDetection = detectedMeds
+      .filter(m => m.key !== 'other')
+      .map(m => ({
+        key: m.key,
+        brand: m.matchedBrands.length > 0 ? m.matchedBrands[0] : '',
+        matchedKeyword: m.key
+      }));
+
+    if (fromDetection.length === 0) return;
+
+    setRecognizedMeds(fromDetection);
+    setCurrentRecognitionIndex(0);
+    setShowRecognitionModal(true);
+  }, [detectedMeds]);
 
   const renderUnitOptions = () => UNIT_OPTIONS.map(u => (
     <option key={u.value} value={u.value}>
@@ -252,9 +301,11 @@ export default function MedicationSelector({ formData, onChange }: MedicationSel
                 <button
                   type="button"
                   onClick={() => handleRemoveMedication(index)}
-                  className="px-3 py-2 rounded-lg bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 text-xs font-medium hover:bg-red-500/20 transition-all cursor-pointer min-h-11"
+                  aria-label={safeT(t, 'medication_remove')}
+                  title={safeT(t, 'medication_remove')}
+                  className="w-11 h-11 flex items-center justify-center rounded-lg bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 text-lg font-bold leading-none hover:bg-red-500/20 transition-all cursor-pointer"
                 >
-                  {safeT(t, 'medication_remove')}
+                  ×
                 </button>
               </div>
             </li>
@@ -423,15 +474,16 @@ export default function MedicationSelector({ formData, onChange }: MedicationSel
       <div className="mt-2 flex justify-start">
         <button
           type="button"
-          onClick={() => setShowRecognitionModal(true)}
-          className="px-6 py-3 rounded-xl bg-blue-600 text-white font-semibold text-sm hover:opacity-90 active:scale-[0.99] transition-all cursor-pointer min-h-11"
+          onClick={handleStartRecognition}
+          disabled={detectedMeds.filter(m => m.key !== 'other').length === 0}
+          className="px-6 py-3 rounded-xl bg-blue-600 text-white font-semibold text-sm hover:opacity-90 active:scale-[0.99] transition-all cursor-pointer min-h-11 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {safeT(t, 'medication_recognition_button', { defaultValue: 'Riconosci farmaci' })}
         </button>
       </div>
 
       {/* Recognition Modal - simplified for usability */}
-      {showRecognitionModal && currentDetectedMed && (
+      {showRecognitionModal && recognizedMeds.length > 0 && (
         <div
           className="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4"
           onClick={() => handleRecognitionSkip()}
@@ -516,7 +568,7 @@ export default function MedicationSelector({ formData, onChange }: MedicationSel
               </button>
               <button
                 type="button"
-                onClick={handleRecognitionSaveAndNotify}
+                onClick={handleRecognitionSaveAndAdd}
                 className="flex-1 px-4 py-3 rounded-xl bg-blue-600 text-white font-semibold text-sm hover:opacity-90 active:scale-[0.99] transition-all cursor-pointer min-h-11"
               >
                 {safeT(t, 'medication_save_and_notify', { defaultValue: 'Salva e notifica' })}
