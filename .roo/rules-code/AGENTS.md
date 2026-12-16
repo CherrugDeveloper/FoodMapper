@@ -25,6 +25,7 @@ Never wrap it in `useMemo`. Doing so causes variable hook counts between renders
 - `ensureInstructionCoverage`: must respect `recipe ⊆ meal` constraint — not all meal foods need to be in the recipe, but all recipe ingredients must be part of the meal
 - `ensureInstructionCoverage` skip list: mais, fruit, nuts, seeds, olives, chocolate, yogurt should not get forced "preparare X" steps
 - Italian grammar: articles must match gender/number of food names (e.g., "la Aranges" is wrong, use "Arances"; "i Mais dolce" is wrong, use "Mais dolce")
+- Italian grammar: possessive "suo/sua" must match the gender of the owner noun — "dal suo panetto di tofu" refers to tofu (masculine), so use "suo"
 - `findOrCreateRecipeForMeal`: MUST apply `Math.round(p.grams)` when creating recipe portions — eliminates floating-point gram output
 
 ### mealGenerator.ts
