@@ -2,11 +2,12 @@
 
 ### Fixed
 - **React Error #311 (Rendered fewer hooks than expected)**: Fixed critical React Hooks violation in `AppContext.tsx` where `useDietPlan` was being called inside `useMemo`, causing variable hook counts between renders and preventing the app from rendering. The hook is now called directly as a regular hook, following React's Rules of Hooks.
+- **E2E Test strict mode violation**: Fixed `auth.spec.ts` test that was failing due to multiple matching elements when using `button:has-text("⚙️")` selector. Updated to use specific `[data-testid="footer-settings-btn"]` selector to avoid strict mode violation (matches both calculator tab button and footer settings button).
 
 ### Tests
 - `npx tsc --noEmit`: passes with no errors
 - `npm run test:run`: 251 tests passing across 23 test files
-- E2E tests: 26 tests passing on Chromium (navigation.spec.ts, diet-plan.spec.ts, diary.spec.ts)
+- E2E tests: 42 tests passing across Chromium (all auth.spec.ts, navigation.spec.ts, diet-plan.spec.ts, diary.spec.ts tests)
 - `npm run build`: successful production build
 - `npm run lint`: 0 errors, 0 warnings
 
