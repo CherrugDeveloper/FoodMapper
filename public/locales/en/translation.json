@@ -756,7 +756,8 @@
     "star": "Star",
     "star_description": "Give us a star on GitHub to support the project",
     "discussions_title": "GitHub Discussions",
-    "discussions_description": "Propose new features and give feedback on existing ideas"
+    "discussions_description": "Propose new features and give feedback on existing ideas",
+    "paypal_fallback": "PayPal (Fallback)"
   },
   "changelog": {
     "title": "Changelog",
@@ -2258,5 +2259,30 @@
   "feature_disabled_go_calculator": "Go to calculator",
   "calc_section_shared": "Shared data",
   "calc_section_diet": "Diet plan",
-  "calc_section_workout": "Workout plan"
+  "calc_section_workout": "Workout plan",
+  "medication_enable_label": "Take medication",
+  "medication_key": "Medication",
+  "medication_brand": "Brand name",
+  "medication_brand_select": "Select brand",
+  "medication_dose": "Dosage",
+  "medication_dose_placeholder": "Enter dose",
+  "medication_frequency": "Frequency",
+  "medication_time": "Time of intake",
+  "medication_select": "Select medication",
+  "medication_add": "Add Therapy",
+  "medication_update": "Update Therapy",
+  "medication_cancel": "Cancel",
+  "medication_edit": "Edit",
+  "medication_remove": "Remove",
+  "medication_recognition_button": "Recognize medication",
+  "medication_recognition_title": "Medication Recognition",
+  "medication_recognition_text": "Recognized: {{medication}} ({{brand}}). Configure therapy details to enable reminders and advanced calculations.",
+  "medication_save": "Save",
+  "medication_save_and_notify": "Save and notify",
+  "medication_skip": "Skip",
+  "medications_configured": "Configured pharmacological therapies",
+  "medications_detected": "Detected medications",
+  "unit_mg": "mg",
+  "unit_mcg": "mcg",
+  "unit_ui": "IU"
 }

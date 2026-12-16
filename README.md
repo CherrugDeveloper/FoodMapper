@@ -1,6 +1,6 @@
 # FoodMapper
 
-## v2.12.282
+## v2.12.283
 
 ### Added
 - **Workout Settings Search**: Added case-insensitive search bar to `MultiSelect` in `WorkoutSettingsPanel.tsx` (enabled only when `options.length > 5`) so users can filter equipment, category, muscle, preference, and focus-area lists, excluding disabled options.

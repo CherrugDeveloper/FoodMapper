@@ -378,7 +378,6 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 animate-fade-in" role="dialog" aria-modal="true" aria-labelledby="recalc-warning-title">
             <div className="w-full max-w-md bg-(--bg) border border-(--border) rounded-2xl shadow-2xl p-6 animate-slide-up">
               <h3 id="recalc-warning-title" className="text-lg font-bold text-(--text-h) mb-3">{safeT('calc_recalc_warning_title', { defaultValue: 'Conferma ricalcolo' })}</h3>
-              <p className="text-(--text) mb-4 leading-relaxed">{safeT('calc_recalc_warning_text', { defaultValue: 'Sei sicuro di voler ricalcolare i dati?' })}</p>
               
               {/* Sezione dettagli cambiamenti */}
               {recalcWarningDetails.length > 0 && (

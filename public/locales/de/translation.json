@@ -684,7 +684,8 @@
     "star": "Stern",
     "star_description": "Geben Sie uns einen Stern auf GitHub, um das Projekt zu unterstützen",
     "discussions_title": "GitHub-Diskussionen",
-    "discussions_description": "Neue Funktionen vorschlagen und Feedback zu bestehenden Ideen geben"
+    "discussions_description": "Neue Funktionen vorschlagen und Feedback zu bestehenden Ideen geben",
+    "paypal_fallback": "PayPal (Rückfall)"
   },
   "changelog": {
     "title": "Changelog",
@@ -2177,5 +2178,30 @@
   "feature_disabled_go_calculator": "Zum Rechner",
   "calc_section_shared": "Gemeinsame Daten",
   "calc_section_diet": "Ernährungsplan",
-  "calc_section_workout": "Trainingsplan"
+  "calc_section_workout": "Trainingsplan",
+  "medication_enable_label": "Medikamente einnehmen",
+  "medication_key": "Medikament",
+  "medication_brand": "Markenname",
+  "medication_brand_select": "Marke auswählen",
+  "medication_dose": "Dosierung",
+  "medication_dose_placeholder": "Dosis eingeben",
+  "medication_frequency": "Häufigkeit",
+  "medication_time": "Einnahmezeit",
+  "medication_select": "Medikament auswählen",
+  "medication_add": "Therapie hinzufügen",
+  "medication_update": "Therapie aktualisieren",
+  "medication_cancel": "Abbrechen",
+  "medication_edit": "Bearbeiten",
+  "medication_remove": "Entfernen",
+  "medication_recognition_button": "Medikament erkennen",
+  "medication_recognition_title": "Medikamentenerkennung",
+  "medication_recognition_text": "Erkannt: {{medication}} ({{brand}}). Konfigurieren Sie Therapiedetails, um Erinnerungen und erweiterte Berechnungen zu aktivieren.",
+  "medication_save": "Speichern",
+  "medication_save_and_notify": "Speichern und benachrichtigen",
+  "medication_skip": "Überspringen",
+  "medications_configured": "Konfigurierte pharmakologische Therapien",
+  "medications_detected": "Erkannte Medikamente",
+  "unit_mg": "mg",
+  "unit_mcg": "mcg",
+  "unit_ui": "IE"
 }

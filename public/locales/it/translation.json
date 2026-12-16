@@ -784,7 +784,8 @@
     "star": "Stella",
     "star_description": "Dacci una stella su GitHub per supportare il progetto",
     "discussions_title": "Discussioni GitHub",
-    "discussions_description": "Proponi nuove funzionalità e daii feedback su idee esistenti"
+    "discussions_description": "Proponi nuove funzionalità e daii feedback su idee esistenti",
+    "paypal_fallback": "PayPal (Fallback)"
   },
   "changelog": {
     "title": "Changelog",
@@ -2952,5 +2953,30 @@
   "feature_disabled_go_calculator": "Vai al calcolatore",
   "calc_section_shared": "Dati condivisi",
   "calc_section_diet": "Piano di dieta",
-  "calc_section_workout": "Piano di allenamento"
+  "calc_section_workout": "Piano di allenamento",
+  "medication_enable_label": "Assume farmaci",
+  "medication_key": "Medicamento",
+  "medication_brand": "Nome commerciale",
+  "medication_brand_select": "Seleziona marchio",
+  "medication_dose": "Dosaggio",
+  "medication_dose_placeholder": "Inserisci la dose",
+  "medication_frequency": "Frequenza",
+  "medication_time": "Ora di assunzione",
+  "medication_select": "Seleziona medicinale",
+  "medication_add": "Aggiungi Terapia",
+  "medication_update": "Aggiorna Terapia",
+  "medication_cancel": "Annulla",
+  "medication_edit": "Modifica",
+  "medication_remove": "Rimuovi",
+  "medication_recognition_button": "Riconosci medicinale",
+  "medication_recognition_title": "Riconoscimento farmaci",
+  "medication_recognition_text": "Riconosciuto: {{medication}} ({{brand}}). Configura i dettagli della terapia per abilitare promemoria e calcoli avanzati.",
+  "medication_save": "Salva",
+  "medication_save_and_notify": "Salva e notifica",
+  "medication_skip": "Salta",
+  "medications_configured": "Terapie farmacologiche configurate",
+  "medications_detected": "Medicinali rilevati",
+  "unit_mg": "mg",
+  "unit_mcg": "mcg",
+  "unit_ui": "UI"
 }
