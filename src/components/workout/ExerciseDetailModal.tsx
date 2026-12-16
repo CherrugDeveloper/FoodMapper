@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState, useMemo } from 'react';
-import { getExerciseGifUrl, getVideoEmbedUrl } from '../../utils/exerciseGifHelpers';
-import { getExerciseGifInfo } from '../../utils/exercisesDataset';
-import { resolveDatasetId } from '../../utils/exerciseMappings';
+import { getExerciseMedia, getVideoEmbedUrl } from '../../utils/exerciseGifHelpers';
 import { getExerciseById, getAllExerciseIds, getAllExercises, type EquipmentFilter, type PlannedExercise, formatSetsReps, type EquipmentType } from '../../utils/workoutData';
 import { getExerciseAttribution } from '../../utils/exerciseImageMetadata';
 import { useSafeTranslation } from '../../hooks/useSafeTranslation';
@@ -290,8 +288,7 @@ const filteredExercises = filteredByMuscle.filter((ex) => {
 
           <div className="space-y-2 max-h-[60vh] overflow-y-auto">
               {filteredExercises.map((ex) => {
-                const resolvedId = resolveDatasetId(ex.id);
-                const gifUrls = getExerciseGifInfo(ex.id) || getExerciseGifInfo(resolvedId) || getExerciseGifUrl(ex.id) || getExerciseGifUrl(resolvedId) || (ex.gifUrl ? { gif: ex.gifUrl, fallback: ex.gifUrl } : null);
+                const mediaInfo = getExerciseMedia(ex.id);
                 const embedUrl = getVideoEmbedUrl(ex.videoUrl);
                 const isCompatible = filter === 'all' ||
                   (Array.isArray(filter)
@@ -308,7 +305,7 @@ const filteredExercises = filteredByMuscle.filter((ex) => {
                     }}
                     className={`w-full flex items-start gap-3 p-3 rounded-lg border border-(--border) hover:bg-(--accent)/5 transition text-left ${!isCompatible ? 'opacity-50' : ''}`}
                   >
-                    {embedUrl || gifUrls ? (
+                    {embedUrl || mediaInfo ? (
                       <div className="w-12 h-12 rounded-lg overflow-hidden bg-(--bg) flex-shrink-0">
                         {embedUrl ? (
                           <iframe
@@ -322,11 +319,11 @@ const filteredExercises = filteredByMuscle.filter((ex) => {
                           />
                         ) : (
                           <img
-                            src={gifUrls?.gif}
+                            src={mediaInfo?.gif}
                             alt={ex.name}
                             className="w-full h-full object-contain"
                             onError={(e) => {
-                              (e.target as HTMLImageElement).src = gifUrls?.fallback ?? '/placeholder-exercise.png';
+                              (e.target as HTMLImageElement).src = mediaInfo?.fallback ?? '/placeholder-exercise.png';
                             }}
                           />
                         )}
@@ -357,8 +354,7 @@ const filteredExercises = filteredByMuscle.filter((ex) => {
     );
   }
 
-  const resolvedSelectedId = selectedExerciseId ? resolveDatasetId(selectedExerciseId) : '';
-  const gifInfo = selectedExerciseId ? (getExerciseGifInfo(selectedExerciseId) || getExerciseGifInfo(resolvedSelectedId) || getExerciseGifUrl(selectedExerciseId) || getExerciseGifUrl(resolvedSelectedId) || (exercise?.gifUrl ? { gif: exercise.gifUrl, fallback: exercise.gifUrl } : null)) : null;
+  const gifInfo = selectedExerciseId ? getExerciseMedia(selectedExerciseId) : null;
   const embedUrl = getVideoEmbedUrl(exercise?.videoUrl);
   const exerciseAttribution = getExerciseAttribution(selectedExerciseId);
 

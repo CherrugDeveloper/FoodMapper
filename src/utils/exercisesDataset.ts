@@ -2,6 +2,7 @@ import exercisesDataset from '../assets/exercises_dataset.json';
 export { exercisesDataset };
 
 import { formatSetsReps } from './workoutData';
+import { GYM_VISUAL_GIF_BASE } from './exerciseGifHelpers';
 import type {
   ExerciseInfo,
   ExerciseCategory,
@@ -271,13 +272,6 @@ export function parseRepsRange(reps: string): number {
   const num = parseInt(reps, 10);
   return isNaN(num) ? 10 : num;
 }
-
-/**
- * Base URL per le GIF del dataset GymVisual
- * Sorgente: https://github.com/hasaneyldrm/exercises-dataset
- * Attribuzione: © Gym visual — https://gymvisual.com/
- */
-const GYM_VISUAL_GIF_BASE = 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main';
 
 /**
  * Recupera le informazioni GIF per un esercizio dato l'ID

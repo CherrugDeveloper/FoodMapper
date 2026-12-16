@@ -4,9 +4,7 @@ import type { DayKey, DayPlan } from '../../hooks/useWorkoutPlan';
 import { getExerciseById, calculateExerciseCalories, type EquipmentFilter, type PlannedExercise, formatSetsReps } from '../../utils/workoutData';
 import { ensureExerciseMetadataLoaded } from '../../utils/exerciseImageMetadata';
 import { useSafeTranslation } from '../../hooks/useSafeTranslation';
-import { getExerciseGifUrl, getVideoEmbedUrl } from '../../utils/exerciseGifHelpers';
-import { getExerciseGifInfo } from '../../utils/exercisesDataset';
-import { resolveDatasetId } from '../../utils/exerciseMappings';
+import { getExerciseMedia, getVideoEmbedUrl } from '../../utils/exerciseGifHelpers';
 import ExerciseDetailModal from './ExerciseDetailModal';
 
 interface WorkoutDayCardProps {
@@ -132,15 +130,10 @@ export default function WorkoutDayCard({
                   className="flex-1 flex items-start gap-3"
                 >
                   {(() => {
-                    // Prima prova il lookup manuale, poi quello dal dataset GymVisual con risoluzione ID
-                    const resolvedId = resolveDatasetId(ex.exerciseId);
-                    const exGifUrls = getExerciseGifUrl(ex.exerciseId) || getExerciseGifUrl(resolvedId);
-                    const datasetGifInfo = getExerciseGifInfo(ex.exerciseId) || getExerciseGifInfo(resolvedId);
-                    const directGifUrl = exData?.gifUrl;
-                    const finalGifUrls = exGifUrls || datasetGifInfo || (directGifUrl ? { gif: directGifUrl, fallback: directGifUrl } : null);
+                    const mediaInfo = getExerciseMedia(ex.exerciseId);
                     const exEmbedUrl = getVideoEmbedUrl(exData?.videoUrl);
 
-                    return exEmbedUrl || finalGifUrls ? (
+                    return exEmbedUrl || mediaInfo ? (
                       <div className="w-12 h-12 rounded-lg overflow-hidden bg-(--bg) flex-shrink-0">
                         {exEmbedUrl ? (
                           <iframe
@@ -154,11 +147,11 @@ export default function WorkoutDayCard({
                           />
                         ) : (
                           <img
-                            src={finalGifUrls?.gif}
+                            src={mediaInfo?.gif}
                             alt={safeT(`workout_${ex.exerciseId}_name`, { defaultValue: exData?.name ?? ex.exerciseId })}
                             className="w-full h-full object-contain"
                             onError={(e) => {
-                              (e.target as HTMLImageElement).src = finalGifUrls?.fallback ?? '/placeholder-exercise.png';
+                              (e.target as HTMLImageElement).src = mediaInfo?.fallback ?? '/placeholder-exercise.png';
                             }}
                           />
                         )}

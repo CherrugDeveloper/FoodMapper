@@ -1,3 +1,14 @@
+## [2.12.279] - 2026-12-16
+
+### Changed
+- **Exercise Media Resolution Refactor**: Consolidated exercise GIF/media URL resolution across all workout components. Replaced multiple fallback chains with unified `getExerciseMedia()` entry point in `exerciseGifHelpers.ts`. Components (`ExerciseFigure.tsx`, `ExerciseDetailModal.tsx`, `WorkoutDayCard.tsx`) now use single resolution function instead of scattered fallback logic. Added `usePreloadExerciseGifs` hook and `resolveExerciseMedia` function for cleaner media handling.
+- **.gitignore Hygiene**: Removed leading space bug on `playwright-report/` entry and deduplicated repeated entries (`test-results/`, `playwright-report/`, `logs/`, `*.log`, `.DS_Store`, `*~`, `.env.local`). Added trailing newline.
+
+### Tests
+- `npx tsc --noEmit`: passes with no errors
+- `npm run test:run`: 241 tests passing across 23 test files
+- `npm run build`: successful production build
+
 ## [2.12.278] - 2026-12-15
 
 ### Changed

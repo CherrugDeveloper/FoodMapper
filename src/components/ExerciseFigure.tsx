@@ -1,6 +1,5 @@
 import ExerciseGif from './ExerciseGif';
-import { getExerciseGifUrl } from '../utils/exerciseGifHelpers';
-import { getExerciseGifInfo } from '../utils/exercisesDataset';
+import { getExerciseMedia } from '../utils/exerciseGifHelpers';
 
 export type ExerciseAnim =
   | 'walk'
@@ -62,27 +61,13 @@ export default function ExerciseFigure({
 
   // Se richiesto GIF e abbiamo l'exerciseId, usa il componente ExerciseGif
   if (useGif && exerciseId) {
-    // Prima prova il lookup manuale
-    const gifUrls = getExerciseGifUrl(exerciseId);
-    if (gifUrls) {
+    const mediaInfo = getExerciseMedia(exerciseId);
+    if (mediaInfo) {
       return (
         <ExerciseGif
           exerciseId={exerciseId}
-          gifUrl={gifUrls.gif}
-          fallbackImageUrl={gifUrls.fallback}
-          className={className}
-        />
-      );
-    }
-    
-    // Per ID numerici del dataset GymVisual, recupera le info dal dataset
-    const datasetGifInfo = getExerciseGifInfo(exerciseId);
-    if (datasetGifInfo) {
-      return (
-        <ExerciseGif
-          exerciseId={exerciseId}
-          gifUrl={datasetGifInfo.gif}
-          fallbackImageUrl={datasetGifInfo.fallback}
+          gifUrl={mediaInfo.gif}
+          fallbackImageUrl={mediaInfo.fallback || mediaInfo.gif}
           className={className}
         />
       );

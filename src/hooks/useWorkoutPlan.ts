@@ -1,4 +1,3 @@
-import { useSafeTranslation } from './useSafeTranslation';
 import { useNavigate } from 'react-router-dom';
 import { useAppContext } from '../context/useAppContext';
 import type { NutritionalResults, UserData } from '../utils/nutritionEngine';
@@ -14,6 +13,8 @@ import {
 } from '../utils/workoutData';
 import { type PlanGenerationApproach } from '../constants/workout';
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+import { DEFAULT_ACTIVITIES } from '../utils/exerciseGifHelpers';
+import { useSafeTranslation } from './useSafeTranslation';
 
 const STORAGE_KEY = 'foodmapper_workout_v3';
 const PLAN_STORAGE_KEY = 'foodmapper_workout_plan_v1';
@@ -98,77 +99,8 @@ const DEFAULT_SETTINGS: WorkoutPlanSettings = {
   weeks: 4,
 };
 
-const DEFAULT_ACTIVITIES: Record<string, string> = {
-  walk: 'Camminata',
-  run: 'Corsa',
-  bike: 'Bicicletta',
-  swim: 'Nuoto',
-  jump_rope: 'Corda',
-  pushup: 'Piegamenti',
-  pushup_knee: 'Piegamenti ginocchia',
-  pushup_incline: 'Piegamenti inclinati',
-  pushup_decline: 'Piegamenti declinati',
-  pullup: 'Trazioni',
-  chinup: 'Trazioni supine',
-  dip: 'Dip',
-  bench_press: 'Panca piana',
-  dumbbell_bench_press: 'Panca manubri',
-  shoulder_press: 'Military press',
-  lateral_raise: 'Alzate laterali',
-  face_pull: 'Face pull',
-  row: 'Rematore',
-  biceps_curl: 'Curl bicipiti',
-  triceps_extension: 'Estensioni tricipiti',
-  squat: 'Squat',
-  goblet_squat: 'Goblet squat',
-  lunge: 'Affondi',
-  reverse_lunge: 'Affondi indietro',
-  bulgarian_split_squat: 'Bulgarian split squat',
-  deadlift: 'Stacco da terra',
-  romanian_deadlift: 'Stacco rumeno',
-  hip_thrust: 'Hip thrust',
-  glute_bridge: 'Glute bridge',
-  calf_raise: 'Calf raise',
-  leg_press: 'Leg press',
-  plank: 'Plank',
-  side_plank: 'Side plank',
-  crunch: 'Crunch',
-  russian_twist: 'Russian twist',
-  leg_raise: 'Leg raise',
-  mountain_climber: 'Mountain climber',
-  bird_dog: 'Bird dog',
-  dead_bug: 'Dead bug',
-  hollow_body: 'Hollow body',
-  yoga: 'Yoga',
-  cat_cow: 'Cat cow',
-  child_pose: 'Posizione del bambino',
-  downward_dog: 'Cane a testa in giù',
-  cobra: 'Cobra',
-  pigeon_pose: 'Piccione',
-  hip_flexor_stretch: 'Stretching flessori anca',
-  thoracic_rotation: 'Rotazione toracica',
-  burpees: 'Burpees',
-  jumping_jacks: 'Jumping jacks',
-  high_knees: 'High knees',
-  butt_kickers: 'Butt kickers',
-  squat_jump: 'Squat jump',
-  hamstring_stretch: 'Stretching femorali',
-  quad_stretch: 'Stretching quadricipiti',
-  chest_stretch: 'Stretching pettorali',
-  shoulder_stretch: 'Stretching spalle',
-  triceps_stretch: 'Stretching tricipiti',
-  lower_back_stretch: 'Stretching lombari',
-  rest: 'Riposo',
-  breathe: 'Respirazione',
-  free: 'Libero',
-};
-
-function getExerciseName(t: (key: string, options?: Record<string, unknown>) => string, exerciseId: string): string {
-  return t(`workout_${exerciseId}_name`, { defaultValue: exerciseId });
-}
-
 function getExerciseActivity(t: (key: string, options?: Record<string, unknown>) => string, exerciseId: string): string {
-  return t(`workout_${exerciseId}_activity`, { defaultValue: getExerciseName(t, exerciseId) });
+  return t(`workout_${exerciseId}_activity`, { defaultValue: DEFAULT_ACTIVITIES[exerciseId] });
 }
 
 function getDefaultPlan(t?: (key: string, options?: Record<string, unknown>) => string): Record<DayKey, DayPlan> {
@@ -200,7 +132,10 @@ function parseDuration(durationStr: string): number {
   if (minMatch) return parseFloat(minMatch[1]);
 
   const setsRepsMatch = durationStr.match(/(\d+)\s*[x×]\s*(\d+)/i);
-  if (setsRepsMatch) return parseInt(setsRepsMatch[1], 10) * 3;
+  if (setsRepsMatch) {
+    const sets = parseInt(setsRepsMatch[1], 10);
+    return Math.max(5, sets * 2);
+  }
 
   const secMatch = durationStr.match(/(\d+(?:\.\d+)?)\s*sec/i);
   if (secMatch) return parseFloat(secMatch[1]) / 60;
@@ -412,20 +347,17 @@ export function useWorkoutPlan(options: UseWorkoutPlanOptions = {}): UseWorkoutP
         compensateCalories: userData.workoutCompensateCalories ?? prev.compensateCalories,
         weeks: userData.workoutWeeks ?? prev.weeks,
       }));
-      }
-    }, [userData]);
-    
-      // Auto-regenerate workout plan when calcResults or userData update
-      const isWorkoutInitialMountRef = useRef(true);
-    
-      // State for generated workout plan (for personalized/suggested plans)
-      const [generatedPlan, setGeneratedPlan] = useState<WeeklyWorkoutPlan | null>(null);
-    
-      // Stato per la navigazione tra settimane del piano
-      const [weekIndex, setWeekIndex] = useState(0);
-    
-      // Deriva il numero totale di settimane da userData (default 4)
-      const totalWeeks = userData?.workoutWeeks ?? (settings.weeks || 4);
+    }
+  }, [userData]);
+
+  // State for generated workout plan (for personalized/suggested plans)
+  const [generatedPlan, setGeneratedPlan] = useState<WeeklyWorkoutPlan | null>(null);
+
+  // Stato per la navigazione tra settimane del piano
+  const [weekIndex, setWeekIndex] = useState(0);
+
+  // Deriva il numero totale di settimane da settings.weeks (default 4)
+  const totalWeeks = Math.max(1, settings.weeks);
 
   // Funzioni di navigazione settimana
   const goToPreviousWeek = useCallback(() => {
@@ -441,28 +373,6 @@ export function useWorkoutPlan(options: UseWorkoutPlanOptions = {}): UseWorkoutP
     setWeekIndex(clamped);
   }, [totalWeeks]);
 
-  // Rigenera il piano quando cambia la settimana visualizzata.
-  // Questo garantisce che navigare tra settimane mostri piani diversi
-  // (es. progressione del carico, variazione degli esercizi).
-  useEffect(() => {
-    if (!userData?.weightKg) return;
-    const options = {
-      activityLevel: settings.activityLevel,
-      goal: settings.goal,
-      preferences: settings.preferences,
-      equipment: settings.equipment,
-      daysPerWeek: settings.daysPerWeek,
-      sessionDurationMin: settings.sessionDurationMin,
-      intensity: settings.intensity,
-      focusAreas: settings.focusAreas,
-      weeks: settings.weeks,
-      weekIndex,
-    };
-    const plan = buildPersonalizedPlan(options, t ?? ((key: string) => key), userData.weightKg);
-    setGeneratedPlan(plan);
-    setWorkoutPlan(() => planToDayPlans(plan, t ?? ((key: string) => key)));
-  }, [weekIndex]);
-  
   // Initialize workoutPlan with safe defaults, handling t being undefined during hydration
   // This prevents "Cannot read properties of undefined (reading 'length')" errors in React 19 Concurrent Mode
   const [workoutPlan, setWorkoutPlan] = useState<Record<DayKey, DayPlan>>(() => {
@@ -485,30 +395,34 @@ export function useWorkoutPlan(options: UseWorkoutPlanOptions = {}): UseWorkoutP
     return getDefaultPlan(t);
   });
 
-  // Sync settings.activityLevel with userData for workout generation
+  // Flag to track initial mount for avoiding unnecessary regenerations
+  const isWorkoutInitialMountRef = useRef(true);
+
+  // Rigenera il piano quando cambiano calcResults, userData o weekIndex
+  // Usa direttamente i valori da userData per coerenza con il form
   useEffect(() => {
     if (isWorkoutInitialMountRef.current) {
       isWorkoutInitialMountRef.current = false;
       return;
     }
-    if (calcResults && userData) {
-        const options = {
-          activityLevel: userData.activityLevel ?? settings.activityLevel,
-          goal: userData.dietGoal === 'deficit' ? 'weight_loss' : userData.dietGoal === 'surplus' ? 'muscle_gain' : settings.goal,
-          preferences: settings.preferences,
-          equipment: settings.equipment,
-          daysPerWeek: settings.daysPerWeek,
-          sessionDurationMin: settings.sessionDurationMin,
-          intensity: settings.intensity,
-          focusAreas: settings.focusAreas,
-          weeks: settings.weeks,
-          weekIndex,
-        };
-        const plan = buildPersonalizedPlan(options, t, userData?.weightKg);
-        setGeneratedPlan(plan);
-        setWorkoutPlan(() => planToDayPlans(plan, t));
-      }
-  }, [calcResults, userData, t, settings]);
+    if (!userData?.weightKg) return;
+    
+    const options = {
+      activityLevel: userData.activityLevel ?? DEFAULT_SETTINGS.activityLevel,
+      goal: userData.dietGoal === 'deficit' ? 'weight_loss' : userData.dietGoal === 'surplus' ? 'muscle_gain' : settings.goal,
+      preferences: settings.preferences,
+      equipment: settings.equipment,
+      daysPerWeek: userData.workoutDaysPerWeek ?? settings.daysPerWeek,
+      sessionDurationMin: userData.workoutSessionDurationMin ?? settings.sessionDurationMin,
+      intensity: userData.workoutIntensity ?? settings.intensity,
+      focusAreas: settings.focusAreas,
+      weeks: userData.workoutWeeks ?? settings.weeks,
+      weekIndex,
+    };
+    const plan = buildPersonalizedPlan(options, t ?? ((key: string) => key), userData.weightKg);
+    setGeneratedPlan(plan);
+    setWorkoutPlan(() => planToDayPlans(plan, t ?? ((key: string) => key)));
+  }, [calcResults, userData, t, settings, weekIndex]);
 
   // Persist settings
   useEffect(() => {
@@ -833,23 +747,23 @@ export function useWorkoutPlan(options: UseWorkoutPlanOptions = {}): UseWorkoutP
   };
 
   // Calcola (in modo sincrono) il piano personalizzato dalle impostazioni correnti
-    // e le calorie bruciate associate — usato dal calcolo requisiti per evitare valori stale
-    const computePersonalizedPlan = useCallback((): { dayPlans: Record<DayKey, DayPlan>; weeklyCaloriesBurned: number } | null => {
-      if (!userData?.weightKg) return null;
-      const options = {
-        activityLevel: settings.activityLevel,
-        goal: settings.goal,
-        preferences: settings.preferences,
-        equipment: settings.equipment,
-        daysPerWeek: settings.daysPerWeek,
-        sessionDurationMin: settings.sessionDurationMin,
-        intensity: settings.intensity,
-        focusAreas: settings.focusAreas,
-        weeks: settings.weeks,
-        weekIndex, // Usa lo stato weekIndex per la navigazione
-      };
-  
-      const plan = buildPersonalizedPlan(options, t ?? ((key: string) => key), userData.weightKg);
+  // e le calorie bruciate associate — usato dal calcolo requisiti per evitare valori stale
+  const computePersonalizedPlan = useCallback((): { dayPlans: Record<DayKey, DayPlan>; weeklyCaloriesBurned: number } | null => {
+    if (!userData?.weightKg) return null;
+    const options = {
+      activityLevel: settings.activityLevel,
+      goal: settings.goal,
+      preferences: settings.preferences,
+      equipment: settings.equipment,
+      daysPerWeek: settings.daysPerWeek,
+      sessionDurationMin: settings.sessionDurationMin,
+      intensity: settings.intensity,
+      focusAreas: settings.focusAreas,
+      weeks: settings.weeks,
+      weekIndex, // Usa lo stato weekIndex per la navigazione
+    };
+
+    const plan = buildPersonalizedPlan(options, t ?? ((key: string) => key), userData.weightKg);
     const dayPlans = planToDayPlans(plan, t ?? ((key: string) => key));
 
     const exercises: PlannedExercise[] = DAYS.flatMap(day => {

@@ -1,5 +1,5 @@
 # Logs
-logs
+logs/
 *.log
 npm-debug.log*
 yarn-debug.log*
@@ -57,7 +57,7 @@ FITNESS_API_CREDENTIALS.md
 *.cert
 *.p12
 *.crt
-*.key.pub
+.key.pub
 .env.local
 .env.[0-9]+
 
@@ -91,3 +91,32 @@ CHANGELOG.md.bak
 # Vite and Vitest cache directories
 .vite/
 .vitest-cache/
+
+# Generated workout plan files
+workout-plan-*.json
+
+# Coverage reports
+coverage/
+*.lcov
+
+# Cypress/Playwright artifacts
+cypress/
+playwright/
+
+# IDE and OS files
+.idea/
+*.swp
+*.swo
+
+# Logs and debugging
+*.log
+logs/
+debug-*.log
+
+# Build outputs
+dist/
+build/
+
+# Local env files (keep example)
+.env.local
+.env.*.local
