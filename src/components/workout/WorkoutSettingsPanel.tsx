@@ -252,6 +252,7 @@ export default function WorkoutSettingsPanel({
         selected={getEquipmentSelected()}
         onChange={handleFilterChange}
         dataTestId="equipment-filter"
+        enableSearch={true}
       />
       {showEquipmentError && (
         <p className="text-xs text-red-600 dark:text-red-400 mt-1" data-testid="equipment-validation-error">
@@ -267,6 +268,7 @@ export default function WorkoutSettingsPanel({
           options={categoryFilterOptions}
           selected={selectedCategories}
           onChange={handleCategoryChange}
+          enableSearch={true}
         />
         <MultiSelect
           id="muscle-filter"
@@ -275,6 +277,7 @@ export default function WorkoutSettingsPanel({
           options={muscleFilterOptions}
           selected={selectedMuscles}
           onChange={handleMuscleChange}
+          enableSearch={true}
         />
       </div>
 
@@ -294,6 +297,7 @@ export default function WorkoutSettingsPanel({
           value={String(userData.workoutDaysPerWeek ?? 3)}
           onChange={(value) => onSettingChange('workoutDaysPerWeek', parseInt(value, 10))}
           options={daysPerWeekOptions}
+          infoKey="workout_days_per_week"
         />
 
         <SettingSelect
@@ -302,6 +306,7 @@ export default function WorkoutSettingsPanel({
           value={String(userData.workoutSessionDurationMin ?? 30)}
           onChange={(value) => onSettingChange('workoutSessionDurationMin', parseInt(value, 10))}
           options={sessionDurationOptions}
+          infoKey="workout_session_duration"
         />
 
         <SettingSelect

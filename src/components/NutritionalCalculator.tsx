@@ -158,7 +158,36 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
   
   // Verifica se l'utente ha già calcolato e ha modificato i dati
   const hasPreviousResults = computedResults !== null;
-  
+
+  // Informazioni dinamiche per il modal di avviso sovrascrittura
+  // Mostra all'utente ESATTAMENTE cosa verrà sovrascritto dal ricalcolo,
+  // così può decidire con cognizione di causa prima di confermare.
+  const recalcWarningDetails = useMemo(() => {
+    const details: { key: string; params?: Record<string, unknown> }[] = [];
+
+    // 1. Calorie target e macro (sempre ricalcolati)
+    details.push({ key: 'calc_recalc_warning_changes_calories' });
+
+    // 2. Piano alimentare (solo se la dieta è abilitata)
+    if (isDietEnabled) {
+      details.push({ key: 'calc_recalc_warning_changes_diet' });
+    }
+
+    // 3. Piano di allenamento (solo se il workout è abilitato)
+    if (isWorkoutEnabled) {
+      details.push({
+        key: 'calc_recalc_warning_changes_workout',
+        params: {
+          days: formData.workoutDaysPerWeek ?? 3,
+          duration: formData.workoutSessionDurationMin ?? 30,
+          intensity: formData.workoutIntensity ?? 'moderate',
+        },
+      });
+    }
+
+    return details;
+  }, [isDietEnabled, isWorkoutEnabled, formData.workoutDaysPerWeek, formData.workoutSessionDurationMin, formData.workoutIntensity]);
+
   // Stato di validazione per il workout (preferences/focus areas/equipment)
   // Inizialmente valido perché l'utente non ha ancora interagito
   // Il componente figlio aggiornerà questo valore dopo l'interazione
@@ -349,7 +378,44 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 animate-fade-in" role="dialog" aria-modal="true" aria-labelledby="recalc-warning-title">
             <div className="w-full max-w-md bg-(--bg) border border-(--border) rounded-2xl shadow-2xl p-6 animate-slide-up">
               <h3 id="recalc-warning-title" className="text-lg font-bold text-(--text-h) mb-3">{safeT('calc_recalc_warning_title', { defaultValue: 'Conferma ricalcolo' })}</h3>
-              <p className="text-(--text) mb-6 leading-relaxed">{safeT('calc_recalc_warning_text', { defaultValue: 'Sei sicuro di voler ricalcolare i dati?' })}</p>
+              <p className="text-(--text) mb-4 leading-relaxed">{safeT('calc_recalc_warning_text', { defaultValue: 'Sei sicuro di voler ricalcolare i dati?' })}</p>
+              
+              {/* Sezione dettagli cambiamenti */}
+              {recalcWarningDetails.length > 0 && (
+                <div className="mb-5 p-4 bg-(--code-bg) rounded-xl border border-(--border)">
+                  <h4 className="text-sm font-semibold text-(--text-h) mb-3">{safeT('calc_recalc_warning_changes_title', { defaultValue: 'Cosa verrà sovrascritto:' })}</h4>
+                  <ul className="space-y-2">
+                    {recalcWarningDetails.map((detail, index) => {
+                      const params = detail.params || {};
+                      
+                      // Calcola il testo in base alla chiave del dettaglio
+                      const getText = (): string => {
+                        if (detail.key === 'calc_recalc_warning_changes_calories') {
+                          return safeT('calc_recalc_warning_changes_calories', { defaultValue: 'Calorie target e macro: ricalcolati in base ai nuovi dati biometrici' });
+                        } else if (detail.key === 'calc_recalc_warning_changes_diet') {
+                          return safeT('calc_recalc_warning_changes_diet', { defaultValue: 'Piano alimentare: rigenerato con le nuove calorie target' });
+                        } else if (detail.key === 'calc_recalc_warning_changes_workout') {
+                          return safeT('calc_recalc_warning_changes_workout', {
+                            days: params.days,
+                            duration: params.duration,
+                            intensity: params.intensity,
+                            defaultValue: `Piano di allenamento: rigenerato con ${params.days} giorni, ${params.duration} min, intensità ${params.intensity}`
+                          });
+                        }
+                        return detail.key;
+                      };
+                      
+                      return (
+                        <li key={index} className="flex items-start gap-2 text-sm text-(--text)">
+                          <span className="text-(--accent) mt-0.5">•</span>
+                          <span>{getText()}</span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              )}
+              
               <div className="flex gap-3 justify-end">
                 <button
                   type="button"

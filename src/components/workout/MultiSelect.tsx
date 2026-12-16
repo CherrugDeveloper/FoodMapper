@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useMemo } from 'react';
 import { useSafeTranslation } from '../../hooks/useSafeTranslation';
 import InfoPopup from '../InfoPopup';
 import type { InfoPopupKey } from '../InfoPopup';
@@ -19,6 +19,7 @@ interface MultiSelectProps {
   className?: string;
   'aria-describedby'?: string;
   dataTestId?: string;
+  enableSearch?: boolean; // Nuova prop per abilitare la ricerca
 }
 
 export function MultiSelect({
@@ -30,19 +31,57 @@ export function MultiSelect({
   infoKey,
   className = '',
   'aria-describedby': ariaDescribedBy,
-  dataTestId
+  dataTestId,
+  enableSearch = false
 }: MultiSelectProps) {
   const { t } = useSafeTranslation();
   const [isOpen, setIsOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  // Chiudi dropdown quando si clicca fuori
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsOpen(false);
+        setSearchQuery('');
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  // Chiudi dropdown e pulisci ricerca con Escape
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Escape') {
+      setIsOpen(false);
+      setSearchQuery('');
+    }
+  };
+
+  // Filtra opzioni in base alla ricerca
+  const filteredOptions = useMemo(() => {
+    if (!searchQuery.trim()) return options;
+    const query = searchQuery.toLowerCase();
+    return options.filter(opt =>
+      !opt.disabled && (
+        opt.label.toLowerCase().includes(query) ||
+        opt.value.toLowerCase().includes(query)
+      )
+    );
+  }, [options, searchQuery]);
+
+  // Mostra ricerca se abilitata o se ci sono molte opzioni
+  const shouldShowSearch = enableSearch && options.length > 5;
 
   // Helper per protezione t() in React 19 Concurrent Mode
   type SafeTOptions = { defaultValue?: string; returnObjects?: boolean; [key: string]: unknown };
-  const safeT = (key: string, options?: SafeTOptions) => {
-    if (!t) return options?.defaultValue ?? key;
+  const safeT = (key: string, options2?: SafeTOptions) => {
+    if (!t) return options2?.defaultValue ?? key;
     // Cast to any to avoid i18next's branded TFunction type issues
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    return (t as any)(key, options);
+    return (t as any)(key, options2);
   };
 
   const handleToggle = (value: string, checked: boolean) => {
@@ -90,23 +129,6 @@ export function MultiSelect({
     return selectedLabels.join(', ');
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Escape') {
-      setIsOpen(false);
-    }
-  };
-
-  // Chiudi dropdown quando si clicca fuori
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setIsOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
-
   return (
     <div 
       ref={dropdownRef}
@@ -149,6 +171,20 @@ export function MultiSelect({
 
         {isOpen && (
           <div className="absolute z-50 w-full mt-1 bg-(--bg) border border-(--border) rounded-lg shadow-lg max-h-60 overflow-y-auto">
+            {shouldShowSearch && (
+              <div className="p-2 border-b border-(--border)">
+                <input
+                  type="text"
+                  ref={inputRef}
+                  placeholder={safeT('multi_select_search_placeholder', { defaultValue: 'Cerca...' })}
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full px-3 py-2 text-sm border border-(--border) rounded-md bg-(--code-bg) text-(--text-h) focus:outline-none focus:border-(--accent)"
+                  aria-label={safeT('multi_select_search', { defaultValue: 'Cerca opzioni' })}
+                  autoComplete="off"
+                />
+              </div>
+            )}
             <div className="p-2 border-b border-(--border) flex justify-between items-center">
               <button
                 type="button"
@@ -159,7 +195,7 @@ export function MultiSelect({
               </button>
             </div>
             <ul role="listbox" aria-multiselectable="true" className="max-h-48 overflow-y-auto">
-              {options.map(option => {
+              {filteredOptions.map(option => {
                 const checked = isSelected(option.value);
                 
                 return (

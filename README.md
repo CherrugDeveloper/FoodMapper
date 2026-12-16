@@ -1,5 +1,31 @@
 # FoodMapper
 
+## v2.12.282
+
+### Added
+- **Workout Settings Search**: Added case-insensitive search bar to `MultiSelect` in `WorkoutSettingsPanel.tsx` (enabled only when `options.length > 5`) so users can filter equipment, category, muscle, preference, and focus-area lists, excluding disabled options.
+- **Workout Settings InfoPopups**: Added contextual help icons for workout days per week, session duration (minutes), and program weeks in `WorkoutSettingsPanel.tsx` via the `infoKey` prop, rendered through `InfoPopup` with translated content.
+- **Dynamic Recalculation Warning Details**: The overwrite warning modal in `NutritionalCalculator.tsx` now renders a dynamic "Cosa verrà sovrascritto" list built by `recalcWarningDetails`, describing exactly what a recalculation would replace — calorie target and macros (always), regenerated diet plan (when diet is enabled), and regenerated workout plan (when workout is enabled) with interpolated days, duration, and intensity values.
+
+### Fixed
+- **NutritionalCalculator ESLint**: Replaced the `let text = ''` + branch-assignment pattern in the warning modal list with a `getText()` arrow function that returns directly, resolving the `no-useless-assignment` ESLint error.
+
+### Tests
+- `npm run lint`: 0 errors, 0 warnings
+- `npx tsc --noEmit`: passes with no errors
+- `npm run test:run`: 251 tests passing across 23 test files
+- `npm run build`: successful production build
+
+## v2.12.281
+
+### Changed
+- **Exercise Rotation Enhancement**: Improved weekly exercise rotation in `buildPersonalizedPlan` by adding `getRotatedExercises` helper function that deterministically rotates exercises based on `weekIndex`, preventing plateau effects and increasing exercise variety across training cycles for all activity levels.
+
+### Tests
+- `npx tsc --noEmit`: passes with no errors
+- `npm run test:run`: 251 tests passing across 23 test files
+- `npm run build`: successful production build
+
 ## v2.12.280
 
 ### Added
