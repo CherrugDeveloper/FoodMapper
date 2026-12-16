@@ -44,4 +44,7 @@ export interface AppContextValue {
   setWorkoutEnabled: (enabled: boolean) => void;
   isMedicationEnabled: boolean;
   setMedicationEnabled: (enabled: boolean) => void;
+  // Changelog notification badge
+  hasNewChangelog: boolean;
+  onMarkChangelogSeen: () => void;
 }

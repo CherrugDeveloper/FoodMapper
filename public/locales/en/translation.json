@@ -2260,6 +2260,7 @@
   "feature_disabled_go_calculator": "Go to calculator",
   "calc_section_shared": "Shared data",
   "calc_section_diet": "Diet plan",
+  "settings_title": "Settings",
   "calc_section_workout": "Workout plan",
   "medication_enable_label": "Take medication",
   "medication_key": "Medication",

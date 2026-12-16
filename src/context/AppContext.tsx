@@ -9,6 +9,9 @@ import { Toast } from '../components/Toast';
 import { calcStorage, userDataStorage, dietStartDateStorage, disclaimerStorage } from '../utils/storage';
 import AppContext from './AppContext.ts';
 
+const SEEN_VERSION_KEY = 'foodmapper_seen_changelog_version';
+import { changelogEntries } from '../utils/changelogData';
+
 interface AppProviderProps {
   children: ReactNode;
   setActiveTab?: (tab: TabId) => void;
@@ -72,6 +75,26 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
     }
     return true;
   });
+
+  // Changelog notification badge state
+  const [hasNewChangelog, setHasNewChangelog] = useState(() => {
+    try {
+      const latestVersion = changelogEntries[0]?.version;
+      const seenVersion = localStorage.getItem(SEEN_VERSION_KEY);
+      return latestVersion && seenVersion !== latestVersion ? true : false;
+    } catch {
+      return false;
+    }
+  });
+
+  // Helper to mark changelog as seen
+  const markChangelogSeen = useCallback(() => {
+    const latestVersion = changelogEntries[0]?.version;
+    if (latestVersion) {
+      localStorage.setItem(SEEN_VERSION_KEY, latestVersion);
+      setHasNewChangelog(false);
+    }
+  }, []);
 
   useEffect(() => {
     localStorage.setItem('foodmapper_toggles', JSON.stringify({ isDietEnabled, isWorkoutEnabled, isMedicationEnabled }));
@@ -204,6 +227,8 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
       setWorkoutEnabled: setIsWorkoutEnabled,
       isMedicationEnabled,
       setMedicationEnabled: setIsMedicationEnabled,
+      hasNewChangelog,
+      onMarkChangelogSeen: markChangelogSeen,
     }}>
     {children}
     {/* Toast Container - renders toasts from useToast hook */}

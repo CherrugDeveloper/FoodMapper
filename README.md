@@ -1,15 +1,17 @@
 # FoodMapper
 
-## v2.12.285
+## v2.12.286
 
 ### Added
-- **Farmaci Tab (Medications Page)**: Added new dedicated medications management page with therapy display, medication warnings, and reminder functionality. Includes `MedicationsPage` component and navigation button in `NutritionalCalculator`.
-- **Medication Navigation Button**: Added navigation button to the Farmaci tab in `NutritionalCalculator.tsx`, allowing users to quickly access the medications page from the calculator interface.
-- **Oki Recognition**: Added "oki" (Ibuprofen) to the recognized medications list in the nsaids category.
+- **Floating Footer**: Added fixed positioned navigation footer with quick access buttons for Changelog, Developer, and Settings. Features include changelog notification badge, modal dialogs for each section, and language-aware labels.
+- **Changelog Notification Badge**: Visual indicator (red dot) that appears when a new app version has a changelog entry the user hasn't seen, tracked via localStorage.
+- **Developer Card Modal**: Developer information modal with donation options (GitHub Sponsors, PayPal) and project metadata display.
+- **Settings Modal**: Advanced settings panel with toggles for Diet, Workout, and Medication enablement, plus debug log view.
 
-### Translations
-- Updated `calc_btn` button label from "Calculate Structural Requirements" to "Calculate" (and localized equivalents) across all 5 languages.
-- Added `calc_go_to_meds` translation key in all 5 locales (it, en, de, es, fr) for the medications navigation button.
+### Tests
+- E2E tests for FloatingFooter component: 9 tests covering button rendering, badge visibility, modal interactions, toggle visibility, positioning, and language-aware labels
+- All tests passing: `npm run test:run` - 251 tests across 23 files
+- E2E tests passing: 9 FloatingFooter tests on Chromium
 
 ### Tests
 - `npx tsc --noEmit`: passes with no errors

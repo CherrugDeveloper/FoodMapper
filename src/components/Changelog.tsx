@@ -85,7 +85,12 @@ function renderMarkdown(text: string): React.ReactNode {
   );
 }
 
-export default function Changelog() {
+interface ChangelogProps {
+  /** When false, hides the internal page header (use when embedded in a modal) */
+  showHeader?: boolean;
+}
+
+export default function Changelog({ showHeader = true }: ChangelogProps) {
   const { t, i18n } = useSafeTranslation();
   const [changelogContent, setChangelogContent] = useState<string>(changelogRaw);
 
@@ -169,6 +174,7 @@ export default function Changelog() {
   return (
     <section className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 lg:py-8">
       <div className="bg-(--code-bg) border border-(--border) rounded-2xl p-4 sm:p-6 md:p-8 lg:p-10">
+        {showHeader && (
         <header className="mb-6 sm:mb-8 lg:mb-10">
           <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-(--text-h) mb-3 sm:mb-4 lg:mb-5">
             {t('changelog.title')}
@@ -217,6 +223,7 @@ export default function Changelog() {
             <span id="filter-improvements">{t('changelog.category_improvements')}</span>
           </div>
         </header>
+        )}
 
         {/* Entries list */}
         <div className="space-y-6">
