@@ -55,6 +55,7 @@ const Changelog = lazy(() => import('./components/Changelog'));
 const DeveloperCard = lazy(() => import('./components/DeveloperCard'));
 const RecipeDetail = lazy(() => import('./components/RecipeDetail'));
 const SleepTracker = lazy(() => import('./components/SleepTracker'));
+const MedicationsPage = lazy(() => import('./components/MedicationsPage'));
 
 const LoadingFallback = () => (
   <div className="flex items-center justify-center min-h-75">
@@ -73,7 +74,8 @@ const TABS: { id: TabId; icon: string; labelKey: string }[] = [
   { id: 'foods', icon: '🔍', labelKey: 'tab_foods' },
   { id: 'hub', icon: '📚', labelKey: 'tab_hub' },
   { id: 'changelog', icon: '📋', labelKey: 'tab_changelog' },
-  { id: 'developer', icon: '👨\u200d💻', labelKey: 'tab_developer' }
+  { id: 'developer', icon: '👨\u200d💻', labelKey: 'tab_developer' },
+  { id: 'meds', icon: '💊', labelKey: 'tab_meds' }
 ];
 
 export default function App() {
@@ -330,6 +332,7 @@ function AppContentInner({
             <Route path="/hub" element={<EducationalHub />} />
             <Route path="/changelog" element={<Changelog />} />
             <Route path="/developer" element={<DeveloperCard />} />
+            <Route path="/meds" element={<MedicationsPage />} />
             {/* Diet and Workout routes - conditionally rendered based on enablement */}
             {/* When disabled, render null to hide the page completely instead of redirecting */}
             <Route path="/diet" element={isDietEnabled ? <DietPlan /> : null} />

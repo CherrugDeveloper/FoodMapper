@@ -1,5 +1,21 @@
 # FoodMapper
 
+## v2.12.285
+
+### Added
+- **Farmaci Tab (Medications Page)**: Added new dedicated medications management page with therapy display, medication warnings, and reminder functionality. Includes `MedicationsPage` component and navigation button in `NutritionalCalculator`.
+- **Medication Navigation Button**: Added navigation button to the Farmaci tab in `NutritionalCalculator.tsx`, allowing users to quickly access the medications page from the calculator interface.
+- **Oki Recognition**: Added "oki" (Ibuprofen) to the recognized medications list in the nsaids category.
+
+### Translations
+- Updated `calc_btn` button label from "Calculate Structural Requirements" to "Calculate" (and localized equivalents) across all 5 languages.
+- Added `calc_go_to_meds` translation key in all 5 locales (it, en, de, es, fr) for the medications navigation button.
+
+### Tests
+- `npx tsc --noEmit`: passes with no errors
+- `npm run test:run`: 251 tests passing across 23 test files
+- `npm run build`: successful production build
+
 ## v2.12.284
 
 ### Fixed

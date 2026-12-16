@@ -759,18 +759,30 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
                       {safeT('calc_go_to_diet', { defaultValue: 'Vai al Diario' })}
                     </button>
                     <button
-                      type="button"
-                      onClick={() => navigateTo('/workout')}
-                      className={`flex-1 px-4 py-3 rounded-xl font-semibold text-sm hover:opacity-90 active:scale-[0.99] transition-all cursor-pointer text-center min-h-11 ${
-                        isWorkoutEnabled
-                          ? 'bg-(--code-bg) border border-(--border) text-(--text-h) hover:border-(--accent) hover:text-(--accent)'
-                          : 'bg-(--code-bg)/50 border border-(--border) text-(--text)/50 cursor-not-allowed'
-                      }`}
-                      disabled={!isWorkoutEnabled}
-                    >
-                      {safeT('calc_go_to_workout', { defaultValue: 'Vai allAllenamento' })}
-                    </button>
-                  </div>
+                    type="button"
+                    onClick={() => navigateTo('/workout')}
+                    className={`flex-1 px-4 py-3 rounded-xl font-semibold text-sm hover:opacity-90 active:scale-[0.99] transition-all cursor-pointer text-center min-h-11 ${
+                      isWorkoutEnabled
+                        ? 'bg-(--code-bg) border border-(--border) text-(--text-h) hover:border-(--accent) hover:text-(--accent)'
+                        : 'bg-(--code-bg)/50 border border-(--border) text-(--text)/50 cursor-not-allowed'
+                    }`}
+                    disabled={!isWorkoutEnabled}
+                  >
+                    {safeT('calc_go_to_workout', { defaultValue: 'Vai agli esercizi' })}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => navigateTo('/meds')}
+                    className={`flex-1 px-4 py-3 rounded-xl font-semibold text-sm hover:opacity-90 active:scale-[0.99] transition-all cursor-pointer text-center min-h-11 ${
+                      isMedicationEnabled
+                        ? 'bg-(--code-bg) border border-(--border) text-(--text-h) hover:border-(--accent) hover:text-(--accent)'
+                        : 'bg-(--code-bg)/50 border border-(--border) text-(--text)/50 cursor-not-allowed'
+                    }`}
+                    disabled={!isMedicationEnabled}
+                  >
+                    {safeT('calc_go_to_meds', { defaultValue: 'Vai ai farmaci' })}
+                  </button>
+                </div>
 
                 </div>
               ) : (

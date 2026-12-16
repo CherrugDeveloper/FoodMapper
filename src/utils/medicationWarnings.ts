@@ -35,7 +35,7 @@ export const MEDICATION_KEYWORDS: Record<MedicationKey, string[]> = {
   anticoagulants: ['warfarin', 'coumadin', 'apixaban', 'eliquis', 'rivaroxaban', 'eparina', 'heparin'],
   diuretics: ['diuretico', 'diuretics', 'furosemide', 'idroclorotiazide', 'spironolattone'],
   proton_pump_inhibitors: ['ppi', 'omeprazolo', 'esomeprazolo', 'pantoprazolo', 'lansoprazolo'],
-  nsaids: ['nsaid', 'ibuprofene', 'naprossene', 'aspirina', 'aspirin', 'diclofenac'],
+  nsaids: ['nsaid', 'ibuprofene', 'naprossene', 'aspirina', 'aspirin', 'diclofenac', 'oki'],
   insulin: ['insulina', 'insulin', 'humulin', 'novolin', 'lantus', 'levemir', 'novorapid', 'humalog', 'apidra', 'tresiba', 'toujeo'],
   calcium_channel_blockers: ['amlodipina', 'amlodipine', 'norvasc', 'nifedipina', 'nifedipine', 'adalat', 'felodipina', 'felodipine', 'plendil', 'verapamil', 'isoptin', 'diltiazem', 'zemtard'],
   statins: ['atorvastatina', 'atorvastatin', 'lipitor', 'simvastatina', 'simvastatin', 'zocor', 'rosuvastatina', 'rosuvastatin', 'crestor', 'pravastatina', 'pravastatin', 'pravachol', 'fluvastatina', 'fluvastatin', 'lescol'],
@@ -92,6 +92,7 @@ export const MEDICATION_KEYWORD_TO_BRAND = new Map<string, string>([
   ['aspirina', 'Aspirina'],
   ['aspirin', 'Aspirina'],
   ['diclofenac', 'Voltaren'],
+  ['oki', 'Oki'],
   // Insulin
   ['insulina', 'Humulin'],
   ['insulin', 'Humulin'],
