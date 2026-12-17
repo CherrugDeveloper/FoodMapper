@@ -16,6 +16,22 @@
     <link rel="manifest" href="./manifest.json" />
     <title>FoodMapper · IBS Nutrition Guide</title>
     <script type="text/javascript">
+      // Applica il tema salvato prima del rendering per evitare il flash (FOUC)
+      (function() {
+        try {
+          var savedTheme = localStorage.getItem('foodmapper_theme');
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (savedTheme === 'dark' || (savedTheme !== 'light' && prefersDark)) {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+        } catch (e) {
+          /* localStorage non disponibile: usa il fallback del CSS */
+        }
+      })();
+    </script>
+    <script type="text/javascript">
       // Single Page Apps for GitHub Pages routing restoration
       (function(l) {
         if (l.search) {
