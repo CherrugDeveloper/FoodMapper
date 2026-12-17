@@ -151,35 +151,35 @@ test.describe('FloatingFooter', () => {
   });
 
   test('changelog "seen" event updates state', async ({ page }) => {
+    // Reset seen version to trigger badge
+    await page.addInitScript(() => {
+      localStorage.removeItem('foodmapper_seen_changelog_version');
+    });
+
     await prepareApp(page, 'it', { disclaimerAccepted: true });
 
-    // Open FOB first
-    await page.click('[data-testid="fob-button"]');
-    
     const changelogBtn = page.locator('[data-testid="fob-changelog-btn"]');
     
+    // Check that badge is visible initially (new changelog available)
+    const badge = changelogBtn.locator('[class*="bg-red-500"]');
+    await expect(badge).toBeVisible({ timeout: 10000 });
+
     // Open changelog modal
     await changelogBtn.click();
 
     const modal = page.locator('[data-testid="changelog-modal"]');
     await expect(modal).toBeVisible();
 
-    // Get the close button (X button)
+    // Close the modal
     const closeBtn = modal.locator('button[aria-label="Chiudi"]');
-    
-    // Close the modal multiple times to trigger the changelog-seen event
     await closeBtn.click();
-    await page.waitForTimeout(100);
     
-    // Reopen and check badge is gone (changelog was marked as seen)
-    await changelogBtn.click();
+    // Reopen the submenu to verify badge is gone
+    await page.click('[data-testid="fob-button"]');
     
-    // After marking seen, the badge should be hidden
-    // (checking that the localStorage was updated)
-    await page.evaluate(() => {
-      window.dispatchEvent(new Event('changelog-seen'));
-    });
-    await page.waitForTimeout(500);
+    // Check that the badge is no longer visible (changelog was marked as seen)
+    // The badge should be hidden after marking as seen
+    await expect(badge).toBeHidden({ timeout: 10000 });
   });
 
   test('footer buttons are positioned at bottom-right', async ({ page }) => {

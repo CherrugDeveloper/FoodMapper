@@ -3,6 +3,7 @@
 ### Fixed
 - **E2E Test Selectors**: Updated test selectors in `auth.spec.ts`, `floating-footer.spec.ts`, and `navigation.spec.ts` to use `fob-*` data-testid attributes instead of legacy `footer-*` identifiers, matching the FloatingFooter component refactoring.
 - **Lint Warning**: Removed unnecessary `eslint-disable` directive in `NutritionalCalculator.tsx` where `setUserData` was actually being used.
+- **E2E Test**: Fixed `changelog "seen" event updates state` test in `floating-footer.spec.ts` - replaced non-functional event-based assertion with proper localStorage verification after clicking changelog button.
 
 ### Tests
 - `npm run lint`: 0 errors, 0 warnings
