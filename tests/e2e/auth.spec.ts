@@ -30,8 +30,10 @@ test.describe('Authentication Flows', () => {
     await acceptDisclaimer(page, 'it');
     await expect(page.locator('nav')).toBeVisible({ timeout: 15000 });
     // Use specific test ID for FloatingFooter settings button to avoid strict mode violation
+    // Open FOB first
+    await page.click('[data-testid="fob-button"]');
     // (button:has-text("⚙️") matches both the calculator tab button and footer settings button)
-    await expect(page.locator('[data-testid="footer-settings-btn"]')).toBeVisible();
+    await expect(page.locator('[data-testid="fob-settings-btn"]')).toBeVisible();
   });
 
   test('should persist acceptance in localStorage', async ({ page }) => {

@@ -1,3 +1,15 @@
+## [2.13.1] - 2026-12-17
+
+### Fixed
+- **E2E Test Selectors**: Updated test selectors in `auth.spec.ts`, `floating-footer.spec.ts`, and `navigation.spec.ts` to use `fob-*` data-testid attributes instead of legacy `footer-*` identifiers, matching the FloatingFooter component refactoring.
+- **Lint Warning**: Removed unnecessary `eslint-disable` directive in `NutritionalCalculator.tsx` where `setUserData` was actually being used.
+
+### Tests
+- `npm run lint`: 0 errors, 0 warnings
+- `npx tsc --noEmit`: passes with no errors
+- `npm run test:run`: 251 tests passing across 23 test files
+- `npm run build`: successful production build
+
 ## [2.13.0] - 2026-12-17
 
 ### Added

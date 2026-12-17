@@ -12,14 +12,17 @@ test.describe('FloatingFooter', () => {
   test('should render floating footer buttons', async ({ page }) => {
     await prepareApp(page, 'it', { disclaimerAccepted: true });
 
-    // Check that floating footer is present
-    const footer = page.locator('[data-testid="floating-footer"]');
-    await expect(footer).toBeVisible({ timeout: 15000 });
+    // Check that FOB button is present
+    const fob = page.locator('[data-testid="fob-button"]');
+    await expect(fob).toBeVisible({ timeout: 15000 });
 
-    // Check all buttons are present
-    const changelogBtn = page.locator('[data-testid="footer-changelog-btn"]');
-    const developerBtn = page.locator('[data-testid="footer-developer-btn"]');
-    const settingsBtn = page.locator('[data-testid="footer-settings-btn"]');
+    // Open the submenu
+    await fob.click();
+
+    // Check all submenu buttons are present (updated test-id to fob-* prefix)
+    const changelogBtn = page.locator('[data-testid="fob-changelog-btn"]');
+    const developerBtn = page.locator('[data-testid="fob-developer-btn"]');
+    const settingsBtn = page.locator('[data-testid="fob-settings-btn"]');
 
     await expect(changelogBtn).toBeVisible();
     await expect(developerBtn).toBeVisible();
@@ -32,15 +35,16 @@ test.describe('FloatingFooter', () => {
       localStorage.removeItem('foodmapper_seen_changelog_version');
     });
 
+    // Open FOB first
     await prepareApp(page, 'it', { disclaimerAccepted: true });
-
-    // Wait a bit for changelog entries to load
-    await page.waitForTimeout(1000);
+    await page.click('[data-testid="fob-button"]');
+    
+    await page.waitForTimeout(500);
 
     // Check that the changelog button has a badge (red dot)
     // The badge is a small red dot with classes: w-2 h-2 bg-red-500 rounded-full
     // Using attribute selector for class-based styles
-    const changelogBtn = page.locator('[data-testid="footer-changelog-btn"]');
+    const changelogBtn = page.locator('[data-testid="fob-changelog-btn"]');
     const badge = changelogBtn.locator('[class*="bg-red-500"]');
 
     // Badge should be visible when there's a new changelog
@@ -50,8 +54,11 @@ test.describe('FloatingFooter', () => {
   test('changelog modal opens on button click', async ({ page }) => {
     await prepareApp(page, 'it', { disclaimerAccepted: true });
 
+    // Open FOB first
+    await page.click('[data-testid="fob-button"]');
+
     // Click changelog button
-    const changelogBtn = page.locator('[data-testid="footer-changelog-btn"]');
+    const changelogBtn = page.locator('[data-testid="fob-changelog-btn"]');
     await changelogBtn.click();
 
     // Check modal is visible
@@ -68,8 +75,11 @@ test.describe('FloatingFooter', () => {
   test('developer modal opens on button click', async ({ page }) => {
     await prepareApp(page, 'it', { disclaimerAccepted: true });
 
+    // Open FOB first
+    await page.click('[data-testid="fob-button"]');
+
     // Click developer button
-    const developerBtn = page.locator('[data-testid="footer-developer-btn"]');
+    const developerBtn = page.locator('[data-testid="fob-developer-btn"]');
     await developerBtn.click();
 
     // Check modal is visible
@@ -86,8 +96,11 @@ test.describe('FloatingFooter', () => {
   test('settings modal opens on button click', async ({ page }) => {
     await prepareApp(page, 'it', { disclaimerAccepted: true });
 
+    // Open FOB first
+    await page.click('[data-testid="fob-button"]');
+
     // Click settings button
-    const settingsBtn = page.locator('[data-testid="footer-settings-btn"]');
+    const settingsBtn = page.locator('[data-testid="fob-settings-btn"]');
     await settingsBtn.click();
 
     // Check modal is visible
@@ -107,8 +120,11 @@ test.describe('FloatingFooter', () => {
   test('settings modal shows enablement toggles', async ({ page }) => {
     await prepareApp(page, 'it', { disclaimerAccepted: true });
 
+    // Open FOB first
+    await page.click('[data-testid="fob-button"]');
+
     // Open settings modal
-    const settingsBtn = page.locator('[data-testid="footer-settings-btn"]');
+    const settingsBtn = page.locator('[data-testid="fob-settings-btn"]');
     await settingsBtn.click();
 
     const modal = page.locator('[data-testid="settings-modal"]');
@@ -127,16 +143,22 @@ test.describe('FloatingFooter', () => {
     // on window). The 'it' and 'en' labels differ, proving translations work.
     await prepareApp(page, 'en', { disclaimerAccepted: true });
 
-    await expect(page.locator('[data-testid="footer-changelog-btn"]')).toBeVisible({ timeout: 15000 });
-    await expect(page.locator('[data-testid="footer-developer-btn"]')).toBeVisible();
-    await expect(page.locator('[data-testid="footer-settings-btn"]')).toBeVisible();
+    // Open FOB first
+    await page.click('[data-testid="fob-button"]');
+    await expect(page.locator('[data-testid="fob-changelog-btn"]')).toBeVisible({ timeout: 15000 });
+    await expect(page.locator('[data-testid="fob-developer-btn"]')).toBeVisible();
+    await expect(page.locator('[data-testid="fob-settings-btn"]')).toBeVisible();
   });
 
   test('changelog "seen" event updates state', async ({ page }) => {
     await prepareApp(page, 'it', { disclaimerAccepted: true });
 
+    // Open FOB first
+    await page.click('[data-testid="fob-button"]');
+    
+    const changelogBtn = page.locator('[data-testid="fob-changelog-btn"]');
+    
     // Open changelog modal
-    const changelogBtn = page.locator('[data-testid="footer-changelog-btn"]');
     await changelogBtn.click();
 
     const modal = page.locator('[data-testid="changelog-modal"]');
@@ -163,7 +185,7 @@ test.describe('FloatingFooter', () => {
   test('footer buttons are positioned at bottom-right', async ({ page }) => {
     await prepareApp(page, 'it', { disclaimerAccepted: true });
 
-    const footer = page.locator('[data-testid="floating-footer"]');
+    const footer = page.locator('[data-testid="fob-button"]');
     
     // Check that footer is fixed at bottom-right using bounding box
     const box = await footer.boundingBox();

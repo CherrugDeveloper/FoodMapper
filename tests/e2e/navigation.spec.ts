@@ -51,9 +51,8 @@ test.describe('Navigation Between Routes', () => {
   });
 
   test('should navigate to developer tab', async ({ page }) => {
-    // Scope to navigation to avoid strict mode violation with the
-    // FloatingFooter's developer button (data-testid="footer-developer-btn")
-    await page.getByRole('navigation').getByRole('button', { name: 'Sviluppatore' }).click();
+    // Developer tab was removed from header; navigate directly to /developer URL
+    await page.goto('/FoodMapper/developer');
     await page.waitForLoadState('networkidle');
     await expect(page.getByRole('heading', { name: /Cherrug Developer/ })).toBeVisible({ timeout: 15000 });
   });

@@ -43,9 +43,8 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
   };
 
   const { toasts, showToast, removeToast } = useToast();
-  
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { setUserData, isDietEnabled, setDietEnabled, isWorkoutEnabled, setWorkoutEnabled, isMedicationEnabled, setMedicationEnabled } = useAppContext();
+    
+    const { setUserData, isDietEnabled, setDietEnabled, isWorkoutEnabled, setWorkoutEnabled, isMedicationEnabled, setMedicationEnabled } = useAppContext();
   
   // Activity level options (moved from DietSettingsPanel)
   const activityLevelOptions = [
