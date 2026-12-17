@@ -43,26 +43,28 @@ export default function DeveloperCard({ showHeader = true }: DeveloperCardProps)
         }
       };
       script.onerror = () => {
-        // Fallback link if PayPal SDK fails to load
+        // Fallback link if PayPal SDK fails to load (built via DOM API to keep translated text safe)
         if (paypalContainerRef.current) {
           const fallbackText = t('developer.paypal_fallback');
-          paypalContainerRef.current.innerHTML = `
-            <a
-              href="https://www.paypal.com/donate/?hosted_button_id=SANC9MUHSXD9N"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-(--bg) border border-(--border) text-(--text) hover:border-(--accent) hover:text-(--accent) hover:bg-(--accent)/5 transition-all w-full h-14"
-              aria-label="Donate with PayPal"
-            >
-              <span aria-hidden="true">💙</span>
-              <span class="font-medium">${fallbackText}</span>
-            </a>
-          `;
+          const link = document.createElement('a');
+          link.href = 'https://www.paypal.com/donate/?hosted_button_id=SANC9MUHSXD9N';
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.className = 'flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-(--bg) border border-(--border) text-(--text) hover:border-(--accent) hover:text-(--accent) hover:bg-(--accent)/5 transition-all w-full h-14';
+          link.setAttribute('aria-label', 'Donate with PayPal');
+          const heart = document.createElement('span');
+          heart.setAttribute('aria-hidden', 'true');
+          heart.textContent = '💙';
+          const label = document.createElement('span');
+          label.className = 'font-medium';
+          label.textContent = fallbackText;
+          link.append(heart, label);
+          paypalContainerRef.current.appendChild(link);
         }
       };
       document.head.appendChild(script);
     }
-  }, []);
+  }, [t]);
 
   const donationLinks: DonationLink[] = [
     {
@@ -130,7 +132,7 @@ export default function DeveloperCard({ showHeader = true }: DeveloperCardProps)
               {t('developer.support_title')}
             </h3>
             <p className="text-(--text) text-sm sm:text-base mb-4 text-center">{t('developer.support_description')}</p>
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-3">
+            <div className="flex flex-col sm:flex-row items-stretch justify-center gap-2 sm:gap-3">
               {donationLinks.map((donation) => {
                 if (donation.type === 'paypal') {
                   return (
@@ -138,7 +140,7 @@ export default function DeveloperCard({ showHeader = true }: DeveloperCardProps)
                       key={donation.label}
                       ref={paypalContainerRef}
                       id="paypal-container-SANC9MUHSXD9N"
-                      className="flex-1 min-w-44 max-w-60 h-14 flex items-center justify-center overflow-hidden"
+                      className="flex-1 min-w-44 max-w-60 h-14 flex items-center justify-center overflow-hidden rounded-xl bg-(--code-bg) border border-(--border)"
                     />
                   );
                 }
