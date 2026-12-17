@@ -44,8 +44,8 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
 
   const { toasts, showToast, removeToast } = useToast();
   
-  // Get toggles from AppContext (single source of truth)
-  const { isDietEnabled, setDietEnabled, isWorkoutEnabled, setWorkoutEnabled, isMedicationEnabled, setMedicationEnabled } = useAppContext();
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { setUserData, isDietEnabled, setDietEnabled, isWorkoutEnabled, setWorkoutEnabled, isMedicationEnabled, setMedicationEnabled } = useAppContext();
   
   // Activity level options (moved from DietSettingsPanel)
   const activityLevelOptions = [
@@ -584,7 +584,11 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
                 <div className="mb-4">
                   <MedicationSelector
                     formData={formData}
-                    onChange={(partialData) => setFormData(prev => ({ ...prev, ...partialData }))}
+                    onChange={(partialData) => {
+                      const next = { ...formData, ...partialData };
+                      setFormData(next);
+                      setUserData(next);
+                    }}
                   />
                 </div>
               )}

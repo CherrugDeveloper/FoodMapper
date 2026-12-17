@@ -1,5 +1,27 @@
 # FoodMapper
 
+## v2.13.0
+
+### Added
+- **Unified FOB Submenu**: Replaced the multi-button floating footer with a single floating action button that reveals a submenu panel on click with stable test-id hooks for Changelog, Developer, and Settings.
+- **Settings Submenu - Tab Toggles**: Added individual enablement toggles for each main tab (Calcolatore, Dieta, Allenamento, Farmaci) inside the Settings modal.
+- **Theme Selector**: Implemented a working theme selector (light/dark/system) that toggles document theme and persists preference in localStorage.
+- **Debug Log Panel**: Added a debug log view in the Settings submenu with copy and clear actions.
+
+### Changed
+- **FOB Modal Dimensions**: Enlarged the submenu modals from `max-w-2xl` to `max-w-3lg` for better readability.
+- **Header Cleanup**: Removed the Changelog, Developer, and Settings entries from the main navigation tabs. They are now exposed through the FOB submenu, while direct routes remain available for URL access.
+
+### Fixed
+- **PayPal Button Layout**: Fixed vertical stacked-letter rendering bug in DeveloperCard.tsx PayPal button by constraining its container width.
+- **Medication Sync**: Medications entered in NutritionalCalculator.tsx now propagate to the global userData context, so they correctly appear in MedicationsPage.tsx.
+
+### Tests
+- `npm run lint`: 0 errors, 0 warnings
+- `npx tsc --noEmit`: passes with no errors
+- `npm run test:run`: 251 tests passing across 23 test files
+- `npm run build`: successful production build
+
 ## v2.12.287
 
 ### Fixed

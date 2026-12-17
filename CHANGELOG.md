@@ -1,3 +1,25 @@
+## [2.13.0] - 2026-12-17
+
+### Added
+- **Unified FOB Submenu**: Replaced the multi-button floating footer with a single floating action button (`data-testid="fob-button"`) that reveals a submenu panel on click with stable test-id hooks (`fob-changelog-btn`, `fob-developer-btn`, `fob-settings-btn`) for Changelog, Developer, and Settings.
+- **Settings Submenu - Tab Toggles**: Added individual enablement toggles for each main tab (Calcolatore, Dieta, Allenamento, Farmaci) inside the Settings modal. Diet/Workout/Medication are wired to the AppContext toggles, while Calcolatore is fixed and always available.
+- **Theme Selector**: Implemented a working theme selector (light/dark/system) in the Settings submenu that toggles `document.documentElement.classList` and persists the preference in `localStorage.foodmapper_theme`.
+- **Debug Log Panel**: Added a debug log view in the Settings submenu with copy and clear actions, allowing inspection of runtime diagnostic entries.
+
+### Changed
+- **FOB Modal Dimensions**: Enlarged the submenu modals from `max-w-2xl` to `max-w-3xl max-h-[90vh]` for better readability of the Changelog, Developer, and Settings content.
+- **Header Cleanup**: Removed the Changelog, Developer, and Settings entries from the main navigation tabs in `App.tsx`. They are now exposed exclusively through the FOB submenu, while direct routes (`/changelog`, `/developer`) remain available for URL access.
+
+### Fixed
+- **PayPal Button Layout**: Constrained the PayPal SDK container in `DeveloperCard.tsx` with `max-w-60 overflow-hidden`, fixing the vertical stacked-letter rendering bug caused by the unbounded `flex-1` width.
+- **Medication Sync**: Medications entered in `NutritionalCalculator.tsx` now propagate to the global `userData` context via `setUserData`, so they correctly appear in `MedicationsPage.tsx`. Previously the selector only updated local `formData` state.
+
+### Tests
+- `npm run lint`: 0 errors, 0 warnings
+- `npx tsc --noEmit`: passes with no errors
+- `npm run test:run`: 251 tests passing across 23 test files
+- `npm run build`: successful production build
+
 ## [2.12.287] - 2026-12-16
 
 ### Fixed

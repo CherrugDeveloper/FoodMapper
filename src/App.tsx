@@ -60,9 +60,8 @@ const LoadingFallback = () => (
   </div>
 );
 
-// Main navigation tabs. Changelog/Developer are rendered as routes, while the
-// actions duplicated in FloatingFooter use stable data-testid hooks so tests can
-// target them without being affected by the footer buttons.
+// Main navigation tabs. Changelog and Developer are no longer in the header:
+// they are exposed through the FloatingFooter (FOB) submenu.
 const TABS: { id: TabId; icon: string; labelKey: string }[] = [
   { id: 'calc', icon: '⚙️', labelKey: 'tab_calc' },
   { id: 'diary', icon: '📔', labelKey: 'tab_diary' },
@@ -74,8 +73,6 @@ const TABS: { id: TabId; icon: string; labelKey: string }[] = [
   { id: 'sleep', icon: '🌙', labelKey: 'tab_sleep' },
   { id: 'foods', icon: '🔍', labelKey: 'tab_foods' },
   { id: 'hub', icon: '📚', labelKey: 'tab_hub' },
-  { id: 'changelog', icon: '📋', labelKey: 'tab_changelog' },
-  { id: 'developer', icon: '👨‍💻', labelKey: 'tab_developer' }
 ];
 
 export default function App() {
