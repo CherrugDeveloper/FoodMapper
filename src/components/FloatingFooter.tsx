@@ -319,7 +319,7 @@ export default function FloatingFooter() {
       {/* Submenu Panel */}
       {showMenu && (
         <div
-          className="fixed bottom-20 right-6 z-50 w-48 flex flex-col gap-2 animate-slide-up bg-(--code-bg) border border-(--border) rounded-xl shadow-2xl"
+          className="fixed bottom-20 right-6 z-50 w-48 flex flex-col gap-2 animate-slide-up rounded-xl"
           onClick={(e) => e.stopPropagation()}
         >
           <FooterSubmenuItem
