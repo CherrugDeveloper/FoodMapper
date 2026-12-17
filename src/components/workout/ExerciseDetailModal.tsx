@@ -598,19 +598,21 @@ const filteredExercises = filteredByMuscle.filter((ex) => {
                         {formatSetsReps(`${sets} x ${reps}`)}
                       </p>
                     </div>
-                    <div>
-                      <label className="block text-xs text-(--text) mb-1">
-                        {safeT('workout_rest', { defaultValue: 'Riposo (sec)' })}
-                      </label>
-                      <input
-                        type="number"
-                        min={0}
-                        max={180}
-                        value={restSec}
-                        onChange={(e) => setRestSec(parseInt(e.target.value, 10) || 90)}
-                        className="w-full px-3 py-2 rounded-lg border border-(--border) bg-(--bg) text-(--text-h) focus:outline-none focus:ring-2 focus:ring-(--accent)"
-                      />
-                    </div>
+                    {!exercise.category.includes('cardio') && (
+                      <div className="col-span-2">
+                        <label className="block text-xs text-(--text) mb-1">
+                          {safeT('workout_rest', { defaultValue: 'Riposo (sec)' })}
+                        </label>
+                        <input
+                          type="number"
+                          min={0}
+                          max={180}
+                          value={restSec}
+                          onChange={(e) => setRestSec(parseInt(e.target.value, 10) || 90)}
+                          className="w-full px-3 py-2 rounded-lg border border-(--border) bg-(--bg) text-(--text-h) focus:outline-none focus:ring-2 focus:ring-(--accent)"
+                        />
+                      </div>
+                    )}
                     {exercise.category === 'strength_core' && (
                       <div>
                         <label className="block text-xs text-(--text) mb-1">

@@ -18,9 +18,7 @@ function FooterSubmenuItem({ icon, label, onClick, badge, testId }: FooterSubmen
     <button
       type="button"
       onClick={onClick}
-      className="flex items-center justify-between gap-1.5 px-4 py-3 rounded-xl text-xs font-medium transition-all cursor-pointer whitespace-nowrap w-full ${
-        'bg-(--code-bg) border border-(--border) text-(--text) hover:bg-(--accent)/10 hover:text-(--accent) hover:border-(--accent)'
-      }"
+      className="flex items-center justify-between gap-1.5 px-4 py-3 rounded-xl text-xs font-medium transition-all cursor-pointer whitespace-nowrap w-full bg-(--code-bg) border border-(--border) text-(--text) hover:bg-(--accent)/10 hover:text-(--accent) hover:border-(--accent)"
       data-testid={testId}
     >
       <div className="flex items-center gap-2">
@@ -302,13 +300,6 @@ export default function FloatingFooter() {
     setShowMenu(prev => !prev);
   }, []);
   
-  const closeAll = useCallback(() => {
-    setShowMenu(false);
-    setShowChangelog(false);
-    setShowDeveloper(false);
-    setShowSettings(false);
-  }, []);
-  
   return (
     <>
       {/* FOB - Single Floating Action Button */}
@@ -328,7 +319,7 @@ export default function FloatingFooter() {
       {/* Submenu Panel */}
       {showMenu && (
         <div
-          className="fixed bottom-20 right-6 z-50 w-48 flex flex-col gap-2 animate-slide-up shadow-2xl bg-(--code-bg)"
+          className="fixed bottom-20 right-6 z-50 w-48 flex flex-col gap-2 animate-slide-up bg-(--code-bg) border border-(--border) rounded-xl shadow-2xl"
           onClick={(e) => e.stopPropagation()}
         >
           <FooterSubmenuItem
@@ -351,14 +342,6 @@ export default function FloatingFooter() {
             testId="fob-settings-btn"
           />
         </div>
-      )}
-      
-      {/* Backdrop click to close menu */}
-      {showMenu && (
-        <div
-          className="fixed inset-0 z-40 bg-black/40"
-          onClick={closeAll}
-        />
       )}
       
       {/* Modals */}

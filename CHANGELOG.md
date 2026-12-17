@@ -8,7 +8,7 @@
 - **Dynamic Exercise Prescription Form**: The form inside `ExerciseDetailModal` is now category-aware — `rest` shows nothing, cardio/mobility/yoga/stretching show only Duration, and strength categories show Sets/Reps/Rest/Load (plus Hold for `strength_core`).
 - **FOB Icon Update**: Changed Floating Action Button icon to 🍽️ for better visual representation.
 - **Modal Transparency**: Reduced modal backdrop opacity from `bg-black/50` to `bg-black/30` for better visibility, and menu backdrop from default to `bg-black/40`.
-- **FOB Submenu Styling**: Added `shadow-2xl bg-(--code-bg)` to the FOB submenu for improved visibility and reduced transparency.
+- **FOB Submenu Styling**: Added `shadow-2xl bg-(--code-bg) border border-(--border) rounded-xl` to the FOB submenu for improved visibility. Removed the backdrop overlay that was causing visual overlap issues.
 
 ## [2.13.1] - 2026-12-17
 
