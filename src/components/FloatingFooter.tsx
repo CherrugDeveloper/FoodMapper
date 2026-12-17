@@ -18,7 +18,7 @@ function FooterSubmenuItem({ icon, label, onClick, badge, testId }: FooterSubmen
     <button
       type="button"
       onClick={onClick}
-      className="flex items-center justify-between gap-1.5 px-4 py-3 rounded-xl text-xs font-medium transition-all cursor-pointer whitespace-nowrap w-full bg-(--code-bg) border border-(--border) text-(--text) hover:bg-(--accent)/10 hover:text-(--accent) hover:border-(--accent)"
+      className="flex items-center justify-between gap-1.5 px-4 py-3 rounded-xl text-xs font-medium transition-all cursor-pointer whitespace-nowrap w-full bg-(--code-bg) border border-(--border) text-(--text) hover:bg-(--accent) hover:text-white hover:border-(--accent)"
       data-testid={testId}
     >
       <div className="flex items-center gap-2">
@@ -319,7 +319,7 @@ export default function FloatingFooter() {
       {/* Submenu Panel */}
       {showMenu && (
         <div
-          className="fixed bottom-20 right-6 z-50 w-48 flex flex-col gap-2 animate-slide-up rounded-xl"
+          className="fixed bottom-24 right-6 z-50 w-48 flex flex-col gap-2 animate-slide-up rounded-xl"
           onClick={(e) => e.stopPropagation()}
         >
           <FooterSubmenuItem
