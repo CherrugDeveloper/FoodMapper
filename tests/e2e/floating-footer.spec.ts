@@ -158,27 +158,35 @@ test.describe('FloatingFooter', () => {
 
     await prepareApp(page, 'it', { disclaimerAccepted: true });
 
+    // Open the FOB submenu first: the changelog button (and its badge) only
+    // exists in the DOM once the submenu is expanded.
+    await page.click('[data-testid="fob-button"]');
+
     const changelogBtn = page.locator('[data-testid="fob-changelog-btn"]');
-    
+    await expect(changelogBtn).toBeVisible({ timeout: 15000 });
+
     // Check that badge is visible initially (new changelog available)
     const badge = changelogBtn.locator('[class*="bg-red-500"]');
     await expect(badge).toBeVisible({ timeout: 10000 });
 
-    // Open changelog modal
+    // Open changelog modal (this also marks changelog as seen via onMarkChangelogSeen)
     await changelogBtn.click();
 
     const modal = page.locator('[data-testid="changelog-modal"]');
     await expect(modal).toBeVisible();
 
-    // Close the modal
+    // Close the modal by clicking the close button (triggers onClose)
     const closeBtn = modal.locator('button[aria-label="Chiudi"]');
     await closeBtn.click();
-    
+
+    // Wait for localStorage update to propagate
+    await page.waitForTimeout(100);
+
     // Reopen the submenu to verify badge is gone
     await page.click('[data-testid="fob-button"]');
-    
+    await expect(changelogBtn).toBeVisible({ timeout: 15000 });
+
     // Check that the badge is no longer visible (changelog was marked as seen)
-    // The badge should be hidden after marking as seen
     await expect(badge).toBeHidden({ timeout: 10000 });
   });
 
