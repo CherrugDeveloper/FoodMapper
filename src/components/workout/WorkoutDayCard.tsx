@@ -16,6 +16,9 @@ interface WorkoutDayCardProps {
   onNoteChange: (day: DayKey, note: string) => void;
   onAddExercise: (day: DayKey, exerciseId: string, prescription: PlannedExercise) => void;
   onRemoveExercise: (day: DayKey, exerciseId: string) => void;
+  onLoadChange: (day: DayKey, exerciseId: string, loadKg: number | undefined) => void;
+  /** Carico stimato attualmente salvato per il primo esercizio (per inizializzare il modal) */
+  currentLoadKg?: number;
   sessionDurationMin?: number;
 }
 
@@ -29,6 +32,8 @@ export default function WorkoutDayCard({
   onNoteChange,
   onAddExercise,
   onRemoveExercise,
+  onLoadChange,
+  currentLoadKg,
   sessionDurationMin = 30,
 }: WorkoutDayCardProps) {
   const { t } = useSafeTranslation();
@@ -214,6 +219,9 @@ export default function WorkoutDayCard({
           onClose={handleCloseModal}
           mode={modalMode}
           onSave={handleSaveExercise}
+          onLoadChange={onLoadChange}
+          day={day}
+          currentLoadKg={currentLoadKg}
           filteredExerciseIds={filteredExerciseIds}
           filter={filter}
           sessionDurationMin={sessionDurationMin}

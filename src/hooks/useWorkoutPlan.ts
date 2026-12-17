@@ -19,6 +19,10 @@ import { useSafeTranslation } from './useSafeTranslation';
 const STORAGE_KEY = 'foodmapper_workout_v3';
 const PLAN_STORAGE_KEY = 'foodmapper_workout_plan_v1';
 const TOGGLE_STORAGE_KEY = 'foodmapper_toggles';
+/** Override dei carichi stimati (kg) per ricorrenza giorno+esercizio.
+ *  Chiave: `${day}::${exerciseId}`. Persiste tra le settimane così che il
+ *  carico impostato dall'utente si propaghi alle settimane successive. */
+const LOAD_OVERRIDES_KEY = 'foodmapper_workout_load_overrides_v1';
 
 type DayKey = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun';
 
@@ -293,6 +297,8 @@ interface UseWorkoutPlanReturn {
   handleRemoveExercise: (day: DayKey, exerciseId: string) => void;
   handleDurationChange: (day: DayKey, duration: string) => void;
   handleNoteChange: (day: DayKey, note: string) => void;
+  /** Aggiorna il carico stimato di un esercizio e lo propaga alle settimane successive */
+  handleLoadChange: (day: DayKey, exerciseId: string, loadKg?: number) => void;
   handleExcludeExercise: (day: DayKey, exerciseId: string) => void;
   handleGoToDiet: () => void;
   handleGoToCalculator: () => void;
@@ -362,6 +368,58 @@ export function useWorkoutPlan(options: UseWorkoutPlanOptions = {}): UseWorkoutP
 
   // State for generated workout plan (for personalized/suggested plans)
   const [generatedPlan, setGeneratedPlan] = useState<WeeklyWorkoutPlan | null>(null);
+
+  /** Override dei carichi stimati (kg), chiave `${day}::${exerciseId}`.
+   *  Persiste tra le settimane così che il carico impostato dall'utente si
+   *  propaghi alle ricorrenze future dello stesso giorno (es. lunedì → lunedì). */
+  const [loadOverrides, setLoadOverrides] = useState<Record<string, number>>(() => {
+    try {
+      const saved = localStorage.getItem(LOAD_OVERRIDES_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved) as unknown;
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          return parsed as Record<string, number>;
+        }
+      }
+    } catch {
+      // ignore
+    }
+    return {};
+  });
+
+  // Persiste gli override dei carichi in localStorage
+  useEffect(() => {
+    try {
+      localStorage.setItem(LOAD_OVERRIDES_KEY, JSON.stringify(loadOverrides));
+    } catch (error) {
+      console.error('Failed to save workout load overrides:', error);
+    }
+  }, [loadOverrides]);
+
+  // Ref per leggere loadOverrides dentro il useEffect di rigenerazione
+  // senza doverlo inserire nelle dipendenze (eviterebbe rigenerazioni a catena)
+  const loadOverridesRef = useRef(loadOverrides);
+  loadOverridesRef.current = loadOverrides;
+
+  /** Applica gli override dei carichi ai dayPlans generati (copia immutabile). */
+  const applyLoadOverrides = useCallback((plans: Record<DayKey, DayPlan>): Record<DayKey, DayPlan> => {
+    const overrides = loadOverridesRef.current;
+    if (!overrides || Object.keys(overrides).length === 0) return plans;
+    const next: Record<DayKey, DayPlan> = { ...plans };
+    DAYS.forEach(day => {
+      const dayPlan = plans[day];
+      const key = `${day}::${dayPlan.exerciseId}`;
+      const load = overrides[key];
+      if (load === undefined || !dayPlan.exercises) return;
+      next[day] = {
+        ...dayPlan,
+        exercises: dayPlan.exercises.map(ex =>
+          ex.exerciseId === dayPlan.exerciseId ? { ...ex, estimatedLoadKg: load } : ex
+        ),
+      };
+    });
+    return next;
+  }, []);
 
   // Stato per la navigazione tra settimane del piano
   const [weekIndex, setWeekIndex] = useState(0);
@@ -737,6 +795,35 @@ export function useWorkoutPlan(options: UseWorkoutPlanOptions = {}): UseWorkoutP
     }));
   };
 
+  /** Aggiorna il carico stimato (kg) di un esercizio nella giornata corrente
+   *  e lo registra nella mappa override così che si propaghi automaticamente
+   *  alle ricorrenze future dello stesso giorno (es. lunedì → lunedì).
+   *  Passare `undefined` rimuove l'override e ripristina il valore generato. */
+  const handleLoadChange = (day: DayKey, exerciseId: string, loadKg: number | undefined) => {
+    const key = `${day}::${exerciseId}`;
+
+    setLoadOverrides(prev => {
+      if (loadKg === undefined || Number.isNaN(loadKg)) {
+        const rest = { ...prev };
+        delete rest[key];
+        return rest;
+      }
+      return { ...prev, [key]: loadKg };
+    });
+
+    updatePlan(prev => {
+      const dayPlan = prev[day];
+      if (!dayPlan?.exercises?.some(ex => ex.exerciseId === exerciseId)) return prev;
+      const exercises = dayPlan.exercises.map(ex =>
+        ex.exerciseId === exerciseId ? { ...ex, estimatedLoadKg: loadKg } : ex
+      );
+      return {
+        ...prev,
+        [day]: { ...dayPlan, exercises },
+      };
+    });
+  };
+
   const handleExcludeExercise = (day: DayKey, exerciseId: string) => {
     updatePlan(prev => {
       const currentPlan = prev[day];
@@ -780,7 +867,7 @@ export function useWorkoutPlan(options: UseWorkoutPlanOptions = {}): UseWorkoutP
     };
 
     const plan = buildPersonalizedPlan(options, t ?? ((key: string) => key), userData.weightKg);
-    const dayPlans = planToDayPlans(plan, t ?? ((key: string) => key));
+    const dayPlans = applyLoadOverrides(planToDayPlans(plan, t ?? ((key: string) => key)));
 
     const exercises: PlannedExercise[] = DAYS.flatMap(day => {
       const dayPlan = dayPlans[day];
@@ -797,7 +884,7 @@ export function useWorkoutPlan(options: UseWorkoutPlanOptions = {}): UseWorkoutP
       dayPlans,
       weeklyCaloriesBurned: calculateWorkoutCalories(exercises, userData.weightKg),
     };
-  }, [settings, t, userData?.weightKg, weekIndex]);
+  }, [settings, t, userData?.weightKg, weekIndex, applyLoadOverrides]);
 
   const generatePersonalizedPlan = () => {
     const result = computePersonalizedPlan();
@@ -870,6 +957,7 @@ export function useWorkoutPlan(options: UseWorkoutPlanOptions = {}): UseWorkoutP
     handleRemoveExercise,
     handleDurationChange,
     handleNoteChange,
+    handleLoadChange,
     handleExcludeExercise,
     handleGoToDiet,
     handleGoToCalculator,

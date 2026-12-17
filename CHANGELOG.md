@@ -1,8 +1,14 @@
-## [2.13.2] - 2026-12-17
+## [2.13.3] - 2026-12-17
+
+### Added
+- **Exercise Load Cascade**: Implemented automatic load (kg) propagation for exercises across weeks. When the user modifies `estimatedLoadKg` of an exercise in the `ExerciseDetailModal`, the value is now persisted in a new `loadOverrides` map (keyed by `${day}::${exerciseId}` in `localStorage.foodmapper_workout_load_overrides_v1`) and reapplied every time the weekly plan is regenerated. This means the same exercise on the same weekday (e.g., lunedì → lunedì) keeps the user-set load across all subsequent weeks instead of reverting to the generator default.
+- **Prescription Initialization in Modal**: `ExerciseDetailModal` now receives the currently saved load (`currentLoadKg`) from `WorkoutDayCard` so the input field is pre-filled with the existing value when editing an exercise, instead of always showing `0`.
 
 ### Changed
+- **Dynamic Exercise Prescription Form**: The form inside `ExerciseDetailModal` is now category-aware — `rest` shows nothing, cardio/mobility/yoga/stretching show only Duration, and strength categories show Sets/Reps/Rest/Load (plus Hold for `strength_core`).
 - **FOB Icon Update**: Changed Floating Action Button icon to 🍽️ for better visual representation.
-- **FOB Submenu Styling**: Added `shadow-lg` to the FOB submenu for improved visibility and reduced transparency.
+- **Modal Transparency**: Reduced modal backdrop opacity from `bg-black/50` to `bg-black/30` for better visibility, and menu backdrop from default to `bg-black/40`.
+- **FOB Submenu Styling**: Added `shadow-2xl bg-(--code-bg)` to the FOB submenu for improved visibility and reduced transparency.
 
 ## [2.13.1] - 2026-12-17
 

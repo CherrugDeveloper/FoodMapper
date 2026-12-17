@@ -4,6 +4,7 @@ import { getExerciseById, getAllExerciseIds, getAllExercises, type EquipmentFilt
 import { getExerciseAttribution } from '../../utils/exerciseImageMetadata';
 import { useSafeTranslation } from '../../hooks/useSafeTranslation';
 import { MultiSelect } from './MultiSelect';
+import type { DayKey } from '../../hooks/useWorkoutPlan';
 
 interface ExerciseDetailModalProps {
   exerciseId: string;
@@ -11,6 +12,11 @@ interface ExerciseDetailModalProps {
   onClose: () => void;
   mode?: 'view' | 'add' | 'edit';
   onSave?: (exercise: PlannedExercise) => void;
+  onLoadChange?: (day: DayKey, exerciseId: string, loadKg: number | undefined) => void;
+  /** Giorno corrente della card (necessaria per propagare l'override del carico) */
+  day?: DayKey;
+  /** Carico stimato attualmente salvato per l'esercizio (per inizializzare l'input) */
+  currentLoadKg?: number;
   filteredExerciseIds?: string[];
   filter?: EquipmentFilter;
   sessionDurationMin?: number;
@@ -22,6 +28,9 @@ export default function ExerciseDetailModal({
   onClose,
   mode = 'view',
   onSave,
+  onLoadChange,
+  day = 'mon',
+  currentLoadKg,
   filteredExerciseIds = [],
   filter = 'all',
   sessionDurationMin = 30,
@@ -35,7 +44,7 @@ const [sets, setSets] = useState<number>(3);
 const [reps, setReps] = useState<string>('10-12');
 const [restSec, setRestSec] = useState<number>(90);
 const [holdSec, setHoldSec] = useState<number>(30);
-const [estimatedLoadKg, setEstimatedLoadKg] = useState<number>(0);
+const [estimatedLoadKg, setEstimatedLoadKg] = useState<number>(currentLoadKg ?? 0);
 const [showExerciseList, setShowExerciseList] = useState<boolean>(mode === 'add');
 const [searchQuery, setSearchQuery] = useState<string>('');
 
@@ -371,6 +380,13 @@ const filteredExercises = filteredByMuscle.filter((ex) => {
       estimatedLoadKg,
       order: 0
     });
+  }
+  // Propaga il carico stimato alle ricorrenze future dello stesso giorno
+  // (cascata settimanale: lunedì → lunedì nelle settimane successive).
+  // Solo in edit mode: in add mode l'esercizio è nuovo e viene già salvato
+  // con il valore corretto da onAddExercise.
+  if (mode === 'edit' && onLoadChange && selectedExerciseId) {
+    onLoadChange(day, selectedExerciseId, estimatedLoadKg > 0 ? estimatedLoadKg : undefined);
   }
 };
 

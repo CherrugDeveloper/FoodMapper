@@ -13,6 +13,7 @@ export default function WorkoutPlan() {
     handleAddExercise,
     handleRemoveExercise,
     handleNoteChange,
+    handleLoadChange,
     handleGoToDiet,
     handleGoToCalculator,
     userData,
@@ -77,20 +78,27 @@ export default function WorkoutPlan() {
 
       {/* Weekly Plan */}
       <div className="space-y-6">
-        {DAYS.map(day => (
-          <WorkoutDayCard
-            key={day}
-            day={day}
-            plan={workoutPlan[day]}
-            filter={filter}
-            filteredExerciseIds={filteredExerciseIds}
-            userData={userData}
-            onAddExercise={handleAddExercise}
-            onRemoveExercise={handleRemoveExercise}
-            onNoteChange={handleNoteChange}
-            sessionDurationMin={settings.sessionDurationMin}
-          />
-        ))}
+        {DAYS.map(day => {
+          const dayPlan = workoutPlan[day];
+          // Estrai il carico stimato del primo esercizio della giornata (se esiste)
+          const currentLoadKg = dayPlan.exercises?.[0]?.estimatedLoadKg;
+          return (
+            <WorkoutDayCard
+              key={day}
+              day={day}
+              plan={dayPlan}
+              filter={filter}
+              filteredExerciseIds={filteredExerciseIds}
+              userData={userData}
+              onAddExercise={handleAddExercise}
+              onRemoveExercise={handleRemoveExercise}
+              onNoteChange={handleNoteChange}
+              onLoadChange={handleLoadChange}
+              currentLoadKg={currentLoadKg}
+              sessionDurationMin={settings.sessionDurationMin}
+            />
+          );
+        })}
       </div>
     </div>
   );

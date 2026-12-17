@@ -50,7 +50,7 @@ function Modal({ title, children, onClose, testId }: ModalProps) {
   
   return (
     <div 
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 animate-fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 animate-fade-in"
       onClick={onClose}
       data-testid={testId}
     >
@@ -328,7 +328,7 @@ export default function FloatingFooter() {
       {/* Submenu Panel */}
       {showMenu && (
         <div
-          className="fixed bottom-20 right-6 z-50 w-48 flex flex-col gap-2 animate-slide-up shadow-lg"
+          className="fixed bottom-20 right-6 z-50 w-48 flex flex-col gap-2 animate-slide-up shadow-2xl bg-(--code-bg)"
           onClick={(e) => e.stopPropagation()}
         >
           <FooterSubmenuItem
@@ -356,7 +356,7 @@ export default function FloatingFooter() {
       {/* Backdrop click to close menu */}
       {showMenu && (
         <div
-          className="fixed inset-0 z-40"
+          className="fixed inset-0 z-40 bg-black/40"
           onClick={closeAll}
         />
       )}
