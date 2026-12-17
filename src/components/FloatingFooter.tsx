@@ -320,7 +320,7 @@ export default function FloatingFooter() {
           aria-label={showMenu ? 'Chiudi menu' : 'Apri menu'}
         >
           <span className="text-2xl font-bold transition-transform duration-300">
-            {showMenu ? '✕' : '+'}
+            {showMenu ? '✕' : '🍽️'}
           </span>
         </button>
       </div>
@@ -328,7 +328,7 @@ export default function FloatingFooter() {
       {/* Submenu Panel */}
       {showMenu && (
         <div
-          className="fixed bottom-20 right-6 z-50 w-48 flex flex-col gap-2 animate-slide-up"
+          className="fixed bottom-20 right-6 z-50 w-48 flex flex-col gap-2 animate-slide-up shadow-lg"
           onClick={(e) => e.stopPropagation()}
         >
           <FooterSubmenuItem
