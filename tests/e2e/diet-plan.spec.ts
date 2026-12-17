@@ -37,7 +37,8 @@ test.describe('Diet Plan CRUD Operations', () => {
     await waitForAppReady(page);
 
     // Locate and click the DietPlan button specifically
-    const dietButton = page.locator('button:has-text("🍽️")');
+    // Use aria-label to distinguish from FOB button (both may have 🍽️ emoji now)
+    const dietButton = page.getByRole('button', { name: 'Dieta' });
     await dietButton.waitFor({ state: 'visible', timeout: 15000 });
     await dietButton.click();
     

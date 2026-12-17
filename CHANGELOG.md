@@ -1,3 +1,9 @@
+## [2.13.2] - 2026-12-17
+
+### Changed
+- **FOB Icon Update**: Changed Floating Action Button icon to 🍽️ for better visual representation.
+- **FOB Submenu Styling**: Added `shadow-lg` to the FOB submenu for improved visibility and reduced transparency.
+
 ## [2.13.1] - 2026-12-17
 
 ### Fixed

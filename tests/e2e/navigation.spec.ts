@@ -76,9 +76,9 @@ test.describe('Navigation Between Routes', () => {
     await page.reload();
     await page.waitForLoadState('networkidle');
     await waitForAppReady(page);
-    await expect(page.locator('button:has-text("🍽️")')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Dieta' })).toBeVisible();
     // Language preference is stored in localStorage, so it should persist
     // Just verify the tab is still visible and clickable
-    await expect(page.locator('button:has-text("🍽️")')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Dieta' })).toBeVisible();
   });
 });
