@@ -38,13 +38,16 @@ export interface AppContextValue {
   hasCalculatedBefore: boolean;
   // Weekly burned calories from workout (for calorie compensation)
   weeklyBurnedCalories: number;
-  // Diet/Workout/Medication enablement toggles
+  // Enablement toggles with validation
+  isCalculatorEnabled: boolean;
+  setCalculatorEnabled: (enabled: boolean) => void;
   isDietEnabled: boolean;
   setDietEnabled: (enabled: boolean) => void;
   isWorkoutEnabled: boolean;
   setWorkoutEnabled: (enabled: boolean) => void;
   isMedicationEnabled: boolean;
   setMedicationEnabled: (enabled: boolean) => void;
+  handleEnablementChange: (tab: 'diet' | 'workout' | 'meds' | 'calculator', newValue: boolean) => void;
   // Changelog notification badge
   hasNewChangelog: boolean;
   onMarkChangelogSeen: () => void;

@@ -201,7 +201,7 @@ function AppContentInner({
   setWeeklyBurnedCalories: (calories: number) => void;
   currentPathname: string;
 }) {
-  const { isDietEnabled, isWorkoutEnabled } = useAppContext();
+  const { isDietEnabled, isWorkoutEnabled, isCalculatorEnabled } = useAppContext();
   const { t } = useSafeTranslation();
   
   // Helper per protezione t() in React 19 Concurrent Mode
@@ -214,7 +214,8 @@ function AppContentInner({
   
   const handleTabClick = (tab: TabId) => {
     // Redirect to fallback if disabled tab is clicked
-    if (tab === 'diet' && !isDietEnabled) {
+    // Diet is hidden when calculator is disabled or diet itself is disabled
+    if (tab === 'diet' && (!isDietEnabled || !isCalculatorEnabled)) {
       navigateTo('/', { force: true });
       return;
     }
@@ -234,8 +235,9 @@ function AppContentInner({
       <nav className="w-full mx-auto px-4 sm:px-6 md:px-8 mb-4">
         <div className="grid grid-cols-2 sm:grid-cols-4 lg:flex lg:flex-wrap justify-center items-center gap-2 md:gap-4 pb-4">
           {TABS.map(tab => {
-            // Hide diet and workout tabs when disabled
-            if (tab.id === 'diet' && !isDietEnabled) return null;
+            // Hide diet tab when disabled OR when calculator is disabled
+            // Diet depends on calculator being enabled
+            if (tab.id === 'diet' && (!isDietEnabled || !isCalculatorEnabled)) return null;
             if (tab.id === 'workout' && !isWorkoutEnabled) return null;
             
             const currentPath = currentPathname.replace(/\/+$/, '') || '/';

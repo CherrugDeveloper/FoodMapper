@@ -74,6 +74,15 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
     }
     return true;
   });
+  const [isCalculatorEnabled, setIsCalculatorEnabled] = useState(() => {
+    try {
+      const saved = localStorage.getItem('foodmapper_toggles');
+      if (saved) return JSON.parse(saved).isCalculatorEnabled ?? true;
+    } catch {
+      console.warn('Failed to load calculator toggle state');
+    }
+    return true;
+  });
 
   // Changelog notification badge state
   const [hasNewChangelog, setHasNewChangelog] = useState(() => {
@@ -95,9 +104,46 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
     }
   }, []);
 
+  // Validation: almeno 1 sempre attivo (Calcolatore è sempre attivo di default)
+  const handleEnablementChange = useCallback((tab: 'diet' | 'workout' | 'meds' | 'calculator', newValue: boolean) => {
+    if (tab === 'calculator') {
+      // Calcolatore può essere disabilitato - nasconde la dieta se disabilitato
+      setIsCalculatorEnabled(newValue);
+    } else if (tab === 'diet') {
+      // Validazione: se disabilitiamo dieta, controlliamo che almeno 1 rimanga attivo
+      // Se anche calculator è disabilitato, non permettiamo di disabilitare dieta
+      if (!newValue && !isCalculatorEnabled) {
+        // Cannot disable diet if calculator is also disabled
+        console.warn('[AppContext] Cannot disable Diet tab - at least one tab must remain active');
+        return;
+      }
+      setIsDietEnabled(newValue);
+    } else if (tab === 'workout') {
+      // Validazione: se disabilitiamo workout, controlliamo che almeno 1 rimanga attivo
+      if (!newValue && !isCalculatorEnabled && !isDietEnabled) {
+        console.warn('[AppContext] Cannot disable Workout tab - at least one tab must remain active');
+        return;
+      }
+      setIsWorkoutEnabled(newValue);
+    } else if (tab === 'meds') {
+      // Validazione: se disabilitiamo meds, controlliamo che almeno 1 rimanga attivo
+      if (!newValue && !isCalculatorEnabled && !isDietEnabled && !isWorkoutEnabled) {
+        console.warn('[AppContext] Cannot disable Meds tab - at least one tab must remain active');
+        return;
+      }
+      setIsMedicationEnabled(newValue);
+    }
+  }, [isCalculatorEnabled, isDietEnabled, isWorkoutEnabled]);
+
   useEffect(() => {
-    localStorage.setItem('foodmapper_toggles', JSON.stringify({ isDietEnabled, isWorkoutEnabled, isMedicationEnabled }));
-  }, [isDietEnabled, isWorkoutEnabled, isMedicationEnabled]);
+    const toggles = {
+      isDietEnabled,
+      isWorkoutEnabled,
+      isMedicationEnabled,
+      isCalculatorEnabled
+    };
+    localStorage.setItem('foodmapper_toggles', JSON.stringify(toggles));
+  }, [isDietEnabled, isWorkoutEnabled, isMedicationEnabled, isCalculatorEnabled]);
 
   // Track language changes to reset disclaimer state when language changes.
   // When language-changed event is received, reset the disclaimer to force it
@@ -219,11 +265,14 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
       hasCalculatedBefore,
       weeklyBurnedCalories,
       isDietEnabled,
-      setDietEnabled: setIsDietEnabled,
+      setDietEnabled: (value: boolean) => setIsDietEnabled(value),
       isWorkoutEnabled,
-      setWorkoutEnabled: setIsWorkoutEnabled,
+      setWorkoutEnabled: (value: boolean) => setIsWorkoutEnabled(value),
       isMedicationEnabled,
-      setMedicationEnabled: setIsMedicationEnabled,
+      setMedicationEnabled: (value: boolean) => setIsMedicationEnabled(value),
+      isCalculatorEnabled,
+      setCalculatorEnabled: (value: boolean) => setIsCalculatorEnabled(value),
+      handleEnablementChange,
       hasNewChangelog,
       onMarkChangelogSeen: markChangelogSeen,
    }}>

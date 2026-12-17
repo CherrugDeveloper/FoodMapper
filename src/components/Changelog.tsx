@@ -120,6 +120,14 @@ export default function Changelog({ showHeader = true }: ChangelogProps) {
     setIsParsed(true);
   }, [changelogContent]);
 
+  // Category labels for button display
+  const categoryLabels: Record<'all' | 'features' | 'fixes' | 'improvements', string> = {
+    all: t('categories.All') || 'Tutte',
+    features: t('changelog.category_features'),
+    fixes: t('changelog.category_fixes'),
+    improvements: t('changelog.category_improvements'),
+  };
+
   const filteredEntries = useMemo(() => {
     let filtered = [...changelogEntries];
 
@@ -159,14 +167,6 @@ export default function Changelog({ showHeader = true }: ChangelogProps) {
     return sorted;
   }, [filteredEntries, sortOrder]);
 
-  // Category label for button display
-  const categoryLabels: Record<'all' | 'features' | 'fixes' | 'improvements', string> = {
-    all: t('categories.All') || 'Tutte',
-    features: t('changelog.category_features'),
-    fixes: t('changelog.category_fixes'),
-    improvements: t('changelog.category_improvements'),
-  };
-
   if (!isParsed) {
     return null;
   }
@@ -182,14 +182,17 @@ export default function Changelog({ showHeader = true }: ChangelogProps) {
           <p className="text-(--text) text-base sm:text-lg md:text-xl max-w-3xl lg:max-w-4xl mb-4 lg:mb-6">
             {t('changelog.subtitle')}
           </p>
+        </header>
+        )}
 
-          {/* Search and filters */}
-          <div className="flex flex-col sm:flex-row gap-4 items-center sm:items-end lg:items-center">
+        {/* Search and filters - always visible, not inside header */}
+        <div className="mb-6 sm:mb-8">
+          <div className="flex flex-col sm:flex-row gap-4 items-center sm:items-end lg:items-center mb-4">
             <div className="relative flex-1 sm:w-auto max-w-md">
               <input
                 type="search"
                 placeholder={t('changelog.search_placeholder')}
-                className="w-full px-4 py-2 rounded-lg border border-(--border) bg-(--bg) text-(--text-h) focus:outline-none focus:ring-2 focus:ring-(--accent) placeholder-text-(--text-muted)"
+                className="w-full px-4 py-2 rounded-lg border border-(--border) bg-(--bg) text-(--text-h) focus:outline-none focus:ring-2 focus:ring-(--accent) placeholder:text-(--text) [&::placeholder]:text-(--text)"
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
             </div>
@@ -215,15 +218,14 @@ export default function Changelog({ showHeader = true }: ChangelogProps) {
               </button>
             </div>
           </div>
-
-          {/* Category filter state */}
-          <div id="category-filter" style={{ display: 'none' }}>
+          
+          {/* Category filter state for accessibility */}
+          <div id="category-filter" className="hidden">
             <span id="filter-features">{t('changelog.category_features')}</span>
             <span id="filter-fixes">{t('changelog.category_fixes')}</span>
             <span id="filter-improvements">{t('changelog.category_improvements')}</span>
           </div>
-        </header>
-        )}
+        </div>
 
         {/* Entries list */}
         <div className="space-y-6">
@@ -245,10 +247,8 @@ export default function Changelog({ showHeader = true }: ChangelogProps) {
                   <ul className="text-(--text) space-y-1">
                     {entry.features.map((feature, idx) => (
                       <li key={idx} className="flex items-start">
-                        <svg className="w-3 h-3 text-(--accent) flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                        </svg>
-                        <span className="ml-2">{renderMarkdown(feature)}</span>
+                        <span className="text-green-500 mr-2 mt-0.5">●</span>
+                        <span className="whitespace-pre-line">{renderMarkdown(feature)}</span>
                       </li>
                     ))}
                   </ul>
@@ -264,10 +264,8 @@ export default function Changelog({ showHeader = true }: ChangelogProps) {
                   <ul className="text-(--text) space-y-1">
                     {entry.fixes.map((fix, idx) => (
                       <li key={idx} className="flex items-start">
-                        <svg className="w-3 h-3 text-(--accent) flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                        </svg>
-                        <span className="ml-2">{renderMarkdown(fix)}</span>
+                        <span className="text-red-500 mr-2 mt-0.5">●</span>
+                        <span className="whitespace-pre-line">{renderMarkdown(fix)}</span>
                       </li>
                     ))}
                   </ul>
@@ -283,10 +281,8 @@ export default function Changelog({ showHeader = true }: ChangelogProps) {
                   <ul className="text-(--text) space-y-1">
                     {entry.improvements.map((imp, idx) => (
                       <li key={idx} className="flex items-start">
-                        <svg className="w-3 h-3 text-(--accent) flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                        </svg>
-                        <span className="ml-2">{renderMarkdown(imp)}</span>
+                        <span className="text-blue-500 mr-2 mt-0.5">●</span>
+                        <span className="whitespace-pre-line">{renderMarkdown(imp)}</span>
                       </li>
                     ))}
                   </ul>

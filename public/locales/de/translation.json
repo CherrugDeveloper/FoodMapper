@@ -2131,7 +2131,10 @@
     "delete": "Löschen",
     "enable": "Aktivieren",
     "disable": "Deaktivieren",
-    "select_option": "Auswählen..."
+    "select_option": "Auswählen...",
+    "later": "Später",
+    "close": "Schließen",
+    "understood": "Verstanden"
   },
   "medication_recognition_button": "Medikament erkennen",
   "caffeine_scientific_title": "Sichere Koffeinaufnahme (EFSA)",

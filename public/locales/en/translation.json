@@ -1691,7 +1691,10 @@
     "delete": "Delete",
     "enable": "Enable",
     "disable": "Disable",
-    "select_option": "Select..."
+    "select_option": "Select...",
+    "later": "Later",
+    "close": "Close",
+    "understood": "Understood"
   },
   "caffeine_scientific_title": "Safe Caffeine Intake (EFSA)",
   "caffeine_plain_explanation": "According to EFSA guidelines, safe caffeine consumption up to {{mg}} mg per day (approximately 4 mg per kg of body weight) is well tolerated by {{group}}. Caffeine remains active in the body for several hours; moderating dosage helps prevent nervousness and elevated heart rate.",

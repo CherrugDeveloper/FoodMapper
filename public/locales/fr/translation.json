@@ -2131,7 +2131,10 @@
     "delete": "Supprimer",
     "enable": "Activer",
     "disable": "Désactiver",
-    "select_option": "Sélectionner..."
+    "select_option": "Sélectionner...",
+    "later": "Plus tard",
+    "close": "Fermer",
+    "understood": "Compris"
   },
   "medication_recognition_button": "Reconnaître le médicament",
   "caffeine_scientific_title": "Calcul de l'apport sûr en caféine (EFSA)",

@@ -43,23 +43,23 @@ export default function DeveloperCard({ showHeader = true }: DeveloperCardProps)
         }
       };
       script.onerror = () => {
-      // Fallback link if PayPal SDK fails to load
-      if (paypalContainerRef.current) {
-        const fallbackText = t('developer.paypal_fallback');
-        paypalContainerRef.current.innerHTML = `
-          <a
-            href="https://www.paypal.com/donate/?hosted_button_id=SANC9MUHSXD9N"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-(--bg) border border-(--border) text-(--text) hover:border-(--accent) hover:text-(--accent) hover:bg-(--accent)/5 transition-all w-full h-14"
-            aria-label="Donate with PayPal"
-          >
-            <span aria-hidden="true">💙</span>
-            <span class="font-medium">${fallbackText}</span>
-          </a>
-        `;
-      }
-    };
+        // Fallback link if PayPal SDK fails to load
+        if (paypalContainerRef.current) {
+          const fallbackText = t('developer.paypal_fallback');
+          paypalContainerRef.current.innerHTML = `
+            <a
+              href="https://www.paypal.com/donate/?hosted_button_id=SANC9MUHSXD9N"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-(--bg) border border-(--border) text-(--text) hover:border-(--accent) hover:text-(--accent) hover:bg-(--accent)/5 transition-all w-full h-14"
+              aria-label="Donate with PayPal"
+            >
+              <span aria-hidden="true">💙</span>
+              <span class="font-medium">${fallbackText}</span>
+            </a>
+          `;
+        }
+      };
       document.head.appendChild(script);
     }
   }, []);

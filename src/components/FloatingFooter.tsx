@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { useSafeTranslation } from '../hooks/useSafeTranslation';
 import type { ReactNode } from 'react';
 import { useAppContext } from '../context/useAppContext';
@@ -79,9 +79,11 @@ interface SettingsViewProps {
 
 function SettingsView({ onClose }: SettingsViewProps) {
   const {
+    isCalculatorEnabled,
     isDietEnabled, setDietEnabled,
     isWorkoutEnabled, setWorkoutEnabled,
-    isMedicationEnabled, setMedicationEnabled
+    isMedicationEnabled, setMedicationEnabled,
+    handleEnablementChange
   } = useAppContext();
   
   const [debugLog, setDebugLog] = useState<string[]>([]);
@@ -89,13 +91,26 @@ function SettingsView({ onClose }: SettingsViewProps) {
   
   const toggleTab = useCallback((tab: string) => {
     const timestamp = new Date().toISOString();
-    const newState = tab === 'diet' ? !isDietEnabled : tab === 'workout' ? !isWorkoutEnabled : !isMedicationEnabled;
-    const newEntry = `[${timestamp}] Toggle ${tab}: ${newState ? 'abilitato' : 'disabilitato'}`;
+    const currentState = tab === 'calculator' ? isCalculatorEnabled :
+                         tab === 'diet' ? isDietEnabled :
+                         tab === 'workout' ? isWorkoutEnabled : isMedicationEnabled;
+    const newState = !currentState;
+    const newEntry = `[${timestamp}] [Toggle] ${tab}: ${newState ? 'abilitato' : 'disabilitato'} (state prima: ${currentState})`;
     setDebugLog(prev => [...prev.slice(-20), newEntry]);
-  }, [isDietEnabled, isWorkoutEnabled, isMedicationEnabled]);
+  }, [isCalculatorEnabled, isDietEnabled, isWorkoutEnabled, isMedicationEnabled]);
   
   const saveDebugLog = useCallback(() => {
-    const logContent = debugLog.join('\n');
+    const header = `
+=== FoodMapper Debug Log ===
+Timestamp: ${new Date().toISOString()}
+Version: ${import.meta.env.MODE}
+Environment: ${import.meta.env.MODE === 'production' ? 'Production' : 'Development'}
+User-Agent: ${typeof navigator !== 'undefined' ? navigator.userAgent : 'N/A'}
+Platform: ${typeof navigator !== 'undefined' ? navigator.platform : 'N/A'}
+==============================
+
+`;
+    const logContent = header + debugLog.join('\n');
     navigator.clipboard.writeText(logContent).then(() => {
       alert('Log copiato negli appunti!');
     });
@@ -123,13 +138,15 @@ function SettingsView({ onClose }: SettingsViewProps) {
       }
     }
   }, []);
-  
+
   // Load saved theme on mount
-  const savedTheme = localStorage.getItem('foodmapper_theme') as 'light' | 'dark' | 'system' | null;
-  if (savedTheme && typeof window !== 'undefined') {
-    setTheme(savedTheme);
-    handleThemeChange(savedTheme);
-  }
+  useEffect(() => {
+    const savedTheme = localStorage.getItem('foodmapper_theme') as 'light' | 'dark' | 'system' | null;
+    if (savedTheme && typeof window !== 'undefined') {
+      setTheme(savedTheme);
+      handleThemeChange(savedTheme);
+    }
+  }, []);
 
   return (
     <div className="space-y-5 max-h-[70vh] overflow-y-auto">
@@ -144,9 +161,19 @@ function SettingsView({ onClose }: SettingsViewProps) {
           <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
             <div>
               <span className="text-sm font-medium text-(--text-h) block">Calcolatore</span>
-              <span className="text-xs text-(--text) opacity-70 block">Sempre attivo</span>
+              <span className="text-xs text-(--text) opacity-70 block">{isCalculatorEnabled ? 'Abilitato' : 'Disabilitato'}</span>
             </div>
-            <span className="text-xs text-(--text-muted) bg-(--code-bg) px-2 py-1 rounded">Fisso</span>
+            <label className="relative inline-flex items-center cursor-pointer">
+              <input
+                type="checkbox"
+                checked={isCalculatorEnabled}
+                onChange={() => { handleEnablementChange('calculator', !isCalculatorEnabled); toggleTab('calculator'); }}
+                className="sr-only peer"
+              />
+              <div className={`w-11 h-6 rounded-full transition-colors ${isCalculatorEnabled ? 'bg-(--accent)' : 'bg-(--border)'} peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-(--accent)`}>
+                <span className={`block w-5 h-5 rounded-full bg-white shadow-lg transform transition-transform ${isCalculatorEnabled ? 'translate-x-5' : 'translate-x-0'}`} />
+              </div>
+            </label>
           </div>
           <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
             <div>
@@ -289,6 +316,31 @@ export default function FloatingFooter() {
   const [showChangelog, setShowChangelog] = useState(false);
   const [showDeveloper, setShowDeveloper] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
+  const submenuRef = useRef<HTMLDivElement>(null);
+  const fobRef = useRef<HTMLDivElement>(null);
+  
+  // Chiudi menu al click esterno
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        showMenu &&
+        submenuRef.current &&
+        !submenuRef.current.contains(event.target as Node) &&
+        fobRef.current &&
+        !fobRef.current.contains(event.target as Node)
+      ) {
+        setShowMenu(false);
+      }
+    };
+    
+    if (showMenu) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+    
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [showMenu]);
   
   const handleChangelogClick = useCallback(() => {
     setShowMenu(false);
@@ -303,7 +355,7 @@ export default function FloatingFooter() {
   return (
     <>
       {/* FOB - Single Floating Action Button */}
-      <div className="fixed bottom-6 right-6 z-50" data-testid="fob-button">
+      <div ref={fobRef} className="fixed bottom-6 right-6 z-50" data-testid="fob-button">
         <button
           type="button"
           onClick={toggleMenu}
@@ -319,7 +371,8 @@ export default function FloatingFooter() {
       {/* Submenu Panel */}
       {showMenu && (
         <div
-          className="fixed bottom-24 right-6 z-50 w-48 flex flex-col gap-2 animate-slide-up rounded-xl"
+          ref={submenuRef}
+          className="fixed bottom-24 right-6 z-50 w-48 flex flex-col animate-slide-up rounded-xl"
           onClick={(e) => e.stopPropagation()}
         >
           <FooterSubmenuItem
