@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useSafeTranslation } from '../hooks/useSafeTranslation';
 import { useNavigate } from 'react-router-dom';
 import { useShoppingList, type WeeklyShoppingTrip } from '../hooks/useShoppingList';
@@ -60,7 +60,6 @@ export default function ShoppingList() {
 
   const handleGoToDiet = () => navigate('/diet');
   const { state } = dietPlan;
-  const weeksKey = `${state.days.length}-${state.startDate}`;
 
   const {
     weeklyTrips,
@@ -78,14 +77,6 @@ export default function ShoppingList() {
   const [editingItem, setEditingItem] = useState<ShoppingListItem | null>(null);
   const [form, setForm] = useState<FormData>(emptyForm);
   const [activeWeek, setActiveWeek] = useState(0);
-  
-  // Aggiorna automaticamente la shopping list quando la dieta viene ricalcolata
-  const [prevDaysCount, setPrevDaysCount] = useState(state.days.length);
-  useEffect(() => {
-    if (state.days.length !== prevDaysCount || state.startDate !== weeksKey.split('-').slice(2).join('-')) {
-      setPrevDaysCount(state.days.length);
-    }
-  }, [state.days, state.startDate, prevDaysCount, weeksKey]);
 
   const openAdd = () => {
     setEditingItem(null);

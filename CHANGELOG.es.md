@@ -20,6 +20,28 @@
 - `npm run test:run`: 251 tests aprobados en 23 archivos de test
 - `npm run build`: correcto build de producción
 
+## [2.13.4] - 2026-12-18
+
+### Agregado
+- **Conmutaciones extendidas de pestañas**: Agregadas conmutaciones individuales de activación para todas las pestañas secundarias (Diario, Ricette, Spesa, Sonno, Alimenti, Hub) dentro del submenú de Configuración, conectadas al estado de visibilidad de AppContext. Los usuarios ahora pueden ocultar o mostrar cada pestaña según preferencia personal.
+- **Visibilidad de la pestaña de Agua**: Agregada la pestaña "Acqua" (`water`) a la navegación principal con un ícono `💧`, controlada por su propia conmutación `isWaterEnabled` en Configuración. La pestaña solo se renderiza cuando tanto la lista de pestañas como la conmutación de AppContext lo permiten.
+- **Personalización de color de acento y fuente**: Agregada personalización de apariencia dentro del submenú de Configuración — una paleta de 6 colores de acento (Esmeralda, Azul, Violeta, Rosa, Ámbar, Pizarra) y 4 opciones de familia de fuente (Sans, Serif, Mono, Redondeada). Los valores seleccionados persisten en `localStorage.foodmapper_accent_color` / `localStorage.foodmapper_font_family` y se aplican como propiedades CSS personalizadas en `document.documentElement`.
+
+### Cambiado
+- **Filtrado de pestañas en App.tsx**: El array `TABS` en `src/App.tsx` ahora se filtra a través de los flags de visibilidad de AppContext (`isDiaryEnabled`, `isRecipesEnabled`, `isShoppingEnabled`, `isSleepEnabled`, `isFoodsEnabled`, `isHubEnabled`, `isWaterEnabled`) de modo que las pestañas ocultas se excluyen de la barra de navegación y sus rutas no son accesibles.
+- **Carga diferida de FloatingFooter**: `Changelog` y `DeveloperCard` ahora se importan con `React.lazy()` y se renderizan dentro de un límite `Suspense` en `src/components/FloatingFooter.tsx`, reduciendo el tamaño del paquete inicial.
+- **Selectores de test E2E**: Actualizados `tests/e2e/diary.spec.ts` y `tests/e2e/floating-footer.spec.ts` para usar los nuevos atributos data-testid `fob-*` y el modelo de visibilidad de pestañas extendido.
+
+### Corregido
+- **Renderizado de modales FOB**: Los modales del submenú FOB (Changelog, Developer, Configuración) ahora se renderizan correctamente dentro de los límites `Suspense` con adecuados fallbacks de carga, evitando el destello de contenido vacío al abrir el menú.
+- **Sincronización del estado de conmutación de pestañas**: Activar o desactivar la visibilidad de una pestaña en Configuración actualiza inmediatamente tanto el estado de AppContext como la navegación renderizada sin requerir recargar la página.
+
+### Tests
+- `npm run lint`: 0 errores, 0 advertencias
+- `npx tsc --noEmit`: pasa sin errores
+- `npm run test:run`: 251 tests aprobados en 23 archivos de test
+- `npm run build`: correcto build de producción
+
 ## [2.13.3] - 2026-12-17
 
 ### Agregado

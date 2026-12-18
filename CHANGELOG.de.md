@@ -1,23 +1,48 @@
 ## [2.14.0] - 2026-12-18
 
 ### Hinzugefügt
-- **Benutzerbestätigte Tagesbuch-Eingabevalidierung**: `src/components/Diary.tsx` prüft jede Grammänderung vor dem Anwenden gegen Plausibilitätsgrenzen — tägliche Gesamtkalorien über 5000 kcal, eine trockenes Lebensmittelportion über 500 g, eine Einzelfrage über 400 g, und ein tägliches Gesamtgewicht über 2500 g. Wenn eine Regel ausgelöst wird, wird die Bearbeitung in einen ausstehenden Zustand gehalten und ein Bestätigungsdialog bietet **Bestätigen**, **Ändern**, und **Abbrechen**: Bestätigen wendet den Wert an, Ändern öffnet die Eingabe erneut zur Korrektur, Abbrechen stellt die vorherigen Grammwerte wieder her. `projectDailyTotals` subtrahiert nur die alten Gramme des aktuellen Eintrags, sodass die Projektion bei einer Bearbeitung einer bereits eingetragenen Lebensmittelzutat konsistent bleibt, und trockene Lebensmittel (`DRY_FOOD_IDS` = `'54'`, `'208b'`, `'209b'`) sind von der 500-g-Regel ausgenommen.
-- **Validierungstranslationen**: Hinzugefügte deutsche i18n-Schlüssel für den neuen Dialog — `diary_validation_title`, `diary_validation_modify`, `diary_validation_calories_high`, `diary_validation_single_portion`, `diary_validation_portion`, `diary_validation_total_weight`, `diary_validation_food`, `diary_validation_grams`, `diary_cancel`, und `diary_confirm`.
+- **Textgrößen-Steuerung**: Abschnitt „Dimensione testo" in den Einstellungen mit drei Optionen (Klein, Mittel, Groß) hinzugefügt. Die gewählte Größe wird in `localStorage.foodmapper_font_size` gespeichert und über die CSS-Variable `--base-font-size` (Multiplikatoren: 0,833, 1, 1,167) angewendet, die die Basis-Schriftgröße (18px) in der gesamten App skaliert. Optionen in 5 Sprachen (it, en, de, es, fr) übersetzt mit den Schlüsseln: `settings_font_size`, `settings_font_size_small`, `settings_font_size_medium`, `settings_font_size_large`, `settings_font_size_desc`.
+- **Einstellungen auf Standard zurücksetzen**: Abschnitt „Ripristina impostazioni" in den Einstellungen mit Bestätigungsdialog hinzugefügt. Setzt Theme, Akzentfarbe, Schriftfamilie, Schriftgröße und alle Tab-Sichtbarkeitsschalter auf Standardwerte zurück, ohne Benutzerdaten, Diätplan oder Disclaimer-Status zu beeinflussen. In 5 Sprachen übersetzt mit den Schlüsseln: `settings_reset`, `settings_reset_desc`, `settings_reset_button`, `settings_reset_confirm`.
+- **Google Fonts Integration**: `<link>` zu Google Fonts (Inter, Roboto) in `index.html` mit Preconnect-Hinweisen für bessere Schrift-Ladeleistung und konsistentes Rendering über Browser hinweg hinzugefügt.
+- **Validierung der Tagebucheingabe mit Benutzerbestätigung**: `src/components/Diary.tsx` bewertet jetzt jede Gramm-Änderung gegen Plausibilitätsschwellen, bevor sie angewendet wird — tägliche Gesamtkalorien über 5000 kcal, eine Portion eines nicht-trockenen Lebensmittels über 500 g, eine Einzelportion über 400 g und ein tägliches Gesamtgewicht über 2500 g. Wenn eine Regel auslöst, wird die Änderung in einem ausstehenden Zustand gehalten und ein Bestätigungsmodal bietet **Conferma**, **Modifica** und **Annulla**: Bestätigen wendet den Wert an, Bearbeiten öffnet die Eingabe erneut zur Korrektur, und Abbrechen stellt die vorherigen Gramm wieder her. `projectDailyTotals` subtrahiert nur die alten Gramm des aktuellen Eintrags, damit die Projektion konsistent bleibt, wenn ein bereits erfasstes Lebensmittel bearbeitet wird, und trockene Lebensmittel (`DRY_FOOD_IDS` = `'54'`, `'208b'`, `'209b'`) sind von der 500-g-Portionsregel ausgenommen.
+- **Validierungs-Übersetzungen**: Italienische i18n-Schlüssel für das neue Modal hinzugefügt — `diary_validation_title`, `diary_validation_modify`, `diary_validation_calories_high`, `diary_validation_single_portion`, `diary_validation_portion`, `diary_validation_total_weight`, `diary_validation_food`, `diary_validation_grams`, `diary_cancel` und `diary_confirm`.
 
 ### Geändert
-- **FloatingFooter-Einstellungsbereich**: Der Abschnitt "Tab-Sichtbarkeit" wurde in ein expandierbares Akkordeon umgewandelt, sodass sekundäre Tab-Schalter per Vorgabe einklappbar sind und das Einstellungsuntermenü kompakt bleibt.
-- **FloatingFooter-Schalterbeschriftungen**: Entfernt den redundanten Statustext "Aktiviert/Deaktiviert" neben jedem Tab-Schalter — die Schalterposition gibt nun den Zustand allein an.
-- **FloatingFooter-Typografie**: Korrigierte die Schaltflächenbeschriftung für die Schriftvorschau von "Muestra visualiz." (Spanisch) zu "Font Preview" (Englisch), und ausgerichtete Sekundär-Tab-Namen mit den Haupt-Navigationsetiketten.
-- **WaterTracker-Kontext-Synchronisierung**: `addServing` wendet nun den Betrag direkt über `addWater(ml)` anstatt sich gegen einen aggregierten `'day-total'`-Eintrag zu richten, und `removeEntry` subtrahiert die entfernten Milliliter vom Kontextgesamtwert mit einem `Math.max(0, ...)`-Boden. Gespeicherte Wassermengen in `localStorage` rutschen nicht mehr vom Bildschirmliste aus.
+- **FloatingFooter-Einstellungsfeld**: Der Abschnitt „Visibilità Tab" wurde in ein aufklappbares Accordion umgewandelt, damit die Sekundär-Tab-Schalter standardmäßig eingeklappt sind und das Einstellungs-Untermenü kompakt bleibt.
+- **FloatingFooter-Schalter-Beschriftungen**: Den redundanten Status-Text „Abilitato/Disabilitato" neben jedem Tab-Schalter entfernt — die Schalterposition allein vermittelt nun den Zustand.
+- **FloatingFooter-Typografie**: Die Schriftvorschau-Beschriftung vom spanischen „Muestra visualizzazione" zum italienischen „Anteprima font" korrigiert und die Namen der Sekundär-Tabs an die Hauptnavigations-Beschriftungen angeglichen.
+- **WaterTracker-Kontext-Synchronisierung**: `addServing` wendet die Erhöhung nun direkt über `addWater(ml)` an, anstatt gegen einen `'day-total'`-Sammel-Eintrag zu differenzieren, und `removeEntry` subtrahiert die entfernten Milliliter vom Kontext-Gesamtwert mit einer `Math.max(0, ...)`-Untergrenze. In `localStorage` gespeicherte Wasser-Gesamtwerte driften nicht mehr von der auf dem Bildschirm angezeigten Eintrags-Liste ab.
 
 ### Korrigiert
-- **Globales Schriftfehler-Fallback**: Fügte `font-family: var(--sans), var(--mono), system-ui, 'Segoe UI', Roboto, sans-serif` zur Regel `html, body, :root` in `src/index.css` hinzu, sodass die in den Einstellungen ausgewählte Monoschriftschrift auch auf Elemente angewendet wird, die nur die Grundschrift erben, anstatt `font-family` selbst zu deklarieren.
-- **Argumentreihenfolge Tagesbuch-Validierung**: `handleGramsChange` übergibt `(newGrams, food, projectedTotalKcal, projectedTotalGrams)` an die Signatur `validateFoodEntry`, wobei vertauschte kcal/g-Vergleiche korrigiert werden, die fälschlicherweise die falsche Schwelle auslösten.
+- **Globaler Schrift-Fallback**: `font-family: var(--sans), var(--mono), system-ui, 'Segoe UI', Roboto, sans-serif` zur Regel `html, body, :root` in `src/index.css` hinzugefügt, damit die in den Einstellungen gewählte Monospace-Präferenz auch auf Elemente angewendet wird, die nur die Basis-Schrift erben, statt eigene `font-family` zu deklarieren.
+- **Reihenfolge der Argumente der Tagebuch-Validierung**: `handleGramsChange` übergibt `(newGrams, food, projectedTotalKcal, projectedTotalGrams)` entsprechend der Signatur `validateFoodEntry`, wodurch vertauschte kcal/Gramm-Vergleiche behoben wurden, die fälschlicherweise die falsche Schwelle auslösten.
 
 ### Tests
 - `npm run lint`: 0 Fehler, 0 Warnungen
 - `npx tsc --noEmit`: läuft ohne Fehler
-- `npm run test:run`: 251 Tests in 23 Testdateien bestanden
+- `npm run test:run`: 251 Tests bestanden über 23 Testdateien
+- `npm run build`: erfolgreicher Produktionsbuild
+
+## [2.13.4] - 2026-12-18
+
+### Hinzugefügt
+- **Erweiterte Tab-Schalter**: Individuelle Aktivierungsschalter für alle Sekundär-Tabs (Diario, Ricette, Spesa, Sonno, Alimenti, Hub) im Einstellungs-Untermenü hinzugefügt, verbunden mit dem AppContext-Sichtbarkeitsstatus. Benutzer können nun jeden Tab nach persönlicher Vorliebe ein- oder ausblenden.
+- **Sichtbarkeit des Wasser-Tabs**: Den Tab „Acqua" (`water`) mit einem `💧`-Symbol zur Hauptnavigation hinzugefügt, gesteuert über den eigenen Schalter `isWaterEnabled` in den Einstellungen. Der Tab wird nur gerendert, wenn sowohl die Tab-Liste als auch der AppContext-Schalter es erlauben.
+- **Anpassung von Akzentfarbe und Schrift**: Erscheinungsbild-Personalisierung im Einstellungs-Untermenü hinzugefügt — eine Palette mit 6 Akzentfarben (Smeraldo, Blau, Viola, Rosa, Ambra, Ardesia) und 4 Schriftfamilie-Wahlen (Sans, Serif, Mono, Rounded). Die gewählten Werte werden in `localStorage.foodmapper_accent_color` / `localStorage.foodmapper_font_family` gespeichert und als benutzerdefinierte CSS-Eigenschaften auf `document.documentElement` angewendet.
+
+### Geändert
+- **Tab-Filterung in App.tsx**: Das Array `TABS` in `src/App.tsx` wird nun über die AppContext-Sichtbarkeitsflags (`isDiaryEnabled`, `isRecipesEnabled`, `isShoppingEnabled`, `isSleepEnabled`, `isFoodsEnabled`, `isHubEnabled`, `isWaterEnabled`) gefiltert, damit ausgeblendete Tabs aus der Navigationsleiste ausgeschlossen sind und ihre Routen nicht erreichbar sind.
+- **Lazy-Loading von FloatingFooter**: `Changelog` und `DeveloperCard` werden nun mit `React.lazy()` importiert und in `src/components/FloatingFooter.tsx` in einer `Suspense`-Grenze gerendert, was die anfängliche Bundle-Größe reduziert.
+- **E2E-Test-Selektoren**: `tests/e2e/diary.spec.ts` und `tests/e2e/floating-footer.spec.ts` wurden aktualisiert, um die neuen `fob-*`-data-testid-Attribute und das erweiterte Tab-Sichtbarkeitsmodell zu verwenden.
+
+### Korrigiert
+- **Rendering der FOB-Modals**: Die Modals des FOB-Untermenüs (Changelog, Developer, Einstellungen) rendern nun korrekt innerhalb der `Suspense`-Grenzen mit passenden Lade-Fallbacks, wodurch das Aufblitzen von leerem Inhalt beim Öffnen des Menüs vermieden wird.
+- **Synchronisierung des Tab-Schalter-Status**: Das Ein- oder Ausschalten der Sichtbarkeit eines Tabs in den Einstellungen aktualisiert sofort sowohl den AppContext-Status als auch die gerenderte Navigation, ohne dass ein Seiten-Reload erforderlich ist.
+
+### Tests
+- `npm run lint`: 0 Fehler, 0 Warnungen
+- `npx tsc --noEmit`: läuft ohne Fehler
+- `npm run test:run`: 251 Tests bestanden über 23 Testdateien
 - `npm run build`: erfolgreicher Produktionsbuild
 
 ## [2.13.3] - 2026-12-17

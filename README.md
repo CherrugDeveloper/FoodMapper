@@ -4,7 +4,9 @@
 
 ### Added
 - **Food Entry Validation with User Confirmation**: Added input validation logic in `Diary.tsx` with configurable thresholds for food entries. When a user enters extreme quantities (>5000 kcal, >500g for non-dry portions, >400g for single portions, or >2500g for daily total), a confirmation modal appears with Keep, Edit, or Cancel options. Validation messages are translated in 5 languages with 10 new `diary_validation_*` i18n keys.
-- **Global Font Fallback Fix**: Added `font-family: var(--sans), var(--mono), system-ui, 'Segoe UI', Roboto, sans-serif;` to the `html, body, :root` rule in `src/index.css` for consistent font fallback across all browsers.
+- **Font Size Control**: Added "Dimensione testo" section in Settings with three options (Small, Medium, Large). The selected size persists in `localStorage` and is applied via the `--base-font-size` CSS variable (`0.833`, `1`, `1.167` multipliers) that scales the root font size proportionally across the entire app.
+- **Reset Settings to Defaults**: Added "Ripristina impostazioni" section in Settings with a confirmation dialog. Resets theme, accent color, font family, font size and all tab visibility toggles to default values without touching user data, diet plan or disclaimer state.
+- **Extended Font Families**: Added Google Fonts (Inter, Roboto) with preconnect hints in `index.html` alongside the existing system and mono font options for richer appearance customization.
 
 ### Changed
 - **WaterTracker Context Sync Fix**: Fixed `addServing` and `removeEntry` logic in `WaterTracker.tsx` to use `addWater(ml)` directly and subtraction with `Math.max(0, ...)` instead of inconsistent aggregated operations.
@@ -12,6 +14,7 @@
 - **Validation Argument Order Fix**: Corrected the argument order in the `validateFoodEntry` call in `handleGramsChange` to pass parameters in the correct order (newGrams, food, projectedTotalKcal, projectedTotalGrams).
 
 ### Fixed
+- **Font Selection Application Bug**: Fixed bug where only the "mono" font was actually applied when switching font families in Settings. The root `:root` rule in `src/index.css` used the `font` shorthand containing `var(--sans)`, which triggers the CSS "pending-substitution" behavior and could invalidate the font-family longhand across browsers. Split the shorthand into explicit longhand properties (`font-style`, `font-variant`, `font-weight`, `font-size`, `line-height`, `font-family`) and simplified the font-family declaration to `var(--sans)` so the selected font family (system, Inter, Roboto, mono) is applied correctly to the entire app.
 - **PayPal Button Layout**: Fixed vertical stacked-letter rendering bug in DeveloperCard.tsx PayPal button by constraining its container width.
 - **Medication Sync**: Medications entered in NutritionalCalculator.tsx now propagate to the global userData context via `setUserData`, so they correctly appear in MedicationsPage.tsx.
 

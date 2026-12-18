@@ -1,7 +1,7 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
-import type { TabId, AccentColor, FontFamily } from './AppContextTypes';
-import { ACCENT_COLORS, FONT_FAMILIES } from './AppContextTypes';
+import type { TabId, AccentColor, FontFamily, FontSize } from './AppContextTypes';
+import { ACCENT_COLORS, FONT_FAMILIES, FONT_SIZES, DEFAULT_FONT_SIZE } from './AppContextTypes';
 import type { NutritionalResults, UserData } from '../utils/nutritionEngine';
 import { useDietPlan } from '../hooks/useDietPlan';
 import { useToast } from '../hooks/useToast';
@@ -193,6 +193,19 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
     return 'default';
   });
 
+  // Theme customization - font size
+  const [fontSize, setFontSize] = useState<FontSize>(() => {
+    try {
+      const saved = localStorage.getItem('foodmapper_font_size');
+      if (saved && Object.keys(FONT_SIZES).includes(saved)) {
+        return saved as FontSize;
+      }
+    } catch {
+      console.warn('Failed to load font size');
+    }
+    return DEFAULT_FONT_SIZE;
+  });
+
   // Apply accent color and font to CSS variables
   useEffect(() => {
     const root = document.documentElement;
@@ -207,6 +220,13 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
     // Apply to body font
     document.body.style.fontFamily = fontValue;
   }, [fontFamily]);
+
+  // Apply font size to CSS variable (numeric multiplier)
+  useEffect(() => {
+    const root = document.documentElement;
+    const scale = FONT_SIZES[fontSize];
+    root.style.setProperty('--base-font-size', String(scale));
+  }, [fontSize]);
 
   // Changelog notification badge state
   const [hasNewChangelog, setHasNewChangelog] = useState(() => {
@@ -306,7 +326,7 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
     localStorage.setItem('foodmapper_toggles', JSON.stringify(toggles));
   }, [isDietEnabled, isWorkoutEnabled, isMedicationEnabled, isCalculatorEnabled, isDiaryEnabled, isRecipesEnabled, isShoppingEnabled, isSleepEnabled, isFoodsEnabled, isHubEnabled, isWaterEnabled]);
 
-  // Persist accent color and font
+  // Persist accent color, font, and font size
   useEffect(() => {
     localStorage.setItem('foodmapper_accent_color', accentColor);
   }, [accentColor]);
@@ -314,6 +334,10 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
   useEffect(() => {
     localStorage.setItem('foodmapper_font_family', fontFamily);
   }, [fontFamily]);
+
+  useEffect(() => {
+    localStorage.setItem('foodmapper_font_size', fontSize);
+  }, [fontSize]);
 
   // Persist water entries
   useEffect(() => {
@@ -443,6 +467,29 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
     setWaterEntries([]);
   }, []);
 
+  // Reset all theme/toggle settings to factory defaults.
+  // NOTE: this only resets UI preferences (accent, font, font size, tab visibility).
+  // User data, diet plan results and disclaimer state are intentionally preserved.
+  const resetSettings = useCallback(() => {
+    localStorage.removeItem('foodmapper_accent_color');
+    localStorage.removeItem('foodmapper_font_family');
+    localStorage.removeItem('foodmapper_font_size');
+    setAccentColor('default');
+    setFontFamily('default');
+    setFontSize(DEFAULT_FONT_SIZE);
+    setIsDietEnabled(true);
+    setIsWorkoutEnabled(true);
+    setIsMedicationEnabled(true);
+    setIsCalculatorEnabled(true);
+    setIsDiaryEnabled(true);
+    setIsRecipesEnabled(true);
+    setIsShoppingEnabled(true);
+    setIsSleepEnabled(true);
+    setIsFoodsEnabled(true);
+    setIsHubEnabled(true);
+    setIsWaterEnabled(true);
+  }, []);
+
   return (
    <AppContext.Provider value={{
       calcResults,
@@ -488,6 +535,9 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
       setAccentColor,
       fontFamily,
       setFontFamily,
+      fontSize,
+      setFontSize,
+      resetSettings,
       // Water tracking
       waterEntries,
       addWater,

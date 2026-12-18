@@ -2288,7 +2288,7 @@ if (phase === 'phase3' && isMainMealType(mealKey) && reintroPool.length > 0) {
       return true;
     }).map(portion => {
       const roundedGrams = roundPortionAmount(portion.grams, portion.foodId);
-      const finalGrams = applyMinPortionSize(roundedGrams);
+      const finalGrams = applyMinPortionSize(roundedGrams, 30, portion.foodId);
       
       // Update nutrition values based on new gram amount
       const factor = finalGrams / portion.grams;
@@ -2388,45 +2388,22 @@ export function getDateFromDayIndex(dayIndex: number, startDate: DateKey): DateK
  * @returns La quantità arrotondata in grammi
  */
 export const roundPortionAmount = (grams: number, foodId?: string): number => {
-  // Mappa di valori statici per alimenti con porzioni note
-  // Questi valori evitano arrotondamenti decimali inutili
-  const STATIC_PORTIONS: Record<string, number> = {
-    '25': 400,  // Zucca butternut
-    '24': 400,  // Patate
-    '2': 320,   // Riso
-    '27': 80,   // Arance
-    '39': 12,   // Semi di chia (1 cucchiaio)
-    '36': 125,  // Yogurt greco
-    '68': 15,   // Noci
-    '50': 15,   // Rucola
-    '41': 25,   // Cioccolato
-    '37': 25,   // Olio EVO
-    '6': 250,   // Carote
-    '5': 180,   // Zucchine
-    '33': 500,  // Petto di pollo
-    '12': 40,   // Parmigiano
-    '22': 80,   // Pomodori
-  };
-
+  // Arrotonda una quantità in grammi a valori di 5g per una migliore leggibilità.
+  // I valori vengono poi limitati da GRAMS_RANGE (clampGrams) e FOOD_DOSE_LIMITS
+  // per garantire porzioni appropriate per ciascun alimento.
+  // Evita valori decimali con virgolette lunghe (es. 29.68g di zucca).
+  
+  // Calcola il valore arrotondato a 5g (valore pratico)
+  const rounded = Math.round(grams / 5) * 5;
+  
   // Se c'è un ID alimento, applica i limiti di dosaggio
   if (foodId) {
-    // Se ha un valore statico definito, usa quel valore
-    if (STATIC_PORTIONS[foodId] !== undefined) {
-      // Applica limite massimo da FOOD_DOSE_LIMITS se definito
-      const doseLimit = FOOD_DOSE_LIMITS[foodId];
-      if (doseLimit) {
-        return Math.min(STATIC_PORTIONS[foodId], doseLimit.max);
-      }
-      return STATIC_PORTIONS[foodId];
-    }
-
-    // Altrimenti, arrotonda a incrementi di 5g (valore pratico) e applica limiti
-    const rounded = Math.round(grams / 5) * 5;
+    // Applica i limiti di dosaggio ai valori arrotondati
     return applyFoodDoseLimits(foodId, rounded);
   }
 
   // Altrimenti, arrotonda a incrementi di 5g (valore pratico)
-  return Math.round(grams / 5) * 5;
+  return rounded;
 };
 
 /**

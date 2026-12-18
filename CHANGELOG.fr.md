@@ -19,6 +19,28 @@
 - `npm run test:run`: 251 tests passant sur 23 fichiers de test
 - `npm run build`: construction de production réussie
 
+## [2.13.4] - 2026-12-18
+
+### Ajouté
+- **Commutateurs étendus d'onglets** : Ajout de commutateurs d'activation individuels pour toutes les périphériques secondaires (Diario, Ricette, Spesa, Sonno, Alimenti, Hub) dans le sous-menu Paramètres, connectés à l'état de visibilité du contexte App. Les utilisateurs peuvent maintenant masquer ou afficher chaque onglet selon leurs préférences personnelles.
+- **Visibilité de l'onglet Eau** : Ajout de l'onglet "Acqua" (`water`) à la navigation principale avec une icône `💧`, contrôlé par son propre commutateur `isWaterEnabled` dans les paramètres. L'onglet n'est rendu que lorsque la liste des onglets et le commutateur AppContext l'autorisent.
+- **Personnalisation de la couleur d'accent et de la police** : Ajout d'une personnalisation de l'apparence dans le sous-menu Paramètres — une palette de 6 couleurs d'accent (Émeraude, Bleu, Violet, Rose, Amarre, Ardoise) et 4 choix de famille de police (Sans, Serif, Mono, Arrondi). Les valeurs sélectionnées persistent dans `localStorage.foodmapper_accent_color` / `localStorage.foodmapper_font_family` et sont appliqués comme propriétés CSS personnalisées sur `document.documentElement`.
+
+### Modifié
+- **Filtrage des onglets dans App.tsx** : Le tableau `TABS` dans `src/App.tsx` est maintenant filtré à travers les drapeaux de visibilité du contexte App (`isDiaryEnabled`, `isRecipesEnabled`, `isShoppingEnabled`, `isSleepEnabled`, `isFoodsEnabled`, `isHubEnabled`, `isWaterEnabled`) de manière que les onglets cachés soient exclus de la barre de navigation et leurs routes ne soient pas accessibles.
+- **Chargement différé de FloatingFooter** : `Changelog` et `DeveloperCard` sont maintenant importés avec `React.lazy()` et rendus à l'intérieur d'une frontière `Suspense` dans `src/components/FloatingFooter.tsx`, réduisant la taille du bundle initial.
+- **Sélecteurs de test E2E** : Mises à jour de `tests/e2e/diary.spec.ts` et `tests/e2e/floating-footer.spec.ts` pour utiliser les nouveaux attributs data-testid `fob-*` et le modèle de visibilité des onglets étendu.
+
+### Corrigé
+- **Rendu des modaux FOB** : Les modaux du sous-menu FOB (Changelog, Developer, Paramètres) s'affichent maintenant correctement à l'intérieur des limites `Suspense` avec des fallback de chargement appropriés, évitant le flash de contenu vide à l'ouverture du menu.
+- **Synchronisation de l'état du commutateur d'onglets** : Activer ou désactiver la visibilité d'un onglet dans les Paramètres met à jour immédiatement l'état du contexte App et la navigation rendue sans nécessiter de rechargement de page.
+
+### Tests
+- `npm run lint`: 0 erreurs, 0 avertissements
+- `npx tsc --noEmit`: passe sans erreur
+- `npm run test:run`: 251 tests passants sur 23 fichiers de test
+- `npm run build`: construction de production réussie
+
 ## [2.13.3] - 2026-12-17
 
 ### Ajouté

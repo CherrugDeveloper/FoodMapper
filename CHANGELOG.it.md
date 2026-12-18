@@ -20,6 +20,28 @@
 - `npm run test:run`: 251 test passanti su 23 file di test
 - `npm run build`: build di produzione riuscita
 
+## [2.13.4] - 2026-12-18
+
+### Aggiunto
+- **Interruttori Tab Estesi**: Aggiunti interruttori di abilitazione individuali per tutti i tab secondari (Diario, Ricette, Spesa, Sonno, Alimenti, Hub) all'interno del sottomenu Impostazioni, collegati allo stato di visibilità AppContext. Gli utenti possono ora nascondere o mostrare ogni tab secondo preferenza personale.
+- **Visibilità Tab Acqua**: Aggiunto il tab "Acqua" (`water`) alla navigazione principale con un'icona `💧`, controllato dal proprio interruttore `isWaterEnabled` nelle Impostazioni. Il tab viene renderizzato solo quando sia l'elenco tab che l'interruttore AppContext lo consentono.
+- **Personalizzazione Colore Accento e Font**: Aggiunta personalizzazione dell'aspetto all'interno del sottomenu Impostazioni — una palette di 6 colori accent (Smeraldo, Blu, Viola, Rosa, Ambra, Ardesia) e 4 scelte di famiglia font (Sans, Serif, Mono, Rounded). I valori selezionati persistono in `localStorage.foodmapper_accent_color` / `localStorage.foodmapper_font_family` e sono applicati come proprietà CSS personalizzate su `document.documentElement`.
+
+### Modificato
+- **Filtraggio Tab App.tsx**: L'array `TABS` in `src/App.tsx` è ora filtrato attraverso i flag di visibilità AppContext (`isDiaryEnabled`, `isRecipesEnabled`, `isShoppingEnabled`, `isSleepEnabled`, `isFoodsEnabled`, `isHubEnabled`, `isWaterEnabled`) in modo che i tab nascosti siano esclusi dalla barra di navigazione e le loro route non siano raggiungibili.
+- **Caricamento Lazy FloatingFooter**: `Changelog` e `DeveloperCard` sono ora importati con `React.lazy()` e renderizzati dentro un confine `Suspense` in `src/components/FloatingFooter.tsx`, riducendo la dimensione del bundle iniziale.
+- **Selettori Test E2E**: Aggiornati `tests/e2e/diary.spec.ts` e `tests/e2e/floating-footer.spec.ts` per usare i nuovi attributi data-testid `fob-*` e il modello di visibilità tab esteso.
+
+### Corretto
+- **Rendering Modale FOB**: Le modali del sottomenu FOB (Changelog, Developer, Impostazioni) ora si renderizzano correttamente dentro i confini `Suspense` con appropriati fallback di caricamento, evitando il flash di contenuto vuoto all'apertura del menu.
+- **Sincronizzazione Stato Interruttore Tab**: Attivare o disattivare la visibilità di un tab nelle Impostazioni aggiorna immediatamente sia lo stato AppContext che la navigazione renderizzata senza richiedere un ricaricamento della pagina.
+
+### Test
+- `npm run lint`: 0 errori, 0 avvisi
+- `npx tsc --noEmit`: passa senza errori
+- `npm run test:run`: 251 test passanti su 23 file di test
+- `npm run build`: build di produzione riuscita
+
 ## [2.13.3] - 2026-12-17
 
 ### Aggiunto

@@ -10,6 +10,23 @@ export type AccentColor = 'default' | 'blue' | 'green' | 'purple' | 'orange' | '
 // Type for font families
 export type FontFamily = 'default' | 'inter' | 'roboto' | 'system' | 'mono';
 
+// Type for font sizes
+export type FontSize = 'small' | 'medium' | 'large';
+
+// Font size multipliers relative to base 18px (desktop) / 16px (mobile).
+// These are used as the multiplier for --base-font-size CSS variable.
+// small: 0.833 = 15/18 desktop, 13.6/16 mobile
+// medium: 1 = 18/18 desktop, 16/16 mobile (default)
+// large: 1.167 = 21/18 desktop, 18.6/16 mobile
+export const FONT_SIZES: Record<FontSize, number> = {
+  small: 0.833,
+  medium: 1,
+  large: 1.167,
+};
+
+// Default font size
+export const DEFAULT_FONT_SIZE: FontSize = 'medium';
+
 // Type for water serving sizes
 export interface WaterServing {
   label: string;
@@ -111,11 +128,14 @@ export interface AppContextValue {
   setWaterEnabled: (enabled: boolean) => void;
   handleVisibilityChange: (tab: 'diary' | 'recipes' | 'shopping' | 'sleep' | 'foods' | 'hub' | 'water', newValue: boolean) => void;
   // Theme customization
-  accentColor: AccentColor;
-  setAccentColor: (color: AccentColor) => void;
-  fontFamily: FontFamily;
-  setFontFamily: (font: FontFamily) => void;
-  // Water tracking
+    accentColor: AccentColor;
+    setAccentColor: (color: AccentColor) => void;
+    fontFamily: FontFamily;
+    setFontFamily: (font: FontFamily) => void;
+    fontSize: FontSize;
+    setFontSize: (size: FontSize) => void;
+    resetSettings: () => void;
+    // Water tracking
   waterEntries: WaterEntry[];
   addWater: (amount: number) => void;
   clearWater: () => void;

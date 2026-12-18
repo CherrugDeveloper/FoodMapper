@@ -2,7 +2,8 @@ import { useState, useCallback, useEffect, useRef, lazy, Suspense } from 'react'
 import { useSafeTranslation } from '../hooks/useSafeTranslation';
 import type { ReactNode } from 'react';
 import { useAppContext } from '../context/useAppContext';
-import { ACCENT_COLORS, FONT_FAMILIES } from '../context/AppContextTypes';
+import { ACCENT_COLORS, FONT_FAMILIES, FONT_SIZES } from '../context/AppContextTypes';
+import type { FontSize } from '../context/AppContextTypes';
 
 // Lazy load components that are also dynamically imported in App.tsx
 const Changelog = lazy(() => import('./Changelog'));
@@ -84,6 +85,7 @@ interface SettingsViewProps {
 }
 
 function SettingsView(_props: SettingsViewProps) {
+  const { t } = useSafeTranslation();
   const {
     isCalculatorEnabled,
     isDietEnabled, setDietEnabled,
@@ -99,7 +101,9 @@ function SettingsView(_props: SettingsViewProps) {
     isWaterEnabled, setWaterEnabled,
     handleVisibilityChange,
     accentColor, setAccentColor,
-    fontFamily, setFontFamily
+    fontFamily, setFontFamily,
+    fontSize, setFontSize,
+    resetSettings
   } = useAppContext();
   
   const [debugLog, setDebugLog] = useState<string[]>([]);
@@ -122,7 +126,7 @@ function SettingsView(_props: SettingsViewProps) {
     const newEntry = `[${timestamp}] [Toggle] ${tab}: ${newState ? 'abilitato' : 'disabilitato'} (state prima: ${currentState})`;
     setDebugLog(prev => [...prev.slice(-20), newEntry]);
   }, [isCalculatorEnabled, isDietEnabled, isWorkoutEnabled, isMedicationEnabled,
-       isDiaryEnabled, isRecipesEnabled, isShoppingEnabled, isSleepEnabled, isFoodsEnabled, isHubEnabled]);
+     isDiaryEnabled, isRecipesEnabled, isShoppingEnabled, isSleepEnabled, isFoodsEnabled, isHubEnabled]);
   
   const saveDebugLog = useCallback(() => {
     const header = `
@@ -184,7 +188,7 @@ Platform: ${typeof navigator !== 'undefined' ? navigator.platform : 'N/A'}
           aria-expanded={showTabSection}
         >
           <h5 className="text-sm font-semibold text-(--text-h) flex items-center gap-2">
-            <span>👁️</span> Visibilità Tab
+            <span>👁️</span> {t('settings_tab_visibility') || 'Visibilità Tab'}
           </h5>
           <span className="text-xl transition-transform duration-300" style={{ transform: showTabSection ? 'rotate(180deg)' : 'rotate(0deg)' }}>
             ▼
@@ -193,7 +197,7 @@ Platform: ${typeof navigator !== 'undefined' ? navigator.platform : 'N/A'}
         {showTabSection && (
           <div className="space-y-3">
             <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
-              <span className="text-sm font-medium text-(--text-h)">Calcolatore</span>
+              <span className="text-sm font-medium text-(--text-h)">{t('tab_calculator') || 'Calcolatore'}</span>
               <label className="relative inline-flex items-center cursor-pointer shrink-0">
                 <input
                   type="checkbox"
@@ -207,7 +211,7 @@ Platform: ${typeof navigator !== 'undefined' ? navigator.platform : 'N/A'}
               </label>
             </div>
             <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
-              <span className="text-sm font-medium text-(--text-h)">Dieta</span>
+              <span className="text-sm font-medium text-(--text-h)">{t('tab_diet') || 'Dieta'}</span>
               <label className="relative inline-flex items-center cursor-pointer">
                 <input
                   type="checkbox"
@@ -221,7 +225,7 @@ Platform: ${typeof navigator !== 'undefined' ? navigator.platform : 'N/A'}
               </label>
             </div>
             <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
-              <span className="text-sm font-medium text-(--text-h)">Allenamento</span>
+              <span className="text-sm font-medium text-(--text-h)">{t('tab_workout') || 'Allenamento'}</span>
               <label className="relative inline-flex items-center cursor-pointer">
                 <input
                   type="checkbox"
@@ -235,7 +239,7 @@ Platform: ${typeof navigator !== 'undefined' ? navigator.platform : 'N/A'}
               </label>
             </div>
             <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
-              <span className="text-sm font-medium text-(--text-h)">Farmaci</span>
+              <span className="text-sm font-medium text-(--text-h)">{t('tab_meds') || 'Farmaci'}</span>
               <label className="relative inline-flex items-center cursor-pointer">
                 <input
                   type="checkbox"
@@ -249,7 +253,7 @@ Platform: ${typeof navigator !== 'undefined' ? navigator.platform : 'N/A'}
               </label>
             </div>
             <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
-              <span className="text-sm font-medium text-(--text-h)">Diario</span>
+              <span className="text-sm font-medium text-(--text-h)">{t('tab_diary') || 'Diario'}</span>
               <label className="relative inline-flex items-center cursor-pointer">
                 <input
                   type="checkbox"
@@ -263,7 +267,7 @@ Platform: ${typeof navigator !== 'undefined' ? navigator.platform : 'N/A'}
               </label>
             </div>
             <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
-              <span className="text-sm font-medium text-(--text-h)">Ricette</span>
+              <span className="text-sm font-medium text-(--text-h)">{t('tab_recipes') || 'Ricette'}</span>
               <label className="relative inline-flex items-center cursor-pointer">
                 <input
                   type="checkbox"
@@ -277,7 +281,7 @@ Platform: ${typeof navigator !== 'undefined' ? navigator.platform : 'N/A'}
               </label>
             </div>
             <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
-              <span className="text-sm font-medium text-(--text-h)">Spesa</span>
+              <span className="text-sm font-medium text-(--text-h)">{t('tab_shopping') || 'Spesa'}</span>
               <label className="relative inline-flex items-center cursor-pointer">
                 <input
                   type="checkbox"
@@ -291,7 +295,7 @@ Platform: ${typeof navigator !== 'undefined' ? navigator.platform : 'N/A'}
               </label>
             </div>
             <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
-              <span className="text-sm font-medium text-(--text-h)">Sonno</span>
+              <span className="text-sm font-medium text-(--text-h)">{t('tab_sleep') || 'Sonno'}</span>
               <label className="relative inline-flex items-center cursor-pointer">
                 <input
                   type="checkbox"
@@ -305,7 +309,7 @@ Platform: ${typeof navigator !== 'undefined' ? navigator.platform : 'N/A'}
               </label>
             </div>
             <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
-              <span className="text-sm font-medium text-(--text-h)">Cibi</span>
+              <span className="text-sm font-medium text-(--text-h)">{t('tab_foods') || 'Cibi'}</span>
               <label className="relative inline-flex items-center cursor-pointer">
                 <input
                   type="checkbox"
@@ -319,7 +323,7 @@ Platform: ${typeof navigator !== 'undefined' ? navigator.platform : 'N/A'}
               </label>
             </div>
             <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
-              <span className="text-sm font-medium text-(--text-h)">Hub</span>
+              <span className="text-sm font-medium text-(--text-h)">{t('tab_hub') || 'Hub'}</span>
               <label className="relative inline-flex items-center cursor-pointer">
                 <input
                   type="checkbox"
@@ -333,7 +337,7 @@ Platform: ${typeof navigator !== 'undefined' ? navigator.platform : 'N/A'}
               </label>
             </div>
             <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
-              <span className="text-sm font-medium text-(--text-h)">Acqua</span>
+              <span className="text-sm font-medium text-(--text-h)">{t('tab_water') || 'Acqua'}</span>
               <label className="relative inline-flex items-center cursor-pointer">
                 <input
                   type="checkbox"
@@ -354,7 +358,7 @@ Platform: ${typeof navigator !== 'undefined' ? navigator.platform : 'N/A'}
       <div className="bg-(--code-bg) border border-(--border) rounded-2xl p-5">
         <div className="flex items-center justify-between mb-3">
           <h5 className="text-sm font-semibold text-(--text-h) flex items-center gap-2">
-            <span>📝</span> Log Debug
+            <span>📝</span> {t('settings_debug_log') || 'Log Debug'}
           </h5>
         </div>
         <div className="bg-(--code-bg) border border-(--border) rounded-lg p-3 mb-3 max-h-40 overflow-y-auto font-mono text-xs text-(--text)">
@@ -363,7 +367,7 @@ Platform: ${typeof navigator !== 'undefined' ? navigator.platform : 'N/A'}
               <div key={idx} className="whitespace-pre-wrap">{entry}</div>
             ))
           ) : (
-            <p className="text-(--text) italic">Nessun evento da mostrare</p>
+            <p className="text-(--text) italic">{t('settings_no_events') || 'Nessun evento da mostrare'}</p>
           )}
         </div>
         <div className="flex gap-2">
@@ -372,14 +376,14 @@ Platform: ${typeof navigator !== 'undefined' ? navigator.platform : 'N/A'}
             onClick={saveDebugLog}
             className="flex-1 px-3 py-2 rounded-xl bg-(--accent) text-white font-medium text-sm hover:opacity-90 transition-all cursor-pointer"
           >
-            Copia Log
+            {t('settings_copy_log') || 'Copia Log'}
           </button>
           <button
             type="button"
             onClick={clearDebugLog}
             className="flex-1 px-3 py-2 rounded-xl bg-(--code-bg) border border-(--border) text-(--text) font-medium text-sm hover:bg-(--accent)/10 transition-all cursor-pointer"
           >
-            Pulisci
+            {t('settings_clear') || 'Pulisci'}
           </button>
         </div>
       </div>
@@ -388,31 +392,35 @@ Platform: ${typeof navigator !== 'undefined' ? navigator.platform : 'N/A'}
       <div className="bg-(--code-bg) border border-(--border) rounded-2xl p-5">
         <div className="flex items-center justify-between mb-4">
           <h5 className="text-sm font-semibold text-(--text-h) flex items-center gap-2">
-            <span>🎨</span> Tema
+            <span>🎨</span> {t('settings_theme') || 'Tema'}
           </h5>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          {['light', 'dark', 'system'].map((t) => (
+          {['light', 'dark', 'system'].map((tItem) => (
             <button
-              key={t}
+              key={tItem}
               type="button"
-              onClick={() => handleThemeChange(t as 'light' | 'dark' | 'system')}
+              onClick={() => handleThemeChange(tItem as 'light' | 'dark' | 'system')}
               className={`flex flex-col items-center gap-2 p-3 rounded-xl border transition-all ${
-                theme === t
+                theme === tItem
                   ? 'border-(--accent) bg-(--accent)/10'
                   : 'border-(--border) bg-(--bg) hover:border-(--accent)'
               }`}
             >
-              <span className="text-lg">{t === 'light' ? '☀️' : t === 'dark' ? '🌙' : '🔄'}</span>
-              <span className="text-xs font-medium text-(--text-h) capitalize">{t}</span>
-              {theme === t && (
+              <span className="text-lg">{tItem === 'light' ? '☀️' : tItem === 'dark' ? '🌙' : '🔄'}</span>
+              <span className="text-xs font-medium text-(--text-h) capitalize">{tItem}</span>
+              {theme === tItem && (
                 <span className="w-2 h-2 rounded-full bg-(--accent)"></span>
               )}
             </button>
           ))}
         </div>
         <p className="text-xs text-(--text) opacity-60 mt-3">
-          {theme === 'system' ? 'Seguici le impostazioni di sistema' : theme === 'light' ? 'Tema chiaro attivo' : 'Tema scuro attivo'}
+          {theme === 'system' 
+            ? t('settings_theme_system_desc') || 'Seguici le impostazioni di sistema' 
+            : theme === 'light' 
+              ? t('settings_theme_light_desc') || 'Tema chiaro attivo' 
+              : t('settings_theme_dark_desc') || 'Tema scuro attivo'}
         </p>
       </div>
       
@@ -420,7 +428,7 @@ Platform: ${typeof navigator !== 'undefined' ? navigator.platform : 'N/A'}
       <div className="bg-(--code-bg) border border-(--border) rounded-2xl p-5">
         <div className="flex items-center justify-between mb-4">
           <h5 className="text-sm font-semibold text-(--text-h) flex items-center gap-2">
-            <span>🎯</span> Colore d'accento
+            <span>🎯</span> {t('settings_accent_color') || 'Colore d\'accento'}
           </h5>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -453,7 +461,7 @@ Platform: ${typeof navigator !== 'undefined' ? navigator.platform : 'N/A'}
       <div className="bg-(--code-bg) border border-(--border) rounded-2xl p-5">
         <div className="flex items-center justify-between mb-4">
           <h5 className="text-sm font-semibold text-(--text-h) flex items-center gap-2">
-            <span>🔤</span> Font
+            <span>🔤</span> {t('settings_font') || 'Font'}
           </h5>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -478,7 +486,7 @@ Platform: ${typeof navigator !== 'undefined' ? navigator.platform : 'N/A'}
                 className={`font-preview-${key} text-xs text-(--text) truncate w-full`}
                 style={{ fontFamily: font }}
               >
-                Anteprima font
+                {t('settings_font_preview') || 'Anteprima font'}
               </span>
               {fontFamily === key && (
                 <span className="w-2 h-2 rounded-full bg-(--accent) mt-1"></span>
@@ -486,6 +494,71 @@ Platform: ${typeof navigator !== 'undefined' ? navigator.platform : 'N/A'}
             </button>
           ))}
         </div>
+      </div>
+      
+      {/* Dimensione font */}
+      <div className="bg-(--code-bg) border border-(--border) rounded-2xl p-5">
+        <div className="flex items-center justify-between mb-4">
+          <h5 className="text-sm font-semibold text-(--text-h) flex items-center gap-2">
+            <span>🔎</span> {t('settings_font_size') || 'Dimensione testo'}
+          </h5>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {Object.entries(FONT_SIZES).map(([key, scale]) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setFontSize(key as FontSize)}
+              className={`flex flex-col items-center gap-2 p-3 rounded-xl border transition-all ${
+                fontSize === key
+                  ? 'border-(--accent) bg-(--accent)/10'
+                  : 'border-(--border) bg-(--bg) hover:border-(--accent)'
+              }`}
+            >
+              <span
+                className="text-(--text-h) font-medium leading-none"
+                style={{ fontSize: `${scale * 1.5}rem` }}
+                aria-hidden="true"
+              >
+                Aa
+              </span>
+              <span className="text-xs font-medium text-(--text-h) capitalize">
+                {key === 'small' ? t('settings_font_size_small') || 'Piccolo' : 
+                 key === 'medium' ? t('settings_font_size_medium') || 'Medio' : 
+                 t('settings_font_size_large') || 'Grande'}
+              </span>
+              {fontSize === key && (
+                <span className="w-2 h-2 rounded-full bg-(--accent)"></span>
+              )}
+            </button>
+          ))}
+        </div>
+        <p className="text-xs text-(--text) opacity-60 mt-3">
+          {t('settings_font_size_desc') || 'Regola la dimensione del testo in tutta l\'app. Verrà mantenuta al prossimo accesso.'}
+        </p>
+      </div>
+      
+      {/* Ripristina impostazioni predefinite */}
+      <div className="bg-(--code-bg) border border-(--border) rounded-2xl p-5">
+        <div className="flex items-center justify-between mb-4">
+          <h5 className="text-sm font-semibold text-(--text-h) flex items-center gap-2">
+            <span>↩️</span> {t('settings_reset') || 'Ripristina impostazioni'}
+          </h5>
+        </div>
+        <p className="text-xs text-(--text) opacity-70 mb-3">
+          {t('settings_reset_desc') || 'Riporta tema, colore d\'accento, font, dimensione del testo e visibilità delle tab ai valori predefiniti. I tuoi dati e il piano dieta non vengono modificati.'}
+        </p>
+        <button
+          type="button"
+          onClick={() => {
+            if (window.confirm(t('settings_reset_confirm') || 'Ripristinare tutte le impostazioni ai valori predefiniti?')) {
+              resetSettings();
+            }
+          }}
+          className="w-full px-4 py-2.5 rounded-xl bg-(--accent) text-white font-medium text-sm hover:opacity-90 active:scale-[0.98] transition-all cursor-pointer"
+        >
+          {t('settings_reset_button') || 'Ripristina impostazioni predefinite'}
+        </button>
       </div>
       
     </div>
@@ -588,7 +661,7 @@ export default function FloatingFooter() {
           onClose={() => setShowChangelog(false)}
           testId="changelog-modal"
         >
-          <Suspense fallback={<div className="flex justify-center py-8 text-(--text)">Caricamento...</div>}>
+          <Suspense fallback={<div className="flex justify-center py-8 text-(--text)">{t('loading') || 'Caricamento...'}</div>}>
             <Changelog showHeader={false} />
           </Suspense>
         </Modal>
@@ -600,7 +673,7 @@ export default function FloatingFooter() {
           onClose={() => setShowDeveloper(false)}
           testId="developer-modal"
         >
-          <Suspense fallback={<div className="flex justify-center py-8 text-(--text)">Caricamento...</div>}>
+          <Suspense fallback={<div className="flex justify-center py-8 text-(--text)">{t('loading') || 'Caricamento...'}</div>}>
             <DeveloperCard showHeader={false} />
           </Suspense>
         </Modal>
@@ -608,7 +681,7 @@ export default function FloatingFooter() {
       
       {showSettings && (
         <Modal
-          title="⚙️ Impostazioni"
+          title={`⚙️ ${t('settings_title') || 'Impostazioni'}`}
           onClose={() => setShowSettings(false)}
           testId="settings-modal"
         >

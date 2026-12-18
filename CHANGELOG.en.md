@@ -1,18 +1,43 @@
 ## [2.14.0] - 2026-12-18
 
 ### Added
-- **Diary Input Validation with User Confirmation**: `src/components/Diary.tsx` now evaluates every gram change against plausibility thresholds before applying it — total daily calories above 5000 kcal, a non-dry food portion above 500 g, a single portion above 400 g, and a total daily weight above 2500 g. When a rule triggers, the edit is held in a pending state and a confirmation modal offers **Confirm**, **Modify**, and **Cancel**: confirming applies the value, editing re-opens the input for correction, and cancelling restores the previous grams. `projectDailyTotals` subtracts only the current entry's old grams so the projection stays consistent when editing an already-logged food, and dry foods (`DRY_FOOD_IDS` = `'54'`, `'208b'`, `'209b'`) are exempt from the 500 g portion rule.
-- **Validation Translations**: Added English i18n keys for the new modal — `diary_validation_title`, `diary_validation_modify`, `diary_validation_calories_high`, `diary_validation_single_portion`, `diary_validation_portion`, `diary_validation_total_weight`, `diary_validation_food`, `diary_validation_grams`, `diary_cancel`, and `diary_confirm`.
+- **Font Size Control**: Added "Dimensione testo" section in Settings with three options (Small, Medium, Large). The selected size is persisted in `localStorage.foodmapper_font_size` and applied via the `--base-font-size` CSS variable (multipliers: 0.833, 1, 1.167) that scales the root font size (18px base) across the entire app. Options translated in 5 languages (it, en, de, es, fr) with keys: `settings_font_size`, `settings_font_size_small`, `settings_font_size_medium`, `settings_font_size_large`, `settings_font_size_desc`.
+- **Reset Settings to Defaults**: Added "Ripristina impostazioni" section in Settings with confirmation dialog. Resets theme, accent color, font family, font size, and all tab visibility toggles to default values without affecting user data, diet plan, or disclaimer state. Translated in 5 languages with keys: `settings_reset`, `settings_reset_desc`, `settings_reset_button`, `settings_reset_confirm`.
+- **Google Fonts Integration**: Added `<link>` to Google Fonts (Inter, Roboto) in `index.html` with preconnect hints for improved font loading performance and consistent rendering across browsers.
+- **Diary Input Validation with User Confirmation**: `src/components/Diary.tsx` now evaluates every gram change against plausibility thresholds before applying it — total daily calories above 5000 kcal, a non-dry food portion above 500 g, a single portion above 400 g, and a total daily weight above 2500 g. When a rule triggers, the edit is held in a pending state and a confirmation modal offers **Conferma**, **Modifica**, and **Annulla**: confirming applies the value, editing re-opens the input for correction, and cancelling restores the previous grams. `projectDailyTotals` subtracts only the current entry's old grams so the projection stays consistent when editing an already-logged food, and dry foods (`DRY_FOOD_IDS` = `'54'`, `'208b'`, `'209b'`) are exempt from the 500 g portion rule.
+- **Validation Translations**: Added Italian i18n keys for the new modal — `diary_validation_title`, `diary_validation_modify`, `diary_validation_calories_high`, `diary_validation_single_portion`, `diary_validation_portion`, `diary_validation_total_weight`, `diary_validation_food`, `diary_validation_grams`, `diary_cancel`, and `diary_confirm`.
 
 ### Changed
-- **FloatingFooter Settings Panel**: Converted the "Tab Visibility" section into an expandable accordion so secondary-tab toggles are collapsed by default, keeping the settings submenu compact.
-- **FloatingFooter Toggle Labels**: Removed the redundant "Enabled/Disabled" status text next to each tab toggle — the switch position alone now conveys state.
-- **FloatingFooter Typography**: Corrected the font-preview label from the Spanish "Muestra visualiz." to the English "Font Preview", and aligned the secondary tab names with the main navigation labels.
+- **FloatingFooter Settings Panel**: Converted the "Visibilità Tab" section into an expandable accordion so secondary-tab toggles are collapsed by default, keeping the settings submenu compact.
+- **FloatingFooter Toggle Labels**: Removed the redundant "Abilitato/Disabilitato" status text next to each tab toggle — the switch position alone now conveys state.
+- **FloatingFooter Typography**: Corrected the font-preview label from the Spanish "Muestra visualizzazione" to the Italian "Anteprima font", and aligned the secondary tab names with the main navigation labels.
 - **WaterTracker Context Sync**: `addServing` now applies the increment directly through `addWater(ml)` instead of diffing against a `'day-total'` aggregate entry, and `removeEntry` subtracts the removed milliliters from the context total with a `Math.max(0, ...)` floor. Persisted water totals in `localStorage` no longer drift from the on-screen entry list.
 
 ### Fixed
 - **Global Font Fallback**: Added `font-family: var(--sans), var(--mono), system-ui, 'Segoe UI', Roboto, sans-serif` to the `html, body, :root` rule in `src/index.css`, so the monospace preference selected in Settings also applies to elements that only inherit the base font instead of declaring `font-family` themselves.
 - **Diary Validation Argument Order**: `handleGramsChange` passes `(newGrams, food, projectedTotalKcal, projectedTotalGrams)` matching the `validateFoodEntry` signature, fixing swapped kcal/grams comparisons that mis-triggered the wrong threshold.
+
+### Tests
+- `npm run lint`: 0 errors, 0 warnings
+- `npx tsc --noEmit`: passes with no errors
+- `npm run test:run`: 251 tests passing across 23 test files
+- `npm run build`: successful production build
+
+## [2.13.4] - 2026-12-18
+
+### Added
+- **Extended Tab Toggles**: Added individual enablement toggles for all secondary tabs (Diary, Recipes, Shopping, Sleep, Foods, Hub) inside the Settings submenu, wired to the AppContext visibility state. Users can now hide or show each tab according to personal preference.
+- **Water Tab Visibility**: Added the "Water" (`water`) tab to the main navigation with a `💧` icon, controlled by its own `isWaterEnabled` toggle in Settings. The tab is only rendered when both the tab list and the AppContext toggle allow it.
+- **Accent Color & Font Customization**: Added appearance personalization inside the Settings submenu — a palette of 6 accent colors (Emerald, Blue, Violet, Rose, Amber, Slate) and 4 font-family choices (Sans, Serif, Mono, Rounded). The selected values persist in `localStorage.foodmapper_accent_color` / `localStorage.foodmapper_font_family` and are applied as CSS custom properties on `document.documentElement`.
+
+### Changed
+- **App.tsx Tab Filtering**: The `TABS` array in `src/App.tsx` is now filtered through the AppContext visibility flags (`isDiaryEnabled`, `isRecipesEnabled`, `isShoppingEnabled`, `isSleepEnabled`, `isFoodsEnabled`, `isHubEnabled`, `isWaterEnabled`) so hidden tabs are excluded from the navigation bar and their routes are not reachable.
+- **FloatingFooter Lazy Loading**: `Changelog` and `DeveloperCard` are now lazily imported with `React.lazy()` and rendered inside a `Suspense` boundary in `src/components/FloatingFooter.tsx`, reducing the initial bundle size.
+- **E2E Test Selectors**: Updated `tests/e2e/diary.spec.ts` and `tests/e2e/floating-footer.spec.ts` to use the new `fob-*` data-testid attributes and the extended tab visibility model.
+
+### Fixed
+- **FOB Modal Rendering**: The FOB submenu modals (Changelog, Developer, Settings) now render correctly inside `Suspense` boundaries with proper loading fallbacks, avoiding flash-of-empty-content when opening the menu.
+- **Tab Toggle State Sync**: Toggling a tab's visibility in Settings immediately updates both the AppContext state and the rendered navigation without requiring a page reload.
 
 ### Tests
 - `npm run lint`: 0 errors, 0 warnings

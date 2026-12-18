@@ -143,26 +143,33 @@ html, body, :root {
  */
 @layer base {
   :root {
-    --text: #6b6375;
-    --text-h: #08060d;
-    --bg: #fff;
-    --border: #e5e4e7;
-    --code-bg: #f4f3ec;
-    --accent: #aa3bff;
-    --accent-bg: rgba(170, 59, 255, 0.1);
-    --accent-border: rgba(170, 59, 255, 0.5);
-    --social-bg: rgba(244, 243, 236, 0.5);
-    --card-bg: #fff;
-    --shadow:
-      rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
-
-    --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-    --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-    --mono: ui-monospace, Consolas, monospace;
-
-    font: 18px/145% var(--sans);
-    font-family: var(--sans), var(--mono), system-ui, 'Segoe UI', Roboto, sans-serif;
-    letter-spacing: 0.18px;
+      --text: #6b6375;
+      --text-h: #08060d;
+      --bg: #fff;
+      --border: #e5e4e7;
+      --code-bg: #f4f3ec;
+      --accent: #aa3bff;
+      --accent-bg: rgba(170, 59, 255, 0.1);
+      --accent-border: rgba(170, 59, 255, 0.5);
+      --social-bg: rgba(244, 243, 236, 0.5);
+      --card-bg: #fff;
+      --shadow:
+        rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+  
+      --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
+      --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
+      --mono: ui-monospace, Consolas, monospace;
+      /* Font size multiplier (1 = default 18px desktop / 16px mobile) */
+      --base-font-size: 1;
+    
+      font-style: normal;
+      font-variant: normal;
+      font-weight: normal;
+      font-size: 18px;
+      line-height: 145%;
+      font-family: var(--sans);
+      font-size: calc(18px * var(--base-font-size));
+      letter-spacing: 0.18px;
     color-scheme: light dark;
     color: var(--text);
     background: var(--bg);
@@ -172,7 +179,7 @@ html, body, :root {
     -moz-osx-font-smoothing: grayscale;
 
     @media (max-width: 1024px) {
-      font-size: 16px;
+      font-size: calc(16px * var(--base-font-size));
     }
   }
 
