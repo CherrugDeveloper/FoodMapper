@@ -19,8 +19,6 @@ const MEAL_KEYS_BY_COUNT: Record<number, MealKey[]> = {
 };
 
 const STORAGE_KEY = 'foodmapper_diary_v1';
-const WATER_REMINDER_MS = 75 * 60 * 1000; // 75 minuti tra un promemoria e l'altro
-const GLASS_ML = 250;
 
 const SYMPTOMS = ['bloating', 'abdominal_pain', 'cramps', 'nausea', 'flatulence', 'reflux', 'urgency', 'fatigue'] as const;
 const TRANSIT_SCORES = [1, 2, 3, 4, 5, 6, 7] as const;
@@ -29,7 +27,7 @@ const HEADLINE_MICROS: Micro[] = ['iron', 'calcium', 'vitamin_d'];
 
 type MealField = MealKey;
 type Symptom = typeof SYMPTOMS[number];
-type WellnessTab = 'symptoms' | 'transit' | 'water';
+type WellnessTab = 'symptoms' | 'transit';
 
 interface FoodEntry {
   foodId: string;
@@ -44,7 +42,6 @@ interface DiaryEntry {
   symptomSeverity: number; // 1-10
   transitScore: number | null; // 1-7: 1 transito molto rallentato, 4 ottimale, 7 molto accelerato
   bowelMovements: number;
-  waterGlasses: number;
   notes: string;
 }
 
@@ -76,7 +73,6 @@ const emptyEntry = (mealFields: MealKey[]): DiaryEntry => ({
   symptomSeverity: 5,
   transitScore: null,
   bowelMovements: 0,
-  waterGlasses: 0,
   notes: ''
 });
 
@@ -96,7 +92,6 @@ const sanitizeEntry = (raw: Partial<DiaryEntry>, mealFields: MealKey[]): DiaryEn
     symptomSeverity: raw.symptomSeverity ?? 5,
     transitScore: raw.transitScore ?? null,
     bowelMovements: raw.bowelMovements ?? 0,
-    waterGlasses: raw.waterGlasses ?? 0,
     notes: raw.notes || ''
   };
 };
@@ -169,13 +164,12 @@ function NutritionBar({ label, current, target, percentage, status, unit, isMicr
 }
 
 interface DiaryProps {
-  waterTargetLiters: number | null;
   nutritionalResults?: NutritionalResults | null;
   onGoToCalculator?: () => void;
   mealCount?: number;
 }
 
-export const Diary: FC<DiaryProps> = ({ waterTargetLiters, nutritionalResults, onGoToCalculator, mealCount = 4 }) => {
+export const Diary: FC<DiaryProps> = ({ nutritionalResults, onGoToCalculator, mealCount = 4 }) => {
   const { t, i18n } = useSafeTranslation();
   
   // Generate MEAL_FIELDS dynamically based on mealCount
@@ -186,14 +180,11 @@ export const Diary: FC<DiaryProps> = ({ waterTargetLiters, nutritionalResults, o
     const store = loadStore();
     return sanitizeEntry(store[toISODate(new Date())] ?? {}, mealFields);
   });
-  const [reminderEnabled, setReminderEnabled] = useState(false);
-  const [reminderStatus, setReminderStatus] = useState<'off' | 'on' | 'denied' | 'unsupported'>('off');
-  const reminderTimer = useRef<number | null>(null);
   const [expandedFoodDetails, setExpandedFoodDetails] = useState<Set<string>>(new Set());
   const [confirmResetMeal, setConfirmResetMeal] = useState<MealField | null>(null);
   const [confirmResetDay, setConfirmResetDay] = useState(false);
   const [activeMealSection, setActiveMealSection] = useState<MealField | null>(null);
-  const [wellnessTab, setWellnessTab] = useState<WellnessTab>('water');
+  const [wellnessTab, setWellnessTab] = useState<WellnessTab>('symptoms');
   const [showAllMicros, setShowAllMicros] = useState(false);
   const [showNutritionDetail, setShowNutritionDetail] = useState(false);
   const [recentDaysRefreshKey, setRecentDaysRefreshKey] = useState(0);
@@ -225,7 +216,6 @@ export const Diary: FC<DiaryProps> = ({ waterTargetLiters, nutritionalResults, o
       entry.symptomSeverity === 5 &&
       entry.transitScore === null &&
       entry.bowelMovements === 0 &&
-      entry.waterGlasses === 0 &&
       entry.notes === '';
     
     if (isEmpty && !(dateKey in store)) return;
@@ -303,36 +293,6 @@ export const Diary: FC<DiaryProps> = ({ waterTargetLiters, nutritionalResults, o
     });
   }, [entry.symptoms, update]);
 
-  const waterTargetGlasses = waterTargetLiters ? Math.round((waterTargetLiters * 1000) / GLASS_ML) : null;
-  const waterPercent = waterTargetGlasses ? Math.round((entry.waterGlasses / waterTargetGlasses) * 100) : null;
-
-  const toggleReminder = async () => {
-    if (reminderEnabled) {
-      setReminderEnabled(false);
-      setReminderStatus('off');
-      if (reminderTimer.current) window.clearInterval(reminderTimer.current);
-      return;
-    }
-    if (!('Notification' in window)) {
-      setReminderStatus('unsupported');
-      return;
-    }
-    const permission = await Notification.requestPermission();
-    if (permission !== 'granted') {
-      setReminderStatus('denied');
-      return;
-    }
-    setReminderEnabled(true);
-    setReminderStatus('on');
-    reminderTimer.current = window.setInterval(() => {
-      new Notification(t('water_reminder_title'), { body: t('water_reminder_body') });
-    }, WATER_REMINDER_MS);
-  };
-
-  useEffect(() => () => {
-    if (reminderTimer.current) window.clearInterval(reminderTimer.current);
-  }, []);
-
   // Riepilogo ultimi 7 giorni - memoizzato per evitare calcoli inutili
   // Refresh triggered by reset actions (resetMeal, resetDay)
   const recentDays = useMemo(() => {
@@ -399,27 +359,6 @@ export const Diary: FC<DiaryProps> = ({ waterTargetLiters, nutritionalResults, o
                       kcalPercent < 80 ? 'deficient' : kcalPercent > 110 ? 'excess' : 'adequate'
                     )} rounded-full transition-all`}
                     style={{ width: `${Math.min(kcalPercent, 150)}%` }}
-                  />
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Acqua */}
-          <div className="p-2 sm:p-3 rounded-xl bg-(--code-bg) border border-(--border) text-center">
-            <div className="flex flex-col items-center gap-1">
-              <span className="block text-[9px] sm:text-[10px] text-(--text)">{t('diary_quick_water')}</span>
-              <div className="flex items-baseline gap-1">
-                <strong className="text-(--text-h) text-base sm:text-[18px]">{entry.waterGlasses}</strong>
-                {waterTargetGlasses !== null && (
-                  <span className="text-[9px] sm:text-[10px] text-(--text)">{t('diary_quick_of')} {waterTargetGlasses}</span>
-                )}
-              </div>
-              {waterTargetGlasses !== null && (
-                <div className="w-full h-1 rounded-full bg-(--code-bg) overflow-hidden">
-                  <div
-                    className={`h-full bg-sky-500 rounded-full transition-all`}
-                    style={{ width: `${Math.min(waterPercent ?? 0, 150)}%` }}
                   />
                 </div>
               )}
@@ -865,16 +804,6 @@ export const Diary: FC<DiaryProps> = ({ waterTargetLiters, nutritionalResults, o
             >
               🚽 {t('diary_transit_title')}
             </button>
-            <button
-              onClick={() => setWellnessTab('water')}
-              className={`px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold whitespace-nowrap border transition-all cursor-pointer ${
-                wellnessTab === 'water'
-                  ? 'bg-(--accent) text-white border-(--accent)'
-                  : 'bg-(--code-bg) border-(--border) text-(--text) hover:text-(--text-h)'
-              }`}
-            >
-              💧 {t('diary_water_title')}
-            </button>
           </div>
 
           {wellnessTab === 'symptoms' && (
@@ -960,57 +889,6 @@ export const Diary: FC<DiaryProps> = ({ waterTargetLiters, nutritionalResults, o
               </div>
             </div>
           )}
-
-          {wellnessTab === 'water' && (
-            <div>
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
-                <div className="flex items-center gap-3">
-                  <div className="flex items-center gap-2">
-                    <button
-                      onClick={() => update({ waterGlasses: Math.max(0, entry.waterGlasses - 1) })}
-                      className="w-8 h-8 rounded-lg border border-(--border) bg-(--code-bg) text-(--text-h) font-bold cursor-pointer"
-                    >−</button>
-                    <strong className="text-(--text-h) text-lg">{entry.waterGlasses}</strong>
-                    <button
-                      onClick={() => update({ waterGlasses: entry.waterGlasses + 1 })}
-                      className="w-8 h-8 rounded-lg border border-(--border) bg-(--code-bg) text-(--text-h) font-bold cursor-pointer"
-                    >+</button>
-                  </div>
-                  <span className="text-[11px] sm:text-xs text-(--text)">
-                    {t('diary_water_glasses', { count: entry.waterGlasses, ml: GLASS_ML })}
-                  </span>
-                </div>
-                <button
-                  onClick={toggleReminder}
-                  className={`px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold border transition-all cursor-pointer shrink-0 ${
-                    reminderEnabled
-                      ? 'bg-sky-500/10 border-sky-500 text-sky-600'
-                      : 'bg-(--code-bg) border-(--border) text-(--text) hover:text-(--text-h)'
-                  }`}
-                >
-                  {reminderEnabled ? `🔔 ${t('water_reminder_on')}` : `🔕 ${t('water_reminder_off')}`}
-                </button>
-              </div>
-              {reminderStatus === 'denied' && <p className="text-xs text-red-400 mb-3">{t('water_reminder_denied')}</p>}
-              {reminderStatus === 'unsupported' && <p className="text-xs text-red-400 mb-3">{t('water_reminder_unsupported')}</p>}
-              {reminderEnabled && <p className="text-xs text-(--text) mb-3">{t('water_reminder_hint')}</p>}
-
-              {waterTargetGlasses !== null && (
-                <div>
-                  <div className="flex justify-between text-xs text-(--text) mb-1">
-                    <span>{t('diary_water_target', { target: waterTargetLiters })}</span>
-                    <span>{waterPercent}%</span>
-                  </div>
-                  <div className="h-2.5 rounded-full bg-(--code-bg) border border-(--border) overflow-hidden">
-                    <div
-                      className="h-full bg-sky-500 rounded-full transition-all"
-                      style={{ width: `${waterPercent}%` }}
-                    />
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
         </section>
 
         {/* Note */}
@@ -1053,14 +931,10 @@ export const Diary: FC<DiaryProps> = ({ waterTargetLiters, nutritionalResults, o
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-3 gap-2 mb-3">
+                    <div className="grid grid-cols-2 gap-2 mb-3">
                       <div className="text-center p-1.5 sm:p-2 rounded-lg bg-(--bg) border border-(--border) min-w-0">
                         <span className="block text-[9px] sm:text-[10px] text-(--text) truncate">{t('diary_symptoms_count')}</span>
                         <span className="font-bold text-(--text-h) text-sm sm:text:base">{entry.symptoms.length}</span>
-                      </div>
-                      <div className="text-center p-1.5 sm:p-2 rounded-lg bg-(--bg) border border-(--border) min-w-0">
-                        <span className="block text-[9px] sm:text-[10px] text-(--text) truncate">{t('diary_water_count')}</span>
-                        <span className="font-bold text-(--text-h) text-sm sm:text:base">{entry.waterGlasses}</span>
                       </div>
                       <div className="text-center p-1.5 sm:p-2 rounded-lg bg-(--bg) border border-(--border) min-w-0">
                         <span className="block text-[9px] sm:text-[10px] text-(--text)">🔥</span>

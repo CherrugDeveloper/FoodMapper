@@ -5,6 +5,7 @@ import type { DietGoal, AllergenKey } from '../../utils/nutritionEngine';
 
 const ALL_CONDITIONS = [
   'celiac',
+  'crohn',
   'diabetes_type1',
   'diabetes_type2',
   'hypertension',

@@ -2,6 +2,7 @@ import { useState, useCallback, useEffect, useRef } from 'react';
 import { useSafeTranslation } from '../hooks/useSafeTranslation';
 import type { ReactNode } from 'react';
 import { useAppContext } from '../context/useAppContext';
+import { ACCENT_COLORS, FONT_FAMILIES } from '../context/AppContextTypes';
 import Changelog from './Changelog';
 import DeveloperCard from './DeveloperCard';
 
@@ -52,8 +53,8 @@ function Modal({ title, children, onClose, testId }: ModalProps) {
       onClick={onClose}
       data-testid={testId}
     >
-      <div 
-        className="w-full max-w-3xl max-h-[90vh] overflow-y-auto bg-(--bg) border border-(--border) rounded-2xl shadow-2xl p-4 sm:p-6 animate-slide-up"
+      <div
+        className="w-full max-w-3xl overflow-y-auto bg-(--bg) border border-(--border) rounded-2xl shadow-2xl p-4 sm:p-6 animate-slide-up"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-6">
@@ -74,16 +75,27 @@ function Modal({ title, children, onClose, testId }: ModalProps) {
 }
 
 interface SettingsViewProps {
-  onClose: () => void;
+  // onClose is not used - Modal handles closing via backdrop click
+  onClose?: () => void;
 }
 
-function SettingsView({ onClose }: SettingsViewProps) {
+function SettingsView(_props: SettingsViewProps) {
   const {
     isCalculatorEnabled,
     isDietEnabled, setDietEnabled,
     isWorkoutEnabled, setWorkoutEnabled,
     isMedicationEnabled, setMedicationEnabled,
-    handleEnablementChange
+    handleEnablementChange,
+    isDiaryEnabled, setDiaryEnabled,
+    isRecipesEnabled, setRecipesEnabled,
+    isShoppingEnabled, setShoppingEnabled,
+    isSleepEnabled, setSleepEnabled,
+    isFoodsEnabled, setFoodsEnabled,
+    isHubEnabled, setHubEnabled,
+    isWaterEnabled, setWaterEnabled,
+    handleVisibilityChange,
+    accentColor, setAccentColor,
+    fontFamily, setFontFamily
   } = useAppContext();
   
   const [debugLog, setDebugLog] = useState<string[]>([]);
@@ -93,11 +105,19 @@ function SettingsView({ onClose }: SettingsViewProps) {
     const timestamp = new Date().toISOString();
     const currentState = tab === 'calculator' ? isCalculatorEnabled :
                          tab === 'diet' ? isDietEnabled :
-                         tab === 'workout' ? isWorkoutEnabled : isMedicationEnabled;
+                         tab === 'workout' ? isWorkoutEnabled :
+                         tab === 'meds' ? isMedicationEnabled :
+                         tab === 'diary' ? isDiaryEnabled :
+                         tab === 'recipes' ? isRecipesEnabled :
+                         tab === 'shopping' ? isShoppingEnabled :
+                         tab === 'sleep' ? isSleepEnabled :
+                         tab === 'foods' ? isFoodsEnabled :
+                         tab === 'hub' ? isHubEnabled : false;
     const newState = !currentState;
     const newEntry = `[${timestamp}] [Toggle] ${tab}: ${newState ? 'abilitato' : 'disabilitato'} (state prima: ${currentState})`;
     setDebugLog(prev => [...prev.slice(-20), newEntry]);
-  }, [isCalculatorEnabled, isDietEnabled, isWorkoutEnabled, isMedicationEnabled]);
+  }, [isCalculatorEnabled, isDietEnabled, isWorkoutEnabled, isMedicationEnabled,
+       isDiaryEnabled, isRecipesEnabled, isShoppingEnabled, isSleepEnabled, isFoodsEnabled, isHubEnabled]);
   
   const saveDebugLog = useCallback(() => {
     const header = `
@@ -107,7 +127,7 @@ Version: ${import.meta.env.MODE}
 Environment: ${import.meta.env.MODE === 'production' ? 'Production' : 'Development'}
 User-Agent: ${typeof navigator !== 'undefined' ? navigator.userAgent : 'N/A'}
 Platform: ${typeof navigator !== 'undefined' ? navigator.platform : 'N/A'}
-==============================
+=============================
 
 `;
     const logContent = header + debugLog.join('\n');
@@ -150,8 +170,6 @@ Platform: ${typeof navigator !== 'undefined' ? navigator.platform : 'N/A'}
 
   return (
     <div className="space-y-5 max-h-[70vh] overflow-y-auto">
-      <h4 className="text-lg font-bold text-(--text-h) mb-3">⚙️ Impostazioni avanzate</h4>
-      
       {/* Visibilità Tab */}
       <div className="bg-(--code-bg) border border-(--border) rounded-2xl p-5">
         <h5 className="text-sm font-semibold text-(--text-h) mb-3 flex items-center gap-2">
@@ -226,6 +244,125 @@ Platform: ${typeof navigator !== 'undefined' ? navigator.platform : 'N/A'}
               </div>
             </label>
           </div>
+          <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
+            <div>
+              <span className="text-sm font-medium text-(--text-h) block">Diario</span>
+              <span className="text-xs text-(--text) opacity-70 block">{isDiaryEnabled ? 'Abilitato' : 'Disabilitato'}</span>
+            </div>
+            <label className="relative inline-flex items-center cursor-pointer">
+              <input
+                type="checkbox"
+                checked={isDiaryEnabled}
+                onChange={() => { setDiaryEnabled(!isDiaryEnabled); handleVisibilityChange('diary', !isDiaryEnabled); }}
+                className="sr-only peer"
+              />
+              <div className={`w-11 h-6 rounded-full transition-colors ${isDiaryEnabled ? 'bg-(--accent)' : 'bg-(--border)'} peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-(--accent)`}>
+                <span className={`block w-5 h-5 rounded-full bg-white shadow-lg transform transition-transform ${isDiaryEnabled ? 'translate-x-5' : 'translate-x-0'}`} />
+              </div>
+            </label>
+          </div>
+          <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
+            <div>
+              <span className="text-sm font-medium text-(--text-h) block">Ricette</span>
+              <span className="text-xs text-(--text) opacity-70 block">{isRecipesEnabled ? 'Abilitata' : 'Disabilitata'}</span>
+            </div>
+            <label className="relative inline-flex items-center cursor-pointer">
+              <input
+                type="checkbox"
+                checked={isRecipesEnabled}
+                onChange={() => { setRecipesEnabled(!isRecipesEnabled); handleVisibilityChange('recipes', !isRecipesEnabled); }}
+                className="sr-only peer"
+              />
+              <div className={`w-11 h-6 rounded-full transition-colors ${isRecipesEnabled ? 'bg-(--accent)' : 'bg-(--border)'} peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-(--accent)`}>
+                <span className={`block w-5 h-5 rounded-full bg-white shadow-lg transform transition-transform ${isRecipesEnabled ? 'translate-x-5' : 'translate-x-0'}`} />
+              </div>
+            </label>
+          </div>
+          <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
+            <div>
+              <span className="text-sm font-medium text-(--text-h) block">Spesa</span>
+              <span className="text-xs text-(--text) opacity-70 block">{isShoppingEnabled ? 'Abilitata' : 'Disabilitata'}</span>
+            </div>
+            <label className="relative inline-flex items-center cursor-pointer">
+              <input
+                type="checkbox"
+                checked={isShoppingEnabled}
+                onChange={() => { setShoppingEnabled(!isShoppingEnabled); handleVisibilityChange('shopping', !isShoppingEnabled); }}
+                className="sr-only peer"
+              />
+              <div className={`w-11 h-6 rounded-full transition-colors ${isShoppingEnabled ? 'bg-(--accent)' : 'bg-(--border)'} peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-(--accent)`}>
+                <span className={`block w-5 h-5 rounded-full bg-white shadow-lg transform transition-transform ${isShoppingEnabled ? 'translate-x-5' : 'translate-x-0'}`} />
+              </div>
+            </label>
+          </div>
+          <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
+            <div>
+              <span className="text-sm font-medium text-(--text-h) block">Sonno</span>
+              <span className="text-xs text-(--text) opacity-70 block">{isSleepEnabled ? 'Abilitato' : 'Disabilitato'}</span>
+            </div>
+            <label className="relative inline-flex items-center cursor-pointer">
+              <input
+                type="checkbox"
+                checked={isSleepEnabled}
+                onChange={() => { setSleepEnabled(!isSleepEnabled); handleVisibilityChange('sleep', !isSleepEnabled); }}
+                className="sr-only peer"
+              />
+              <div className={`w-11 h-6 rounded-full transition-colors ${isSleepEnabled ? 'bg-(--accent)' : 'bg-(--border)'} peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-(--accent)`}>
+                <span className={`block w-5 h-5 rounded-full bg-white shadow-lg transform transition-transform ${isSleepEnabled ? 'translate-x-5' : 'translate-x-0'}`} />
+              </div>
+            </label>
+          </div>
+          <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
+            <div>
+              <span className="text-sm font-medium text-(--text-h) block">Cibi</span>
+              <span className="text-xs text-(--text) opacity-70 block">{isFoodsEnabled ? 'Abilitato' : 'Disabilitato'}</span>
+            </div>
+            <label className="relative inline-flex items-center cursor-pointer">
+              <input
+                type="checkbox"
+                checked={isFoodsEnabled}
+                onChange={() => { setFoodsEnabled(!isFoodsEnabled); handleVisibilityChange('foods', !isFoodsEnabled); }}
+                className="sr-only peer"
+              />
+              <div className={`w-11 h-6 rounded-full transition-colors ${isFoodsEnabled ? 'bg-(--accent)' : 'bg-(--border)'} peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-(--accent)`}>
+                <span className={`block w-5 h-5 rounded-full bg-white shadow-lg transform transition-transform ${isFoodsEnabled ? 'translate-x-5' : 'translate-x-0'}`} />
+              </div>
+            </label>
+          </div>
+          <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
+            <div>
+              <span className="text-sm font-medium text-(--text-h) block">Hub</span>
+              <span className="text-xs text-(--text) opacity-70 block">{isHubEnabled ? 'Abilitato' : 'Disabilitato'}</span>
+            </div>
+            <label className="relative inline-flex items-center cursor-pointer">
+              <input
+                type="checkbox"
+                checked={isHubEnabled}
+                onChange={() => { setHubEnabled(!isHubEnabled); handleVisibilityChange('hub', !isHubEnabled); }}
+                className="sr-only peer"
+              />
+              <div className={`w-11 h-6 rounded-full transition-colors ${isHubEnabled ? 'bg-(--accent)' : 'bg-(--border)'} peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-(--accent)`}>
+                <span className={`block w-5 h-5 rounded-full bg-white shadow-lg transform transition-transform ${isHubEnabled ? 'translate-x-5' : 'translate-x-0'}`} />
+              </div>
+            </label>
+          </div>
+          <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
+            <div>
+              <span className="text-sm font-medium text-(--text-h) block">Acqua</span>
+              <span className="text-xs text-(--text) opacity-70 block">{isWaterEnabled ? 'Abilitata' : 'Disabilitata'}</span>
+            </div>
+            <label className="relative inline-flex items-center cursor-pointer">
+              <input
+                type="checkbox"
+                checked={isWaterEnabled}
+                onChange={() => { setWaterEnabled(!isWaterEnabled); handleVisibilityChange('water', !isWaterEnabled); }}
+                className="sr-only peer"
+              />
+              <div className={`w-11 h-6 rounded-full transition-colors ${isWaterEnabled ? 'bg-(--accent)' : 'bg-(--border)'} peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-(--accent)`}>
+                <span className={`block w-5 h-5 rounded-full bg-white shadow-lg transform transition-transform ${isWaterEnabled ? 'translate-x-5' : 'translate-x-0'}`} />
+              </div>
+            </label>
+          </div>
         </div>
       </div>
       
@@ -236,7 +373,7 @@ Platform: ${typeof navigator !== 'undefined' ? navigator.platform : 'N/A'}
             <span>📝</span> Log Debug
           </h5>
         </div>
-        <div className="bg-(--code-bg) border border-(--border) rounded-lg p-3 mb-3 max-h-40 overflow-y-auto font-mono text-xs text-(--text-muted)">
+        <div className="bg-(--code-bg) border border-(--border) rounded-lg p-3 mb-3 max-h-40 overflow-y-auto font-mono text-xs text-(--text)">
           {debugLog.length > 0 ? (
             debugLog.map((entry, idx) => (
               <div key={idx} className="whitespace-pre-wrap">{entry}</div>
@@ -295,15 +432,78 @@ Platform: ${typeof navigator !== 'undefined' ? navigator.platform : 'N/A'}
         </p>
       </div>
       
-      <div className="text-center pt-4">
-        <button
-          type="button"
-          onClick={onClose}
-          className="px-6 py-2.5 rounded-xl bg-(--accent) text-white font-medium hover:opacity-90 transition-all cursor-pointer min-w-fit"
-        >
-          Chiudi
-        </button>
+      {/* Personalizzazione colore d'accento */}
+      <div className="bg-(--code-bg) border border-(--border) rounded-2xl p-5">
+        <div className="flex items-center justify-between mb-4">
+          <h5 className="text-sm font-semibold text-(--text-h) flex items-center gap-2">
+            <span>🎯</span> Colore d'accento
+          </h5>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          {Object.entries(ACCENT_COLORS).map(([key, color]) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setAccentColor(key as keyof typeof ACCENT_COLORS)}
+              className={`flex items-center gap-2 p-2 rounded-xl border transition-all ${
+                accentColor === key
+                  ? 'border-(--accent) bg-(--accent)/10'
+                  : 'border-(--border) bg-(--bg) hover:border-(--accent)'
+              }`}
+            >
+              <div
+                className="w-4 h-4 rounded-full"
+                style={{ backgroundColor: color }}
+                aria-label={`${key} color`}
+              />
+              <span className="text-xs text-(--text-h) truncate">{key.charAt(0).toUpperCase() + key.slice(1)}</span>
+              {accentColor === key && (
+                <span className="w-2 h-2 rounded-full bg-(--accent)"></span>
+              )}
+            </button>
+          ))}
+        </div>
       </div>
+      
+      {/* Personalizzazione font */}
+      <div className="bg-(--code-bg) border border-(--border) rounded-2xl p-5">
+        <div className="flex items-center justify-between mb-4">
+          <h5 className="text-sm font-semibold text-(--text-h) flex items-center gap-2">
+            <span>🔤</span> Font
+          </h5>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {Object.entries(FONT_FAMILIES).map(([key, font]) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setFontFamily(key as keyof typeof FONT_FAMILIES)}
+              className={`flex flex-col items-start gap-1 p-3 rounded-xl border transition-all ${
+                fontFamily === key
+                  ? 'border-(--accent) bg-(--accent)/10'
+                  : 'border-(--border) bg-(--bg) hover:border-(--accent)'
+              }`}
+            >
+              <span className="text-xs font-medium text-(--text-h) capitalize mb-1">
+                {key.charAt(0).toUpperCase() + key.slice(1)}
+              </span>
+              <style>{`
+                .font-preview-${key} { font-family: ${font}; }
+              `}</style>
+              <span
+                className={`font-preview-${key} text-xs text-(--text) truncate w-full`}
+                style={{ fontFamily: font }}
+              >
+                Muestra visualizzazione
+              </span>
+              {fontFamily === key && (
+                <span className="w-2 h-2 rounded-full bg-(--accent) mt-1"></span>
+              )}
+            </button>
+          ))}
+        </div>
+      </div>
+      
     </div>
   );
 }
@@ -424,7 +624,7 @@ export default function FloatingFooter() {
           onClose={() => setShowSettings(false)}
           testId="settings-modal"
         >
-          <SettingsView onClose={() => setShowSettings(false)} />
+          <SettingsView />
         </Modal>
       )}
     </>

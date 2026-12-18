@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
-import type { TabId } from './AppContextTypes';
+import type { TabId, AccentColor, FontFamily } from './AppContextTypes';
+import { ACCENT_COLORS, FONT_FAMILIES } from './AppContextTypes';
 import type { NutritionalResults, UserData } from '../utils/nutritionEngine';
 import { useDietPlan } from '../hooks/useDietPlan';
 import { useToast } from '../hooks/useToast';
@@ -10,6 +11,13 @@ import AppContext from './AppContext.ts';
 
 const SEEN_VERSION_KEY = 'foodmapper_seen_changelog_version';
 import { changelogEntries } from '../utils/changelogData';
+
+const WATER_STORAGE_KEY = 'foodmapper_water_data';
+
+interface WaterEntry {
+  date: string;
+  amount: number; // in ml
+}
 
 interface AppProviderProps {
   children: ReactNode;
@@ -44,6 +52,16 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
   // Initially true if there are existing calcResults in storage (not first visit)
   const [hasCalculatedBefore, setHasCalculatedBefore] = useState(() => {
     return !!calcStorage.get();
+  });
+
+  // Water tracking - load from localStorage
+  const [waterEntries, setWaterEntries] = useState<WaterEntry[]>(() => {
+    try {
+      const saved = localStorage.getItem(WATER_STORAGE_KEY);
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
   });
 
   // Diet/Workout/Medication enablement toggles
@@ -84,6 +102,112 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
     return true;
   });
 
+  // Additional tab visibility toggles (diary, recipes, shopping, sleep, foods, hub, water)
+  const [isDiaryEnabled, setIsDiaryEnabled] = useState(() => {
+    try {
+      const saved = localStorage.getItem('foodmapper_toggles');
+      if (saved) return JSON.parse(saved).isDiaryEnabled ?? true;
+    } catch {
+      console.warn('Failed to load diary toggle state');
+    }
+    return true;
+  });
+  const [isRecipesEnabled, setIsRecipesEnabled] = useState(() => {
+    try {
+      const saved = localStorage.getItem('foodmapper_toggles');
+      if (saved) return JSON.parse(saved).isRecipesEnabled ?? true;
+    } catch {
+      console.warn('Failed to load recipes toggle state');
+    }
+    return true;
+  });
+  const [isShoppingEnabled, setIsShoppingEnabled] = useState(() => {
+    try {
+      const saved = localStorage.getItem('foodmapper_toggles');
+      if (saved) return JSON.parse(saved).isShoppingEnabled ?? true;
+    } catch {
+      console.warn('Failed to load shopping toggle state');
+    }
+    return true;
+  });
+  const [isSleepEnabled, setIsSleepEnabled] = useState(() => {
+    try {
+      const saved = localStorage.getItem('foodmapper_toggles');
+      if (saved) return JSON.parse(saved).isSleepEnabled ?? true;
+    } catch {
+      console.warn('Failed to load sleep toggle state');
+    }
+    return true;
+  });
+  const [isFoodsEnabled, setIsFoodsEnabled] = useState(() => {
+    try {
+      const saved = localStorage.getItem('foodmapper_toggles');
+      if (saved) return JSON.parse(saved).isFoodsEnabled ?? true;
+    } catch {
+      console.warn('Failed to load foods toggle state');
+    }
+    return true;
+  });
+  const [isHubEnabled, setIsHubEnabled] = useState(() => {
+    try {
+      const saved = localStorage.getItem('foodmapper_toggles');
+      if (saved) return JSON.parse(saved).isHubEnabled ?? true;
+    } catch {
+      console.warn('Failed to load hub toggle state');
+    }
+    return true;
+  });
+  const [isWaterEnabled, setIsWaterEnabled] = useState(() => {
+    try {
+      const saved = localStorage.getItem('foodmapper_toggles');
+      if (saved) return JSON.parse(saved).isWaterEnabled ?? true;
+    } catch {
+      console.warn('Failed to load water toggle state');
+    }
+    return true;
+  });
+
+  // Theme customization - accent color
+  const [accentColor, setAccentColor] = useState<AccentColor>(() => {
+    try {
+      const saved = localStorage.getItem('foodmapper_accent_color');
+      if (saved && Object.keys(ACCENT_COLORS).includes(saved)) {
+        return saved as AccentColor;
+      }
+    } catch {
+      console.warn('Failed to load accent color');
+    }
+    return 'default';
+  });
+
+  // Theme customization - font family
+  const [fontFamily, setFontFamily] = useState<FontFamily>(() => {
+    try {
+      const saved = localStorage.getItem('foodmapper_font_family');
+      if (saved && Object.keys(FONT_FAMILIES).includes(saved)) {
+        return saved as FontFamily;
+      }
+    } catch {
+      console.warn('Failed to load font family');
+    }
+    return 'default';
+  });
+
+  // Apply accent color and font to CSS variables
+  useEffect(() => {
+    const root = document.documentElement;
+    root.style.setProperty('--accent', ACCENT_COLORS[accentColor]);
+  }, [accentColor]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const fontValue = FONT_FAMILIES[fontFamily];
+    root.style.setProperty('--sans', fontValue);
+    root.style.setProperty('--heading', fontValue);
+    // Apply to body font
+    document.body.style.fontFamily = fontValue;
+  }, [fontFamily]);
+
   // Changelog notification badge state
   const [hasNewChangelog, setHasNewChangelog] = useState(() => {
     try {
@@ -103,6 +227,35 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
       setHasNewChangelog(false);
     }
   }, []);
+
+  // Visibility toggles for secondary tabs (diary, recipes, shopping, sleep, foods, hub, water).
+  // At least one of these secondary tabs must remain enabled to avoid an empty nav bar.
+  const handleVisibilityChange = useCallback((tab: 'diary' | 'recipes' | 'shopping' | 'sleep' | 'foods' | 'hub' | 'water', newValue: boolean) => {
+    if (!newValue) {
+      const state: Record<string, boolean> = {
+        diary: isDiaryEnabled,
+        recipes: isRecipesEnabled,
+        shopping: isShoppingEnabled,
+        sleep: isSleepEnabled,
+        foods: isFoodsEnabled,
+        hub: isHubEnabled,
+        water: isWaterEnabled,
+      };
+      state[tab] = false;
+      const anyEnabled = Object.entries(state).some(([key, value]) => key !== tab && value);
+      if (!anyEnabled) {
+        console.warn(`[AppContext] Cannot disable "${tab}" tab - at least one secondary tab must remain active`);
+        return;
+      }
+    }
+    if (tab === 'diary') setIsDiaryEnabled(newValue);
+    else if (tab === 'recipes') setIsRecipesEnabled(newValue);
+    else if (tab === 'shopping') setIsShoppingEnabled(newValue);
+    else if (tab === 'sleep') setIsSleepEnabled(newValue);
+    else if (tab === 'foods') setIsFoodsEnabled(newValue);
+    else if (tab === 'hub') setIsHubEnabled(newValue);
+    else if (tab === 'water') setIsWaterEnabled(newValue);
+  }, [isDiaryEnabled, isRecipesEnabled, isShoppingEnabled, isSleepEnabled, isFoodsEnabled, isHubEnabled, isWaterEnabled]);
 
   // Validation: almeno 1 sempre attivo (Calcolatore è sempre attivo di default)
   const handleEnablementChange = useCallback((tab: 'diet' | 'workout' | 'meds' | 'calculator', newValue: boolean) => {
@@ -135,15 +288,37 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
     }
   }, [isCalculatorEnabled, isDietEnabled, isWorkoutEnabled]);
 
+  // Persist all toggles
   useEffect(() => {
     const toggles = {
       isDietEnabled,
       isWorkoutEnabled,
       isMedicationEnabled,
-      isCalculatorEnabled
+      isCalculatorEnabled,
+      isDiaryEnabled,
+      isRecipesEnabled,
+      isShoppingEnabled,
+      isSleepEnabled,
+      isFoodsEnabled,
+      isHubEnabled,
+      isWaterEnabled,
     };
     localStorage.setItem('foodmapper_toggles', JSON.stringify(toggles));
-  }, [isDietEnabled, isWorkoutEnabled, isMedicationEnabled, isCalculatorEnabled]);
+  }, [isDietEnabled, isWorkoutEnabled, isMedicationEnabled, isCalculatorEnabled, isDiaryEnabled, isRecipesEnabled, isShoppingEnabled, isSleepEnabled, isFoodsEnabled, isHubEnabled, isWaterEnabled]);
+
+  // Persist accent color and font
+  useEffect(() => {
+    localStorage.setItem('foodmapper_accent_color', accentColor);
+  }, [accentColor]);
+
+  useEffect(() => {
+    localStorage.setItem('foodmapper_font_family', fontFamily);
+  }, [fontFamily]);
+
+  // Persist water entries
+  useEffect(() => {
+    localStorage.setItem(WATER_STORAGE_KEY, JSON.stringify(waterEntries));
+  }, [waterEntries]);
 
   // Track language changes to reset disclaimer state when language changes.
   // When language-changed event is received, reset the disclaimer to force it
@@ -249,6 +424,25 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
     }
   }, []);
 
+  // Water tracking functions
+  const addWater = useCallback((amount: number) => {
+    const today = new Date().toISOString().split('T')[0];
+    setWaterEntries(prev => {
+      const todayEntry = prev.find(e => e.date === today);
+      if (todayEntry) {
+        const updated = prev.map(e => 
+          e.date === today ? { ...e, amount: e.amount + amount } : e
+        );
+        return updated;
+      }
+      return [...prev, { date: today, amount }];
+    });
+  }, []);
+
+  const clearWater = useCallback(() => {
+    setWaterEntries([]);
+  }, []);
+
   return (
    <AppContext.Provider value={{
       calcResults,
@@ -273,6 +467,32 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
       isCalculatorEnabled,
       setCalculatorEnabled: (value: boolean) => setIsCalculatorEnabled(value),
       handleEnablementChange,
+      // Additional visibility toggles
+      isDiaryEnabled,
+      setDiaryEnabled: (value: boolean) => setIsDiaryEnabled(value),
+      isRecipesEnabled,
+      setRecipesEnabled: (value: boolean) => setIsRecipesEnabled(value),
+      isShoppingEnabled,
+      setShoppingEnabled: (value: boolean) => setIsShoppingEnabled(value),
+      isSleepEnabled,
+      setSleepEnabled: (value: boolean) => setIsSleepEnabled(value),
+      isFoodsEnabled,
+      setFoodsEnabled: (value: boolean) => setIsFoodsEnabled(value),
+      isHubEnabled,
+      setHubEnabled: (value: boolean) => setIsHubEnabled(value),
+      isWaterEnabled,
+      setWaterEnabled: (value: boolean) => setIsWaterEnabled(value),
+      handleVisibilityChange,
+      // Theme customization
+      accentColor,
+      setAccentColor,
+      fontFamily,
+      setFontFamily,
+      // Water tracking
+      waterEntries,
+      addWater,
+      clearWater,
+      // Changelog notification
       hasNewChangelog,
       onMarkChangelogSeen: markChangelogSeen,
    }}>

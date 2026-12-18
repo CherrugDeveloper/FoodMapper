@@ -13,6 +13,7 @@ import { useAppContext } from './context/useAppContext';
 import { BrowserRouter, Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom';
 import type { TabId } from './context/AppContextTypes';
 import Diary from './components/Diary';
+import WaterTracker from './components/WaterTracker';
 import FloatingFooter from './components/FloatingFooter';
 
 /**
@@ -68,6 +69,7 @@ const TABS: { id: TabId; icon: string; labelKey: string }[] = [
   { id: 'diet', icon: '🍽️', labelKey: 'tab_diet' },
   { id: 'recipes', icon: '📖', labelKey: 'tab_recipes' },
   { id: 'shopping', icon: '🛒', labelKey: 'tab_shopping' },
+  { id: 'water', icon: '💧', labelKey: 'tab_water' },
   { id: 'workout', icon: '💪', labelKey: 'tab_workout' },
   { id: 'meds', icon: '💊', labelKey: 'tab_meds' },
   { id: 'sleep', icon: '🌙', labelKey: 'tab_sleep' },
@@ -201,7 +203,11 @@ function AppContentInner({
   setWeeklyBurnedCalories: (calories: number) => void;
   currentPathname: string;
 }) {
-  const { isDietEnabled, isWorkoutEnabled, isCalculatorEnabled } = useAppContext();
+  const {
+    isDietEnabled, isWorkoutEnabled, isCalculatorEnabled,
+    isDiaryEnabled, isRecipesEnabled, isShoppingEnabled, isWaterEnabled,
+    isSleepEnabled, isFoodsEnabled, isHubEnabled
+  } = useAppContext();
   const { t } = useSafeTranslation();
   
   // Helper per protezione t() in React 19 Concurrent Mode
@@ -223,6 +229,34 @@ function AppContentInner({
       navigateTo('/', { force: true });
       return;
     }
+    if (tab === 'diary' && !isDiaryEnabled) {
+      navigateTo('/', { force: true });
+      return;
+    }
+    if (tab === 'recipes' && !isRecipesEnabled) {
+      navigateTo('/', { force: true });
+      return;
+    }
+    if (tab === 'shopping' && !isShoppingEnabled) {
+      navigateTo('/', { force: true });
+      return;
+    }
+    if (tab === 'sleep' && !isSleepEnabled) {
+      navigateTo('/', { force: true });
+      return;
+    }
+    if (tab === 'foods' && !isFoodsEnabled) {
+      navigateTo('/', { force: true });
+      return;
+    }
+    if (tab === 'hub' && !isHubEnabled) {
+      navigateTo('/', { force: true });
+      return;
+    }
+    if (tab === 'water' && !isWaterEnabled) {
+      navigateTo('/', { force: true });
+      return;
+    }
     navigateTo(`/${tab}`, { force: true });
   };
 
@@ -239,6 +273,13 @@ function AppContentInner({
             // Diet depends on calculator being enabled
             if (tab.id === 'diet' && (!isDietEnabled || !isCalculatorEnabled)) return null;
             if (tab.id === 'workout' && !isWorkoutEnabled) return null;
+            if (tab.id === 'diary' && !isDiaryEnabled) return null;
+            if (tab.id === 'recipes' && !isRecipesEnabled) return null;
+            if (tab.id === 'shopping' && !isShoppingEnabled) return null;
+            if (tab.id === 'sleep' && !isSleepEnabled) return null;
+            if (tab.id === 'foods' && !isFoodsEnabled) return null;
+            if (tab.id === 'hub' && !isHubEnabled) return null;
+            if (tab.id === 'water' && !isWaterEnabled) return null;
             
             const currentPath = currentPathname.replace(/\/+$/, '') || '/';
             const isActive =
@@ -287,6 +328,7 @@ function AppContentInner({
             <Route path="/foods" element={<FoodFilter />} />
             <Route path="/hub" element={<EducationalHub />} />
             <Route path="/meds" element={<MedicationsPage />} />
+            <Route path="/water" element={<WaterRoutes />} />
             <Route path="/changelog" element={<ChangelogRoute />} />
             <Route path="/developer" element={<DeveloperRoute />} />
             {/* Diet and Workout routes - conditionally rendered based on enablement */}
@@ -313,5 +355,10 @@ function DiaryRoutes() {
   const { calcResults, dietPlan } = useAppContext();
   // Read mealCount from dietPlan.state.userPreferences.mealCount for consistency with stored state
   const mealCount = dietPlan.state.userPreferences.mealCount ?? 5;
-  return <Diary waterTargetLiters={calcResults?.waterLiters ?? null} nutritionalResults={calcResults} mealCount={mealCount} />;
+  return <Diary nutritionalResults={calcResults} mealCount={mealCount} />;
+}
+
+function WaterRoutes() {
+  const { calcResults } = useAppContext();
+  return <WaterTracker waterTargetLiters={calcResults?.waterLiters ?? null} />;
 }

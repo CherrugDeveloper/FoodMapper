@@ -306,6 +306,11 @@
     "hyperthyroidism_note": "Hyperthyreose beschleunigt den Stoffwechsel und erhöht die Kalorienbedürfnisse.",
     "hyperthyroidism_diet": "Kalorien und Protein leicht erhöhen; Calcium und Vitamin D sicherstellen; Exessiv-Jod ohne ärztliche Anweisung vermeiden.",
     "hyperthyroidism_effect": "+7% Kalorien",
+    "crohn": "Morbus Crohn",
+    "crohn_note": "Chronisch entzündliche Darmerkrankung, die eine Entzündung des Verdauungstrakts verursacht. Sie kann zu Malabsorption, Gewichtsverlust und Darmfunktionsstörungen führen.",
+    "crohn_diet": "Entzündungshemmende Ernährung: Omega-3 (Lachs, Sardinen, Walnüsse) und lösliche Ballaststoffe (Psyllium) erhöhen; Fette, Milchprodukte und verarbeitetes Fleisch reduzieren. Alkohol und stark verarbeitete Lebensmittel vermeiden.",
+    "crohn_effect": "-10% Kalorien in der aktiven Phase; Fokus auf gut verdauliche und resorbierbare Nährstoffe",
+    "crohn_workout": "Schonendes Training: 3-4 Einheiten/Woche, moderate Intensität, Fokus auf Kraft und Mobilität. In der aktiven Phase schweres Krafttraining mit externen Gewichten vermeiden.",
     "thyroid": "Schilddrüse",
     "thyroid_note": "Schilddrüsen-Erkrankungen (Hypothyreose/ Hyperthyreose) beeinflussen Stoffwechsel und Jod, Selen, Zink-Bedürfnisse. Bei Hypothyreose Roh-GOI-Lebensmittel in Maßen meiden.",
     "thyroid_diet": "Bei Hypothyreose große Mengen Roh-GOI-Lebensmittel (Kohl, Brokkoli, Blumenkohl, Soja) meiden. Ausreichend Selen (Brasilianische Nüsse) und Jod aufnehmen. Immer Arzt für potenzielle Supplementierung konsultieren."

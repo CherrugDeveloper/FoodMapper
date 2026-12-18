@@ -74,18 +74,18 @@ describe('Diary.tsx - Medium Priority Fixes', () => {
   it('No setState during render, uses useEffect with dateKey dependency', () => {
     // This test verifies that the component doesn't call setState during render
     // The fix was to use useEffect with dateKey dependency to load entries
-    
+
     render(
-      <Diary waterTargetLiters={2.5} nutritionalResults={mockNutritionalResults} />
+      <Diary nutritionalResults={mockNutritionalResults} mealCount={4} />
     );
-    
+
     // Initial render should not throw
     expect(screen.getByText('diary_title')).toBeInTheDocument();
-    
+
     // Change date - this should trigger useEffect to load new entry
     const prevButton = screen.getByText('‹');
     fireEvent.click(prevButton);
-    
+
     // Should not throw and should update
     expect(screen.getByText('diary_title')).toBeInTheDocument();
   });
@@ -106,22 +106,27 @@ describe('Diary.tsx - Medium Priority Fixes', () => {
       },
     };
     localStorageMock.getItem.mockReturnValue(JSON.stringify(storedEntry));
-    
+
     render(
-      <Diary waterTargetLiters={2.5} nutritionalResults={mockNutritionalResults} />
+      <Diary nutritionalResults={mockNutritionalResults} mealCount={4} />
     );
-    
+
     // Should show the loaded entry for today
     expect(screen.getByDisplayValue('Test breakfast')).toBeInTheDocument();
   });
 
-  it('persists entry changes via useEffect', () => {
-    render(<Diary waterTargetLiters={2.5} nutritionalResults={mockNutritionalResults} />);
-    
-    // Add water glass - this should trigger persistence
-    const waterPlusButton = screen.getByText('+');
-    fireEvent.click(waterPlusButton);
-    
+  it('persists entry changes including wellness data', () => {
+    render(<Diary nutritionalResults={mockNutritionalResults} mealCount={4} />);
+
+    // Update transit score - this should trigger persistence
+    // First switch to the transit tab by clicking the transit button in the wellbeing section
+    const transitTabButton = screen.getByRole('button', { name: /diary_transit_title/i });
+    fireEvent.click(transitTabButton);
+
+    // Click on transit score button '1'
+    const transitScoreButton = screen.getByRole('button', { name: '1' });
+    fireEvent.click(transitScoreButton);
+
     // Should persist to localStorage
     expect(localStorageMock.setItem).toHaveBeenCalled();
   });
@@ -129,14 +134,14 @@ describe('Diary.tsx - Medium Priority Fixes', () => {
   it('does not call setState during render for date changes', () => {
     // This is a regression test for the fix where setState was called during render
     // The fix moved the date loading logic to useEffect with dateKey dependency
-    
+
     render(
-      <Diary waterTargetLiters={2.5} nutritionalResults={mockNutritionalResults} />
+      <Diary nutritionalResults={mockNutritionalResults} mealCount={4} />
     );
-    
+
     // Initial render should not throw
     expect(screen.getByText('diary_title')).toBeInTheDocument();
-    
+
     // Change date - this should trigger useEffect to load new entry
     const prevButton = screen.getByText('‹');
     fireEvent.click(prevButton);

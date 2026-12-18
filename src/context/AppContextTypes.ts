@@ -2,7 +2,47 @@ import type { NutritionalResults, UserData } from '../utils/nutritionEngine';
 import type { DietPlanState, DayPlan, MealPortion } from '../types/dietPlan';
 import type { ReactNode } from 'react';
 
-export type TabId = 'calc' | 'diary' | 'diet' | 'recipes' | 'shopping' | 'workout' | 'foods' | 'devices' | 'hub' | 'changelog' | 'developer' | 'sleep' | 'meds';
+export type TabId = 'calc' | 'diary' | 'diet' | 'recipes' | 'shopping' | 'workout' | 'foods' | 'devices' | 'hub' | 'changelog' | 'developer' | 'sleep' | 'meds' | 'water';
+
+// Type for theme colors
+export type AccentColor = 'default' | 'blue' | 'green' | 'purple' | 'orange' | 'red';
+
+// Type for font families
+export type FontFamily = 'default' | 'inter' | 'roboto' | 'system' | 'mono';
+
+// Type for water serving sizes
+export interface WaterServing {
+  label: string;
+  ml: number;
+  icon: string;
+}
+
+// Predefiniti formati acqua (valori internazionali)
+export const WATER_SERVINGS: WaterServing[] = [
+  { label: 'Bicchiere', ml: 200, icon: '🥤' },
+  { label: 'Tazza', ml: 240, icon: '☕' },
+  { label: 'Bottiglietta', ml: 500, icon: '🍼' },
+  { label: 'Bottiglia', ml: 750, icon: '💧' },
+];
+
+// Color palette for accent colors
+export const ACCENT_COLORS: Record<AccentColor, string> = {
+  default: '#aa3bff',   // Viola orig
+  blue: '#3b82f6',      // Blu
+  green: '#10b981',     // Verde
+  purple: '#8b5cf6',    // Violino
+  orange: '#f59e0b',    // Arancione
+  red: '#ef4444',       // Rosso
+};
+
+// Font families CSS
+export const FONT_FAMILIES: Record<FontFamily, string> = {
+  default: "system-ui, 'Segoe UI', Roboto, sans-serif",
+  inter: "Inter, system-ui, sans-serif",
+  roboto: "Roboto, system-ui, sans-serif",
+  system: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+  mono: "ui-monospace, Consolas, 'JetBrains Mono', monospace",
+};
 
 // Type for the full return value of useDietPlan hook
 export interface DietPlanHookReturn {
@@ -19,6 +59,12 @@ export interface DietPlanHookReturn {
   updateStartDate: (newStartDate: string) => void;
   regenerateDays: (results: NutritionalResults, userData: UserData | null) => void;
   isLoading: boolean;
+}
+
+// Water entry interface
+export interface WaterEntry {
+  date: string;
+  amount: number; // in ml
 }
 
 export interface AppContextValue {
@@ -48,6 +94,31 @@ export interface AppContextValue {
   isMedicationEnabled: boolean;
   setMedicationEnabled: (enabled: boolean) => void;
   handleEnablementChange: (tab: 'diet' | 'workout' | 'meds' | 'calculator', newValue: boolean) => void;
+  // Additional tab visibility toggles
+  isDiaryEnabled: boolean;
+  setDiaryEnabled: (enabled: boolean) => void;
+  isRecipesEnabled: boolean;
+  setRecipesEnabled: (enabled: boolean) => void;
+  isShoppingEnabled: boolean;
+  setShoppingEnabled: (enabled: boolean) => void;
+  isSleepEnabled: boolean;
+  setSleepEnabled: (enabled: boolean) => void;
+  isFoodsEnabled: boolean;
+  setFoodsEnabled: (enabled: boolean) => void;
+  isHubEnabled: boolean;
+  setHubEnabled: (enabled: boolean) => void;
+  isWaterEnabled: boolean;
+  setWaterEnabled: (enabled: boolean) => void;
+  handleVisibilityChange: (tab: 'diary' | 'recipes' | 'shopping' | 'sleep' | 'foods' | 'hub' | 'water', newValue: boolean) => void;
+  // Theme customization
+  accentColor: AccentColor;
+  setAccentColor: (color: AccentColor) => void;
+  fontFamily: FontFamily;
+  setFontFamily: (font: FontFamily) => void;
+  // Water tracking
+  waterEntries: WaterEntry[];
+  addWater: (amount: number) => void;
+  clearWater: () => void;
   // Changelog notification badge
   hasNewChangelog: boolean;
   onMarkChangelogSeen: () => void;

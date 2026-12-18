@@ -20,6 +20,7 @@ const INFO_KEYS = [
   'condition_hypothyroidism',
   'condition_hyperthyroidism',
   'condition_celiac',
+  'condition_crohn',
   'condition_pregnancy',
   'condition_menopause',
   'condition_pcos',
