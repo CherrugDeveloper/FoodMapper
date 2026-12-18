@@ -1,5 +1,26 @@
 # FoodMapper
 
+## v2.13.4
+
+### Added
+- **Extended Tab Toggles**: Added individual enablement toggles for all secondary tabs (Diario, Ricette, Spesa, Sonno, Alimenti, Hub) inside the Settings submenu, wired to the AppContext visibility state.
+- **Water Tab Visibility**: Added the "Acqua" tab with `isWaterEnabled` toggle in Settings, visible only when both the tab list and AppContext toggle allow it.
+- **Accent Color & Font Customization**: Added appearance personalization in Settings — 6 accent colors (Emerald, Blue, Violet, Rose, Amber, Slate) and 4 font-family choices (Sans, Serif, Mono, Rounded). Preferences persist in localStorage.
+
+### Changed
+- **App.tsx Tab Filtering**: The `TABS` array is now filtered through AppContext visibility flags for proper tab hiding.
+- **FloatingFooter Lazy Loading**: `Changelog` and `DeveloperCard` are now lazily imported with `React.lazy()` and rendered inside `Suspense` boundaries.
+- **E2E Test Selectors**: Updated tests to use new `fob-*` data-testid attributes.
+
+### Fixed
+- **FOB Modal Rendering**: Fixed flash-of-empty-content when opening the FOB submenu by proper Suspense boundaries.
+
+### Tests
+- `npm run lint`: 0 errors, 0 warnings
+- `npx tsc --noEmit`: passes with no errors
+- `npm run test:run`: 251 tests passing across 23 test files
+- `npm run build`: successful production build
+
 ## v2.13.0
 
 ### Added
