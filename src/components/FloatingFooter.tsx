@@ -104,6 +104,7 @@ function SettingsView(_props: SettingsViewProps) {
   
   const [debugLog, setDebugLog] = useState<string[]>([]);
   const [theme, setTheme] = useState<'light' | 'dark' | 'system'>('system');
+  const [showTabSection, setShowTabSection] = useState(true);
   
   const toggleTab = useCallback((tab: string) => {
     const timestamp = new Date().toISOString();
@@ -174,200 +175,179 @@ Platform: ${typeof navigator !== 'undefined' ? navigator.platform : 'N/A'}
 
   return (
     <div className="space-y-5 max-h-[70vh] overflow-y-auto">
-      {/* Visibilità Tab */}
+      {/* Visibilità Tab - Accordion */}
       <div className="bg-(--code-bg) border border-(--border) rounded-2xl p-5">
-        <h5 className="text-sm font-semibold text-(--text-h) mb-3 flex items-center gap-2">
-          <span>👁️</span> Visibilità Tab
-        </h5>
-        <div className="space-y-3">
-          <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
-            <div>
-              <span className="text-sm font-medium text-(--text-h) block">Calcolatore</span>
-              <span className="text-xs text-(--text) opacity-70 block">{isCalculatorEnabled ? 'Abilitato' : 'Disabilitato'}</span>
+        <button
+          type="button"
+          onClick={() => setShowTabSection(!showTabSection)}
+          className="flex items-center justify-between w-full mb-3 text-left"
+          aria-expanded={showTabSection}
+        >
+          <h5 className="text-sm font-semibold text-(--text-h) flex items-center gap-2">
+            <span>👁️</span> Visibilità Tab
+          </h5>
+          <span className="text-xl transition-transform duration-300" style={{ transform: showTabSection ? 'rotate(180deg)' : 'rotate(0deg)' }}>
+            ▼
+          </span>
+        </button>
+        {showTabSection && (
+          <div className="space-y-3">
+            <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
+              <span className="text-sm font-medium text-(--text-h)">Calcolatore</span>
+              <label className="relative inline-flex items-center cursor-pointer shrink-0">
+                <input
+                  type="checkbox"
+                  checked={isCalculatorEnabled}
+                  onChange={() => { handleEnablementChange('calculator', !isCalculatorEnabled); toggleTab('calculator'); }}
+                  className="sr-only peer"
+                />
+                <div className={`w-11 h-6 rounded-full transition-colors ${isCalculatorEnabled ? 'bg-(--accent)' : 'bg-(--border)'} peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-(--accent)`}>
+                  <span className={`block w-5 h-5 rounded-full bg-white shadow-lg transform transition-transform ${isCalculatorEnabled ? 'translate-x-5' : 'translate-x-0'}`} />
+                </div>
+              </label>
             </div>
-            <label className="relative inline-flex items-center cursor-pointer">
-              <input
-                type="checkbox"
-                checked={isCalculatorEnabled}
-                onChange={() => { handleEnablementChange('calculator', !isCalculatorEnabled); toggleTab('calculator'); }}
-                className="sr-only peer"
-              />
-              <div className={`w-11 h-6 rounded-full transition-colors ${isCalculatorEnabled ? 'bg-(--accent)' : 'bg-(--border)'} peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-(--accent)`}>
-                <span className={`block w-5 h-5 rounded-full bg-white shadow-lg transform transition-transform ${isCalculatorEnabled ? 'translate-x-5' : 'translate-x-0'}`} />
-              </div>
-            </label>
-          </div>
-          <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
-            <div>
-              <span className="text-sm font-medium text-(--text-h) block">Dieta</span>
-              <span className="text-xs text-(--text) opacity-70 block">{isDietEnabled ? 'Abilitata' : 'Disabilitata'}</span>
+            <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
+              <span className="text-sm font-medium text-(--text-h)">Dieta</span>
+              <label className="relative inline-flex items-center cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={isDietEnabled}
+                  onChange={() => { setDietEnabled(!isDietEnabled); toggleTab('diet'); }}
+                  className="sr-only peer"
+                />
+                <div className={`w-11 h-6 rounded-full transition-colors ${isDietEnabled ? 'bg-(--accent)' : 'bg-(--border)'} peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-(--accent)`}>
+                  <span className={`block w-5 h-5 rounded-full bg-white shadow-lg transform transition-transform ${isDietEnabled ? 'translate-x-5' : 'translate-x-0'}`} />
+                </div>
+              </label>
             </div>
-            <label className="relative inline-flex items-center cursor-pointer">
-              <input
-                type="checkbox"
-                checked={isDietEnabled}
-                onChange={() => { setDietEnabled(!isDietEnabled); toggleTab('diet'); }}
-                className="sr-only peer"
-              />
-              <div className={`w-11 h-6 rounded-full transition-colors ${isDietEnabled ? 'bg-(--accent)' : 'bg-(--border)'} peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-(--accent)`}>
-                <span className={`block w-5 h-5 rounded-full bg-white shadow-lg transform transition-transform ${isDietEnabled ? 'translate-x-5' : 'translate-x-0'}`} />
-              </div>
-            </label>
-          </div>
-          <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
-            <div>
-              <span className="text-sm font-medium text-(--text-h) block">Allenamento</span>
-              <span className="text-xs text-(--text) opacity-70 block">{isWorkoutEnabled ? 'Abilitato' : 'Disabilitato'}</span>
+            <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
+              <span className="text-sm font-medium text-(--text-h)">Allenamento</span>
+              <label className="relative inline-flex items-center cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={isWorkoutEnabled}
+                  onChange={() => { setWorkoutEnabled(!isWorkoutEnabled); toggleTab('workout'); }}
+                  className="sr-only peer"
+                />
+                <div className={`w-11 h-6 rounded-full transition-colors ${isWorkoutEnabled ? 'bg-(--accent)' : 'bg-(--border)'} peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-(--accent)`}>
+                  <span className={`block w-5 h-5 rounded-full bg-white shadow-lg transform transition-transform ${isWorkoutEnabled ? 'translate-x-5' : 'translate-x-0'}`} />
+                </div>
+              </label>
             </div>
-            <label className="relative inline-flex items-center cursor-pointer">
-              <input
-                type="checkbox"
-                checked={isWorkoutEnabled}
-                onChange={() => { setWorkoutEnabled(!isWorkoutEnabled); toggleTab('workout'); }}
-                className="sr-only peer"
-              />
-              <div className={`w-11 h-6 rounded-full transition-colors ${isWorkoutEnabled ? 'bg-(--accent)' : 'bg-(--border)'} peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-(--accent)`}>
-                <span className={`block w-5 h-5 rounded-full bg-white shadow-lg transform transition-transform ${isWorkoutEnabled ? 'translate-x-5' : 'translate-x-0'}`} />
-              </div>
-            </label>
-          </div>
-          <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
-            <div>
-              <span className="text-sm font-medium text-(--text-h) block">Farmaci</span>
-              <span className="text-xs text-(--text) opacity-70 block">{isMedicationEnabled ? 'Abilitato' : 'Disabilitato'}</span>
+            <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
+              <span className="text-sm font-medium text-(--text-h)">Farmaci</span>
+              <label className="relative inline-flex items-center cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={isMedicationEnabled}
+                  onChange={() => { setMedicationEnabled(!isMedicationEnabled); toggleTab('meds'); }}
+                  className="sr-only peer"
+                />
+                <div className={`w-11 h-6 rounded-full transition-colors ${isMedicationEnabled ? 'bg-(--accent)' : 'bg-(--border)'} peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-(--accent)`}>
+                  <span className={`block w-5 h-5 rounded-full bg-white shadow-lg transform transition-transform ${isMedicationEnabled ? 'translate-x-5' : 'translate-x-0'}`} />
+                </div>
+              </label>
             </div>
-            <label className="relative inline-flex items-center cursor-pointer">
-              <input
-                type="checkbox"
-                checked={isMedicationEnabled}
-                onChange={() => { setMedicationEnabled(!isMedicationEnabled); toggleTab('meds'); }}
-                className="sr-only peer"
-              />
-              <div className={`w-11 h-6 rounded-full transition-colors ${isMedicationEnabled ? 'bg-(--accent)' : 'bg-(--border)'} peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-(--accent)`}>
-                <span className={`block w-5 h-5 rounded-full bg-white shadow-lg transform transition-transform ${isMedicationEnabled ? 'translate-x-5' : 'translate-x-0'}`} />
-              </div>
-            </label>
-          </div>
-          <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
-            <div>
-              <span className="text-sm font-medium text-(--text-h) block">Diario</span>
-              <span className="text-xs text-(--text) opacity-70 block">{isDiaryEnabled ? 'Abilitato' : 'Disabilitato'}</span>
+            <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
+              <span className="text-sm font-medium text-(--text-h)">Diario</span>
+              <label className="relative inline-flex items-center cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={isDiaryEnabled}
+                  onChange={() => { setDiaryEnabled(!isDiaryEnabled); handleVisibilityChange('diary', !isDiaryEnabled); }}
+                  className="sr-only peer"
+                />
+                <div className={`w-11 h-6 rounded-full transition-colors ${isDiaryEnabled ? 'bg-(--accent)' : 'bg-(--border)'} peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-(--accent)`}>
+                  <span className={`block w-5 h-5 rounded-full bg-white shadow-lg transform transition-transform ${isDiaryEnabled ? 'translate-x-5' : 'translate-x-0'}`} />
+                </div>
+              </label>
             </div>
-            <label className="relative inline-flex items-center cursor-pointer">
-              <input
-                type="checkbox"
-                checked={isDiaryEnabled}
-                onChange={() => { setDiaryEnabled(!isDiaryEnabled); handleVisibilityChange('diary', !isDiaryEnabled); }}
-                className="sr-only peer"
-              />
-              <div className={`w-11 h-6 rounded-full transition-colors ${isDiaryEnabled ? 'bg-(--accent)' : 'bg-(--border)'} peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-(--accent)`}>
-                <span className={`block w-5 h-5 rounded-full bg-white shadow-lg transform transition-transform ${isDiaryEnabled ? 'translate-x-5' : 'translate-x-0'}`} />
-              </div>
-            </label>
-          </div>
-          <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
-            <div>
-              <span className="text-sm font-medium text-(--text-h) block">Ricette</span>
-              <span className="text-xs text-(--text) opacity-70 block">{isRecipesEnabled ? 'Abilitata' : 'Disabilitata'}</span>
+            <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
+              <span className="text-sm font-medium text-(--text-h)">Ricette</span>
+              <label className="relative inline-flex items-center cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={isRecipesEnabled}
+                  onChange={() => { setRecipesEnabled(!isRecipesEnabled); handleVisibilityChange('recipes', !isRecipesEnabled); }}
+                  className="sr-only peer"
+                />
+                <div className={`w-11 h-6 rounded-full transition-colors ${isRecipesEnabled ? 'bg-(--accent)' : 'bg-(--border)'} peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-(--accent)`}>
+                  <span className={`block w-5 h-5 rounded-full bg-white shadow-lg transform transition-transform ${isRecipesEnabled ? 'translate-x-5' : 'translate-x-0'}`} />
+                </div>
+              </label>
             </div>
-            <label className="relative inline-flex items-center cursor-pointer">
-              <input
-                type="checkbox"
-                checked={isRecipesEnabled}
-                onChange={() => { setRecipesEnabled(!isRecipesEnabled); handleVisibilityChange('recipes', !isRecipesEnabled); }}
-                className="sr-only peer"
-              />
-              <div className={`w-11 h-6 rounded-full transition-colors ${isRecipesEnabled ? 'bg-(--accent)' : 'bg-(--border)'} peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-(--accent)`}>
-                <span className={`block w-5 h-5 rounded-full bg-white shadow-lg transform transition-transform ${isRecipesEnabled ? 'translate-x-5' : 'translate-x-0'}`} />
-              </div>
-            </label>
-          </div>
-          <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
-            <div>
-              <span className="text-sm font-medium text-(--text-h) block">Spesa</span>
-              <span className="text-xs text-(--text) opacity-70 block">{isShoppingEnabled ? 'Abilitata' : 'Disabilitata'}</span>
+            <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
+              <span className="text-sm font-medium text-(--text-h)">Spesa</span>
+              <label className="relative inline-flex items-center cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={isShoppingEnabled}
+                  onChange={() => { setShoppingEnabled(!isShoppingEnabled); handleVisibilityChange('shopping', !isShoppingEnabled); }}
+                  className="sr-only peer"
+                />
+                <div className={`w-11 h-6 rounded-full transition-colors ${isShoppingEnabled ? 'bg-(--accent)' : 'bg-(--border)'} peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-(--accent)`}>
+                  <span className={`block w-5 h-5 rounded-full bg-white shadow-lg transform transition-transform ${isShoppingEnabled ? 'translate-x-5' : 'translate-x-0'}`} />
+                </div>
+              </label>
             </div>
-            <label className="relative inline-flex items-center cursor-pointer">
-              <input
-                type="checkbox"
-                checked={isShoppingEnabled}
-                onChange={() => { setShoppingEnabled(!isShoppingEnabled); handleVisibilityChange('shopping', !isShoppingEnabled); }}
-                className="sr-only peer"
-              />
-              <div className={`w-11 h-6 rounded-full transition-colors ${isShoppingEnabled ? 'bg-(--accent)' : 'bg-(--border)'} peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-(--accent)`}>
-                <span className={`block w-5 h-5 rounded-full bg-white shadow-lg transform transition-transform ${isShoppingEnabled ? 'translate-x-5' : 'translate-x-0'}`} />
-              </div>
-            </label>
-          </div>
-          <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
-            <div>
-              <span className="text-sm font-medium text-(--text-h) block">Sonno</span>
-              <span className="text-xs text-(--text) opacity-70 block">{isSleepEnabled ? 'Abilitato' : 'Disabilitato'}</span>
+            <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
+              <span className="text-sm font-medium text-(--text-h)">Sonno</span>
+              <label className="relative inline-flex items-center cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={isSleepEnabled}
+                  onChange={() => { setSleepEnabled(!isSleepEnabled); handleVisibilityChange('sleep', !isSleepEnabled); }}
+                  className="sr-only peer"
+                />
+                <div className={`w-11 h-6 rounded-full transition-colors ${isSleepEnabled ? 'bg-(--accent)' : 'bg-(--border)'} peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-(--accent)`}>
+                  <span className={`block w-5 h-5 rounded-full bg-white shadow-lg transform transition-transform ${isSleepEnabled ? 'translate-x-5' : 'translate-x-0'}`} />
+                </div>
+              </label>
             </div>
-            <label className="relative inline-flex items-center cursor-pointer">
-              <input
-                type="checkbox"
-                checked={isSleepEnabled}
-                onChange={() => { setSleepEnabled(!isSleepEnabled); handleVisibilityChange('sleep', !isSleepEnabled); }}
-                className="sr-only peer"
-              />
-              <div className={`w-11 h-6 rounded-full transition-colors ${isSleepEnabled ? 'bg-(--accent)' : 'bg-(--border)'} peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-(--accent)`}>
-                <span className={`block w-5 h-5 rounded-full bg-white shadow-lg transform transition-transform ${isSleepEnabled ? 'translate-x-5' : 'translate-x-0'}`} />
-              </div>
-            </label>
-          </div>
-          <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
-            <div>
-              <span className="text-sm font-medium text-(--text-h) block">Cibi</span>
-              <span className="text-xs text-(--text) opacity-70 block">{isFoodsEnabled ? 'Abilitato' : 'Disabilitato'}</span>
+            <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
+              <span className="text-sm font-medium text-(--text-h)">Cibi</span>
+              <label className="relative inline-flex items-center cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={isFoodsEnabled}
+                  onChange={() => { setFoodsEnabled(!isFoodsEnabled); handleVisibilityChange('foods', !isFoodsEnabled); }}
+                  className="sr-only peer"
+                />
+                <div className={`w-11 h-6 rounded-full transition-colors ${isFoodsEnabled ? 'bg-(--accent)' : 'bg-(--border)'} peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-(--accent)`}>
+                  <span className={`block w-5 h-5 rounded-full bg-white shadow-lg transform transition-transform ${isFoodsEnabled ? 'translate-x-5' : 'translate-x-0'}`} />
+                </div>
+              </label>
             </div>
-            <label className="relative inline-flex items-center cursor-pointer">
-              <input
-                type="checkbox"
-                checked={isFoodsEnabled}
-                onChange={() => { setFoodsEnabled(!isFoodsEnabled); handleVisibilityChange('foods', !isFoodsEnabled); }}
-                className="sr-only peer"
-              />
-              <div className={`w-11 h-6 rounded-full transition-colors ${isFoodsEnabled ? 'bg-(--accent)' : 'bg-(--border)'} peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-(--accent)`}>
-                <span className={`block w-5 h-5 rounded-full bg-white shadow-lg transform transition-transform ${isFoodsEnabled ? 'translate-x-5' : 'translate-x-0'}`} />
-              </div>
-            </label>
-          </div>
-          <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
-            <div>
-              <span className="text-sm font-medium text-(--text-h) block">Hub</span>
-              <span className="text-xs text-(--text) opacity-70 block">{isHubEnabled ? 'Abilitato' : 'Disabilitato'}</span>
+            <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
+              <span className="text-sm font-medium text-(--text-h)">Hub</span>
+              <label className="relative inline-flex items-center cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={isHubEnabled}
+                  onChange={() => { setHubEnabled(!isHubEnabled); handleVisibilityChange('hub', !isHubEnabled); }}
+                  className="sr-only peer"
+                />
+                <div className={`w-11 h-6 rounded-full transition-colors ${isHubEnabled ? 'bg-(--accent)' : 'bg-(--border)'} peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-(--accent)`}>
+                  <span className={`block w-5 h-5 rounded-full bg-white shadow-lg transform transition-transform ${isHubEnabled ? 'translate-x-5' : 'translate-x-0'}`} />
+                </div>
+              </label>
             </div>
-            <label className="relative inline-flex items-center cursor-pointer">
-              <input
-                type="checkbox"
-                checked={isHubEnabled}
-                onChange={() => { setHubEnabled(!isHubEnabled); handleVisibilityChange('hub', !isHubEnabled); }}
-                className="sr-only peer"
-              />
-              <div className={`w-11 h-6 rounded-full transition-colors ${isHubEnabled ? 'bg-(--accent)' : 'bg-(--border)'} peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-(--accent)`}>
-                <span className={`block w-5 h-5 rounded-full bg-white shadow-lg transform transition-transform ${isHubEnabled ? 'translate-x-5' : 'translate-x-0'}`} />
-              </div>
-            </label>
-          </div>
-          <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
-            <div>
-              <span className="text-sm font-medium text-(--text-h) block">Acqua</span>
-              <span className="text-xs text-(--text) opacity-70 block">{isWaterEnabled ? 'Abilitata' : 'Disabilitata'}</span>
+            <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
+              <span className="text-sm font-medium text-(--text-h)">Acqua</span>
+              <label className="relative inline-flex items-center cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={isWaterEnabled}
+                  onChange={() => { setWaterEnabled(!isWaterEnabled); handleVisibilityChange('water', !isWaterEnabled); }}
+                  className="sr-only peer"
+                />
+                <div className={`w-11 h-6 rounded-full transition-colors ${isWaterEnabled ? 'bg-(--accent)' : 'bg-(--border)'} peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-(--accent)`}>
+                  <span className={`block w-5 h-5 rounded-full bg-white shadow-lg transform transition-transform ${isWaterEnabled ? 'translate-x-5' : 'translate-x-0'}`} />
+                </div>
+              </label>
             </div>
-            <label className="relative inline-flex items-center cursor-pointer">
-              <input
-                type="checkbox"
-                checked={isWaterEnabled}
-                onChange={() => { setWaterEnabled(!isWaterEnabled); handleVisibilityChange('water', !isWaterEnabled); }}
-                className="sr-only peer"
-              />
-              <div className={`w-11 h-6 rounded-full transition-colors ${isWaterEnabled ? 'bg-(--accent)' : 'bg-(--border)'} peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-(--accent)`}>
-                <span className={`block w-5 h-5 rounded-full bg-white shadow-lg transform transition-transform ${isWaterEnabled ? 'translate-x-5' : 'translate-x-0'}`} />
-              </div>
-            </label>
           </div>
-        </div>
+        )}
       </div>
       
       {/* Log Debug */}
@@ -498,7 +478,7 @@ Platform: ${typeof navigator !== 'undefined' ? navigator.platform : 'N/A'}
                 className={`font-preview-${key} text-xs text-(--text) truncate w-full`}
                 style={{ fontFamily: font }}
               >
-                Muestra visualizzazione
+                Anteprima font
               </span>
               {fontFamily === key && (
                 <span className="w-2 h-2 rounded-full bg-(--accent) mt-1"></span>

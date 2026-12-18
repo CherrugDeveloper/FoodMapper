@@ -104,16 +104,9 @@ export default function WaterTracker({ waterTargetLiters = null, className = '' 
   const addServing = (ml: number) => {
     const id = `water-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
     const entry: TimedWaterEntry = { id, time: formatTime(new Date()), ml };
+    // Sincronizza con il context (localStorage persistente): aggiungi solo l'incremento effettivo
+    addWater(ml);
     setEntries(prev => [...prev, entry]);
-    // Sincronizza con il context (localStorage persistente) solo se non è l'entry aggregata odierna
-    const dailyId = 'day-total';
-    if (entries.some(e => e.id === dailyId)) {
-      // Se esiste già il totale del giorno, aggiungiamo la differenza
-      const currentTotal = entries.find(e => e.id === dailyId)?.ml ?? 0;
-      addWater(Math.max(0, ml - currentTotal));
-    } else {
-      addWater(ml);
-    }
   };
 
   const removeEntry = (id: string) => {
@@ -121,10 +114,13 @@ export default function WaterTracker({ waterTargetLiters = null, className = '' 
       const removed = prev.find(e => e.id === id);
       const next = prev.filter(e => e.id !== id);
       if (removed) {
-        // Sottrai dal context (minimo 0)
-        const currentTotal = waterEntries.find(e => e.date === today)?.amount ?? 0;
-        addWater(0); // no-op per garantire il tipo
-        void currentTotal;
+        // Sottrai dal context in modo sicuro (minimo 0)
+        const todayEntry = waterEntries.find(e => e.date === today);
+        if (todayEntry) {
+          const remaining = Math.max(0, todayEntry.amount - removed.ml);
+          const delta = remaining - todayEntry.amount;
+          addWater(delta);
+        }
       }
       return next;
     });

@@ -161,6 +161,7 @@ html, body, :root {
     --mono: ui-monospace, Consolas, monospace;
 
     font: 18px/145% var(--sans);
+    font-family: var(--sans), var(--mono), system-ui, 'Segoe UI', Roboto, sans-serif;
     letter-spacing: 0.18px;
     color-scheme: light dark;
     color: var(--text);

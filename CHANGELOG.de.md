@@ -1,3 +1,25 @@
+## [2.14.0] - 2026-12-18
+
+### Hinzugefügt
+- **Benutzerbestätigte Tagesbuch-Eingabevalidierung**: `src/components/Diary.tsx` prüft jede Grammänderung vor dem Anwenden gegen Plausibilitätsgrenzen — tägliche Gesamtkalorien über 5000 kcal, eine trockenes Lebensmittelportion über 500 g, eine Einzelfrage über 400 g, und ein tägliches Gesamtgewicht über 2500 g. Wenn eine Regel ausgelöst wird, wird die Bearbeitung in einen ausstehenden Zustand gehalten und ein Bestätigungsdialog bietet **Bestätigen**, **Ändern**, und **Abbrechen**: Bestätigen wendet den Wert an, Ändern öffnet die Eingabe erneut zur Korrektur, Abbrechen stellt die vorherigen Grammwerte wieder her. `projectDailyTotals` subtrahiert nur die alten Gramme des aktuellen Eintrags, sodass die Projektion bei einer Bearbeitung einer bereits eingetragenen Lebensmittelzutat konsistent bleibt, und trockene Lebensmittel (`DRY_FOOD_IDS` = `'54'`, `'208b'`, `'209b'`) sind von der 500-g-Regel ausgenommen.
+- **Validierungstranslationen**: Hinzugefügte deutsche i18n-Schlüssel für den neuen Dialog — `diary_validation_title`, `diary_validation_modify`, `diary_validation_calories_high`, `diary_validation_single_portion`, `diary_validation_portion`, `diary_validation_total_weight`, `diary_validation_food`, `diary_validation_grams`, `diary_cancel`, und `diary_confirm`.
+
+### Geändert
+- **FloatingFooter-Einstellungsbereich**: Der Abschnitt "Tab-Sichtbarkeit" wurde in ein expandierbares Akkordeon umgewandelt, sodass sekundäre Tab-Schalter per Vorgabe einklappbar sind und das Einstellungsuntermenü kompakt bleibt.
+- **FloatingFooter-Schalterbeschriftungen**: Entfernt den redundanten Statustext "Aktiviert/Deaktiviert" neben jedem Tab-Schalter — die Schalterposition gibt nun den Zustand allein an.
+- **FloatingFooter-Typografie**: Korrigierte die Schaltflächenbeschriftung für die Schriftvorschau von "Muestra visualiz." (Spanisch) zu "Font Preview" (Englisch), und ausgerichtete Sekundär-Tab-Namen mit den Haupt-Navigationsetiketten.
+- **WaterTracker-Kontext-Synchronisierung**: `addServing` wendet nun den Betrag direkt über `addWater(ml)` anstatt sich gegen einen aggregierten `'day-total'`-Eintrag zu richten, und `removeEntry` subtrahiert die entfernten Milliliter vom Kontextgesamtwert mit einem `Math.max(0, ...)`-Boden. Gespeicherte Wassermengen in `localStorage` rutschen nicht mehr vom Bildschirmliste aus.
+
+### Korrigiert
+- **Globales Schriftfehler-Fallback**: Fügte `font-family: var(--sans), var(--mono), system-ui, 'Segoe UI', Roboto, sans-serif` zur Regel `html, body, :root` in `src/index.css` hinzu, sodass die in den Einstellungen ausgewählte Monoschriftschrift auch auf Elemente angewendet wird, die nur die Grundschrift erben, anstatt `font-family` selbst zu deklarieren.
+- **Argumentreihenfolge Tagesbuch-Validierung**: `handleGramsChange` übergibt `(newGrams, food, projectedTotalKcal, projectedTotalGrams)` an die Signatur `validateFoodEntry`, wobei vertauschte kcal/g-Vergleiche korrigiert werden, die fälschlicherweise die falsche Schwelle auslösten.
+
+### Tests
+- `npm run lint`: 0 Fehler, 0 Warnungen
+- `npx tsc --noEmit`: läuft ohne Fehler
+- `npm run test:run`: 251 Tests in 23 Testdateien bestanden
+- `npm run build`: erfolgreicher Produktionsbuild
+
 ## [2.13.3] - 2026-12-17
 
 ### Hinzugefügt

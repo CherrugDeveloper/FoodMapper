@@ -7,6 +7,35 @@ import type { NutritionalResults } from '../utils/nutritionEngine';
 import { calculateTotalNutrition, analyzeNutritionStatus } from '../utils/nutritionCalculator';
 import { FOODS_DATABASE } from '../utils/foodsData';
 
+// IDs degli alimenti secchi (dried fruit)
+const DRY_FOOD_IDS = new Set(['54', '208b', '209b']);
+
+// Helper per verificare se un alimento è secco
+const isDryFood = (foodId: string): boolean => DRY_FOOD_IDS.has(foodId);
+
+// Threshold per la validazione
+const CALORIE_WARNING_THRESHOLD = 5000; // kcal
+const PORTION_WARNING_THRESHOLD = 500; // g per cibo NON secco
+const SINGLE_PORTION_WARNING_THRESHOLD = 400; // g singola portione
+const TOTAL_WEIGHT_WARNING_THRESHOLD = 2500; // g totale giornaliero
+
+// Tipo per i messaggi di validazione
+interface ValidationIssue {
+  type: 'calorie' | 'portion' | 'single_portion' | 'total_weight';
+  message: string;
+  grams?: number;
+  foodName?: string;
+}
+
+// Tipo per l'ingresso alimento in attesa di validazione
+interface PendingFoodEntry {
+  field: MealField;
+  idx: number;
+  grams: number;
+  prevGrams: number;
+  food: FoodItem;
+}
+
 // Mapping from meal count to meal keys (matching mealGenerator.ts MEAL_KEYS_BY_COUNT)
 const MEAL_KEYS_BY_COUNT: Record<number, MealKey[]> = {
   1: ['cena'],
@@ -189,6 +218,11 @@ export const Diary: FC<DiaryProps> = ({ nutritionalResults, onGoToCalculator, me
   const [showNutritionDetail, setShowNutritionDetail] = useState(false);
   const [recentDaysRefreshKey, setRecentDaysRefreshKey] = useState(0);
 
+  // Stato per il modal di validazione input
+  const [pendingFoodEntry, setPendingFoodEntry] = useState<PendingFoodEntry | null>(null);
+  const [validationIssue, setValidationIssue] = useState<ValidationIssue | null>(null);
+  const [showValidationModal, setShowValidationModal] = useState(false);
+
   const dateKey = toISODate(selectedDate);
   const isToday = dateKey === toISODate(new Date());
   
@@ -241,6 +275,118 @@ export const Diary: FC<DiaryProps> = ({ nutritionalResults, onGoToCalculator, me
     });
   };
 
+  // Valida un inserimento sulla base dei totali proiettati (i totali attuali
+  // NON sono aggiornati: la modifica non è ancora stata applicata).
+  const validateFoodEntry = (
+    grams: number,
+    food: FoodItem,
+    projectedTotalKcal: number,
+    projectedTotalGrams: number
+  ): ValidationIssue | null => {
+    const dry = isDryFood(food.id);
+    if (grams > SINGLE_PORTION_WARNING_THRESHOLD) {
+      return {
+        type: 'single_portion',
+        message: t('diary_validation_single_portion', { defaultValue: 'Porzione singola superiore a 400g' }),
+        grams,
+        foodName: food.name
+      };
+    }
+    if (!dry && grams > PORTION_WARNING_THRESHOLD) {
+      return {
+        type: 'portion',
+        message: t('diary_validation_portion', { defaultValue: 'Porzione superiore a 500g per un alimento non secco' }),
+        grams,
+        foodName: food.name
+      };
+    }
+    if (projectedTotalKcal > CALORIE_WARNING_THRESHOLD) {
+      return {
+        type: 'calorie',
+        message: t('diary_validation_calories_high', { defaultValue: 'Le calorie giornaliere superano 5000 kcal' }),
+        grams,
+        foodName: food.name
+      };
+    }
+    if (projectedTotalGrams > TOTAL_WEIGHT_WARNING_THRESHOLD) {
+      return {
+        type: 'total_weight',
+        message: t('diary_validation_total_weight', { defaultValue: 'Il peso totale giornaliero supera 2500g' }),
+        grams,
+        foodName: food.name
+      };
+    }
+    return null;
+  };
+
+  // Applica la modifica delle grams all'entry indicato
+  const applyGramsChange = (grams: number, field: MealField, idx: number) => {
+    update({
+      foodEntries: {
+        ...entry.foodEntries,
+        [field]: entry.foodEntries[field].map((fe, i) => (i === idx ? { ...fe, grams } : fe))
+      }
+    });
+  };
+
+  // Calcolo nutrizionale giornaliero - memoizzato per evitare calcoli inutili
+  const allFoodEntries = useMemo(() => Object.values(entry.foodEntries).flat(), [entry.foodEntries]);
+  const dailyNutrition = useMemo(() => calculateTotalNutrition(allFoodEntries), [allFoodEntries]);
+  const nutritionAnalysis = useMemo(() => {
+    return nutritionalResults ? analyzeNutritionStatus(dailyNutrition, nutritionalResults) : null;
+  }, [dailyNutrition, nutritionalResults]);
+
+  // Calcola i totali giornalieri proiettati sostituendo SOLO la voce corrente
+  // (non tutte le voci con lo stesso foodId: lo stesso cibo può comparire in più pasti)
+  const projectDailyTotals = useCallback((newGrams: number, oldGrams: number, food: FoodItem) => {
+    const currentTotalGrams = allFoodEntries.reduce((sum, fe) => sum + fe.grams, 0);
+    const currentTotalKcal = dailyNutrition.totalKcal;
+    return {
+      projectedTotalGrams: currentTotalGrams - oldGrams + newGrams,
+      projectedTotalKcal: currentTotalKcal - (food.nutrition.calories * oldGrams / 100) + (food.nutrition.calories * newGrams / 100)
+    };
+  }, [allFoodEntries, dailyNutrition.totalKcal]);
+
+  // Gestisce l'onChange delle grams con convalida: il valore viene applicato subito
+  // (l'input resta controllato) e il modal permette di confermarlo o annullarlo.
+  const handleGramsChange = (idx: number, field: MealField, newGrams: number, food: FoodItem) => {
+    const currentEntry = entry.foodEntries[field][idx];
+    const oldGrams = currentEntry?.grams ?? 0;
+    const { projectedTotalGrams, projectedTotalKcal } = projectDailyTotals(newGrams, oldGrams, food);
+
+    const issue = validateFoodEntry(newGrams, food, projectedTotalKcal, projectedTotalGrams);
+    applyGramsChange(newGrams, field, idx);
+    if (issue) {
+      setValidationIssue(issue);
+      setPendingFoodEntry({ field, idx, grams: newGrams, prevGrams: oldGrams, food });
+      setShowValidationModal(true);
+    }
+  };
+
+  // Conferma dal modal: mantiene il valore già applicato
+  const confirmValidation = () => {
+    setShowValidationModal(false);
+    setPendingFoodEntry(null);
+    setValidationIssue(null);
+  };
+
+  // Modifica dal modal: chiude senza toccare il valore, l'utente può correggerlo
+  const modifyValidation = () => {
+    setShowValidationModal(false);
+    setPendingFoodEntry(null);
+    setValidationIssue(null);
+  };
+
+  // Annulla dal modal: ripristina il valore precedente
+  const cancelValidation = () => {
+    if (pendingFoodEntry) {
+      applyGramsChange(pendingFoodEntry.prevGrams, pendingFoodEntry.field, pendingFoodEntry.idx);
+    }
+    setShowValidationModal(false);
+    setPendingFoodEntry(null);
+    setValidationIssue(null);
+  };
+
   const resetMeal = (field: MealField) => {
     update({
       meals: { ...entry.meals, [field]: '' },
@@ -265,13 +411,6 @@ export const Diary: FC<DiaryProps> = ({ nutritionalResults, onGoToCalculator, me
       localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
     }
   };
-
-  // Calcolo nutrizionale giornaliero - memoizzato per evitare calcoli inutili
-  const allFoodEntries = useMemo(() => Object.values(entry.foodEntries).flat(), [entry.foodEntries]);
-  const dailyNutrition = useMemo(() => calculateTotalNutrition(allFoodEntries), [allFoodEntries]);
-  const nutritionAnalysis = useMemo(() => {
-    return nutritionalResults ? analyzeNutritionStatus(dailyNutrition, nutritionalResults) : null;
-  }, [dailyNutrition, nutritionalResults]);
 
   const shiftDay = (delta: number) => {
     setSelectedDate(prev => {
@@ -530,14 +669,7 @@ export const Diary: FC<DiaryProps> = ({ nutritionalResults, onGoToCalculator, me
                               value={foodEntry.grams}
                               onChange={(e) => {
                                 const newGrams = Number(e.target.value) || 0;
-                                const updatedEntries = [...entry.foodEntries[field]];
-                                updatedEntries[idx] = { ...foodEntry, grams: newGrams };
-                                update({
-                                  foodEntries: {
-                                    ...entry.foodEntries,
-                                    [field]: updatedEntries
-                                  }
-                                });
+                                handleGramsChange(idx, field, newGrams, foodEntry.food);
                               }}
                               className="w-12 sm:w-14 p-1 rounded border border-(--border) bg-(--bg) text-xs text-(--text-h) text-center shrink-0"
                               min="1"
@@ -646,6 +778,48 @@ export const Diary: FC<DiaryProps> = ({ nutritionalResults, onGoToCalculator, me
                 <button
                   onClick={resetDay}
                   className="flex-1 px-4 py-2 text-xs font-semibold rounded-lg bg-red-500 text-white hover:bg-red-600 cursor-pointer"
+                >
+                  {t('diary_confirm')}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Modal di validazione input */}
+        {showValidationModal && validationIssue && pendingFoodEntry && (
+          <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+            <div className="bg-(--bg) border border-(--border) rounded-2xl p-4 sm:p-6 max-w-sm w-full shadow-xl">
+              <h3 className="text-sm sm:text-base font-bold text-(--text-h) mb-2">
+                {t('diary_validation_title', { defaultValue: 'Conferma aggiunta alimento' })}
+              </h3>
+              <p className="text-xs sm:text-sm text-(--text) mb-4">{validationIssue.message}</p>
+              {validationIssue.foodName && (
+                <p className="text-xs text-(--text) mb-3">
+                  {t('diary_validation_food', { defaultValue: 'Alimento: {{name}}', name: validationIssue.foodName })}
+                </p>
+              )}
+              {validationIssue.grams && (
+                <p className="text-xs text-(--text) mb-4">
+                  {t('diary_validation_grams', { defaultValue: 'Porzione: {{grams}}g', grams: validationIssue.grams })}
+                </p>
+              )}
+              <div className="flex gap-2 justify-end">
+                <button
+                  onClick={modifyValidation}
+                  className="px-4 py-2 text-xs font-semibold rounded-lg border border-(--border) text-(--text) hover:bg-(--code-bg) cursor-pointer"
+                >
+                  {t('diary_validation_modify', { defaultValue: 'Modifica' })}
+                </button>
+                <button
+                  onClick={cancelValidation}
+                  className="px-4 py-2 text-xs font-semibold rounded-lg border border-(--border) text-(--text) hover:bg-(--code-bg) cursor-pointer"
+                >
+                  {t('diary_cancel')}
+                </button>
+                <button
+                  onClick={confirmValidation}
+                  className="px-4 py-2 text-xs font-semibold rounded-lg bg-(--accent) text-white hover:bg-(--accent-dark) cursor-pointer"
                 >
                   {t('diary_confirm')}
                 </button>

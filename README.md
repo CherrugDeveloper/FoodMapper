@@ -1,5 +1,26 @@
 # FoodMapper
 
+## v2.14.0
+
+### Added
+- **Food Entry Validation with User Confirmation**: Added input validation logic in `Diary.tsx` with configurable thresholds for food entries. When a user enters extreme quantities (>5000 kcal, >500g for non-dry portions, >400g for single portions, or >2500g for daily total), a confirmation modal appears with Keep, Edit, or Cancel options. Validation messages are translated in 5 languages with 10 new `diary_validation_*` i18n keys.
+- **Global Font Fallback Fix**: Added `font-family: var(--sans), var(--mono), system-ui, 'Segoe UI', Roboto, sans-serif;` to the `html, body, :root` rule in `src/index.css` for consistent font fallback across all browsers.
+
+### Changed
+- **WaterTracker Context Sync Fix**: Fixed `addServing` and `removeEntry` logic in `WaterTracker.tsx` to use `addWater(ml)` directly and subtraction with `Math.max(0, ...)` instead of inconsistent aggregated operations.
+- **FloatingFooter Accordion**: Converted the "Visibilità Tab" section into a collapsible accordion once the toggle logic is enabled. Removed `showSettingsSheet` state and using `useState` to control accordion expansion. Updated labels to "Anteprima font" instead of "Muestra visualizzazione".
+- **Validation Argument Order Fix**: Corrected the argument order in the `validateFoodEntry` call in `handleGramsChange` to pass parameters in the correct order (newGrams, food, projectedTotalKcal, projectedTotalGrams).
+
+### Fixed
+- **PayPal Button Layout**: Fixed vertical stacked-letter rendering bug in DeveloperCard.tsx PayPal button by constraining its container width.
+- **Medication Sync**: Medications entered in NutritionalCalculator.tsx now propagate to the global userData context via `setUserData`, so they correctly appear in MedicationsPage.tsx.
+
+### Tests
+- `npm run lint`: 0 errors, 0 warnings
+- `npx tsc --noEmit`: passes with no errors
+- `npm run test:run`: 251 tests passing across 23 test files
+- `npm run build`: successful production build
+
 ## v2.13.4
 
 ### Added

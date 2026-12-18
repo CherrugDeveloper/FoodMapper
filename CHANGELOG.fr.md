@@ -1,3 +1,24 @@
+## [2.14.0] - 2026-12-18
+
+### Ajouté
+- **Validation de l'entrée alimentaire avec confirmation utilisateur** : Ajout d'une logique de validation dans `Diary.tsx` avec seuils configurables pour les entrées alimentaires. Lorsqu'un utilisateur saisit des quantités anormales (>5000 kcal, >500g pour les portions non-dures, >400g pour les portions individuelles, ou >2500g pour le total journalier), une modalité de confirmation apparaît avec les options Conserver, Modifier, ou Annuler. Les messages de validation sont traduits en 5 langues avec 10 nouvelles clés `diary_validation_*`.
+- **Correction du code source global** : Ajout de `font-family: var(--sans), var(--mono), system-ui, 'Segoe UI', Roboto, sans-serif;` à la règle `html, body, :root` dans `src/index.css` pour une fallback police cohérente dans tous les navigateurs.
+
+### Modifié
+- **WaterTracker synchronisé avec le contexte** : Correction de la logique `addServing` et `removeEntry` dans `WaterTracker.tsx` pour utiliser directement la fonction `addWater` et la soustraction avec `Math.max(0, ...)` au lieu des opérations agrégées incohérentes.
+- **Accordion FloatingFooter** : Conversion de la section "Visibilità Tab" en un composant accordion pliable une fois la logique de toggle activée. Suppression de l'état `showSettingsSheet` et utilisation de `useState` pour contrôler l'expansion de l'accordion. Mise à jour des libellés "Anteprima font" au lieu de "Muestra visualizzazione".
+- **Ordre des arguments de validation** : Correction de l'ordre des arguments dans l'appel à `validateFoodEntry` dans `handleGramsChange` pour passer les paramètres dans le bon ordre (newGrams, food, projectedTotalKcal, projectedTotalGrams).
+
+### Corrigé
+- **Mise en page du bouton PayPal** : Limiter le conteneur SDK PayPal dans `DeveloperCard.tsx` avec `max-w-60 overflow-hidden`, corrigeant le bug de rendu vertical des lettres causé par la largeur `flex-1` non bornée.
+- **Synchronisation des médicaments** : Les médicaments saisis dans `NutritionalCalculator.tsx` propagent maintenant à travers le contexte global `userData` via `setUserData`, afin qu'ils apparaissent correctement dans `MedicationsPage.tsx`. Précédemment, le sélecteur ne mettait à jour que l'état local `formData`.
+
+### Tests
+- `npm run lint`: 0 erreurs, 0 avertissements
+- `npx tsc --noEmit`: passe sans erreur
+- `npm run test:run`: 251 tests passant sur 23 fichiers de test
+- `npm run build`: construction de production réussie
+
 ## [2.13.3] - 2026-12-17
 
 ### Ajouté

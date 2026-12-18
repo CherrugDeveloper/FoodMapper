@@ -1,3 +1,25 @@
+## [2.14.0] - 2026-12-18
+
+### Aggiunto
+- **Validazione Input Diario con Conferma Utente**: `src/components/Diary.tsx` ora valuta ogni modifica dei grammi contro soglie di plausibilità prima di applicarla — calorie giornaliere totali superiori a 5000 kcal, porzione di alimento non secco superiore a 500 g, porzione singola superiore a 400 g, e peso totale giornaliero superiore a 2500 g. Quando una regola si attiva, la modifica viene tenuta in uno stato pendente e appare una modale di conferma che offre **Conferma**, **Modifica**, e **Annulla**: confermare applica il valore, modificare riapre l'input per correggere, annullare ripristina i grammi precedenti. `projectDailyTotals` sottrae solo i vecchi grammi dell'entry corrente in modo che la proiezione resti coerente quando si modifica un alimento già registrato, e gli alimenti secchi (`DRY_FOOD_IDS` = `'54'`, `'208b'`, `'209b'`) sono esentati dalla regola delle 500 g.
+- **Traduzioni Validazione**: Aggiunti tasti i18n italiani per la nuova modale — `diary_validation_title`, `diary_validation_modify`, `diary_validation_calories_high`, `diary_validation_single_portion`, `diary_validation_portion`, `diary_validation_total_weight`, `diary_validation_food`, `diary_validation_grams`, `diary_cancel`, e `diary_confirm`.
+
+### Modificato
+- **Pannello Impostazioni FloatingFooter**: Convertita la sezione "Visibilità Tab" in un accordion espandibile in modo che i toggle dei secondary-tab siano compressi per default, mantenendo il sottomenu settings compatto.
+- **Etichette Toggle FloatingFooter**: Rimossi il testo redundante "Abilitato/Disabilitato" accanto a ogni toggle di tab — la posizione dello switch comunica lo stato da solo.
+- **Tipografia FloatingFooter**: Corretto l'etichetta anteprima font dal "Muestra visualizzazione" spagnolo all'italiano "Anteprima font", e allineati i nomi dei secondary tab con le etichette della navigazione principale.
+- **Sincronizzazione Context WaterTracker**: `addServing` applica ora l'incremento direttamente tramite `addWater(ml)` invece di fare la differenza con una voce aggregata `'day-total'`, e `removeEntry` sottrae i millilitri rimossi dal totale del contesto con un floor `Math.max(0, ...)`. I totali d'acqua persi in `localStorage` non si spostano più rispetto all'elenco delle voci a schermo.
+
+### Corretto
+- **Font Fallback Globale**: Aggiunto `font-family: var(--sans), var(--mono), system-ui, 'Segoe UI', Roboto, sans-serif` alla regola `html, body, :root` in `src/index.css`, in modo che la preferenza monospace selezionata nelle Impostazioni si applichi anche agli elementi che ereditano solo il font base invece di dichiarare `font-family` loro stessi.
+- **Ordine Argomenti Validazione Diario**: `handleGramsChange` passa `(newGrams, food, projectedTotalKcal, projectedTotalGrams)` corrispondente alla firma `validateFoodEntry`, correggendo le comparazioni kcal/grams scambiati che attivavano erroneamente la soglia sbagliata.
+
+### Test
+- `npm run lint`: 0 errori, 0 avvisi
+- `npx tsc --noEmit`: passa senza errori
+- `npm run test:run`: 251 test passanti su 23 file di test
+- `npm run build`: build di produzione riuscita
+
 ## [2.13.3] - 2026-12-17
 
 ### Aggiunto

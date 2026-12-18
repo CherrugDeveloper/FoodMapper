@@ -1,3 +1,25 @@
+## [2.14.0] - 2026-12-18
+
+### Added
+- **Diary Input Validation with User Confirmation**: `src/components/Diary.tsx` now evaluates every gram change against plausibility thresholds before applying it — total daily calories above 5000 kcal, a non-dry food portion above 500 g, a single portion above 400 g, and a total daily weight above 2500 g. When a rule triggers, the edit is held in a pending state and a confirmation modal offers **Confirm**, **Modify**, and **Cancel**: confirming applies the value, editing re-opens the input for correction, and cancelling restores the previous grams. `projectDailyTotals` subtracts only the current entry's old grams so the projection stays consistent when editing an already-logged food, and dry foods (`DRY_FOOD_IDS` = `'54'`, `'208b'`, `'209b'`) are exempt from the 500 g portion rule.
+- **Validation Translations**: Added English i18n keys for the new modal — `diary_validation_title`, `diary_validation_modify`, `diary_validation_calories_high`, `diary_validation_single_portion`, `diary_validation_portion`, `diary_validation_total_weight`, `diary_validation_food`, `diary_validation_grams`, `diary_cancel`, and `diary_confirm`.
+
+### Changed
+- **FloatingFooter Settings Panel**: Converted the "Tab Visibility" section into an expandable accordion so secondary-tab toggles are collapsed by default, keeping the settings submenu compact.
+- **FloatingFooter Toggle Labels**: Removed the redundant "Enabled/Disabled" status text next to each tab toggle — the switch position alone now conveys state.
+- **FloatingFooter Typography**: Corrected the font-preview label from the Spanish "Muestra visualiz." to the English "Font Preview", and aligned the secondary tab names with the main navigation labels.
+- **WaterTracker Context Sync**: `addServing` now applies the increment directly through `addWater(ml)` instead of diffing against a `'day-total'` aggregate entry, and `removeEntry` subtracts the removed milliliters from the context total with a `Math.max(0, ...)` floor. Persisted water totals in `localStorage` no longer drift from the on-screen entry list.
+
+### Fixed
+- **Global Font Fallback**: Added `font-family: var(--sans), var(--mono), system-ui, 'Segoe UI', Roboto, sans-serif` to the `html, body, :root` rule in `src/index.css`, so the monospace preference selected in Settings also applies to elements that only inherit the base font instead of declaring `font-family` themselves.
+- **Diary Validation Argument Order**: `handleGramsChange` passes `(newGrams, food, projectedTotalKcal, projectedTotalGrams)` matching the `validateFoodEntry` signature, fixing swapped kcal/grams comparisons that mis-triggered the wrong threshold.
+
+### Tests
+- `npm run lint`: 0 errors, 0 warnings
+- `npx tsc --noEmit`: passes with no errors
+- `npm run test:run`: 251 tests passing across 23 test files
+- `npm run build`: successful production build
+
 ## [2.13.3] - 2026-12-17
 
 ### Added

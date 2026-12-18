@@ -1,3 +1,25 @@
+## [2.14.0] - 2026-12-18
+
+### Agregado
+- **Validación de entrada del diario con confirmación del usuario**: `src/components/Diary.tsx` ahora evalúa cada cambio de gramos contra límites de plausibilidad antes de aplicarlo — calorías diarias totales por encima de 5000 kcal, una porción de alimento no seco superior a 500 g, una porción individual superior a 400 g, y un peso diario total superior a 2500 g. Cuando se activa una regla, la edición se mantiene en estado pendiente y un modal de confirmación ofrece **Confirmar**, **Modificar**, y **Cancelar**: confirmar aplica el valor, modificar reabre la entrada para corrección, y cancelar restaura los gramos previos. `projectDailyTotals` solo resta los antiguos gramos de la entrada actual para que la proyección se mantenga consistente al editar un alimento ya registrado, y los alimentos secos (`DRY_FOOD_IDS` = `'54'`, `'208b'`, `'209b'`) están exentos de la regla de 500 g.
+- **Traducciones de validación**: Añadidos los claves i18n en español para el nuevo modal — `diary_validation_title`, `diary_validation_modify`, `diary_validation_calories_high`, `diary_validation_single_portion`, `diary_validation_portion`, `diary_validation_total_weight`, `diary_validation_food`, `diary_validation_grams`, `diary_cancel`, y `diary_confirm`.
+
+### Cambiado
+- **Panel de ajustes de FloatingFooter**: Convertida la sección "Visibilidad de pestañas" en un acordeón expandible para que los interruptores de pestañas secundarias se colapsen por defecto, manteniendo el submenu de ajustes compacto.
+- **Etiquetas de interruptores de FloatingFooter**: Eliminado el texto redundante de estado "Habilitado/Deshabilitado" junto a cada interruptor de pestaña — la posición del interruptor ahora transmite solo el estado.
+- **Tipografía de FloatingFooter**: Corregida la etiqueta de vista previa de fuente del "Muestra visualiz." (español) al "Vista previa de fuente", y alineados los nombres de pestañas secundarias con las etiquetas de navegación principal.
+- **Sincronización de contexto de WaterTracker**: `addServing` ahora aplica el incremento directamente a través de `addWater(ml)` en lugar de diferenciar contra una entrada agregada `'day-total'`, y `removeEntry` resta los mililitros eliminados del total de contexto con un piso `Math.max(0, ...)`. Los totales de agua persistidos en `localStorage` ya no se desincrementan de la lista de entradas en pantalla.
+
+### Corregido
+- **Repliegue global de fuentes**: Añadido `font-family: var(--sans), var(--mono), system-ui, 'Segoe UI', Roboto, sans-serif` a la regla `html, body, :root` en `src/index.css`, para que la preferencia monoespaciada seleccionada en Ajustes se aplique también a elementos que solo heredan la fuente base en lugar de declarar `font-family` ellos mismos.
+- **Orden de argumentos de validación del diario**: `handleGramsChange` pasa `(newGrams, food, projectedTotalKcal, projectedTotalGrams)` que coincide con la firma `validateFoodEntry`, corrigiendo las comparaciones de kcal/gramos intercambiadas que activaban por error el umbral equivocado.
+
+### Tests
+- `npm run lint`: 0 errores, 0 advertencias
+- `npx tsc --noEmit`: pasa sin errores
+- `npm run test:run`: 251 tests aprobados en 23 archivos de test
+- `npm run build`: correcto build de producción
+
 ## [2.13.3] - 2026-12-17
 
 ### Agregado
