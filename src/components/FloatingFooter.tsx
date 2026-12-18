@@ -1,10 +1,12 @@
-import { useState, useCallback, useEffect, useRef } from 'react';
+import { useState, useCallback, useEffect, useRef, lazy, Suspense } from 'react';
 import { useSafeTranslation } from '../hooks/useSafeTranslation';
 import type { ReactNode } from 'react';
 import { useAppContext } from '../context/useAppContext';
 import { ACCENT_COLORS, FONT_FAMILIES } from '../context/AppContextTypes';
-import Changelog from './Changelog';
-import DeveloperCard from './DeveloperCard';
+
+// Lazy load components that are also dynamically imported in App.tsx
+const Changelog = lazy(() => import('./Changelog'));
+const DeveloperCard = lazy(() => import('./DeveloperCard'));
 
 interface FooterSubmenuItemProps {
   icon: string;
@@ -48,16 +50,16 @@ function Modal({ title, children, onClose, testId }: ModalProps) {
   if (!children) return null;
   
   return (
-    <div 
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 animate-fade-in"
+    <div
+      className="fixed inset-0 z-50 flex items-start justify-center p-4 bg-black/30 animate-fade-in"
       onClick={onClose}
       data-testid={testId}
     >
       <div
-        className="w-full max-w-3xl overflow-y-auto bg-(--bg) border border-(--border) rounded-2xl shadow-2xl p-4 sm:p-6 animate-slide-up"
+        className="w-full max-w-3xl max-h-[calc(100vh-2rem)] flex flex-col bg-(--bg) border border-(--border) rounded-2xl shadow-2xl p-4 sm:p-6 animate-slide-up"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex items-center justify-between mb-4 flex-shrink-0">
           <h3 className="text-lg sm:text-xl font-bold text-(--text-h)">{title}</h3>
           <button
             type="button"
@@ -68,7 +70,9 @@ function Modal({ title, children, onClose, testId }: ModalProps) {
             ✕
           </button>
         </div>
-        {children}
+        <div className="flex-1 overflow-y-auto">
+          {children}
+        </div>
       </div>
     </div>
   );
@@ -604,7 +608,9 @@ export default function FloatingFooter() {
           onClose={() => setShowChangelog(false)}
           testId="changelog-modal"
         >
-          <Changelog showHeader={false} />
+          <Suspense fallback={<div className="flex justify-center py-8 text-(--text)">Caricamento...</div>}>
+            <Changelog showHeader={false} />
+          </Suspense>
         </Modal>
       )}
       
@@ -614,7 +620,9 @@ export default function FloatingFooter() {
           onClose={() => setShowDeveloper(false)}
           testId="developer-modal"
         >
-          <DeveloperCard showHeader={false} />
+          <Suspense fallback={<div className="flex justify-center py-8 text-(--text)">Caricamento...</div>}>
+            <DeveloperCard showHeader={false} />
+          </Suspense>
         </Modal>
       )}
       

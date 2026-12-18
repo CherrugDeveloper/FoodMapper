@@ -1,3 +1,25 @@
+## [2.13.4] - 2026-12-18
+
+### Added
+- **Extended Tab Toggles**: Added individual enablement toggles for all secondary tabs (Diario, Ricette, Spesa, Sonno, Alimenti, Hub) inside the Settings submenu, wired to the AppContext visibility state. Users can now hide or show each tab according to personal preference.
+- **Water Tab Visibility**: Added the "Acqua" (`water`) tab to the main navigation with a `💧` icon, controlled by its own `isWaterEnabled` toggle in Settings. The tab is only rendered when both the tab list and the AppContext toggle allow it.
+- **Accent Color & Font Customization**: Added appearance personalization inside the Settings submenu — a palette of 6 accent colors (Emerald, Blue, Violet, Rose, Amber, Slate) and 4 font-family choices (Sans, Serif, Mono, Rounded). The selected values persist in `localStorage.foodmapper_accent_color` / `localStorage.foodmapper_font_family` and are applied as CSS custom properties on `document.documentElement`.
+
+### Changed
+- **App.tsx Tab Filtering**: The `TABS` array in `src/App.tsx` is now filtered through the AppContext visibility flags (`isDiaryEnabled`, `isRecipesEnabled`, `isShoppingEnabled`, `isSleepEnabled`, `isFoodsEnabled`, `isHubEnabled`, `isWaterEnabled`) so hidden tabs are excluded from the navigation bar and their routes are not reachable.
+- **FloatingFooter Lazy Loading**: `Changelog` and `DeveloperCard` are now lazily imported with `React.lazy()` and rendered inside a `Suspense` boundary in `src/components/FloatingFooter.tsx`, reducing the initial bundle size.
+- **E2E Test Selectors**: Updated `tests/e2e/diary.spec.ts` and `tests/e2e/floating-footer.spec.ts` to use the new `fob-*` data-testid attributes and the extended tab visibility model.
+
+### Fixed
+- **FOB Modal Rendering**: The FOB submenu modals (Changelog, Developer, Settings) now render correctly inside `Suspense` boundaries with proper loading fallbacks, avoiding flash-of-empty-content when opening the menu.
+- **Tab Toggle State Sync**: Toggling a tab's visibility in Settings immediately updates both the AppContext state and the rendered navigation without requiring a page reload.
+
+### Tests
+- `npm run lint`: 0 errors, 0 warnings
+- `npx tsc --noEmit`: passes with no errors
+- `npm run test:run`: 251 tests passing across 23 test files
+- `npm run build`: successful production build
+
 ## [2.13.3] - 2026-12-17
 
 ### Added

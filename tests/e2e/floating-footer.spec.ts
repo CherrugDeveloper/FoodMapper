@@ -61,14 +61,23 @@ test.describe('FloatingFooter', () => {
     const changelogBtn = page.locator('[data-testid="fob-changelog-btn"]');
     await changelogBtn.click();
 
+    // Wait for Suspense fallback to resolve and component to be visible
+    // The Changelog component is loaded lazily, so we need to wait a bit
+    await page.waitForTimeout(300);
+
     // Check modal is visible
     const modal = page.locator('[data-testid="changelog-modal"]');
     await expect(modal).toBeVisible({ timeout: 15000 });
 
-    // Check close button works
+    // Wait for Suspense fallback to resolve and Changelog content to be rendered
+    // The search input is always rendered inside the Changelog component
+    await expect(modal.locator('input[type="search"]')).toBeVisible({ timeout: 10000 });
+
+    // Close the modal by clicking the close button (triggers onClose)
     const closeBtn = modal.locator('button[aria-label="Chiudi"]');
     await closeBtn.click();
 
+    await page.waitForTimeout(100);
     await expect(modal).toBeHidden();
   });
 
@@ -107,8 +116,11 @@ test.describe('FloatingFooter', () => {
     const modal = page.locator('[data-testid="settings-modal"]');
     await expect(modal).toBeVisible({ timeout: 15000 });
 
-    // Check settings title is present
-    await expect(modal.locator('text=Impostazioni avanzate')).toBeVisible();
+    // Wait a bit for SettingsView (lazy-loaded via Suspense) to render
+    await page.waitForTimeout(100);
+
+    // Check that at least one toggle item is visible (proves SettingsView rendered)
+    await expect(modal.locator('text=Calcolatore')).toBeVisible();
 
     // Check close button works
     const closeBtn = modal.locator('button[aria-label="Chiudi"]');
@@ -130,10 +142,14 @@ test.describe('FloatingFooter', () => {
     const modal = page.locator('[data-testid="settings-modal"]');
     await expect(modal).toBeVisible({ timeout: 15000 });
 
+    // Wait a bit for SettingsView (lazy-loaded via Suspense in App.tsx) to render
+    await page.waitForTimeout(100);
+
     // Check that toggle items are visible
     await expect(modal.locator('text=Dieta')).toBeVisible();
     await expect(modal.locator('text=Allenamento')).toBeVisible();
     await expect(modal.locator('text=Farmaci')).toBeVisible();
+    await expect(modal.locator('text=Acqua')).toBeVisible();
   });
 
   test('footer button labels render in the seeded language', async ({ page }) => {
@@ -174,6 +190,10 @@ test.describe('FloatingFooter', () => {
 
     const modal = page.locator('[data-testid="changelog-modal"]');
     await expect(modal).toBeVisible();
+
+    // Wait for Suspense fallback to resolve and Changelog content to be rendered
+    // The search input is always rendered inside the Changelog component
+    await expect(modal.locator('input[type="search"]')).toBeVisible({ timeout: 10000 });
 
     // Close the modal by clicking the close button (triggers onClose)
     const closeBtn = modal.locator('button[aria-label="Chiudi"]');

@@ -57,7 +57,13 @@ test.describe('Diary Entry Persistence', () => {
   });
 
   test('should display water section', async ({ page }) => {
-    await expect(page.getByRole('button', { name: '💧 Acqua' })).toBeVisible();
+    // Water tracking is a dedicated tab (route /water → WaterTracker), not a
+    // button inside the Diary. Navigate to the tab and assert its heading.
+    // Use data-testid to find the water tab, as the button text is "tab_water"
+    await page.click('[data-testid="tab_water"]');
+    await page.waitForURL('**/water');
+    await expect(page.getByRole('heading', { name: /💧/ })).toBeVisible({ timeout: 15000 });
+    await expect(page.locator('text=Riepilogo di oggi')).toBeVisible({ timeout: 15000 });
   });
 
   test('should display meals section', async ({ page }) => {
