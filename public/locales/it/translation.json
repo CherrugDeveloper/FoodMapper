@@ -774,6 +774,7 @@
   "tab_changelog": "Changelog",
   "tab_developer": "Sviluppatore",
   "tab_meds": "Farmaci",
+  "tab_water": "Acqua",
   "workout_synced_calories_week": "Calorie sincronizzate questa settimana: {calories} kcal",
   "fitness_connection_error": "Errore di connessione",
   "fitness_not_connected": "Provider non collegato",

@@ -733,6 +733,8 @@
   "tab_shopping": "Compra",
   "tab_changelog": "Registro de cambios",
   "tab_developer": "Desarrollador",
+  "tab_meds": "Medicamentos",
+  "tab_water": "Agua",
   "workout_synced_calories_week": "Calorías sincronizadas esta semana: {calories} kcal",
   "fitness_connection_error": "Error de conexión",
   "fitness_not_connected": "Proveedor no conectado",

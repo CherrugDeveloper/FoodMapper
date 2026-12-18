@@ -665,6 +665,8 @@
   "tab_hub": "Encyclopedia",
   "tab_changelog": "Changelog",
   "tab_developer": "Entwickler",
+  "tab_meds": "Medikamente",
+  "tab_water": "Wasser",
   "workout_synced_calories_week": "Kalorien synchronisiert diese Woche: {calories} kcal",
   "fitness_connection_error": "Verbindungsfehler",
   "fitness_not_connected": "Anbieter nicht verbunden",
