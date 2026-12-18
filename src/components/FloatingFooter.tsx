@@ -547,7 +547,7 @@ export default function FloatingFooter() {
           aria-label={showMenu ? 'Chiudi menu' : 'Apri menu'}
         >
           <span className="text-2xl font-bold transition-transform duration-300">
-            {showMenu ? '✕' : '🍽️'}
+            {showMenu ? '✕' : '☰'}
           </span>
         </button>
       </div>
