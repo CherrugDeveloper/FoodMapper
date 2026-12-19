@@ -403,9 +403,21 @@
   "warnings": {
     "protein_deficiency": "Carenza proteica: aumenta el aporte de proteínas para apoyar los tejidos y el sistema inmunitario.",
     "fiber_deficiency": "Carenza de fibra: aumenta el consumo de verduras, frutas y cereales integrales para la microbiota.",
+    "fat_deficiency": "Baja en grasas: aumenta el consumo de aguacate, frutos secos y aceite de oliva para la salud cardiovascular.",
+    "carbs_deficiency": "Baja en carbohidratos: aumenta el consumo de arroz, quinoa y patatas para energía y fibra.",
     "iron_deficiency": "Carenza de hierro: aumenta el consumo de carne, legumbres, espinacas o alimentos fortificados.",
+    "calcium_deficiency": "Carenza de calcio: aumenta el consumo de lácteos, verduras de hoja verde o alimentos fortificados.",
+    "potassium_deficiency": "Baja en potasio: aumenta el consumo de plátanos, espinacas y patatas para la función muscular y cardíaca.",
+    "magnesium_deficiency": "Baja en magnesio: aumenta el consumo de semi-sementi y frutos secos para la relajación muscular.",
+    "vitamin_a_deficiency": "Baja en vitamina A: aumenta el consumo de zanahorias, calabaza y espinacas para la visión y piel.",
+    "vitamin_c_deficiency": "Baja en vitamina C: aumenta el consumo de cítricos y pimientos para la síntesis de colágeno.",
     "vitamin_d_deficiency": "Carenza de vitamina D: considera suplementación o aumentar la exposición solar (consultar al médico).",
-    "calcium_deficiency": "Carenza de calcio: aumenta el consumo de lácteos, verduras de hoja verde o alimentos fortificados."
+    "vitamin_e_deficiency": "Baja en vitamina E: aumenta el consumo de almendras y aceite de girasol para la protección celular.",
+    "vitamin_b6_deficiency": "Baja en vitamina B6: aumenta el consumo de plátanos y pescado para la síntesis proteica.",
+    "vitamin_b12_deficiency": "Baja en vitamina B12: aumenta el consumo de huevos, carne o suplementos veganos.",
+    "zinc_deficiency": "Baja en zinc: aumenta el consumo de semillas de calabaza y carne para la curación y sistema inmunitario.",
+    "folate_deficiency": "Baja en ácido fólico: aumenta el consumo de legumbres y vegetales de hoja verde para la síntesis celular.",
+    "omega3_deficiency": "Baja en Omega-3: aumenta el consumo de salmón, sardinas y nueces para la salud cardiovascular y cerebral."
   },
   "diet_cancel": "Cancelar",
   "diet_complete_day": "Día completado",

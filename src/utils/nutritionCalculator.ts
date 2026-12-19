@@ -199,13 +199,14 @@ export function analyzeNutritionStatus(
   // Generate warnings for deficient nutrients
   const warnings: string[] = [];
   
-  if (macros.protein.status === 'deficient') warnings.push('protein_deficient');
-  if (macros.fats.status === 'deficient') warnings.push('fat_deficient');
-  if (macros.fiber.status === 'deficient') warnings.push('fiber_deficient');
+  if (macros.protein.status === 'deficient') warnings.push('protein_deficiency');
+  if (macros.fats.status === 'deficient') warnings.push('fat_deficiency');
+  if (macros.fiber.status === 'deficient') warnings.push('fiber_deficiency');
+  if (macros.carbs.status === 'deficient') warnings.push('carbs_deficiency');
   
   Object.entries(micros).forEach(([key, value]) => {
     if (value.status === 'deficient') {
-      warnings.push(`${key}_deficient`);
+      warnings.push(`${key}_deficiency`);
     }
   });
 

@@ -405,9 +405,21 @@
   "warnings": {
     "protein_deficiency": "Protein-Mangel: Erhöhen Sie die Proteinaufnahme, um Gewebe und Immunsystem zu unterstützen.",
     "fiber_deficiency": "Faser-Mangel: Erhöhen Sie die Aufnahme von Gemüse, Früchten und Vollkorn für die Mikrobiota.",
+    "fat_deficiency": "Fett-Mangel: Erhöhen Sie die Aufnahme von Avocado, Nüssen und Olivenöl für die Herzgesundheit.",
+    "carbs_deficiency": "KH-Mangel: Erhöhen Sie die Aufnahme von Reis, Quinoa und Kartoffeln für Energie und Ballaststoffe.",
     "iron_deficiency": "Eisen-Mangel: Erhöhen Sie die Aufnahme von Fleisch, Hülsenfrüchten, Spinat oder angereicherten Lebensmitteln.",
+    "calcium_deficiency": "Calcium-Mangel: Erhöhen Sie die Aufnahme von Milchprodukten, Blattgemüse oder angereicherten Lebensmitteln.",
+    "potassium_deficiency": "Kalium-Mangel: Erhöhen Sie die Aufnahme von Bananen, Spinat und Kartoffeln für Muskel- und Herzfunktion.",
+    "magnesium_deficiency": "Magnesium-Mangel: Erhöhen Sie die Aufnahme von Nuss- und Samenprodukten für Muskelentspannung.",
+    "vitamin_a_deficiency": "Vitamin-A-Mangel: Erhöhen Sie die Aufnahme von Karotten, Kürbis und Spinat für Sehheit und Haut.",
+    "vitamin_c_deficiency": "Vitamin-C-Mangel: Erhöhen Sie die Aufnahme von Zitrus und Pfeffer für Kollagenbildung.",
     "vitamin_d_deficiency": "Vitamin-D-Mangel: Erwägen Sie Supplementierung oder erhöhen Sie die Sonneneinstrahlung (Arzt konsultieren).",
-    "calcium_deficiency": "Calcium-Mangel: Erhöhen Sie die Aufnahme von Milchprodukten, Blattgemüse oder angereicherten Lebensmitteln."
+    "vitamin_e_deficiency": "Vitamin-E-Mangel: Erhöhen Sie die Aufnahme von Mandeln und Sonnenblumenöl für zelluläre Schutz.",
+    "vitamin_b6_deficiency": "Vitamin-B6-Mangel: Erhöhen Sie die Aufnahme von Bananen und Fisch für Proteinsynthese.",
+    "vitamin_b12_deficiency": "Vitamin-B12-Mangel: Erhöhen Sie die Aufnahme von Eiern, Fleisch oder veganen Supplementen.",
+    "zinc_deficiency": "Zink-Mangel: Erhöhen Sie die Aufnahme von Kürbissamen und Fleisch für Heilung und Immunsystem.",
+    "folate_deficiency": "Folat-Mangel: Erhöhen Sie die Aufnahme von Hülsenfrüchten und Blattgemüse für zelluläre Synthese.",
+    "omega3_deficiency": "Omega-3-Mangel: Erhöhen Sie die Aufnahme von Lachs, Sardinen und Nüssen für Herz- und Gehirngesundheit."
   },
   "fodmap_Fruttani": "Fructane",
   "fodmap_Lattosio": "Lactose",

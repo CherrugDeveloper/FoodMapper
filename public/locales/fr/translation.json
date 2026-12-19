@@ -403,9 +403,21 @@
   "warnings": {
     "protein_deficiency": "Carence en protéines : augmentez l'apport en protéines pour soutenir les tissus et le système immunitaire.",
     "fiber_deficiency": "Carence en fibres : augmentez la consommation de légumes, fruits et céréales complètes pour le microbiote.",
+    "fat_deficiency": "Baisse en lipides : augmentez la consommation d'avocat, noix et huile d'olive pour la santé cardiovasculaire.",
+    "carbs_deficiency": "Baisse en glucides : augmentez la consommation de riz, quinoa et pommes de terre pour l'énergie et les fibres.",
     "iron_deficiency": "Carence en fer : augmentez la consommation de viande, légumineuses, épinards ou aliments enrichis.",
+    "calcium_deficiency": "Carence en calcium : augmentez la consommation de produits laitiers, légumes à feuilles vertes ou aliments enrichis.",
+    "potassium_deficiency": "Baisse en potassium : augmentez la consommation de bananes, épinards et pommes de terre pour les fonctions musculaire et cardiaque.",
+    "magnesium_deficiency": "Baisse en magnésium : augmentez la consommation de graines et noix pour le relâchement musculaire.",
+    "vitamin_a_deficiency": "Baisse en vitamine A : augmentez la consommation de carottes, courge et épinards pour la vision et la peau.",
+    "vitamin_c_deficiency": "Baisse en vitamine C : augmentez la consommation de citrus et poivrons pour la synthèse du collagène.",
     "vitamin_d_deficiency": "Carence en vitamine D : envisagez une supplémentation ou une exposition au soleil accrue (consulter un médecin).",
-    "calcium_deficiency": "Carence en calcium : augmentez la consommation de produits laitiers, légumes à feuilles vertes ou aliments enrichis."
+    "vitamin_e_deficiency": "Baisse en vitamine E : augmentez la consommation d'amandes et huile de tournesol pour la protection cellulaire.",
+    "vitamin_b6_deficiency": "Baisse en vitamine B6 : augmentez la consommation de bananes et poisson pour la synthèse protéique.",
+    "vitamin_b12_deficiency": "Baisse en vitamine B12 : augmentez la consommation d'œufs, viande ou suppléments végétaux.",
+    "zinc_deficiency": "Baisse en zinc : augmentez la consommation de graines de courge et viande pour la cicatrisation et le système immunitaire.",
+    "folate_deficiency": "Baisse en folates : augmentez la consommation de légumineuses et légumes à feuilles vertes pour la synthèse cellulaire.",
+    "omega3_deficiency": "Baisse en oméga-3 : augmentez la consommation de saumon, sardines et noix pour la santé cardiovasculaire et cérébrale."
   },
   "diet_cancel": "Annuler",
   "diet_complete_day": "Jour complété",

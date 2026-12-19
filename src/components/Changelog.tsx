@@ -29,8 +29,8 @@ function parseChangelog(content: string) {
 
     // Find the next version section
     const nextMatch = content.indexOf('## [', startIndex);
-    const sectionContent = nextMatch !== -1 
-      ? content.substring(startIndex, nextMatch).trim() 
+    const sectionContent = nextMatch !== -1
+      ? content.substring(startIndex, nextMatch).trim()
       : content.substring(startIndex).trim();
 
     // Parse subsections
@@ -38,13 +38,42 @@ function parseChangelog(content: string) {
     const fixes: string[] = [];
     const improvements: string[] = [];
 
-    // Split by subsection headers
-    const subsectionParts = sectionContent.split(/### (\w+)\n/).filter(Boolean);
+    // Split by subsection headers using Unicode-aware regex
+    // Matches words including accented characters and umlauts
+    const subsectionParts = sectionContent.split(/### ([\p{L}]+(?:[\p{L}\s-]*\p{L})?)\n/u).filter(Boolean);
+
+    // Mappatura delle etichette di sezione tradotte alle etichette standard
+    const sectionTypeMap: Record<string, 'features' | 'fixes' | 'improvements'> = {
+      // English
+      'Added': 'features',
+      'Changed': 'improvements',
+      'Fixed': 'fixes',
+      'Tests': 'improvements',
+      // Italian
+      'Aggiunto': 'features',
+      'Modificato': 'improvements',
+      'Corretto': 'fixes',
+      'Test': 'improvements',
+      // German
+      'Hinzugefügt': 'features',
+      'Geändert': 'improvements',
+      'Korrigiert': 'fixes',
+      // French
+      'Ajouté': 'features',
+      'Modifié': 'improvements',
+      'Corrigé': 'fixes',
+      // Spanish
+      'Agregado': 'features',
+      'Cambiado': 'improvements',
+      'Corregido': 'fixes',
+      'Pruebas': 'improvements',
+    };
 
     for (let i = 0; i < subsectionParts.length; i += 2) {
       if (i + 1 >= subsectionParts.length) break;
-      
-      const sectionType = subsectionParts[i].toLowerCase();
+
+      const originalLabel = subsectionParts[i];
+      const sectionType = sectionTypeMap[originalLabel];
       const subsectionContent = subsectionParts[i + 1];
 
       // Parse items in this subsection
@@ -53,11 +82,11 @@ function parseChangelog(content: string) {
         .map(line => line.trim().replace(/^[-\u2013]\s*/, ''))
         .filter(line => line.length > 0);
 
-      if (sectionType === 'added') {
+      if (sectionType === 'features') {
         features.push(...items);
-      } else if (sectionType === 'fixed') {
+      } else if (sectionType === 'fixes') {
         fixes.push(...items);
-      } else if (sectionType === 'changed') {
+      } else if (sectionType === 'improvements') {
         improvements.push(...items);
       }
     }

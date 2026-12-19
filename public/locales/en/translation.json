@@ -406,9 +406,21 @@
   "warnings": {
     "protein_deficiency": "Protein deficiency: increase protein intake to support tissues and the immune system.",
     "fiber_deficiency": "Fiber deficiency: increase vegetable, fruit and whole grain intake for the microbiota.",
+    "fat_deficiency": "Fat deficiency: increase avocado, nuts and olive oil intake for cardiovascular health.",
+    "carbs_deficiency": "Carbs deficiency: increase rice, quinoa and potato intake for energy and fiber.",
     "iron_deficiency": "Iron deficiency: increase meat, legume, spinach or fortified food intake.",
+    "calcium_deficiency": "Calcium deficiency: increase dairy, leafy green or fortified food intake.",
+    "potassium_deficiency": "Potassium deficiency: increase banana, spinach and potato intake for muscle and cardiac function.",
+    "magnesium_deficiency": "Magnesium deficiency: increase nut and seed intake for muscle relaxation.",
+    "vitamin_a_deficiency": "Vitamin A deficiency: increase carrot, squash and spinach intake for vision and skin.",
+    "vitamin_c_deficiency": "Vitamin C deficiency: increase citrus and pepper intake for collagen synthesis.",
     "vitamin_d_deficiency": "Vitamin D deficiency: consider supplementation or increase sun exposure (consult doctor).",
-    "calcium_deficiency": "Calcium deficiency: increase dairy, leafy green or fortified food intake."
+    "vitamin_e_deficiency": "Vitamin E deficiency: increase almond and sunflower oil intake for cellular protection.",
+    "vitamin_b6_deficiency": "Vitamin B6 deficiency: increase banana and fish intake for protein synthesis.",
+    "vitamin_b12_deficiency": "Vitamin B12 deficiency: increase egg, meat or vegan supplement intake.",
+    "zinc_deficiency": "Zinc deficiency: increase pumpkin seed and meat intake for healing and immune system.",
+    "folate_deficiency": "Folate deficiency: increase legume and leafy green intake for cellular synthesis.",
+    "omega3_deficiency": "Omega-3 deficiency: increase salmon, sardines and nut intake for cardiovascular and brain health."
   },
   "fodmap_Fruttani": "Fructans",
   "fodmap_Lattosio": "Lactose",

@@ -1,892 +1,851 @@
 ## [2.14.0] - 2026-12-18
 
 ### Ajouté
-- **Validation de l'entrée alimentaire avec confirmation utilisateur** : Ajout d'une logique de validation dans `Diary.tsx` avec seuils configurables pour les entrées alimentaires. Lorsqu'un utilisateur saisit des quantités anormales (>5000 kcal, >500g pour les portions non-dures, >400g pour les portions individuelles, ou >2500g pour le total journalier), une modalité de confirmation apparaît avec les options Conserver, Modifier, ou Annuler. Les messages de validation sont traduits en 5 langues avec 10 nouvelles clés `diary_validation_*`.
-- **Correction du code source global** : Ajout de `font-family: var(--sans), var(--mono), system-ui, 'Segoe UI', Roboto, sans-serif;` à la règle `html, body, :root` dans `src/index.css` pour une fallback police cohérente dans tous les navigateurs.
+- **Contrôle de la taille de police** : Ajout d'une section "Taille du texte" dans les Paramètres avec trois options (Petit, Moyen, Grand). La taille sélectionnée est persistée dans `localStorage.foodmapper_font_size` et appliquée via la variable CSS `--base-font-size` (multiplicateurs : 0.833, 1, 1.167) qui met à l'échelle la taille de police de base (18px) sur toute l'application. Les options sont traduites en 5 langues (it, en, de, es, fr) avec les clés : `settings_font_size`, `settings_font_size_small`, `settings_font_size_medium`, `settings_font_size_large`, `settings_font_size_desc`.
+- **Réinitialiser les paramètres aux valeurs par défaut** : Ajout d'une section "Réinitialiser les paramètres" dans les Paramètres avec une boîte de dialogue de confirmation. Réinitialise le thème, la couleur d'accent, la police, la taille de police et tous les commutateurs de visibilité des onglets aux valeurs par défaut sans affecter les données utilisateur, le plan de repas ou l'état du disclaimer. Traduit en 5 langues avec les clés : `settings_reset`, `settings_reset_desc`, `settings_reset_button`, `settings_reset_confirm`.
+- **Intégration Google Fonts** : Ajout d'un élément `<link>` vers Google Fonts (Inter, Roboto) dans `index.html` avec des indications de préconnexion pour une meilleure performance de chargement des polices et un rendu cohérent entre les navigateurs.
+- **Validation de saisie dans le Diary avec confirmation utilisateur** : `src/components/Diary.tsx` évalue maintenant chaque modification de grammes contre des seuils de plausibilité avant de l'appliquer — calories journalières totales au-dessus de 5000 kcal, une portion d'aliment non sec au-dessus de 500 g, une portion unique au-dessus de 400 g, et un poids total journalier au-dessus de 2500 g. Lorsqu'une règle se déclenche, la modification est maintenue dans un état en attente et une modale de confirmation offre **Confirmer**, **Modifier** et **Annuler** : confirmer applique la valeur, modifier ré-ouvre la saisie pour la correction, et annuler restaure les grammes précédents. `projectDailyTotals` déduit uniquement les grammes de l'entrée actuelle, maintenant la projection cohérente lors de la modification d'un aliment déjà enregistré, et les aliments secs (`DRY_FOOD_IDS` = `'54'`, `'208b'`, `'209b'`) sont exEMPTs de la règle des 500 g par portion.
+- **Traductions de validation** : Ajout des clés i18n italiennes pour le nouveau modal — `diary_validation_title`, `diary_validation_modify`, `diary_validation_calories_high`, `diary_validation_single_portion`, `diary_validation_portion`, `diary_validation_total_weight`, `diary_validation_food`, `diary_validation_grams`, `diary_cancel`, et `diary_confirm`.
 
 ### Modifié
-- **WaterTracker synchronisé avec le contexte** : Correction de la logique `addServing` et `removeEntry` dans `WaterTracker.tsx` pour utiliser directement la fonction `addWater` et la soustraction avec `Math.max(0, ...)` au lieu des opérations agrégées incohérentes.
-- **Accordion FloatingFooter** : Conversion de la section "Visibilità Tab" en un composant accordion pliable une fois la logique de toggle activée. Suppression de l'état `showSettingsSheet` et utilisation de `useState` pour contrôler l'expansion de l'accordion. Mise à jour des libellés "Anteprima font" au lieu de "Muestra visualizzazione".
-- **Ordre des arguments de validation** : Correction de l'ordre des arguments dans l'appel à `validateFoodEntry` dans `handleGramsChange` pour passer les paramètres dans le bon ordre (newGrams, food, projectedTotalKcal, projectedTotalGrams).
+- **Panneau de paramètres FloatingFooter** : Conversion de la section "Visibilité des onglets" en un accordéon déroulant de manière que les commutateurs des onglets secondaires soient repliés par défaut, gardant le sous-menu paramètres compacte.
+- **Étiquettes FloatingFooter** : Suppression du texte redondant d'état "Activé/Désactivé" à côté de chaque commutation d'onglet — la position du commutateur indique déjà l'état.
+- **Typographie FloatingFooter** : Correction de l'étiquette de prévisualisation de police de la langue espagnole "Muestra visualizzazione" à l'italien "Anteprima font", et alignement des noms des onglets secondaires avec les étiquettes de navigation principale.
+- **Synchronisation du contexte WaterTracker** : `addServing` applique maintenant l'incrément directement via `addWater(ml)` au lieu de différer par rapport à une entrée agrégée `'day-total'`, et `removeEntry` soustrait les millilitres supprimés du total du contexte avec un `Math.max(0, ...)` floor. Les totaux d'eau persistés dans `localStorage` ne dérivent plus du tableau des entrées à l'écran.
 
 ### Corrigé
-- **Mise en page du bouton PayPal** : Limiter le conteneur SDK PayPal dans `DeveloperCard.tsx` avec `max-w-60 overflow-hidden`, corrigeant le bug de rendu vertical des lettres causé par la largeur `flex-1` non bornée.
-- **Synchronisation des médicaments** : Les médicaments saisis dans `NutritionalCalculator.tsx` propagent maintenant à travers le contexte global `userData` via `setUserData`, afin qu'ils apparaissent correctement dans `MedicationsPage.tsx`. Précédemment, le sélecteur ne mettait à jour que l'état local `formData`.
+- **Fallback de police global** : Ajout de `font-family: var(--sans), var(--mono), system-ui, 'Segoe UI', Roboto, sans-serif` à la règle `html, body, :root` dans `src/index.css`, de sorte que la préférence de police monospacée sélectionnée dans les Paramètres s'applique également aux éléments qui n'héritent que de la police de base plutôt que de déclarer `font-family` eux-mêmes.
+- **Ordre des arguments de validation du Diary** : `handleGramsChange` passe `(newGrams, food, projectedTotalKcal, projectedTotalGrams)` correspondant à la signature de `validateFoodEntry`, corrigeant les comparaisons kcal/grams échangées qui déclenchaient le mauvais seuil.
 
 ### Tests
 - `npm run lint`: 0 erreurs, 0 avertissements
-- `npx tsc --noEmit`: passe sans erreur
-- `npm run test:run`: 251 tests passant sur 23 fichiers de test
-- `npm run build`: construction de production réussie
+- `npx tsc --noEmit`: passe sans erreurs
+- `npm run test:run`: 251 tests passants sur 23 fichiers de test
+- `npm run build`: build de production réussi
 
 ## [2.13.4] - 2026-12-18
 
 ### Ajouté
-- **Commutateurs étendus d'onglets** : Ajout de commutateurs d'activation individuels pour toutes les périphériques secondaires (Diario, Ricette, Spesa, Sonno, Alimenti, Hub) dans le sous-menu Paramètres, connectés à l'état de visibilité du contexte App. Les utilisateurs peuvent maintenant masquer ou afficher chaque onglet selon leurs préférences personnelles.
-- **Visibilité de l'onglet Eau** : Ajout de l'onglet "Acqua" (`water`) à la navigation principale avec une icône `💧`, contrôlé par son propre commutateur `isWaterEnabled` dans les paramètres. L'onglet n'est rendu que lorsque la liste des onglets et le commutateur AppContext l'autorisent.
-- **Personnalisation de la couleur d'accent et de la police** : Ajout d'une personnalisation de l'apparence dans le sous-menu Paramètres — une palette de 6 couleurs d'accent (Émeraude, Bleu, Violet, Rose, Amarre, Ardoise) et 4 choix de famille de police (Sans, Serif, Mono, Arrondi). Les valeurs sélectionnées persistent dans `localStorage.foodmapper_accent_color` / `localStorage.foodmapper_font_family` et sont appliqués comme propriétés CSS personnalisées sur `document.documentElement`.
+- **Alternances d'onglets étendues** : Ajout de commutateurs individuels pour activer/désactiver toutes les onglets secondaires (Diary, Recipes, Shopping, Sleep, Foods, Hub) à l'intérieur du sous-menu Paramètres, reliés à l'état de visibilité AppContext. Les utilisateurs peuvent maintenant masquer ou afficher chaque onglet selon leurs préférences personnelles.
+- **Visibilité de l'onglet Eau** : Ajout de l'onglet "Eau" (`water`) à la navigation principale avec une icône `💧`, contrôlé par son propre commutateur `isWaterEnabled` dans les Paramètres. L'onglet n'est rendu que lorsque la liste des onglets et le commutateur AppContext l'autorisent.
+- **Personnalisation de la couleur d'accent & de la famille de polices** : Ajout de la personnalisation de l'aspect à l'intérieur du sous-menu Paramètres — une palette de 6 couleurs d'accent (Emeraude, Bleu, Violet, Rose, Amber, Slate) et 4 choix de famille de polices (Sans, Serif, Mono, Rounded). Les valeurs sélectionnées sont persistées dans `localStorage.foodmapper_accent_color` / `localStorage.foodmapper_font_family` et appliquées comme propriétés CSS personnalisées sur `document.documentElement`.
 
 ### Modifié
-- **Filtrage des onglets dans App.tsx** : Le tableau `TABS` dans `src/App.tsx` est maintenant filtré à travers les drapeaux de visibilité du contexte App (`isDiaryEnabled`, `isRecipesEnabled`, `isShoppingEnabled`, `isSleepEnabled`, `isFoodsEnabled`, `isHubEnabled`, `isWaterEnabled`) de manière que les onglets cachés soient exclus de la barre de navigation et leurs routes ne soient pas accessibles.
-- **Chargement différé de FloatingFooter** : `Changelog` et `DeveloperCard` sont maintenant importés avec `React.lazy()` et rendus à l'intérieur d'une frontière `Suspense` dans `src/components/FloatingFooter.tsx`, réduisant la taille du bundle initial.
-- **Sélecteurs de test E2E** : Mises à jour de `tests/e2e/diary.spec.ts` et `tests/e2e/floating-footer.spec.ts` pour utiliser les nouveaux attributs data-testid `fob-*` et le modèle de visibilité des onglets étendu.
+- **Filtrage des onglets App.tsx** : Le tableau `TABS` dans `src/App.tsx` est maintenant filtré à travers les indicateurs de visibilité AppContext (`isDiaryEnabled`, `isRecipesEnabled`, `isShoppingEnabled`, `isSleepEnabled`, `isFoodsEnabled`, `isHubEnabled`, `isWaterEnabled`) de sorte que les onglets cachés soient exclus de la barre de navigation et leurs routes ne soient pas accessibles.
+- **Chargement lazy FloatingFooter** : `Changelog` et `DeveloperCard` sont maintenant importés en lazy avec `React.lazy()` et rendus à l'intérieur d'une frontière Suspense dans `src/components/FloatingFooter.tsx`, réduisant la taille du bundle initial.
+- **Sélecteurs E2E** : Mise à jour des tests dans `tests/e2e/diary.spec.ts` et `tests/e2e/floating-footer.spec.ts` pour utiliser les nouveaux attributs data-testid `fob-*` et le nouveau modèle de visibilité étendu des onglets.
 
 ### Corrigé
-- **Rendu des modaux FOB** : Les modaux du sous-menu FOB (Changelog, Developer, Paramètres) s'affichent maintenant correctement à l'intérieur des limites `Suspense` avec des fallback de chargement appropriés, évitant le flash de contenu vide à l'ouverture du menu.
-- **Synchronisation de l'état du commutateur d'onglets** : Activer ou désactiver la visibilité d'un onglet dans les Paramètres met à jour immédiatement l'état du contexte App et la navigation rendue sans nécessiter de rechargement de page.
+- **Rendu des modaux FOB** : Les modaux du sous-menu FOB (Changelog, Developer, Settings) s'affichent maintenant correctement à l'intérieur de frontières Suspense avec des fallbacks de chargement appropriés, évitant le flash de contenu vide lors de l'ouverture du menu.
+- **Synchronisation de l'état des commutateurs** : Activer/désactiver la visibilité d'un onglet dans les Paramètres met à jour immédiatement l'état AppContext et la navigation rendue sans nécessiter le rechargement de la page.
 
 ### Tests
 - `npm run lint`: 0 erreurs, 0 avertissements
-- `npx tsc --noEmit`: passe sans erreur
+- `npx tsc --noEmit`: passe sans erreurs
 - `npm run test:run`: 251 tests passants sur 23 fichiers de test
-- `npm run build`: construction de production réussie
+- `npm run build`: build de production réussi
 
 ## [2.13.3] - 2026-12-17
 
 ### Ajouté
-- **Cascade de charge d'exercices** : Implémentation de la propagation automatique de la charge (kg) des exercices sur les semaines. Lorsque l'utilisateur modifie `estimatedLoadKg` d'un exercice dans `ExerciseDetailModal`, la valeur est maintenant persistée dans une nouvelle carte `loadOverrides` (cléée par `${day}::${exerciseId}` dans `localStorage.foodmapper_workout_load_overrides_v1`) et réappliquée à chaque fois que le plan hebdomadaire est régénéré. Cela signifie que le même exercice sur le même jour de la semaine (par exemple, Monday → lunedì) conserve la charge définie par l'utilisateur à travers toutes les semaines suivantes au lieu de revenir à la charge par défaut du générateur.
-- **Initialisation de la prescription dans le modal** : `ExerciseDetailModal` reçoit maintenant la charge actuelle sauvegardée (`currentLoadKg`) depuis `WorkoutDayCard` pour pré-remplir le champ de saisie avec la valeur existante lors de la modification d'un exercice, au lieu d'afficher toujours `0`.
+- **Cascade de chargement des exercices** : Implémentation d'une propagation automatique de la charge (kg) des exercices sur toutes les semaines. Lorsque l'utilisateur modifie `estimatedLoadKg` d'un exercice dans `ExerciseDetailModal`, la valeur est persistée dans une nouvelle mappe `loadOverrides` (keyed par `${day}::${exerciseId}` dans `localStorage.foodmapper_workout_load_overrides_v1`) et réappliquée à chaque fois que le plan hebdomadaire est régénéré. Cela signifie que le même exercice le même jour de la semaine (ex. lundi → lundi) conserve la charge définie par l'utilisateur sur toutes les semaines suivantes au lieu de revenir à la valeur par défaut du générateur.
+- **Initialisation de la prescription dans le Modal** : `ExerciseDetailModal` reçoit maintenant la charge de sauvegarde actuelle (`currentLoadKg`) de `WorkoutDayCard` afin que le champ de saisie soit pré-rempli avec la valeur existante lors de la modification d'un exercice, au lieu de toujours afficher `0`.
 
 ### Modifié
-- **Formulaire de prescription d'exercice dynamique** : Le formulaire à l'intérieur d'`ExerciseDetailModal` est maintenant conscient de la catégorie — `repos` n'affiche rien, cardio/mobility/yoga/stretching n'affichent que Durée, et les catégories strength affichent Ensembles/Répétitions/Repos/Charge (plus Tenue pour `strength_core`).
-- **Mise à jour de l'icône FOB** : Changement de l'icône du bouton d'action flottante à 🍽️ pour une meilleure représentation visuelle.
-- **Transparence du modal** : Réduction de l'opacité de l'overlay du modal de `bg-black/50` à `bg-black/30` pour une meilleure visibilité, et l'overlay du menu passe au défaut à `bg-black/40`.
-- **Style du submenu FOB** : Ajout de `shadow-2xl bg-(--code-bg) border border-(--border) rounded-xl` au submenu FOB pour une meilleure visibilité. Suppression de l'overlay qui causait des problèmes de superposition visuelle.
+- **Formulaire de prescription d'exercices dynamique** : Le formulaire à l'intérieur de `ExerciseDetailModal` est maintenant conscient de la catégorie — `rest` affiche rien, cardio/mobility/yoga/stretching n'affichent que Durée, et les catégories strength affichent Sets/Reps/Rest/Load (plus Hold pour `strength_core`).
+- **Mise à jour de l'icône FOB** : Le bouton icône du Floating Action Button est changé en 🍽️ pour une meilleure représentation visuelle.
+- **Transparence modale** : Réduction de l'opacité de l'overlay d'arrière-plan du `bg-black/50` au `bg-black/30` pour une meilleure visibilité, et le backdrop du menu du défaut à `bg-black/40`.
+- **Style du FOB Submenu** : Ajout de `shadow-2xl bg-(--code-bg) border border-(--border) rounded-xl` au FOB submenu pour une meilleure visibilité. Suppression du fond d'écran qui causait des problèmes de superposition visuelle.
 
 ## [2.13.1] - 2026-12-17
 
 ### Corrigé
-- **Sélecteurs E2E** : Mise à jour des sélecteurs de test dans `auth.spec.ts`, `floating-footer.spec.ts`, et `navigation.spec.ts` pour utiliser les attributs data-testid `fob-*` au lieu des identifiants legacy `footer-*`, correspondant au refactoring du composant FloatingFooter.
-- **Avertissement Lint** : Suppression de la directive `eslint-disable` inutile dans `NutritionalCalculator.tsx` où `setUserData` était en fait utilisée.
-- **E2E Test** : Correction du test "seen event updates state" dans `floating-footer.spec.ts` — remplacement de l'assertion basée sur les événements qui ne fonctionnait pas par une vérification appropriée du localStorage après avoir cliqué sur le bouton changelog.
+- **Selecteurs E2E** : Mise à jour des sélecteurs de test dans `auth.spec.ts`, `floating-footer.spec.ts`, et `navigation.spec.ts` pour utiliser les attributs data-testid `fob-*` au lieu du sélecteur legacy `button:has-text("⚙️")` qui causait des violations strict mode.
+- **Avertissement Lint** : Suppression de la directive `eslint-disable` inutile dans `NutritionalCalculator.tsx` où `setUserData` est en fait utilisée.
+- **E2E Test** : Correction du test "changelog seen" dans `floating-footer.spec.ts` — remplacement de l'assertion basée sur événement non fonctionnelle par une vérification appropriée de localStorage après avoir cliqué sur le bouton changelog.
 
 ### Tests
 - `npm run lint`: 0 erreurs, 0 avertissements
-- `npx tsc --noEmit`: passe sans erreur
-- `npm run test:run`: 251 tests passant sur 23 fichiers de test
-- `npm run build`: construction de production réussie
+- `npx tsc --noEmit`: passe sans erreurs
+- `npm run test:run`: 251 tests passants sur 23 fichiers de test
+- `npm run build`: build de production réussi
 
 ## [2.13.0] - 2026-12-17
 
 ### Ajouté
-- **Submenu FOB unifié** : Remplacement du multi-bouton pied de page flottant par un seul bouton d'action flottante (`data-testid="fob-button"`) qui révèle un panneau de submenu en cliquant avec des points d'accès test stables (`fob-changelog-btn`, `fob-developer-btn`, `fob-settings-btn`) pour Changelog, Developer, et Settings.
-- **Fonctionnalités d'activation des onglets** : Ajout de commutateurs d'activation individuels pour chaque onglet principal (Calcolatore, Dieta, Allenamento, Farmaci) à l'intérieur de la modalité Settings. Diet/Workout/Medication sont connectés aux commutateurs AppContext, tandis que Calcolatore est fixe et toujours disponible.
-- **Sélecteur de thème** : Implémentation d'un sélecteur de thème fonctionnel (light/dark/system) dans le submenu Settings qui active `document.documentElement.classList` et persiste la préférence dans `localStorage.foodmapper_theme`.
-- **Panneau de journal de debug** : Ajout d'une vue de journal de debug dans le submenu Settings avec des actions de copie et de vidage, permettant l'inspection des entrées diagnostic à l'exécution.
+- **SUBMENU FOB unifié** : Remplacement du bouton de pied de page flottant multiple par un seul floating action button (`data-testid="fob-button"`) qui révèle un panneau de sous-menu au clic avec des hooks test-id stables pour les boutons (`fob-changelog-btn`, `fob-developer-btn`, `fob-settings-btn`) pour Changelog, Developer, et Settings.
+- **Commutateurs d'onglet Paramètres** : Ajout de commutateurs individuels pour activer/désactiver chaque onglet principal (Calcolatore, Dieta, Allenamento, Farmaci) à l'intérieur du modal Paramètres. Diet/Workout/Medication sont liés aux commutateurs AppContext, tandis que Calcolatore est fixe et toujours disponible.
+- **Sélecteur de thème** : Implémentation d'un sélecteur de thème fonctionnel (light/dark/system) dans le sous-menu Paramètres qui alterne `document.documentElement.classList` et persiste la préférence dans `localStorage.foodmapper_theme`.
+- **Panneau de journal de debug** : Ajout d'une vue de journal de debug dans le sous-menu Paramètres avec des actions de copie et de vidage, permettant l'inspection des entrées diagnostic en temps réel.
 
 ### Modifié
-- **Dimensions du modal FOB** : Agrandissement des modaux de submenu de `max-w-2xl` à `max-w-3xl max-h-[90vh]` pour une meilleure lisibilité du contenu Changelog, Developer, et Settings.
-- **Nettoyage de l'en-tête** : Suppression des entrées Changelog, Developer, et Settings de la navigation principale des onglets dans `App.tsx`. Ils sont maintenant exposés exclusivement à travers le submenu FOB, tandis que les routes directes (`/changelog`, `/developer`) restent disponibles pour l'accès par URL.
+- **Dimensions du modal FOB** : Agrandissement des modaux sous-menu de `max-w-2lg` à `max-w-3lg max-h-[90vh]` pour une meilleure lisibilité du contenu Changelog, Developer, et Settings.
+- **Nettoyage de l'en-tête** : Suppression des entrées Changelog, Developer, et Settings des onglets de navigation principale dans `App.tsx`. Ils sont maintenant exposés exclusivement à travers le sous-menu FOB, tandis que les routes directes (`/changelog`, `/developer`) restent disponibles pour un accès via URL.
 
 ### Corrigé
-- **Mise en page du bouton PayPal** : Limiter le conteneur SDK PayPal dans `DeveloperCard.tsx` avec `max-w-60 overflow-hidden`, corrigeant le bug de rendu vertical des lettres causé par la largeur `flex-1` non bornée.
-- **Synchronisation des médicaments** : Les médicaments saisis dans `NutritionalCalculator.tsx` propagent maintenant à travers le contexte global `userData` via `setUserData`, afin qu'ils apparaissent correctement dans `MedicationsPage.tsx`. Précédemment, le sélecteur ne mettait à jour que l'état local `formData`.
+- **Disposition du bouton PayPal** : Limité le conteneur PayPal SDK dans `DeveloperCard.tsx` avec `max-w-60 overflow-hidden`, corrigeant le bug de rendu vertical superposé causé par la largeur `flex-1` illimitée.
+- **Synchronisation médicale** : Les médicaments entrés dans `NutritionalCalculator.tsx` se propagent maintenant au contexte global `userData` via `setUserData`, de manière qu'ils apparaissent correctement dans `MedicationsPage.tsx`. Auparavant le sélecteur ne mettait à jour que l'état local `formData`.
 
 ### Tests
 - `npm run lint`: 0 erreurs, 0 avertissements
-- `npx tsc --noEmit`: passe sans erreur
-- `npm run test:run`: 251 tests passant sur 23 fichiers de test
-- `npm run build`: construction de production réussie
+- `npx tsc --noEmit`: passe sans erreurs
+- `npm run test:run`: 251 tests passants sur 23 fichiers de test
+- `npm run build`: build de production réussi
 
 ## [2.12.287] - 2026-12-16
 
 ### Corrigé
-- **Erreur React #311 (Rendered fewer hooks than expected)** : Correction de la violation critique des Rules of Hooks dans `AppContext.tsx` où `useDietPlan` était appelé à l'intérieur de `useMemo`, causant des compteurs de hooks variables entre les renders et empêchant l'application de s'afficher. Le hook est maintenant appelé directement comme un hook régulier, suivant les Rules of Hooks de React.
-- **Violation strict mode E2E Test** : Correction du test `auth.spec.ts` qui échouait en raison de multiples éléments correspondant lors de l'utilisation du sélecteur `button:has-text("⚙️")`. Mis à jour pour utiliser le sélecteur spécifique `[data-testid="footer-settings-btn"]` pour éviter la violation du mode strict (correspond à both le bouton de l'onglet calculateur et le bouton de paramètres du footer).
+- **React Error #311 (Rendered fewer hooks than expected)** : Correction d'une violation critique des React Hooks dans `AppContext.tsx` où `useDietPlan` était appelée à l'intérieur de `useMemo`, causant des compteurs de hooks variables entre les renders et empêchant l'application de se rendre. L'hook est maintenant appelé directement comme un hook régulier, suivant les Rules of Hooks de React.
+- **E2E Test strict mode violation** : Correction du test `auth.spec.ts` qui échouait en raison de plusieurs éléments correspondants lors de l'utilisation du sélecteur `button:has-text("⚙️")`. Mis à jour pour utiliser un sélecteur spécifique `[data-testid="footer-settings-btn"]` pour éviter la violation du strict mode.
 
 ### Tests
-- `npx tsc --noEmit`: passe sans erreur
-- `npm run test:run`: 251 tests passant sur 23 fichiers de test
-- E2E tests: 42 tests passant sur Chromium (tous les tests auth.spec.ts, navigation.spec.ts, diet-plan.spec.ts, diary.spec.ts)
-- `npm run build`: construction de production réussie
+- `npx tsc --noEmit`: passe sans erreurs
+- `npm run test:run`: 251 tests passants sur 23 fichiers de test
+- E2E tests: 42 tests passants sur Chromium (tous les tests auth.spec.ts, navigation.spec.ts, diet-plan.spec.ts, diary.spec.ts)
+- `npm run build`: build de production réussi
 - `npm run lint`: 0 erreurs, 0 avertissements
 
 ## [2.12.286] - 2026-12-16
 
 ### Ajouté
-- **Pied de page flottant** : Ajout d'un pied de page de navigation positionné fixe avec des boutons d'accès rapide pour Changelog, Developer, et Settings. Les fonctionnalités incluent un badge de notification changelog, des dialogues modaux pour chaque section, et des libellés adaptés à la langue.
-- **Badge de notification Changelog** : Indicateur visuel (point rouge) qui apparaît lorsqu'une nouvelle version de l'application a une entrée de changelog que l'utilisateur n'a pas vue, suivi via localStorage.
-- **Modalité Carte Developer** : Modalité d'information développeur avec options de don (GitHub Sponsors, PayPal) et affichage des métadonnées du projet.
-- **Modalité Settings** : Panneau de paramètres avancés avec des commutateurs pour l'activation de la diète, du workout et des médicaments, plus une vue de journal de debug.
+- **Floating Footer** : Ajout d'une navigation footer à position fixe avec des boutons d'accès rapide pour Changelog, Developer, et Settings. Fonctionnalités incluses: badge de notification changelog, dialogues modaux pour chaque section, et étiquettes localisées.
+- **Badge de notification Changelog** : Indicateur visuel (point rouge) qui apparaît lorsqu'il y a une entrée changelog pour une nouvelle version de l'application que l'utilisateur n'a pas encore vue, suivi via localStorage.
+- **Modal Pannel Developer** : Informations développeur avec options de don (GitHub Sponsors, PayPal) et affichage des métadonnées du projet.
+- **Modal Paramètres** : Panel de paramètres avancé avec toggles pour l'activation diète, workout, et médicaments, plus vue de journal debug.
 
 ### Tests
-- E2E tests pour le composant FloatingFooter: 9 tests couvrant l'affichage des boutons, la visibilité du badge, les interactions modales, la visibilité des commutateurs, le positionnement, et les libellés adaptés à la langue
-- Tous les tests passent: `npm run test:run` - 251 tests sur 23 fichiers de test
-- E2E tests passant: 9 tests FloatingFooter sur Chromium
+- E2E tests pour le composant FloatingFooter: 9 tests couvrant l'affichage des boutons, la visibilité du badge, les interactions modaux, la visibilité des toggles, le positionnement, et les étiquettes localisées
+- Tous les tests passants: `npm run test:run` - 251 tests sur 23 fichiers
+- E2E tests passants: 9 tests FloatingFooter sur Chromium
 
 ### Tests
-- `npx tsc --noEmit`: passe sans erreur
-- `npm run test:run`: 251 tests passant sur 23 fichiers de test
-- `npm run build`: construction de production réussie
+- `npm run lint`: 0 erreurs, 0 avertissements
+- `npx tsc --noEmit`: passe sans erreurs
+- `npm run test:run`: 251 tests passants sur 23 fichiers de test
+- `npm run build`: build de production réussi
 
 ## [2.12.284] - 2026-12-16
 
 ### Corrigé
-- **Flux de reconnaissance de Médicaments** : Correction du bug critique où `recognizedMeds` était initialisé comme un tableau vide constant et jamais alimenté, cassant tout le flux de reconnaissance de médicaments. Converti en état React approprié avec le setter `setRecognizedMeds` et ajouté le rappel `handleStartRecognition()` pour initialiser le flux modal avec les médicaments détectés depuis la zone de texte de thérapie.
-- **Améliorations UX de Médicaments** : Ajout de la fonction `clearTherapyText()` pour effacer automatiquement la zone de texte de thérapie après avoir terminé le flux de reconnaissance ou l'avoir ignoré. Remplacement du bouton "Supprimer" basé sur texte par un bouton iconique "×" (44×44px touch target) avec les attributs d'accessibilité appropriés (`aria-label`, `title`).
+- **Flux de reconnaissance MedicationSelector** : Correction d'un bug critique où `recognizedMeds` était initialisé comme un tableau constant vide jamais peuplé, brisant le flux complet de reconnaissance de médicaments. Converti en état React proper avec `setRecognizedMeds` setter et ajouté `handleStartRecognition()` callback pour initialiser le flux modal avec les médicaments détectés depuis le champ texte thérapie.
+- **Améliorations UX MedicationSelector** : Ajout de la fonction `clearTherapyText()` pour effacer automatiquement la case de texte thérapie après avoir terminé le flux de reconnaissance ou l'avoir sauté. Remplacé le bouton "Remove" basé sur texte par un bouton iconique "×" (44×44px touch target) avec attributs d'accessibilité appropriés (`aria-label`, `title`).
 
 ### Modifié
-- **Bouton de reconnaissance de Médicaments** : Initialise maintenant correctement le modal avec les médicaments détectés via `handleStartRecognition`. Le bouton est désactivé lorsqu'aucun médicament n'est détecté dans le texte de thérapie.
-- **Affichage de la liste de Médicaments** : Le bouton de suppression dans la liste structurée de médicaments utilise maintenant une conception d'icône compacte pour une meilleure cohérence visuelle.
-
-### Tests
-- `npx tsc --noEmit`: passe sans erreur
-- `npm run test:run`: 251 tests passant sur 23 fichiers de test
-
-## [2.12.283] - 2026-12-16
-
-### Corrigé
-- **Opacité du modal SleepDashboard** : Augmentation de l'opacité de l'overlay d'arrière-plan de `bg-black/80` à `bg-black/95` dans le modal Export et le modal de confirmation de suppression pour une meilleure distinction visuelle.
-- **Fallback du bouton PayPal DeveloperCard** : Le bouton de secours PayPal dans DeveloperCard.tsx utilise maintenant le texte traduit via `t('developer.paypal_fallback')` au lieu du texte anglais codé en dur, avec des traductions ajoutées en italien, anglais, allemand, espagnol, et français.
-
-### Traductions
-- Ajout de la clé `developer.paypal_fallback` dans toutes les 5 locales (it, en, de, es, fr) pour le texte du bouton de don PayPal.
+- **Bouton Reconnaissance Médication** : Initialise maintenant correctement le modal avec les médicaments détectés via `handleStartRecognition`. Le bouton est désactivé lorsqu'aucun médicament n'est détecté dans le texte thérapie.
+- **Affichage de la liste Médicaments** : Le bouton suppression dans la liste de médicaments structurée utilise maintenant un design d'icône compact pour une meilleure cohérence visuelle.
 
 ### Tests
 - `npm run lint`: 0 erreurs, 0 avertissements
-- `npx tsc --noEmit`: passe sans erreur
-- `npm run test:run`: 251 tests passant sur 23 fichiers de test
-- `npm run build`: construction de production réussie
+- `npx tsc --noEmit`: passe sans erreurs
+- `npm run test:run`: 251 tests passants sur 23 fichiers de test
+- `npm run build`: build de production réussi
 
 ## [2.12.282] - 2026-12-16
 
 ## [2.12.281] - 2026-12-16
 
 ### Modifié
-- **Amélioration de la rotation des exercices** : Amélioration de la rotation hebdomadaire des exercices dans `buildPersonalizedPlan` en ajoutant la fonction d'aide `getRotatedExercises` qui fait pivotner les exercices de manière déterministe en fonction de `weekIndex`, empêchant les effets plateaux et augmentant la variété des exercices à travers les cycles d'entraînement pour tous les niveaux d'activité.
+- **Amélioration de la rotation exercices** : Amélioration de la rotation hebdomadaire des exercices dans `buildPersonalizedPlan` en ajoutant fonction helper `getRotatedExercises` qui fait tourner les exercices de manière déterministe basée sur `weekIndex`, prévenant les effets de plateau et augmentant la variété des exercices à travers les cycles d'entraînement pour tous les niveaux d'activité.
 
 ### Tests
-- `npx tsc --noEmit`: passe sans erreur
-- `npm run test:run`: 251 tests passant sur 23 fichiers de test
-- `npm run build`: construction de production réussite
+- `npm run lint`: 0 erreurs, 0 avertissements
+- `npx tsc --noEmit`: passe sans erreurs
+- `npm run test:run`: 251 tests passants sur 23 fichiers de test
+- `npm run build`: build de production réussi
 
 ## [2.12.279] - 2026-12-16
 
 ### Modifié
-- **Refactor résolution des médias d'exercice** : Consolidation de la résolution des URL GIF/médias d'exercice à travers tous les composants de workout. Remplacement de multiples chaînes de secours par une fonction d'entrée unifiée `getExerciseMedia()` dans `exerciseGifHelpers.ts`. Les composants (`ExerciseFigure.tsx`, `ExerciseDetailModal.tsx`, `WorkoutDayCard.tsx`) utilisent maintenant une fonction de résolution unique au lieu d'une logique de secours dispersée. Ajout de la fonction `usePreloadExerciseGifs` et la fonction `resolveExerciseMedia` pour une gestion plus propre des médias.
-- **Hygiène `.gitignore`** : Suppression de la coche esquissée sur l'entrée `playwright-report/` et déduplication des entrées répétées (`test-results/`, `playwright-report/`, `logs/`, `*.log`, `.DS_Store`, `*~`, `.env.local`). Ajout d'une nouvelle ligne de fin.
+- **Refactor résolution media exercices** : Consolidation de la résolution d'URL GIF/media pour les exercices à travers tous les composants workout. Remplacement des chaînes de fallback multiples par fonction unifiée `getExerciseMedia()` dans `exerciseGifHelpers.ts`. Les composants (`ExerciseFigure.tsx`, `ExerciseDetailModal.tsx`, `WorkoutDayCard.tsx`) utilisent maintenant fonction de résolution unique au lieu de logique parsemée. Ajout de hook `usePreloadExerciseGifs` et fonction `resolveExerciseMedia` pour une gestion plus propre des media.
+- **Hygiène `.gitignore`** : Suppression du bug espace initial sur l'entrée `playwright-report/` et dédupliquer les entrées répétées (`test-results/`, `playwright-report/`, `logs/`, `*.log`, `.DS_Store`, `*~`, `.env.local`). Ajout d'une nouvelle ligne finale.
 
 ### Tests
-- `npx tsc --noEmit`: passe sans erreur
-- `npm run test:run`: 241 tests passant sur 23 fichiers de test
-- `npm run build`: construction de production réussite
+- `npx tsc --noEmit`: passe sans erreurs
+- `npm run test:run`: 241 tests passants sur 23 fichiers de test
+- `npm run build`: build de production réussi
 
 ## [2.12.278] - 2026-12-15
 
 ### Modifié
-- **Mise à jour des URLs GIF d'exercice** : Mise à jour des URLs GIF d'exercice à travers plusieurs exercices de workout pour refléter les nouveaux actifs médias du dataset d'exercices.
+- **Mise à jour URLs GIF exercices** : Mise à jour des URLs GIF exercices dans plusieurs composants workout pour réfléter les actifs média plus récents du dataset exercices.
 
 ### Tests
-- `npx tsc --noEmit`: passe sans erreur
-- `npm run test:run`: 241 tests passant sur 23 fichiers de test
-- `npm run build`: construction de production réussite
+- `npx tsc --noEmit`: passe sans erreurs
+- `npm run test:run`: 241 tests passants sur 23 fichiers de test
+- `npm run build`: build de production réussi
 
 ## [2.12.277] - 2026-12-15
 
 ### Ajouté
-- **Configuration des semaines de workout** : Ajout du paramètre `workoutWeeks` (4-20 semaines) dans `WorkoutSettingsPanel.tsx` pour permettre aux utilisateurs de configurer la durée de leur programme d'entraînement.
-- **Système de progression hebdomadaire** : Implémentation d'une progression composée avec des multiplicateurs d'intensité hebdomadaires (1.05^weekIndex) et des multiplicateurs spécifiques aux objectifs pour différents objectifs d'entraînement.
-- **Rotation des exercices** : Ajout d'une rotation basée sur `weekIndex` pour prévenir les effets plateau et augmenter la variété des exercices.
+- **Configuration semaines workout** : Ajout de réglage `workoutWeeks` (4-20 semaines) dans `WorkoutSettingsPanel.tsx` pour permettre aux utilisateurs de configurer la durée de leur programme d'entraînement.
+- **Système progressionnelle semaine** : Implémentation d'une progression composée avec multiplicateurs d'intensité hebdomadaire (1.05^weekIndex) et multiplicateurs spécifiques pour différents objectifs d'entraînement.
+- **Rotation exercices** : Ajout d'une rotation basée sur `weekIndex` pour prévenir les effets de plateau et augmenter la variété des exercices.
 
 ### Corrigé
-- **Corruption de WorkoutSettingsPanel** : Rétablissement du fichier corrompu et intégration appropriée du composant SettingSelect des semaines de workout.
-- **Erreurs de construction TypeScript** : Correction des erreurs TS5076 dans `useWorkoutPlan.ts` et les avertissements TS6133 dans `workoutData.ts`.
+- **WorkoutSettingsPanel Corruption** : Récupération du fichier corrompu et intégration correcte du composant SettingSelect pour les semaines workout.
+- **Erreurs compilation TypeScript** : Correction des erreurs TS5076 dans `useWorkoutPlan.ts` et warnings TS6133 dans `workoutData.ts`.
 
-### Traductions
+### Traduction
 - Ajout des clés `workout_weeks` en italien, anglais, allemand, espagnol, et français.
 
 ### Tests
-- `npx tsc --noEmit`: passe sans erreur
-- `npm run test:run`: 241 tests passant sur 23 fichiers de test
-- `npm run build`: construction de production réussite
+- `npm run lint`: 0 erreurs, 0 avertissements
+- `npx tsc --noEmit`: passe sans erreurs
+- `npm run test:run`: 241 tests passants sur 23 fichiers de test
+- `npm run build`: build de production réussi
 
 ## [2.12.275] - 2026-12-15
 
 ### Corrigé
-- **ExerciseDetailModal** : Résolution du gestionnaire `handleCategoryChange` indéfini en connectant le `MultiSelect` de catégorie au setter local `setCategoryFilter`.
-- **ExerciseDetailModal** : Correction de l'utilisation du zone morte temporelle de `safeT`/`getTranslationWithFallback` en déclarant les fonctions avant `getExerciseById()`.
-- **ExerciseDetailModal** : Les noms d'exercices dans la liste d'ajout d'exercice affichent maintenant dans la langue de l'utilisateur via la traduction i18n.
-- **Modalité ajouter-exercice** : Ajout d'une zone de saisie de recherche et d'un filtre de catégorie pour aider les utilisateurs à trouver les exercices plus rapidement.
+- **ExerciseDetailModal** : Résolution du handler `handleCategoryChange` undefined en câblant le `MultiSelect` catégorie au setter local `setCategoryFilter`.
+- **ExerciseDetailModal** : Correction de l'utilisation dead zone temporelle de `safeT`/`getTranslationWithFallback` en les déclarant avant `getExerciseById()`.
+- **ExerciseDetailModal** : Les noms d'exercices dans la liste ajouter exercices affichent en langue utilisateur via traduction i18n.
+- **Modal ajouter exercices** : Ajout de recherche input et filtre catégorie pour aider les utilisateurs à trouver les exercices plus vite.
 
-### Traductions
-- Ajout des clés `workout_search_exercises`, `workout_filter_by_category`, et `workout_select_exercise` en italien, anglais, allemand, espagnol, et français.
+### Traduction
+- Ajout des clés traduction `workout_search_exercises`, `workout_filter_by_category`, et `workout_select_exercise` en italien, anglais, allemand, espagnol, et français.
 
 ### Tests
 - `npm run lint`: 0 erreurs, 0 avertissements
-- `npx tsc --noEmit`: passe sans erreur
-- `npm run test:run -- tests/workout.test.ts`: 14 tests passant
+- `npx tsc --noEmit`: passe sans erreurs
+- `npm run test:run -- tests/workout.test.ts`: 14 tests passants
 
 ## [2.12.274] - 2026-12-15
 
 ### Ajouté
-- **Filtres du dataset de workout** : Ajout des filtres Catégorie et Muscle Cible dans `WorkoutSettingsPanel.tsx` couvrant l'ensemble du dataset GymVisual — 10 catégories d'exercices et 19 muscles cibles.
+- **Filtres dataset exercices** : Ajout des filtres Catégorie et Muscle Cible à `WorkoutSettingsPanel.tsx` couvrant tout le dataset GymVisual — 10 catégories exercice et 19 muscles cible.
 
 ### Corrigé
-- **Chaîne de secours GIF** : `WorkoutDayCard.tsx` et `ExerciseDetailModal.tsx` résolvent maintenant les ID slug legacy à travers `resolveGymVisualId()` avant la recherche GIF, corrigeant les incompatibilités où "Camminata" résolvait à l'entrée du dataset marcheur et "pushup" résolvait à la poussée archer.
+- **Chaîne fallback GIF** : `WorkoutDayCard.tsx` et `ExerciseDetailModal.tsx` résolvent maintenant les ID slug legacy via `resolveGymVisualId()` avant la recherche GIF, corrigeant les mismatches où "Walking" résolvait à l'entry dataset agriculteur et "pushup" résolvait à l'archer push-up.
 - **GIF alternate lateral pulldown** : Correction de l'intégration GIF manquante dans `WorkoutDayCard.tsx`.
 
 ### Tests
 - `npm run lint`: 0 erreurs, 0 avertissements
-- `npx tsc --noEmit`: passe sans erreur
-- `npm run test:run`: 241 tests passant sur 23 fichiers de test
-- `npm run build`: construction de production réussite
+- `npx tsc --noEmit`: passe sans erreurs
+- `npm run test:run`: 241 tests passants sur 23 fichiers de test
 
 ## [2.12.273] - 2026-12-15
 
 ### Corrigé
-- **WorkoutSettingsPanel** : Correction de la logique de filtrage d'équipement pour supporter tous les types d'équipement GymVisual au lieu de les consolider en catégories génériques.
-- **ExerciseDetailModal** : Mise à jour de la recherche GIF pour utiliser `getExerciseGifInfo` assurant l'affichage correct des animations pour tous les 1324 exercices.
-- **Traductions** : Ajout de traductions complètes italien/anglais pour 19 nouveaux types d'équipement.
+- **WorkoutSettingsPanel** : Correction de la logique filtrage équipement pour supporter tous les types d'équipement GymVisual au lieu de les replier en catégories génériques.
+- **ExerciseDetailModal** : Mise à jour recherche GIF pour utiliser `getExerciseGifInfo` assurant affichage correct de l'animation pour tous les 1324 exercices.
+- **Traduction** : Ajout des traductions italiennes/anglaises complètes pour 19 nouveaux types d'équipement.
 
 ### Tests
 - `npm run lint`: 0 erreurs, 0 avertissements
-- `npx tsc --noEmit`: passe sans erreur
-- `npm run test:run`: 241 tests passant sur 23 fichiers de test
+- `npx tsc --noEmit`: passe sans erreurs
+- `npm run test:run`: 241 tests passants sur 23 fichiers de test
 
 ## [2.12.271] - 2026-12-14
 
 ### Ajouté
-- **Support d'index de semaine** : Ajout de la propriété `weekIndex` à l'interface `WeeklyWorkoutPlan` pour le support de planification multi-semaine.
-- **Unification du format d'exercice** : Unification des formats ensembles/répétitions dans `exercisesDataset.ts` pour utiliser le symbole de multiplication (×) au lieu de "x".
+- **Support Index semaine** : Ajout de propriété `weekIndex` à l'interface `WeeklyWorkoutPlan` pour support planification multi-semaine.
+- **Unification format exercices** : Uniformisation format sets/reps dans `exercisesDataset.ts` pour utiliser symbole multiplication (×) au lieu de "x".
 
 ### Tests
 - `npm run lint`: 0 erreurs, 0 avertissements
-- `npx tsc --noEmit`: passe sans erreur
-- `npm run test:run`: 241 tests passant sur 23 fichiers de test
-- `npm run build`: construction de production réussite
+- `npx tsc --noEmit`: passe sans erreurs
+- `npm run test:run`: 241 tests passants sur 23 fichiers de test
 
 ## [2.12.270] - 2026-12-14
 
 ### Corrigé
-- **ExerciseDetailModal** : Ajout de l'état `estimatedLoadKg` non déclaré et de son initialisateur pour résoudre les erreurs TypeScript et gérer correctement les données de charge d'exercice.
-- **WorkoutDayCard** : Correction du paramètre non utilisé `onExerciseClick` dans le gestionnaire de clic de la carte d'exercice.
-- **exercisesDataset.ts** : Correction de la variable non utilisée `exercisesDataset` qui causait des avertissements ESLint.
+- **ExerciseDetailModal** : Ajout état `estimatedLoadKg` manquant et initialisateur pour résoudre les erreurs TypeScript et gérer correctement les données charge exercice.
+- **WorkoutDayCard** : Correction du paramètre `onExerciseClick` non utilisé dans le gestionnaire click carte exercice.
+- **exercisesDataset.ts** : Correction variable `exercisesDataset` non utilisée qui causait des avertissements ESLint.
 
 ### Tests
 - `npm run lint`: 0 erreurs, 0 avertissements
-- `npx tsc --noEmit`: passe sans erreur
-- `npm run test:run`: 241 tests passant sur 23 fichiers de test
-- `npm run build`: construction de production réussite
+- `npx tsc --noEmit`: passe sans erreurs
+- `npm run test:run`: 241 tests passants sur 23 fichiers de test
 
 ## [2.12.269] - 2026-12-14
 
 ### Modifié
-- **Migration du modèle de données de workout** : Migration du modèle de prescription d'exercice simple "durée en minutes" vers un modèle complet "ensembles/répétitions/poids/repos" supportant cardio (duréeMin), strength (ensembles, répétitions, estimatedLoadKg, restSec), core (ensembles, holdSec), et HIIT (ensembles, répétitions, restSec).
+- **Migration modèle données workout** : Migration modèle prescription exercice de "durée en minutes" à modèle complet "sets/reps/weight/rest" qui supporte cardio (durationMin), strength (sets, reps, estimatedLoadKg, restSec), core (sets, holdSec), et HIIT (sets, reps, restSec).
 
 ### Corrigé
-- **ExerciseDetailModal** : Correction de la signature du gestionnaire `onSave` pour accepter un objet `PlannedExercise` unique.
-- **useWorkoutPlan** : Mise à jour de `handleAddExercise` pour accepter `Partial<PlannedExercise>` pour une prescription d'exercice flexible.
-- **WorkoutDayCard** : Résolution du problème d'affichage de exercice dupliqué causé par une mauvaise gestion d'état.
+- **ExerciseDetailModal** : Correction de la signature handler `onSave` pour accepter objet `PlannedExercise` unique.
+- **useWorkoutPlan** : Mise à jour `handleAddExercise` pour accepter `Partial<PlannedExercise>` pour une prescription exercice flexible.
+- **WorkoutDayCard** : Correction problème affichage duplication exercice causé par gestion état impossible.
 
 ### Tests
 - `npm run lint`: 0 erreurs, 0 avertissements
-- `npx tsc --noEmit`: passe sans erreur
-- `npm run test:run`: 241 tests passant sur 23 fichiers de test
-- `npm run build`: construction de production réussite
+- `npx tsc --noEmit`: passe sans erreurs
+- `npm run test:run`: 241 tests passants sur 23 fichiers de test
 
 ## [2.12.267] - 2026-12-14
 
 ### Corrigé
-- **WorkoutDayCard** : Rétablissement de l'import `useState` depuis React qui avait été supprimé lors du refactor, résolvant les erreurs TypeScript `Cannot find name 'useState'`.
+- **WorkoutDayCard** : Récupération import `useState` de React qui avait été supprimé lors du refactoring, résolvant les erreurs TypeScript `Cannot find name 'useState'`.
 
 ### Tests
 - `npm run lint`: 0 erreurs, 0 avertissements
-- `npx tsc --noEmit`: passe sans erreur
-- `npm run test:run`: 241 tests passant sur 23 fichiers de test
-- `npm run build`: construction de production réussite
+- `npx tsc --noEmit`: passe sans erreurs
+- `npm run test:run`: 241 tests passants sur 23 fichiers de test
 
 ## [2.12.264] - 2026-12-14
 
 ### Ajouté
-- **Interface d'exercice de workout unifiée** : Refactorisation de l'affichage des exercices de workout.
-  - Création de `ExerciseDetailModal.tsx` pour afficher les détails.
-  - Mise à jour de `WorkoutDayCard.tsx` pour utiliser des cartes unifiées pour tous les exercices avec un déclencheur modal.
-  - Ajout de la correspondance pour l'exercice "alternate lateral pulldown" (ID 0007).
-  - Ajout de la crédibilité du piè de page pour les images GIF.
+- **Unification interface exercice workout** : Refactor affichage exercice workout.
+  - Ajout `ExerciseDetailModal.tsx` pour affichage détaillé.
+  - Mise à jour `WorkoutDayCard.tsx` pour utiliser cartes unifiées pour tous les exercices avec déclencheur modal.
+  - Ajout mappage pour "alternate lateral pulldown" (ID 0007).
+  - Ajout attribution footer pour GIF exercice.
 
 ### Modifié
-- **UI/UX de WorkoutPlan** : Suppression du sélecteur de jour courant redondant.
+- **UI/UX WorkoutPlan** : Suppression sélecteur jour actuel redondant.
 
 ### Corrigé
-- **Stabilité du code** : Résolution des erreurs TypeScript, problèmes de linting, et mauvaise correspondance d'écouteur d'événement.
+- **Stabilité code** : Résolution des erreurs TypeScript, problèmes de lint et mismatch listener événement.
 
 ## [2.12.261] - 2026-12-14
 
 ### Ajouté
-- **Édition du plan de workout** :
-  - Ajout de la capacité d'exclure des exercices spécifiques du plan de workout quotidien.
-  - Ajout d'un mode "Modifier" dans `WorkoutDayCard` pour gérer les exercices, la durée, et les notes plus efficacement.
-  - Affaissement des descriptions d'exercices pour réduire l'encombrement, affichant les détails uniquement sur demande.
-  - Rendu conditionnel pour les listes déroulantes et les saisies de durée, affichées uniquement en mode modification.
+- **Modification plan entraînement** :
+  - Ajout possibilité d'exclure exercices spécifiques du plan d'entraînement quotidien.
+  - Ajout mode "Edit" à `WorkoutDayCard` pour gérer exercices, durée et notes de manière plus efficace.
+  - Sections description exercice repliables pour réduire encombrement, affichant détails uniquement sur demande.
+  - Rendu conditionnel pour dropdown et input durée, affichés uniquement dans le mode modification.
 
 ### Tests
-- `npx tsc --noEmit`: passe sans erreur
+- `npx tsc --noEmit`: passe sans erreurs
 - `npm run lint`: 0 erreurs, 0 avertissements
-- `npm run test:run`: 241 tests passant sur 23 fichiers de test
-- `npm run build`: construction de production réussite
+- `npm run vitest run`: 241 tests passants sur 23 fichiers de test
+- `npm run build`: build de production réussi
 
 ## [2.12.260] - 2026-12-14
 
 ### Modifié
-- **UI/UX de WorkoutDayCard** :
-  - Correction de la structure HTML (fermeture propre de `div`) dans `WorkoutDayCard.tsx`.
-  - Amélioration de l'affichage des multiples exercices avec vignettes, noms (avec fallback de traduction), et durée.
-  - Ajout de l'affichage approprié de la crédibilité pour les exercices secondaires.
-  - Mise à jour des fallbacks de traduction pour utiliser `exercise?.name` au lieu de l'ID brut.
+- **UI/UX WorkoutDayCard** :
+  - Correction structure HTML (fermeture `div` appropriée) dans `WorkoutDayCard.tsx`.
+  - Amélioration affichage exercices multiples avec miniatures, noms (avec fallback traduction), et durée.
+  - Ajout affichage attribution pour exercices secondaires.
+  - Mise à jour fallbacks traduction pour utiliser `exercise?.name` au lieu ID raw.
 
 ### Tests
-- `npx tsc --noEmit`: passe sans erreur
+- `npx tsc --noEmit`: passe sans erreurs
 - `npm run lint`: 0 erreurs, 0 avertissements
-- `npm run test:run`: 241 tests passant sur 23 fichiers de test
-- `npm run build`: construction de production réussite
+- `npm run test:run`: 241 tests passants sur 23 fichiers de test
 
 ## [2.12.258] - 2026-12-14
 
 ### Ajouté
-- **Intégration du dataset d'exercices externe** : Ajout d'un nouveau dataset externe contenant plus de 1324 exercices d'entraînement avec des instructions multilingues, URL GIF, et métadonnées d'attribution.
-  - Déplacement du dataset de `public/exercises_dataset.json` vers `src/assets/exercises_dataset.json` pour activer les imports TypeScript (évite la restriction d'import `public/`).
-  - Ajout de `src/utils/exercisesDataset.ts` avec les fonctions `convertExercise()` et les tables de mapping équipement/catégorie/muscle-cible pour transformer les enregistrements de exercices externes en forme `ExerciseInfo` interne.
-  - Ajout de `getAllExercises()` dans `src/utils/workoutData.ts` pour fusionner `EXERCISES` statique avec les exercices convertis externes, en dédupliant par ID via un `Map`.
-  - Ajout de `scripts/generate-exercise-metadata.ts` pour régénérer `public/exercise-images-metadata.json` (URL d'images et attribution) directement à partir du dataset.
-  - Ajout de `EXERCISES_ATTRIBUTION.md` documentant la source et l'attribution du dataset.
+- **Intégration dataset exercices externe** : Ajout nouveau dataset externe contenant plus de 1324+ exercices fitness avec instructions multilingues, URL GIF et métadonnées d'attribution.
+  - Déplacement dataset de `public/exercises_dataset.json` à `src/assets/exercises_dataset.json` pour permettre imports TypeScript.
+  - Ajout `src/utils/exercisesDataset.ts` avec `convertExercise()` et tables de mappage équipement/catégorie/muscle cible pour transformer les records exercice externe en forme `ExerciseInfo` interne.
+  - Ajout `getAllExercises()` dans `src/utils/workoutData.ts` pour fusionner `EXERCISES` statiques avec exercices externes convertis, dédupliquant par ID via un `Map`.
+  - Ajout `scripts/generate-exercise-metadata.ts` pour régénérer `public/exercise-images-metadata.json` (URL images et attribution) directement du dataset.
+  - Ajout `EXERCISES_ATTRIBUTION.md` documentant source et attribution dataset.
 
 ### Modifié
-- **Construction PWA** : Augmentation de `maximumFileSizeToCacheInBytes` dans `vite.config.ts` pour mettre en cache l'actif de dataset d'exercices plus grand; le PWA maintenant met en cache 273 entrées.
+- **Build PWA** : Augmentation de `maximumFileSizeToCacheInBytes` dans `vite.config.ts` pour mettre en cache l'asset dataset plus grand; PWA now precache 273 entry.
 
 ### Corrigé
-- **Configuration ESLint** : Ajout de `argsIgnorePattern: '^_'` à `@typescript-eslint/no-unused-vars` pour que les paramètres de fonction intentionnellement inutilisés utilisent la convention de préfixe underscore. Suppression des commentaires `eslint-disable` obsolètes dans `TutorialContext.tsx` et `useTutorial.ts` qui déclenchaient des avertissements "directive eslint-disable inutilisée".
+- **Configuration ESLint** : Ajout de `argsIgnorePattern: '^_'` à `@typescript-eslint/no-unused-vars` de manière que les variables paramètre intentionnellement non utilisées utilisent la convention préfixe underscore. Suppression commentaires `eslint-disable` obsolètes dans `TutorialContext.tsx` et `useTutorial.ts` qui causaient des avertissements "unused eslint-disable directive".
 
 ### Tests
-- `npx tsc --noEmit`: passe sans erreur
+- `npx tsc --noEmit`: passe sans erreurs
 - `npm run lint`: 0 erreurs, 0 avertissements
-- `npm run test:run`: 241 tests passant sur 23 fichiers de test
-- `npm run build`: construction de production réussite
+- `npm run test:run`: 241 tests passants sur 23 fichiers de test
+- `npm run build`: build de production réussi
 
 ## [2.12.257] - 2026-12-13
 
 ### Corrigé
-- **WorkoutSettingsPanel** : Correction de la référence non déclarée `showSelectionError` qui causait une erreur de parsing ESLint. Suppression du bloc de message d'erreur invalide pour la validation des préférences/régions d'entraînement.
+- **WorkoutSettingsPanel** : Résolution référence `showSelectionError` non déclarée qui causait erreur parsing ESLint. Suppression bloc message erreur invalide pour préférences/focus area entraînement.
 
 ### Tests
-- `npx tsc --noEmit`: passe sans erreur
+- `npx tsc --noEmit`: passe sans erreurs
 - `npm run lint`: 0 erreurs, 0 avertissements
-- `npm run test:run`: 241 tests passant sur 23 fichiers de test
-- `npm run build`: construction de production réussite
+- `npm run test:run`: 241 tests passants sur 23 fichiers de test
 
 ## [2.12.256] - 2026-12-13
 
 ### Corrigé
-- **MultiSelect** : La fonction `getDisplayLabel` affiche maintenant le placeholder "Nessuna selezione" au lieu d'une chaîne vide, améliorant l'accessibilité du filtre d'équipement dans `WorkoutSettingsPanel.tsx`.
+- **MultiSelect** : La fonction `getDisplayLabel` affiche maintenant le placeholder "Nessuna selezione" au lieu d'une chaîne vide, améliorant l'usabilité du filtre équipement dans `WorkoutSettingsPanel.tsx`.
 
 ### Tests
-- `npx tsc --noEmit`: passe sans erreur
+- `npx tsc --noEmit`: passe sans erreurs
 - `npm run lint`: 0 erreurs, 0 avertissements
-- `npm run test:run`: 241 tests passant sur 23 fichiers de test
-- `npm run build`: construction de production réussite
+- `npm run test:run`: 241 tests passants sur 23 fichiers de test
 
 ## [2.12.255] - 2026-12-13
 
 ### Corrigé
-- **package.json** : Correction des marqueurs de conflit (`>>>> REPLACE`) qui rendaient le JSON invalide en supprimant le bloc corrompu et nettoyant les dépendances.
-- **WorkoutSettingsPanel** : Le filtre d'équipement respecte maintenant correctement l'array vide sélectionné (`[]`) comme choix utilisateur valide au lieu de le traiter comme état non initialisé et le ramenant par défaut à toute l'équipement.
+- **package.json** : Résolution du marker conflit merge (`>>>> REPLACE`) qui rendait JSON invalide en supprimant le bloc corrompu et nettoyant les dépendances.
+- **WorkoutSettingsPanel** : Le filtre équipement respecte maintenant correctement le tableau vide sélectionné (`[]`) comme choix utilisateur au lieu de le traiter comme état non initialisé et le restaurer automatiquement.
 
 ### Tests
-- `npx tsc --noEmit`: passe sans erreur
+- `npx tsc --noEmit`: passe sans erreurs
 - `npm run lint`: 0 erreurs, 0 avertissements
-- `npm run test:run`: 241 tests passant sur 23 fichiers de test
-- `npm run build`: construction de production réussite
+- `npm run test:run`: 241 tests passants sur 23 fichiers de test
+- `npm run build`: build de production réussi
 
 ## [2.12.254] - 2026-12-13
 
 ### Corrigé
-- **Bug de sélection vide WorkoutSettingsPanel** : `getEquipmentSelected()` utilise maintenant `userData.workoutEquipment !== undefined && userData.workoutEquipment !== null` au lieu de `userData.workoutEquipment?.length > 0`, de sorte qu'un array vide explicite (`[]` depuis "Deseleziona tutti") soit correctement respecté comme choix utilisateur au lieu d'être traité comme état non initialisé et ramné par défaut à toute l'équipement.
-- **Fallback du filtre WorkoutSettingsPanel** : L'array vide `filter` état (valeur par défaut `[]` depuis `useWorkoutPlan`, signifiant "aucun filtre sauvegardé") maintenant passe au sélection par défaut de toute équipement au lieu d'afficher un MultiSelect vide, corrigeant le rendu du filtre d'équipement non populo lors du premier affichage.
+- **Bug empty-selection WorkoutSettingsPanel** : `getEquipmentSelected()` utilise maintenant `userData.workoutEquipment !== undefined && userData.workoutEquipment !== null` au lieu de `userData.workoutEquipment?.length > 0`, de manière qu'une sélection explicite vide (`[]` de "Désélectionner tout") soit correctement respectée comme choix utilisateur au lieu d'être traitée comme état non initialisé et restaurée automatiquement.
+- **WorkoutSettingsPanel filter fallback** : L'état `filter` vide (valeur par défaut initial `[]` de `useWorkoutPlan`, qui signifie "aucun filtre sauvegardé") passe maintenant par la sélection par défaut de tout l'équipement au lieu d'afficher un MultiSelect vide, corrigeant le rendu du filtre équipement non populo lors du premier render.
 
 ### Tests
-- `npx tsc --noEmit`: passe sans erreur
+- `npx tsc --noEmit`: passe sans erreurs
 - `npm run lint`: 0 erreurs, 0 avertissements
-- `npm run test:run`: 241 tests passant sur 23 fichiers de test
-- `npm run build`: construction de production réussite
+- `npm run test:run`: 241 tests passants sur 23 fichiers de test
 
 ## [2.12.253] - 2026-12-13
 
 ### Corrigé
-- **Bug de sélection vide WorkoutSettingsPanel** : `getEquipmentSelected()` utilise maintenant `userData.workoutEquipment !== undefined && userData.workoutEquipment !== null` au lieu de `userData.workoutEquipment?.length > 0`, de sorte qu'un array vide explicite (`[]` depuis "Deseleziona tutti") soit correctement respecté comme choix utilisateur au lieu d'être traité comme état non initialisé et ramné par défaut à toute l'équipement.
-- **Fallback du filtre WorkoutSettingsPanel** : L'array vide `filter` état (valeur par défaut `[]` depuis `useWorkoutPlan`, signifiant "aucun filtre sauvegardé") maintenant passe au sélection par défaut de toute équipement au lieu d'afficher un MultiSelect vide, corrigeant le rendu du filtre d'équipement non populo lors du premier affichage.
+- **Bug empty-selection WorkoutSettingsPanel** : `getEquipmentSelected()` utilise maintenant `userData.workoutEquipment !== undefined && userData.workoutEquipment !== null` au lieu de `userData.workoutEquipment?.length > 0`, de manière qu'une sélection explicite vide (`[]` de "Désélectionner tout") soit correctement respectée comme choix utilisateur au lieu d'être traitée comme état non initialisé et restaurée automatiquement.
+- **WorkoutSettingsPanel filter fallback** : L'état `filter` vide (valeur par défaut initial `[]` de `useWorkoutPlan`, qui signifie "aucun filtre sauvegardé") passe maintenant par la sélection par défaut de tout l'équipement au lieu d'afficher un MultiSelect vide, corrigeant le rendu du filtre équipement non populo lors du premier render.
 
 ### Tests
-- `npx tsc --noEmit`: passe sans erreur
+- `npx tsc --noEmit`: passe sans erreurs
 - `npm run lint`: 0 erreurs, 0 avertissements
-- `npm run test:run`: 241 tests passant sur 23 fichiers de test
-- `npm run build`: construction de production réussite
+- `npm run test:run`: 241 tests passants sur 23 fichiers de test
 
 ## [2.12.252] - 2026-12-13
 
 ### Corrigé
-- **WorkoutSettingsPanel** : Suppression de la variable `DEFAULT_EQUIPMENTS` non utilisée qui causait l'erreur ESLint `@typescript-eslint/no-unused-vars`. `getEquipmentSelected()` vérifie maintenant `userData.workoutEquipment` AVANT le `filter` prop, assurant que le filtre d'équipement affiche la sélection par défaut (toute l'équipement disponible) lorsqu'aucune valeur utilisateur n'est définie.
+- **WorkoutSettingsPanel** : Suppression variable `DEFAULT_EQUIPMENTS` non utilisée qui causait erreur ESLint `@typescript-eslint/no-unused-vars`. `getEquipmentSelected()` vérifie `userData.workoutEquipment` AVANT le prop `filter`, assurant que le filtre équipement montre la sélection par défaut (toute l'équipement disponible) lorsque des valeurs utilisateur ne sont pas définis.
 
 ### Tests
-- `npx tsc --noEmit`: passe sans erreur
+- `npx tsc --noEmit`: passe sans erreurs
 - `npm run lint`: 0 erreurs, 0 avertissements
-- `npm run test:run`: 241 tests passant sur 23 fichiers de test
-- `npm run build`: construction de production réussite
+- `npm run test:run`: 241 tests passants sur 23 fichiers de test
 
 ## [2.12.251] - 2026-12-13
 
 ### Ajouté
-- **Sélections par défaut de WorkoutSettingsPanel** : Ajout de valeurs de sélection par défaut pour le filtre d'équipement, les préférences de workout, et les zones cibles de sort de mode Settings modal, permettant aux nouveaux utilisateurs de voir un formulaire pré-rempli au lieu de listes déroulantes MultiSelect vides.
-  - **Filtre d'équipement** : Par défaut à tous les types d'équipement disponibles (`bodyweight`, `dumbbells`, `bands`, `barbell`, `kettlebell`, `pullup_bar`, `bench`, `machine`, `cardio_machine`) lorsque `userData.workoutEquipment` est non défini.
-  - **Préférences de workout** : Par défaut à `MIXED` lorsque `userData.workoutPreferences` est vide.
-  - **Zones cibles** : Par défaut à `UPPER_BODY` et `LEGS` lorsque `userData.workoutFocusAreas` est vide.
-- **Type safety de WorkoutSettingsPanel** : Typage explicite de `equipmentFilterOptions` comme `{ value: EquipmentType; label: string; disabled: boolean }[]` pour que `DEFAULT_EQUIPMENTS` compile en `EquipmentType[]` sous le strict mode TypeScript.
+- **Sélections prédéfinies WorkoutSettingsPanel** : Ajout valeurs sélection prédéfinies pour filtre équipement, préférences entraînement, et zones cible de manière que les nouveaux utilisateurs voient un formulaire pré-poplé au lieu de dropdown multi-select vides.
+  - **Filtre équipement** : Prédéfini sur tous les types d'équipement disponibles (`bodyweight`, `dumbbells`, `bands`, `barbell`, `kettlebell`, `pullup_bar`, `bench`, `machine`, `cardio_machine`) lorsque `userData.workoutEquipment` est non défini.
+  - **Préférences entraînement** : Prédéfini sur `MIXED` lorsque `userData.workoutPreferences` est vide.
+  - **Zones cible** : Prédéfini sur `UPPER_BODY` et `LEGS` lorsque `userData.workoutFocusAreas` est vide.
+- **Sécurité de type WorkoutSettingsPanel** : Typage explicite `equipmentFilterOptions` comme `{ value: EquipmentType; label: string; disabled: boolean }[]` de manière que `DEFAULT_EQUIPMENTS` compile comme `EquipmentType[]` sous TypeScript strict mode.
 
 ### Tests
-- `npx tsc --noEmit`: passe sans erreur
+- `npx tsc --noEmit`: passe sans erreurs
 - `npm run lint`: 0 erreurs, 0 avertissements
-- `npm run test:run`: 241 tests passant sur 23 fichiers de test
-- `npm run build`: construction de production réussite
+- `npm run test:run`: 241 tests passants sur 23 fichiers de test
 
 ## [2.12.250] - 2026-12-13
 
 ### Corrigé
-- **Options MultiSelect WorkoutSettingsPanel** : Ajout de `disabled: false` explicite aux options filtre d'équipement, préférence, et zone cible pour assurer un comportement de sélection cohérent dans les composants MultiSelect.
+- **Opzioni MultiSelect WorkoutSettingsPanel** : Ajout `disabled: false` explicite aux opções filtro équipement, préférence, et zone cible pour assurer un comportement de sélection cohérent dans les composants MultiSelect.
 
 ### Tests
-- `npx tsc --noEmit`: passe sans erreur
+- `npx tsc --noEmit`: passe sans erreurs
 - `npm run lint`: 0 erreurs, 0 avertissements
-- `npm run test:run`: 241 tests passant sur 23 fichiers de test
-- `npm run build`: construction de production réussite
+- `npm run test:run`: 241 tests passants sur 23 fichiers de test
 
 ## [2.12.249] - 2026-12-13
 
 ### Corrigé
-- **Violation des règles de hooks React (Error #300)** : Correction de la violation des Rules of Hooks qui causait l'erreur "Minified React error #300" (mismatch d'ordre des hooks) dans les composants lors de l'activation/désactivation de la diète ou du workout.
-  - **DietPlan.tsx** : Toutes les déclarations de hooks déplacées avant l'early return `if (!isDietEnabled) return null`.
-  - **WorkoutSettingsPanel.tsx** : Déplacement de l'early return avant tout le bloc useEffect pour respecter les Rules of Hooks.
+- **Violation React Hooks (Error #300)** : Correction de la violation React Hooks qui causait "Minified React error #300" (mismatched hook call order) dans les composants lors de l'activation/désactivation de la diète ou du workout.
+  - **DietPlan.tsx** : Tous les hooks declarations déplacés avant le return early `if (!isDietEnabled) return null`.
+  - **WorkoutSettingsPanel.tsx** : Déplacement du return early avant tout le bloc useEffect pour respecter les Rules of Hooks.
 
 ### Tests
-- `npx tsc --noEmit`: passe sans erreur
 - `npm run lint`: 0 erreurs, 0 avertissements
-- `npm run test:run`: 241 tests passant sur 23 fichiers de test
-- `npm run build`: construction de production réussite
+- `npx tsc --noEmit`: passe sans erreurs
+- `npm run test:run`: 241 tests passants sur 23 fichiers de test
 
 ## [2.12.247] - 2026-12-13
 
 ### Corrigé
-- **MultiSelect** : Correction du bug du bouton "Sélectionner tout" qui causait un comportement imprévisible. Le composant gère maintenant correctement la sélection multiple via un tableau agrégé au lieu d'appels séparés à `onChange`.
-- **MultiSelect** : Changement de la signature de `onChange` de `(value: string, checked: boolean) => void` à `(selected: string[]) => void`, permettant au composant d'agréger localement l'état sélectionné.
-- **WorkoutSettingsPanel** : Suppression de l'option redondante `'all'` parmi les `equipmentFilterOptions` (le bouton "Sélectionner tout" gère déjà cette fonctionnalité).
-- **WorkoutSettingsPanel** : Mise à jour de `handleFilterChange`, `handlePreferenceChange` et `handleFocusAreaChange` pour recevoir directement le tableau sélectionné au lieu de gérer les toggles individuels.
+- **MultiSelect** : Correction bug avec le bouton "Select all" qui causait comportement imprévisible. Le composant gère maintenant correctement la sélection multiple via tableau agrégé au lieu de calls `onChange` séparées.
+- **MultiSelect** : Changement de la signature `onChange` de `(value: string, checked: boolean) => void` à `(selected: string[]) => void`, permettant au composant d'agréger l'état sélectionné localement.
+- **WorkoutSettingsPanel** : Suppression option redondante `'all'` depuis `equipmentFilterOptions` (le bouton "Select all" gère déjà cette fonctionnalité).
+- **WorkoutSettingsPanel** : Mise à jour `handleFilterChange`, `handlePreferenceChange` e `handleFocusAreaChange` pour recevoir directement le tableau sélectionné au lieu de gérer des toggles individuels.
 
 ### Modifié
-- **Type de EquipmentFilter** : Maintient la signature `EquipmentType[] | 'all'` pour supporter la sélection multiple.
-- **MultiSelect.handleSelectAll** : Calcule maintenant le tableau complet de sélection en une seule appel à `onChange`, éliminant les appels multiples qui causaient des conditionments course.
-- **WorkoutSettingsPanel** : `getEquipmentSelected()` retourne toutes les équipements lorsque `filter === 'all'`, permettant au bouton de fonctionner correctement.
+- **Type EquipmentFilter** : Maintient la signature `EquipmentType[] | 'all'` pour supporter la sélection multiple.
+- **MultiSelect.handleSelectAll** : Calcule maintenant le tableau de sélection complète en une seule call `onChange`, éliminant les calls multiples qui causaient des race conditions.
+- **WorkoutSettingsPanel** : `getEquipmentSelected()` retourne toute l'équipement lorsque `filter === 'all'`, permettant au bouton de fonctionner correctement.
 
 ### Tests
-- `npx tsc --noEmit`: passe sans erreur
+- `npx tsc --noEmit`: passe sans erreurs
 - `npm run lint`: 0 erreurs, 0 avertissements
-- `npm run test:run`: 241 tests passant sur 23 fichiers de test
-- `npm run build`: construction de production réussite
+- `npm run test:run`: 241 tests passants sur 23 fichiers de test
 
 ## [2.12.246] - 2026-12-13
 
 ### Ajouté
-- **Filtre de Workout Settings** : Le filtre d'équipement prend maintenant en charge la sélection multiple, permettant à l'utilisateur de choisir plusieurs types d'équipement simultanément au lieu de sélectionner une seule option ou "tout".
-- **i18n** : Ajout des clés de traduction pour le multi-select du filtre d'équipement dans toutes les langues (it, en, de, es, fr).
+- **Filtre sélection multiple équipement** : Le filtre équipement dans `WorkoutSettingsPanel.tsx` supporte maintenant la sélection multiple, permettant aux utilisateurs de choisir plusieurs types d'équipement simultanément au lieu de sélectionner une option unique ou "toutes".
+- **i18n** : Ajout des clés de traduction pour le filtre multi-select équipement dans toutes les langues (it, en, de, es, fr).
 
 ### Modifié
-- **Type de EquipmentFilter** : Changement de `'all' | EquipmentType` à `EquipmentType[] | 'all'` pour supporter la sélection multiple.
-- **WorkoutDayCard** : Mise à jour de la logique de compatibilité pour gérer les tableaux d'équipement.
+- **Type EquipmentFilter** : Changement de `'all' | EquipmentType` à `EquipmentType[] | 'all'` pour supporter la sélection multiple.
+- **WorkoutDayCard** : Mise à jour la logique de compatibilité pour gérer les tableaux d'équipement.
 
 ### Tests
-- `npx tsc --noEmit`: passe sans erreur
+- `npx tsc --noEmit`: passe sans erreurs
 - `npm run lint`: 0 erreurs, 0 avertissements
-- `npm run test:run`: 241 tests passant sur 23 fichiers de test
-- `npm run build`: construction de production réussite
+- `npm run test:run`: 241 tests passants sur 23 fichiers de test
 
 ## [2.12.244] - 2026-12-13
 
 ### Corrigé
-- **App** : Les pages DietPlan et WorkoutPlan sont maintenant masquées correctement (renvoyant `null`) lorsque les commutateurs respectifs sont désactivés, au lieu d'afficher un message d'avertissement.
+- **App** : Les pages DietPlan et WorkoutPlan sont maintenant correctement masquées (retournent `null`) lorsque leurs toggles respectifs sont désactivés, au lieu d'afficher un message d'avertissement.
 - **E2E** : Mise à jour des tests pour vérifier la vraie invisibilité des pages DietPlan et WorkoutPlan lorsqu'elles sont désactivées.
 
 ### Tests
-- Tests E2E WebKit: 134 tests passés (exécutés sur Chromium et Firefox)
+- Playwright E2E: 134 tests passés (exécutés sur Chromium et Firefox)
 
 ## [2.12.239] - 2026-12-13
 
 ### Corrigé
-- **NutritionalCalculator** : Suppression du commutateur `workout_enable_diet` dupliqué.
-- **WorkoutSettingsPanel** : Suppression du titre "Impostazioni piano".
-- **WorkoutSettingsPanel** : Déplacement de `activityLevel` avant le commutateur `workout_enable_workout` pour garantir sa visibilité constante.
-- **WorkoutSettingsPanel** : Correction des erreurs TS d'import non utilisés.
+- **NutritionalCalculator** : Suppression toggle dupliqué `workout_enable_diet`.
+- **WorkoutSettingsPanel** : Suppression titre "Workout Settings".
+- **WorkoutSettingsPanel** : Déplacement `activityLevel` avant le toggle `workout_enable_workout` pour assurer visibilité constante.
+- **WorkoutSettingsPanel** : Correction des erreurs d'import TypeScript.
 
 ### Tests
-- `npx tsc --noEmit`: passe sans erreur
 - `npm run lint`: 0 erreurs, 0 avertissements
-- `npm run test:run`: 241 tests passant sur 23 fichiers de test
-- `npm run build`: construction de production réussite
+- `npx tsc --noEmit`: passe sans erreurs
+- `npm run test:run`: 241 tests passants sur 23 fichiers de test
 
 ## [2.12.238] - 2026-12-13
 
 ### Corrigé
-- **NutritionalCalculator** : Suppression du commutateur `workout_enable_diet` dupliqué.
-- **WorkoutSettingsPanel** : Suppression du titre "Impostazioni piano".
-- **WorkoutSettingsPanel** : Déplacement de `activityLevel` avant le commutateur `workout_enable_workout` pour garantir sa visibilité constante.
-- **WorkoutSettingsPanel** : Correction des erreurs TS d'import non utilisés (`SyncedActivityLevel`, `ACTIVITY_LEVELS`, `ActivityLevel`).
+- **NutritionalCalculator** : Suppression toggle dupliqué `workout_enable_diet`.
+- **WorkoutSettingsPanel** : Suppression titre "Workout Settings".
+- **WorkoutSettingsPanel** : Déplacement `activityLevel` avant le toggle `workout_enable_workout` pour assurer visibilité constante.
+- **WorkoutSettingsPanel** : Correction des erreurs d'import TypeScript (`SyncedActivityLevel`, `ACTIVITY_LEVELS`, `ActivityLevel`).
 
 ### Tests
-- `npx tsc --noEmit`: passe sans erreur
 - `npm run lint`: 0 erreurs, 0 avertissements
-- `npm run test:run`: 241 tests passant sur 23 fichiers de test
-- `npm run build`: construction de production réussite
+- `npx tsc --noEmit`: passe sans erreurs
+- `npm run test:run`: 241 tests passants sur 23 fichiers de test
 
 ## [2.12.237] - 2026-12-13
 
 ### Corrigé
-- **WorkoutSettingsPanel** : Déverrouillage du sélecteur `activity-level-select` SettingSelect pour le maintenir visible lorsque le workout est désactivé, permettant au champ partagé activity level de fonctionner pour les utilisateurs ne possédant que du diet.
-- **i18n** : Extension des traductions `info_meal_plan` pour corriger les échecs de test E2E: Anglais a changé de "Meal Plan" (9 chars) à "Your Meal Plan" (14 chars); Allemand a changé de "Mahlplan" (7 chars) à "Ernährungs-Mahlplan" (18 chars).
-- **InfoPopup Tests** : Correction du localisateur de libellé dans `tests/e2e/infoPopups.spec.ts` pour le test `should find workout_activity_level toggle info` via une traversal parentale pour localiser correctement l'élément label.
+- **WorkoutSettingsPanel** : Le `activity-level-select` SettingSelect est maintenant visible même lorsque workout est désactivé, permettant au champ activity level partagé de fonctionner pour les utilisateurs uniquement diète (champ partagé diète/workout).
+- **i18n** : Extension des traductions `info_meal_plan` pour corriger les échecs de test E2E: Anglais changé de "Meal Plan" (9 caractères) à "Your Meal Plan" (14 caractères); Allemand changé de "Mahlplan" (7 caractères) à "Ernährungs-Mahlplan" (18 caractères).
+- **InfoPopup Tests** : Correction des locators dans `tests/e2e/infoPopups.spec.ts` pour le test `should find workout_activity_level toggle info` via traversale parentale pour localiser correctement l'élément d'étiquette.
 
 ### Tests
-- `npx tsc --noEmit`: passe sans erreur
 - `npm run lint`: 0 erreurs, 0 avertissements
-- `npm run test:run`: 241 tests passant sur 23 fichiers de test
-- `npm run build`: construction de production réussite
-- Tests E2E Playwright: 134 tests passants sur les projets chromium et firefox
+- `npx tsc --noEmit`: passe sans erreurs
+- `npm run test:run`: 241 tests passants sur 23 fichiers de test
+- `npm run build`: build de production réussi
+- Playwright E2E: 134 tests passent sur chromium et firefox
 
 ## [2.12.236] - 2026-12-13
 
 ### Ajouté
-- **InfoPopup Tests** : Ajout d'un nouveau fichier E2E `tests/e2e/infoPopups.spec.ts` pour vérifier les traductions InfoPopup dans toutes les 5 langues (it, en, de, es, fr)
-- **Vérification des traductions** : Les tests vérifient que toutes les clés info sont traduites avec un contenu significatif et que les références scientifiques (Mifflin-St Jeor, TDEE, ACSM 2011) sont présentes
+- **InfoPopup Tests** : Ajout nouveau fichier E2E `tests/e2e/infoPopups.spec.ts` pour vérifier les traductions InfoPopup dans toutes les 5 langues (it, en, de, es, fr)
+- **Vérification Traduction** : Tests vérifient que toutes les clés info sont traduites avec du contenu significatif et que les références scientifiques (Mifflin-St Jeor, TDEE, ACSM 2011) sont présentes
 
 ### Tests
-- `npx tsc --noEmit`: passe sans erreur
+- `npx tsc --noEmit`: passe sans erreurs
 - `npm run lint`: 0 erreurs, 0 avertissements
-- `npm run test:run`: 241 tests passant sur 23 fichiers de test
-- `npm run build`: construction de production réussite
+- `npm run test:run`: 241 tests passants sur 23 fichiers de test
 
 ## [2.12.235] - 2026-12-13
 
 ### Corrigé
-- **CI** : Résolution des annotations de type et lint dans `WorkoutSettingsPanel.tsx` et `NutritionalCalculator.tsx` by removing `isDietEnabled` and `onDietEnabledChange` props rendered unused après l'extraction `EnableToggle`.
+- **CI** : Résolution des problèmes de type et lint dans `WorkoutSettingsPanel.tsx` et `NutritionalCalculator.tsx` en supprimant props `isDietEnabled` et `onDietEnabledChange` rendus inutilisés après l'extraction `EnableToggle`.
 
 ## [2.12.234] - 2026-12-13
 
 ### Modifié
-- **WorkoutSettingsPanel** : Suppression des trois boutons d'action (`workout_generate_personalized`, `workout_generate_suggested`, `workout_reset`) et leurs props (`onGeneratePersonalized`, `onGenerateSuggested`, `onReset`). La génération du plan est maintenant unifiée dans le bouton "Calcola" du formulaire, qui régénère le plan de workout personnalisé et calcule les exigences nutritionnelles en une seule étape.
-- **NutritionalCalculator** : Suppression du panneau workout dupliqué et du bouton "Mostra impostazioni" au bas de la page (une copie du panneau déjà intégré avant la section de thérapie pharmacologique), ainsi que l'état `showWorkoutPanel` non utilisé.
-- **NutritionalCalculator** : Le bouton de soumission est maintenant activé avec `isDietEnabled || isWorkoutEnabled` au lieu de `isDietEnabled` seul, de sorte que les utilisateurs qui ne veulent qu'un plan de workout puissent toujours calculer.
+- **WorkoutSettingsPanel** : Suppression des trois boutons action (`workout_generate_personalized`, `workout_generate_suggested`, `workout_reset`) et leurs props (`onGeneratePersonalized`, `onGenerateSuggested`, `onReset`). La génération des plans est maintenant unifiée dans le bouton "Calculate" du formulaire, qui régénère le plan d'entraînement personnalisé et calcule les exigences nutritionnelles en une seule étape.
+- **NutritionalCalculator** : Suppression du panel workout dupliqué et du bouton toggle "Show settings" au bas de la page (une copie du panel déjà intégré avant la section de thérapie pharmacologique), ainsi que l'état `showWorkoutPanel` inutilisé.
+- **NutritionalCalculator** : Le bouton submit est maintenant activé avec `isDietEnabled || isWorkoutEnabled` au lieu de `isDietEnabled` uniquement, de sorte que les utilisateurs qui ne veulent qu'un plan d'entraînement puissent toujours calculer.
 
 ### Corrigé
-- **WorkoutSettingsPanel** : Correction des options dont le `label` dupliquait `value` (`preferenceOptions`, `focusAreaOptions`) et les chaînes brutes dans `goalOptions`, `intensityOptions`, `activityLevelOptions` — tous les libellés sont maintenant des clés de traduction (`workout_pref_*`, `workout_focus_*`, `workout_goal_*`, `workout_intensity_*`, `workout_activity_*`), cohérent avec le modèle de traduction utilisé par `SettingSelect` et `MultiSelect`.
+- **WorkoutSettingsPanel** : Correction des options dont le `label` dupliquait `value` (`preferenceOptions`, `focusAreaOptions`) et les chaînes raw dans `goalOptions`, `intensityOptions`, `activityLevelOptions` — toutes les étiquettes sont maintenant des clés de traduction (`workout_pref_*`, `workout_focus_*`, `workout_goal_*`, `workout_intensity_*`, `workout_activity_*`), cohérents avec le pattern de traduction utilisé par `SettingSelect` et `MultiSelect`.
 
 ### Tests
-- `npx tsc --noEmit`: passe sans erreur
 - `npm run lint`: 0 erreurs, 0 avertissements
-- `npm run test:run`: 241 tests passant sur 23 fichiers de test
-- `npm run build`: construction de production réussite
+- `npx tsc --noEmit`: passe sans erreurs
+- `npm run test:run`: 241 tests passants sur 23 fichiers de test
 
 ## [2.12.233] - 2026-12-13
 
 ### Corrigé
-- **AppContext** : Correction de l'erreur critique de corruption du fiber hook React 19 (`TypeError: Cannot read properties of undefined (reading 'length')`) causée par l'enveloppe de `useDietPlan()` à l'intérieur de `useMemo` dans `AppContext.tsx`. Porté `useDietPlan` au niveau supérieur avec des gestionnaires de callback stables.
-- **Meal Generator** : Suppression du bloc de secours mort-code dupliqué dans `mealGenerator.ts` et durcissement de la logique de filtrage allergène sur les portions de repas sanitisées.
-- **E2E & Testing** : Stabilisation de la suite de tests E2E `i18n.spec.ts` pour React 19 Concurrent Mode et le chargement asynchrone des traductions i18next.
+- **AppContext** : Correction d'un crash critique React 19 hook-order integrity (`TypeError: Cannot read properties of undefined (reading 'length')`) causé par le wrapping `useDietPlan()` à l'intérieur de `useMemo` dans `AppContext.tsx`. Heurté `useDietPlan` au niveau top avec des callbacks handler stables.
+- **Meal Generator** : Suppression du bloc fallback code mort dupliqué dans `mealGenerator.ts` et durée la logique de filtrage allergènes sur les portions de repas sanitisées.
+- **E2E & Testing** : Stabilisation du test suite `i18n.spec.ts` pour React 19 Concurrent Mode et traductions i18next asynchrones.
 
 ### Tests
-- `npx tsc --noEmit`: passe sans erreur
 - `npm run lint`: 0 erreurs, 0 avertissements
-- `npm run test:run`: 241 tests passant sur 23 fichiers de test
-- `npm run build`: construction de production réussite
-- Tests E2E Playwright: 110 tests passants sur toutes les suites
+- `npx tsc --noEmit`: passe sans erreurs
+- `npm run test:run`: 241 tests passants sur 23 fichiers de test
 
 ## [2.12.232] - 2026-12-12
 
 ### Corrigé
-- **i18n** : Ajout de la fonction wrapper `safeT` dans `NutritionalCalculator.tsx` pour protéger les appels `t()` pour la compatibilité React 19 Concurrent Mode. Mise à jour de 30+ appels de traduction avec des fallbacks `defaultValue` appropriés pour éviter les conditions de course lorsque les traductions se chargent de manière asynchrone.
-- **TypeScript** : Correction de l'erreur de compilation causée par l'apostrophe non échappée dans la valeur par défaut de littéral de modèle pour la clé de traduction `calc_go_to_workout`.
-
-### Tests
-- `npx tsc --noEmit`: passe sans erreur
-- `npm run lint`: 0 erreurs, 0 avertissements
-- `npm run test:run`: 241 tests passant sur 23 fichiers de test
-- `npm run build`: construction de production réussite
+- **i18n** : Ajout fonction wrapper `safeT` dans `NutritionalCalculator.tsx` pour protéger les appels `t()` pour compatibilité React 19 Concurrent Mode. Mis à jour 30+ appels traduction avec fallback `defaultValue` appropriés pour prévenir conditions de course lorsque les traductions se chargent de manière asynchrone.
+- **TypeScript** : Correction erreur compilation causé par apostrophe non échappée dans valeur default literal template pour clé traduction `calc_go_to_workout`.
 
 ## [2.12.231] - 2026-12-12
 
 ### Corrigé
-- **i18n** : Ajout de la fonction wrapper `safeT` dans `NutritionalCalculator.tsx` pour protéger les appels `t()` pour la compatibilité React 19 Concurrent Mode. Mise à jour de 30+ appels de traduction avec des fallbacks `defaultValue` appropriés pour éviter les conditions de course lorsque les traductions se chargent de manière asynchrone.
-- **TypeScript** : Correction de l'erreur de compilation causée par l'apostrophe non échappée dans la valeur par défaut de littéral de modèle pour la clé de traduction `calc_go_to_workout`.
+- **i18n** : Ajout fonction wrapper `safeT` dans `NutritionalCalculator.tsx` pour protéger les appels `t()` pour compatibilité React 19 Concurrent Mode. Mis à jour 30+ appels traduction avec fallback `defaultValue` appropriés pour prévenir conditions de course lorsque les traductions sechargent de manière asynchrone.
+- **TypeScript** : Correction erreur compilation causé par apostrophe non échappée dans valeur default literal template pour clé traduction `calc_go_to_workout`.
 
 ### Tests
-- `npx tsc --noEmit`: passe sans erreur
 - `npm run lint`: 0 erreurs, 0 avertissements
-- `npm run test:run`: 241 tests passant sur 23 fichiers de test
-- `npm run build`: construction de production réussite
+- `npx tsc --noEmit`: passe sans erreurs
+- `npm run test:run`: 241 tests passants sur 23 fichiers de test
 
 ## [2.12.230] - 2026-12-12
 
 ### Corrigé
-- **i18n** : Correction des avertissements de linting TypeScript dans `App.tsx` en utilisant les types appropriés `TFunction` et `i18n` depuis i18next au lieu des définitions de type en ligne. Cela résout les avertissements ESLint concernant `{ [key: string]: unknown }` et `{ language: string }`.
+- **i18n** : Correction des avertissements lint TypeScript dans `App.tsx` en utilisant les types `TFunction` et `i18n` depuis i18next au lieu de définitions inline. Cela résout les avertissements ESLint sur `{ [key: string]: unknown }` et `{ language: string }` type usage.
 
 ### Tests
-- `npx tsc --noEmit`: passe sans erreur
 - `npm run lint`: 0 erreurs, 0 avertissements
-- `npm run test:run`: 235 tests passant sur 23 fichiers de test
-- `npm run build`: construction de production réussite
+- `npx tsc --noEmit`: passe sans erreurs
+- `npm run test:run`: 235 tests passants sur 23 fichiers de test
 
 ## [2.12.229] - 2026-12-12
 
 ### Corrigé
-- **i18n** : Ajout des clés de traduction `workout_focus_*` manquantes pour Italian et English qui étaient utilisées dans la génération du plan de workout mais non définies dans les fichiers de traduction.
+- **i18n** : Ajout des clés de traduction `workout_focus_*` manquantes pour italien et anglais qui étaient utilisées dans la génération du plan d'entraînement mais non définies dans les fichiers de traduction
 
 ### Tests
-- `npx tsc --noEmit`: passe sans erreur
 - `npm run lint`: 0 erreurs, 0 avertissements
-- `npm run test:run`: 235 tests passant sur 23 fichiers de test
-- `npm run build`: construction de production réussite
+- `npx tsc --noEmit`: passe sans erreurs
+- `npm run test:run`: 235 tests passants sur 23 fichiers de test
 
 ## [2.12.228] - 2026-12-11
 
 ### Ajouté
-- **Composants de paramètres de workout** : Ajout de composants `SettingSelect` et `CheckboxGroup` réutilisables pour des contrôles de formulaire cohérents avec i18n et InfoPopup support
-- **Constantes de workout** : Ajout de `src/constants/workout.ts` avec les types d'exercice (cardio, strength, yoga, mixed), les zones d'focus, les niveaux d'activité, les objectifs de workout, et les intensités
-- **Composant SettingSelect** : Nouveau composant dropdown avec des attributs d'accessibilité (aria-label, aria-describedby), support i18n, et aide contextuelle via InfoPopup
-- **Composant CheckboxGroup** : Nouveau composant groupe de cases à cocher avec des libellés d'accessibilité, support i18n, et intégration InfoPopup
+- **Composants Workout Settings** : Ajout composants `SettingSelect` et `CheckboxGroup` réutilisables pour les contrôles de formulaire cohérents avec i18n et InfoPopup support
+- **Workout Constants** : Ajout `src/constants/workout.ts` avec types workout (cardio, strength, yoga, mixed), zones cible, niveaux d'activité, objectifs d'entraînement, et intensités
+- **Composant SettingSelect** : Nouveau composant dropdown avec attributs d'accessibilité (aria-label, aria-describedby), i18n support, et InfoPopup support contextuel
+- **Composant CheckboxGroup** : Nouveau composant checkbox group avec étiquettes d'accessibilité, i18n support, et intégration InfoPopup
 
 ### Tests
-- `npx tsc --noEmit`: passe sans erreur
 - `npm run lint`: 0 erreurs, 0 avertissements
-- `npm run test:run`: 235 tests passant sur 23 fichiers de test
-- `npm run build`: construction de production réussite
+- `npx tsc --noEmit`: passe sans erreurs
+- `npm run test:run`: 235 tests passants sur 23 fichiers de test
 
 ## [2.12.227] - 2026-12-11
 
 ### Ajouté
-- **Paramètres de workout** : Ajout de commutateurs d'activation pour la diète et le workout dans WorkoutSettingsPanel, permettant aux utilisateurs d'activer/désactiver indépendamment la fonctionnalité de la diète et du workout
-- **Intégration Fitness App** : Ajout d'un bouton de panneau d'intégration avec les applications fitness externes (en remplacement du bouton d'affichage/masquage des paramètres)
-- **AppContext** : Ajout de l'état et des setters `isDietEnabled`, `setDietEnabled`, `isWorkoutEnabled`, et `setWorkoutEnabled` dans le contexte pour la gestion globale des commutateurs
+- **Toggle Settings Workout** : Ajout commutateurs contrôle activation/désactivation diète et workout dans WorkoutSettingsPanel, permettant aux utilisateurs d'activer/désactiver indépendamment la fonctionnalité diète et workout
+- **Fitness App Integration** : Ajout bouton panneau d'intégration aplicatie fitness (remplaçant le toggle show/hide settings) pour intégrer avec des applications fitness externes
+- **AppContext** : Ajout état `isDietEnabled`, `setDietEnabled`, `isWorkoutEnabled`, et `setWorkoutEnabled` et les setters au contexte pour gestion globale toggle
 
 ### Corrigé
-- **App.tsx** : Les onglets Diet et Workout sont maintenant masqués lorsqu'ils sont désactivés, avec une redirection de navigation vers le fallback
-- **WorkoutPlan** : L'en-tête et le WorkoutSummary sont maintenant conditionnellement affichés en fonction de `isWorkoutEnabled`
-- **Protection des routes** : Les routes Diet et Workout redirigent vers l'accueil lorsque la fonctionnalité est désactivée
-- **WorkoutSettingsPanel** : Suppression du bouton de navigation redondant des paramètres, remplacé par le panneau d'intégration de l'application fitness
-- **NutritionalCalculator** : Suppression du sélecteur activityLevel dupliqué (maintenant géré exclusivement par WorkoutSettingsPanel)
-- **Clés de traduction** : Ajout des traductions italiennes `workout_enable_diet_disabled` et `workout_enable_workout_disabled`
+- **App.tsx** : Les onglets Diet et Workout sont maintenant masqués lorsqu'ils sont désactivés, avec redirection navigation vers fallback
+- **WorkoutPlan** : La section Header et WorkoutSummary sont maintenant renderisées conditionnellement basées sur `isWorkoutEnabled`
+- **Route Protection** : Les routes Diet et Workout redirigent vers home lorsque la fonctionnalité est désactivée
+- **WorkoutSettingsPanel** : Suppression du bouton toggle paramètres redondant, remplacé par le bouton intégration fitness app
+- **NutritionalCalculator** : Suppression du select activityLevel dupliqué (maintenant géré exclusivement par WorkoutSettingsPanel)
+- **Translation Keys** : Ajout des traductions italiennes `workout_enable_diet_disabled` et `workout_enable_workout_disabled`
 
 ### Tests
-- `npx tsc --noEmit`: passe sans erreur
 - `npm run lint`: 0 erreurs, 0 avertissements
-- `npm run test:run`: 235 tests passant sur 23 fichiers de test
-- `npm run build`: construction de production réussite
+- `npx tsc --noEmit`: passe sans erreurs
+- `npm run test:run`: 235 tests passants sur 23 fichiers de test
+- `npm run build`: build de production réussi
 
 ## [2.12.226] - 2026-12-11
 
 ### Corrigé
-- **WorkoutSettingsPanel** : Ajout de l'attribut `data-testid="activity-level-select"` au sélecteur d'niveau d'activité pour une meilleure E2E testing
-- **NutritionalCalculator** : Suppression du sélecteur activityLevel dupliqué du formulaire principal (maintenant géré exclusivement par WorkoutSettingsPanel)
+- **WorkoutSettingsPanel** : Ajout attribut `data-testid="activity-level-select"` au select activity level pour améliorer le testing E2E
+- **NutritionalCalculator** : Suppression du select activityLevel dupliqué du formulaire principal (maintenant géré exclusivement par WorkoutSettingsPanel)
 - **E2E Tests** : Mise à jour des fixtures et tests i18n pour utiliser le sélecteur `[data-testid="activity-level-select"]` au lieu de `select[name="activityLevel"]`
 
 ### Tests
-- `npx tsc --noEmit`: passe sans erreur
 - `npm run lint`: 0 erreurs, 0 avertissements
-- `npm run test:run`: 235 tests passant sur 23 fichiers de test
-- `npm run test:e2e`: 42 tests passant sur 1 fichier de test
-- `npm run build`: construction de production réussite
+- `npx tsc --noEmit`: passe sans erreurs
+- `npm run test:run`: 235 tests passants sur 23 fichiers de test
+- `npm run test:e2e`: 42 tests passants sur 1 fichier de test
+- `npm run build`: build de production réussi
 
 ## [2.12.225] - 2026-12-11
 
 ### Ajouté
-- **WorkoutSettingsPanel** : Ajout de composants InfoPopup pour tous les éléments UI fournissant des infobulles d'aide contextuelle
-- **WorkoutSettingsPanel** : Ajout des traductions anglaises pour toutes les clés InfoPopup des paramètres de workout (`workout_plan_settings`, `workout_activity_level`, `workout_goal`, `workout_days_per_week`, `workout_intensity`, `workout_preferences`, `workout_equipment_available`, `workout_focus_areas`, `workout_compensate_calories`)
-- **WorkoutSettingsPanel** : Ajout des commutateurs diet/workout unifiés avec les traductions `workout_enable_diet` et `workout_enable_workout`
+- **InfoPopup Tests** : Ajout nouveau fichier E2E `tests/e2e/infoPopups.spec.ts` pour vérifier les traductions InfoPopup dans toutes les 5 langues (it, en, de, es, fr)
+- **Workout Settings InfoPopup** : Ajout définitions InfoPopup comprehensive pour les paramètres workout avec traductions anglaises
+- **Workout Settings Internationalization** : Ajout des traductions anglaises pour toutes les clés de traduction des info popups paramètres workout (`workout_plan_settings`, `workout_activity_level`, `workout_goal`, `workout_days_per_week`, `workout_intensity`, `workout_preferences`, `workout_equipment_available`, `workout_focus_areas`, `workout_compensate_calories`)
 
 ### Corrigé
-- **NutritionalCalculator** : Suppression du champ activityLevel redondant du formulaire principal (maintenant géré uniquement par WorkoutSettingsPanel)
-- **NutritionalCalculator** : Suppression du bouton "Show settings" qui dupliquait la fonctionnalité de WorkoutSettingsPanel
-- **WorkoutSettingsPanel** : Le champ d'entrée d'niveau d'activité est désactivé lorsque dietEnabled est false avec infoBulle explicative
-- **infoPopups.ts** : Ajout de définitions InfoPopup complètes pour les paramètres de workout avec des traductions anglaises
+- **NutritionalCalculator** : Suppression du champ activityLevel dupliqué du formulaire principal (maintenant géré exclusivement par WorkoutSettingsPanel)
+- **NutritionalCalculator** : Suppression du bouton "Show settings" qui dupliquait la fonctionnalité WorkoutSettingsPanel
+- **WorkoutSettingsPanel** : Input activity level désactivé lorsque dietEnabled est false avec tooltip explicatif
+- **InfoPopup** : Ajout définitions comprehensive InfoPopup pour les paramètres workout
 
 ### Tests
-- `npx tsc --noEmit`: passe sans erreur
 - `npm run lint`: 0 erreurs, 0 avertissements
-- `npm run test:run`: 235 tests passant sur 23 fichiers de test
-- `npm run build`: construction de production réussite
+- `npx tsc --noEmit`: passe sans erreurs
+- `npm run test:run`: 235 tests passants sur 23 fichiers de test
 
 ## [2.12.224] - 2026-12-11
 
 ### Corrigé
-- **NutritionalCalculator** : Ajout d'un état de style et message de disabled pour les allergènes lorsque dietEnabled est false, assurant un comportement UI cohérent avec les autres champs du formulaire (activityLevel, IBS, dietGoal, mealCount, conditions)
+- **NutritionalCalculator** : Ajout styling état désactivé manquant et message pour allergènes lorsque dietEnabled est false, assurant un comportement UI cohérent avec autres champs formulaire
 
 ## [2.12.223] - 2026-12-11
 
 ### Ajouté
-- **Base de données d'images de repas** : Ajout de 244 images de repas dans `public/food-images/` avec les métadonnées correspondantes dans `src/utils/foodImagesData.ts`
-- **Scripts de téléchargement d'images** : Ajout de scripts complets pour le téléchargement et la gestion des images de repas depuis l'API Unsplash et autres sources
-- **Utilitaires d'images** : Ajout de fichiers utilitaires pour la gestion des données d'images de repas et le suivi des métadonnées
+- **Database Immagini Cibo** : Aggiunte 244 immagini cibo a `public/food-images/` con metadata corrispondente in `src/utils/foodImagesData.ts`
+- **Script Download Immagini** : Aggiunti script completi per il download e la gestione delle immagini cibo da Unsplash API e altre fonti
+- **Utility Immagine Cibo** : Aggiunti file utility per la gestione dati immagini cibo e tracciamento metadata
 
 ### Corrigé
-- **ESLint** : Correction de 17 erreurs de linting dans les scripts de téléchargement d'images en typant correctement les objets Page Playwright et en supprimant les déclarations de variables non utilisées dans les blocs catch
+- **ESLint** : Risolti 17 errori lint in food image download scripts per tipizzare correttamente oggetti pagina Playwright e rimuovere dichiarazioni variabili non utilizzate nei blocchi catch
 
 ## [2.12.222] - 2026-12-11
 
 ### Corrigé
-- **ESLint** : Correction de 17 erreurs de linting dans les scripts de téléchargement d'images en typant correctement les objets Page Playwright et en supprimant les déclarations de variables non utilisées dans les blocs catch
+- **ESLint** : Risolti 17 errori lint in food image download scripts per tipizzare correttamente oggetti pagina Playwright e rimuovere dichiarazioni variabili non utilizzate nei blocchi catch
 
 ### Tests
-- `npx tsc --noEmit`: passe sans erreur
-- `npm run lint`: 0 erreurs, 0 avertissements
-- `npm run test:run`: 235 tests passant sur 23 fichiers de test
-- `npm run build`: construction de production réussite
+- `npm run lint`: 0 errores, 0 avvertiments
+- `npx tsc --noEmit`: passa senza errori
+- `npm run test:run`: 235 tests passanten 23 archivos de prueba
 
 ## [2.12.221] - 2026-12-11
 
 ### Corrigé
-- **E2E Tests** : Correction des tests de traduction i18n pour le locale italien en utilisant des sélecteurs scope calculator avec `.first()` pour éviter les violations du mode strict lorsque le texte "Proteine" apparaît dans plusieurs éléments DOM
+- **E2E Tests** : Risoluzione test traduzione i18n per locale italiano utilizzando selettori calculator con `.first()` per evitare violazioni strict mode quando il testo "Proteine" appare in elementi DOM multipli
 
 ## [2.12.220] - 2026-12-11
 
-### Ajouté
-- **Expansion de l'i18n** : Ajout de traductions complètes d'allergènes et de conditions médicales pour la locale italienne
-  - 14 clés allergènes: gluten, crustaceans, eggs, fish, peanuts, soy, milk, tree_nuts, celery, mustard, sesame, lupins, sulphites
-  - 11 clés conditions médicales: celiac, diabetes_type1, diabetes_type2, hypertension, pregnancy, hypothyroidism, hyperthyroidism, menopause, pcos, lactose_intolerant
-- **Traductions d'activité workout** : Ajout de traductions italiennes pour les activités walk, pushup, burpees, rest
+### Aggiunto
+- **Expansión Internationalization (i18n)** : Aggiunte comprehensive traduzioni allergeni e condizion mediche per il locale italiano
+  - 14 chiavi allergeni: glutine, crostacei, uova, pesce, arachidi, soia, latte, noci di druta, sedano, senape, semola, lupini, solfuri
+  - 11 chiavi condizioni mediche: celiaco, diabete_type1, diabete_type2, ipertensione, gravidanza, ipotiroidismo, ipertiroidismo, menopausa, pcos, intolleranza al lattosio
+- **Workout Activity Translations** : Aggiunte traduzioni italiane per attività camminata, spinta, affondi, riposo
 
 ### Corrigé
-- **FoodFilter** : Refactorisation de l'affichage des informations de micronutriments avec une mise en page améliorée et des sections colorées (fonction/deficiency/excess) dans `src/components/FoodFilter.tsx`
-- **DeveloperCard** : Correction de l'alignement et de la taille du bouton de don dans `src/components/DeveloperCard.tsx`
-- **WorkoutPlan** : Réactivation de l'utilisation des GIF pour les figures d'exercice (`useGif={true}`) dans `src/components/WorkoutPlan.tsx` pour des démonstrations d'exercices animées
+- **FoodFilter** : Refactor display micronutriente con layout migliorato e sezioni color-codec (function/deficiency/excess) in `src/components/FoodFilter.tsx`
+- **DeveloperCard** : Corretta allineamento e dimensioni pulsante donazione (altezza `h-14`, padding `px-4 py-2`, elementi centrati) in `src/components/DeveloperCard.tsx`
+- **WorkoutPlan Component** : Riabilitato GIF usage per exercise figures (`useGif={true}`) in `src/components/WorkoutPlan.tsx`
 
 ### Tests
-- `npx tsc --noEmit`: passe sans erreur
-- `npm run lint`: 0 erreurs, 0 avertissements
-- `npm run test:run`: 235 tests passant sur 23 fichiers de test
-- `npm run build`: construction de production réussite
+- `npm run lint`: 0 erri, 0 avvertimenti
+- `npx tsc --noEmit`: passa senza errori
+- `npm run test:run`: 235 tests pasando en 23 archivos de prueba
 
 ## [2.12.219] - 2026-12-10
 
-### Ajouté
-- **Expansion de l'i18n** : Ajout de la clé de traduction `low_fodmap` pour toutes les langues supportées (it, en, de, es, fr)
-  - Italiano: "Basso FODMAP", English: "Low-FODMAP", German: "Niedrig-FODMAP", Spanish: "Bajo en FODMAP", French: "Faible FODMAP"
+### Aggiunto
+- **Expansión Internationalization (i18n)** : Aggiunte chiavi traduzione `low_fodmap` per tutte le lingue supportate (it, en, de, es, fr)
+  - Italiano: "Basso FODMAP", Inglese: "Low-FODMAP", Tedesco: "Niedrig-FODMAP", Spagnolo: "Bajo en FODMAP", Francese: "Faible FODMAP"
 
-### Corrigé
-- **FoodFilter** : Ajout de `lg:w-16 lg:h-16` pour la taille des images d'icônes de repas sur les écrans larges dans `src/components/FoodFilter.tsx`
-- **DeveloperCard** : Correction de l'alignement et de la taille du bouton de don dans `src/components/DeveloperCard.tsx`
-- **Recipes Component** : Retour à la traduction de niveau par défaut italienne pour la résolution de l'erreur de lint variable `i18n` inutilisée
-- **App.tsx** : Suppression de la prop `onClose={() => {}}` inutile des composants `TutorialModal`
-- **WorkoutDayCard** : Mise à jour des clés de traduction de `workout_${id}` à `workout_${id}_name` pour les noms d'exercice dans les options de sélection, les titres vidéo, le texte alternatif GIF, et les éléments de liste d'exercice
-- **useSleepSounds** : Localisation des noms de bibliothèque sonore en italien (White Noise → Rumore Bianco, Pink Noise → Rumore Rosa, Brown Noise → Rumore Marrone)
+### Corregido
+- **FoodFilter** : Aggiunto breakpoint `lg:w-16 lg:h-16` per dimensioni immagine icona cibo su schermi grandi in `src/components/FoodFilter.tsx`
+- **DeveloperCard** : Corretta allineamento e dimensioni pulsante donazione (altezza `h-14`, elementi centrati, `items-stretch` su container flex) in `src/components/DeveloperCard.tsx`
+- **Recipes Component** : Revisto etichetta traduzione difficoltà al fallback italiano hardcoded per risolvere errore lint variabile `i18n` non utilizzata
+- **App.tsx** : Rimosso prop `onClose={() => {}}` non necessario su componenti `TutorialModal`
+- **WorkoutDayCard** : Aggiornati traduzioni chiavi da `workout_${id}` a `workout_${id}_name` per nomi esercizio in select options, video titles, GIF alt text, e elementi lista esercizio
 
 ### Tests
-- `npx tsc --noEmit`: passe sans erreur
+- `npm run lint`: 0 erri, 0 avvertimenti
+- `npx tsc --noEmit`: passa senza errori
+- `npm run test:run`: 235 tests pasando en 23 archivos de prueba
+
+## [2.12.218] - 2026-12-05
+
+### Aggiunto
+- **Expansión Internationalization (i18n)** : Aggiunte comprehensive traduzioni workout correlate per tutte le lingue supportate (it, en, de, es, fr)
+  - Categorie workshop: cardio, strength (upper/lower/core), mobility, yoga, HIIT, stretching, rest
+  - Livelli difficoltà workout: beginner, intermediate, advanced
+  - Intensità workout: very high
+  - Tipi workout: cardio, strength, yoga, mixed
+  - Definizioni esercizio con descrizioni, passi, e istruzioni per: run, bike, jump rope, push-up variazioni (knee, incline, decline), pull-up, chin-up, dip
+  - Chiavi navigazione tutorial: done, next, skip
+  - Contenuto tutorial esteso per moduli diet plan e workout plan
+
+### Corregido
+- **Recipes Component** : Corretto filtro traduzione active per utilizzare sintassi interpolazione i18n corretta (`{{conditions}}`) invece concatenazione stringa
+- **Recipes Component** : Corretta traduzione etichetta difficoltà per utilizzare traduzione lingua corrente via `i18n.language` invece fallback italiano hardcoded
+- **App.tsx** : Aggiunto prop `onClose` richiesto su componenti `TutorialModal`
+- **WorkoutPlan Component** : Disabilitato GIF usage per exercise figures (`useGif={false}`) per utilizzare SVG animations invece
+
+### Tests
 - `npm run lint`: 0 erreurs, 0 avertissements
-- `npm run test:run`: 235 tests passant sur 23 fichiers de test
-- `npm run build`: construction de production réussite
+- `npx tsc --noEmit`: passe sans erreurs
+- `npm run test:run`: 235 tests passants sur 23 fichiers de test
 
-## [2.12.218] - 2026-12-10
+## [2.12.217] - 2026-12-05
 
-### Ajouté
-- **Expansion du système tutorial** : Ajout de nouveaux tutoriels pour les modules clés de l'application
-  - `src/utils/tutorialData.ts` - Ajout du tutoriel `nutritional_calculator` (déclencheur premier usage) guidant les utilisateurs à travers le calculateur nutritionnel
-  - Extension du typing `Tutorial` category pour supporter `calculator`, `tracking`, `cooking`, `shopping`, `health`, et `information` dans `src/types/tutorial.ts`
-- **Recettes tempeh** : Ajout de deux recettes à base de tempeh pour la variété de protéines végétales
+### Aggiunto
+- **Estensione Sistema Tutorial** : Aggiunti nuovi tutorial per moduli chiave dell'applicazione
+  - `src/utils/tutorialData.ts` - Aggiunto tutorial `nutritional_calculator` (primo avvio) che guida gli utenti attraverso il calcolatore nutrizionale
+  - Esteso typing categoria `Tutorial` per supportare `calculator`, `tracking`, `cooking`, `shopping`, `health`, e `information` in `src/types/tutorial.ts`
+- **Ricette Tempehm** : Aggiunte due ricette basate tempehm per varietà proteica vegetale
   - "Tempeh saltato con verdure miste" (cena)
-  - "Bowl di Tempeh e Quinoa con Verdure Grigliate" (pranzo)
-  - Enregistrées dans `RECIPE_CATEGORY_MAP` dans `src/utils/recipesData.ts`
+  - "Bowl of Tempeh and Grilled Vegetables" (pranzo)
+  - Entrambi registrati in `RECIPE_CATEGORY_MAP` in `src/utils/recipesData.ts`
 
 ### Corrigé
-- **FoodFilter** : Correction de la taille des images d'icônes de repas pour un rendu cohérent à travers les points d'arrêt (`w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 object-contain`) dans `src/components/FoodFilter.tsx`
-- **WorkoutDayCard** : Simplification de la chaîne de rendu des médias (embed video → animated GIF avec fallback → `ExerciseFigure`) et suppression de l'import non utilisé `ExerciseGif` dans `src/components/workout/WorkoutDayCard.tsx`
+- **FoodFilter** : Corretta dimensionamento immagine icona cibo per rendering coerente attraverso breakpoint (`w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 object-contain`) in `src/components/FoodFilter.tsx`
+- **WorkoutDayCard** : Semplificata catena rendering media (embed video → animated GIF with fallback → `ExerciseFigure`) e rimosso import `ExerciseGif` non utilizzato in `src/components/workout/WorkoutDayCard.tsx`
 
 ### Tests
-- `npx tsc --noEmit`: passe sans erreur
 - `npm run lint`: 0 erreurs, 0 avertissements
-- `npm run test:run`: 235 tests passant sur 23 fichiers de test
-- `npm run build`: construction de production réussite
+- `npx tsc --noEmit`: passa senza errori
+- `npm run test:run`: 235 tests passants sur 23 fichiers de test
 
-## [2.12.217] - 2026-12-10
+## [2.12.215] - 2026-12-04
+
+### Corrigé
+- **Changelog.tsx React Error** : Résolu l'erreur "Rendered more hooks than during the previous render" en déplaçant le contrôle `if (!isParsed) return null;` après les hooks `useMemo`, assurant un ordre cohérent des hooks entre les rendus
+
+### Tests
+- `npm run lint`: 0 erreurs, 0 avertissements
+- `npx tsc --noEmit`: passa senza errori
+- `npm run test:run`: 235 tests passants sur 23 fichiers de test
+
+## [2.12.214] - 2026-12-04
 
 ### Ajouté
-- **Vidéos d'exercice workout** : Ajout du support d'URL vidéo aux définitions d'exercice avec intégration YouTube
-  - `src/utils/workoutData.ts` - Ajout du champ `videoUrl?: string` à l'interface `ExerciseInfo`
-  - `src/utils/exerciseGifHelpers.ts` - Ajout de la fonction `getVideoEmbedUrl()` pour la conversion d'URL YouTube/Vimeo
-  - `src/components/workout/WorkoutDayCard.tsx` - Affichage vidéo avec fallback vers GIF puis SVG figure
-  - URLs vidéo ajoutées pour pushup, squat, et exercices yoga
-
-### Modifié
-- **Chargement dynamique du Changelog** : Refactorisation de `Changelog.tsx` pour analyser `CHANGELOG.md` dynamiquement au lieu d'utiliser des données codées en dur
-  - Ajout de la fonction `parseChangelog()` pour extraire version, date, fonctionnalités, corrections, et améliorations à partir du markdown
-  - Suppression de la dépendance au fichier `changelogData.ts` de 2192 lignes
-  - Maintient de toutes les fonctionnalités existantes (recherche, filtres, filtrage par catégorie, ordre de tri)
-- **Avertissement de recalcul** : Ajout d'une modalité de confirmation de recalcul avant d'écraser le plan de repas existant
-  - Nouvelle gestion d'état pour `showRecalculateWarning`, `pendingFormData`, `hasPreviousResults`
-  - Dialogue modal avec actions confirmer/annuler
-  - Support multilingue (it, en, de, es, fr) avec 4 nouvelles clés de traduction par langue
-
-### Corrigé
-- **Suivi du sucre dans Meal Generator** : Correction du bug de double comptage des calories en ajoutant le sucre au pipeline de nutrition
-  - Ajout du champ `sugar` aux fonctions `scale()` et `add()` dans `mealGenerator.ts`
-  - Le sucre est maintenant correctement suivi dans les blocs de génération de repas phase3
-  - La création de recette utilise maintenant `adjustedTotals.sugar` au lieu de `0` codé en dur
-- **Compilation TypeScript dans Changelog.tsx** : Correction de multiples erreurs TypeScript
-  - Suppression des imports non utilisés (`ReactMarkdown`, `marked`, `useFileReader`)
-  - Ajout de l'interface appropriée `ChangelogEntry` pour remplacer les types `any[]`
-  - Correction du problème de réaffectation de `displayLang` const
-  - Correction du type de fonction de tri et des variables non utilisées
-- **Avertissements ESLint** : Résolution de toutes les erreurs de linting
-  - Suppression des caractères d'échappement inutiles dans les littéraux de modèle
-  - Remplacement des types `any` par des interfaces appropriées
-  - Suppression des variables et imports non utilisés
-- **Test E2E flaky** : Correction du test "should not get stuck on rapid tab navigation" dans `tests/e2e/diet-plan.spec.ts`
-  - Remplacement de `waitForLoadState('networkidle')` fiable par `waitForURL()` prédicat qui attend le changement de route SPA réel
-  - Prévention des échecs CI sur les runners plus lents où les composants de route lazy-loaded n'avaient pas fini de se rendre avant le clic suivant
+- **Restauration du Calcul du Régime** : Résolution du redémarrage du calcul du plan de régime pour repartir du jour actuel au lieu du jour 0
+  - `src/hooks/useDietPlan.ts` - `regenerateDays()` calcule maintenant l'indice du jour actuel à partir de la date d'aujourd'hui et l'utilise comme centre pour `generateInitialDaysWindow()`, afin que la fenêtre de jours régénérée commence au jour actuel
+  - `src/context/AppContext.tsx` - Ajout d'une notification toast "Diet plan recalculated and continues from current day!" affichée lors de la régénération du plan de régime
+  - `public/locales/fr/translation.json` - Ajout de la clé de traduction `diet_regenerated_current_day`
 
 ### Tests
-- `npx tsc --noEmit` passe sans erreur
-- `npm run vitest run`: 235 tests passant sur 23 fichiers de test
-- `npm run playwright test tests/e2e/diet-plan.spec.ts`: 18 tests passant (chromium + firefox)
 - `npm run lint`: 0 erreurs, 0 avertissements
-- `npm run build`: construction de production réussite
+- `npx tsc --noEmit`: passa senza errori
+- `npm run test:run tests/useDietPlan.test.ts`: 17 tests passants
+- `npm run playwright test tests/e2e/diet-plan.spec.ts`: 18 tests passants (chromium + firefox)
 
-## Previous Features
+### Tests
+- `npm run lint`: 0 erreurs, 0 avertissements
+- `npm run build`: build de produzione réussi
 
-- **Workout Plans** : Recommandations d'exercices personnalisées basées sur les données utilisateur
-- **Diet Phases** : Support des phases d'élimination, de réintroduction, et de personnalisation avec une rotation appropriée des aliments
-- **Nutritional Tracking** : Calcul des calories, macros, et micronutriments pour chaque repas
-- **Multi-language Support** : Disponible en italien, anglais, allemand, français, et espagnol
+## Fonctionnalités Précédentes
 
-## Technology Stack
+- **Plans d'entraînement** : Recommandations d'exercices personnalisées basées sur les données utilisateur
+- **Phases de régime** : Support les phases d'élimination, de réintroduction, et de personnalisation avec une rotation alimentaire appropriée
+- **Suivi Nutritionnel** : Calcule les calories, macronutriments, et micronutriments pour chaque repas
+- **Support Multilingue** : Disponible en italien, anglais, allemand, français, et espagnol
+
+## Pile Technologique
 
 - React 19 + TypeScript + Tailwind CSS v4
 - Outil de construction Vite
-- i18next pour l'internationalisation
-- Vitest pour les tests
+- i18next pour internationalisation
+- Vitest pour testing
 
 ## Testing
 
 - Exécuter les tests unitaires: `npm run test:run`
 - Exécuter les tests end-to-end: `npm run test:e2e`
 
-## Project Structure
+## Structure du Projet
 
-- `src/components/` : Composants React
-- `src/hooks/` : Hooks React personnalisés
-- `src/utils/` : Fonctions utilitaires et données
-- `src/types/` : Définitions de types TypeScript
-- `tests/` : Fichiers de test
+- `src/components/`: React components
+- `src/hooks/`: Custom React hooks
+- `src/utils/`: Fonctions utility et données
+- `src/types/`: Définitions types TypeScript
+- `tests/`: Fichiers de test
 
-## Changelog
+## Historique des Modifications
 
-Voir [CHANGELOG.md](CHANGELOG.md) pour l'historique détaillé des publications.
+Voir [CHANGELOG.md](CHANGELOG.md) pour l'historique détaillé des releases.
 
-## Contributing
+## Contribuer
 
 Veuillez lire [CONTRIBUTING.md](CONTRIBUTING.md) pour les détails.
-
-## License
-
-Ce projet est licencié sous la licence MIT.
