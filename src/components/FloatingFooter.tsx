@@ -108,7 +108,7 @@ function SettingsView(_props: SettingsViewProps) {
   
   const [debugLog, setDebugLog] = useState<string[]>([]);
   const [theme, setTheme] = useState<'light' | 'dark' | 'system'>('system');
-  const [showTabSection, setShowTabSection] = useState(true);
+  const [showTabSection, setShowTabSection] = useState(false);
   
   const toggleTab = useCallback((tab: string) => {
     const timestamp = new Date().toISOString();
@@ -123,7 +123,7 @@ function SettingsView(_props: SettingsViewProps) {
                          tab === 'foods' ? isFoodsEnabled :
                          tab === 'hub' ? isHubEnabled : false;
     const newState = !currentState;
-    const newEntry = `[${timestamp}] [Toggle] ${tab}: ${newState ? 'abilitato' : 'disabilitato'} (state prima: ${currentState})`;
+    const newEntry = `[${timestamp}] [Toggle] ${tab}: ${newState ? t('settings_tab_enabled') : t('settings_tab_disabled')} (state prima: ${currentState})`;
     setDebugLog(prev => [...prev.slice(-20), newEntry]);
   }, [isCalculatorEnabled, isDietEnabled, isWorkoutEnabled, isMedicationEnabled,
      isDiaryEnabled, isRecipesEnabled, isShoppingEnabled, isSleepEnabled, isFoodsEnabled, isHubEnabled]);

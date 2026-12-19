@@ -1,3 +1,39 @@
+## [2.14.1] - 2026-12-19
+
+### Added
+
+### Changed
+- **FloatingFooter Modal Layout Fix**: Added `h-screen w-screen` classes to modal containers in `FloatingFooter.tsx` to ensure the background covers the entire viewport behind the modal, fixing the incomplete backdrop coverage in the Settings and Developer modals.
+- **SleepDashboard Modal Background Fix**: Added `h-screen w-screen` classes to the modal backdrop in `SleepDashboard.tsx` to ensure the modal background fully covers the entire window behind it, providing consistent visual coverage.
+
+### Fixed
+- **PayPal Button Positioning**: Fixed the positioning of the PayPal button in `DeveloperCard.tsx` by adjusting the flex layout to prevent stacking issues on smaller screens.
+- **Weekly Shopping Trip Synchronization**: Fixed the logic in `src/components/ShoppingList.tsx` to properly synchronize weekly shopping trips with the diet start date, ensuring trips align correctly when the diet start date changes.
+- **Recipe/Calorie Discrepancies**: Fixed multiple issues in `src/utils/mealGenerator.ts` and `src/utils/recipesData.ts` including: ensuring `findOrCreateRecipeForMeal` uses `Math.round(p.grams)` for portion quantities, applying `snapToWholeUnits` logic correctly, and updating FODMAP compatibility checks.
+- **Font "Inter" and "System" Application**: Fixed the font selection to properly apply the selected font family across the entire app by splitting the CSS `font` shorthand into explicit longhand properties in `src/index.css`.
+
+### Tests
+- `npm run lint`: 0 errors, 0 warnings
+- `npx tsc --noEmit`: passes with no errors
+- `npm run test:run`: 251 tests passing across 23 test files
+- `npm run build`: successful production build
+
+## [2.14.1] - 2026-12-19
+
+### Fixed
+- **ShoppingList Week Synchronization**: Fixed issue where weekly shopping trips were not correctly synchronized with the diet's start date, ensuring shopping lists correctly map to the user's active diet week.
+- **SleepDashboard Modal Background**: Fixed modal backdrop in SleepDashboard to use `h-screen w-screen` ensuring full window coverage.
+- **Recipe Name Logic**: Fixed potential conflicts where generic recipe names could override specific ones by reordering logic.
+
+### Changed
+- **Removed raw strings in Log**: Replaced hardcoded strings in application logs with proper translation keys.
+
+### Tests
+- `npm run lint`: 0 errors, 0 warnings
+- `npx tsc --noEmit`: passes with no errors
+- `npm run test:run`: 251 tests passing across 23 test files
+- `npm run build`: successful production build
+
 ## [2.14.0] - 2026-12-18
 
 ### Added

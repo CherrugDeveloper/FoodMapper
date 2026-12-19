@@ -1,5 +1,21 @@
 # FoodMapper
 
+## v2.14.1
+
+### Fixed
+- **ShoppingList Week Synchronization**: Fixed issue where weekly shopping trips were not correctly synchronized with the diet's start date, ensuring shopping lists correctly map to the user's active diet week.
+- **SleepDashboard Modal Background**: Fixed modal backdrop in SleepDashboard to use `h-screen w-screen` ensuring full window coverage.
+- **Recipe Name Logic**: Fixed potential conflicts where generic recipe names could override specific ones by reordering logic.
+
+### Changed
+- **Removed raw strings in Log**: Replaced hardcoded strings in application logs with proper translation keys.
+
+### Tests
+- `npm run lint`: 0 errors, 0 warnings
+- `npx tsc --noEmit`: passes with no errors
+- `npm run test:run`: 251 tests passing across 23 test files
+- `npm run build`: successful production build
+
 ## v2.14.0
 
 ### Added
