@@ -260,19 +260,15 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
       }
     }
 
-    try {
-      // Usa le calorie bruciate calcolate dal piano di allenamento se la compensazione è attiva
-      const nutritionalNeeds = calculateNutritionalNeeds(data, freshBurnedCalories);
-      onCalculate(nutritionalNeeds, data, freshBurnedCalories);
+    // Usa le calorie bruciate calcolate dal piano di allenamento se la compensazione è attiva
+    const nutritionalNeeds = calculateNutritionalNeeds(data, freshBurnedCalories);
+    onCalculate(nutritionalNeeds, data, freshBurnedCalories);
 
-      // Mostra success banner solo se l'utente ha già calcolato prima (sovrascrittura)
-      // Il primo calcolo non mostra il banner per non creare confusione
-      if (hasCalculatedBefore) {
-        setShowSuccessBanner(true);
-        setTimeout(() => setShowSuccessBanner(false), 3000);
-      }
-    } catch (error) {
-      throw error;
+    // Mostra success banner solo se l'utente ha già calcolato prima (sovrascrittura)
+    // Il primo calcolo non mostra il banner per non creare confusione
+    if (hasCalculatedBefore) {
+      setShowSuccessBanner(true);
+      setTimeout(() => setShowSuccessBanner(false), 3000);
     }
   }, [shouldCompensateCalories, weeklyCaloriesBurned, onCalculate, hasCalculatedBefore, burnedCaloriesForCalc, isWorkoutEnabled, computePersonalizedPlan]);
 
