@@ -146,10 +146,12 @@ test.describe('FloatingFooter', () => {
     await page.waitForTimeout(100);
 
     // Check that toggle items are visible
-    await expect(modal.locator('text=Dieta')).toBeVisible();
-    await expect(modal.locator('text=Allenamento')).toBeVisible();
-    await expect(modal.locator('text=Farmaci')).toBeVisible();
-    await expect(modal.locator('text=Acqua')).toBeVisible();
+    // Use CSS locators with :text() pseudo-class to target specific span elements
+    // (toggles use span.text-sm.font-medium.text-(--text-h) class)
+    await expect(modal.locator('span:has-text("Dieta")')).toBeVisible();
+    await expect(modal.locator('span:has-text("Allenamento")')).toBeVisible();
+    await expect(modal.locator('span:has-text("Farmaci")')).toBeVisible();
+    await expect(modal.locator('span:has-text("Acqua")')).toBeVisible();
   });
 
   test('footer button labels render in the seeded language', async ({ page }) => {
