@@ -46,7 +46,7 @@ export const RECIPES_DATABASE: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>[] 
     sourceDayIndex: -1,
     photoUrl: 'https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=800&q=80&auto=format&fit=crop',
     portions: [
-      createPortion('2', 320), // Riso Bianco (useremo come pasta equivalente)
+      createPortion('2', 250), // Riso Bianco (useremo come pasta equivalente)
       createPortion('5', 400), // Zucchine
       createPortion('37', 30), // Olio EVO
       createPortion('50', 20), // Rucola
@@ -74,7 +74,7 @@ export const RECIPES_DATABASE: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>[] 
     sourceDayIndex: -1,
     photoUrl: 'https://images.unsplash.com/photo-1473093295043-cdd812d0e601?w=800&q=80&auto=format&fit=crop',
     portions: [
-      createPortion('2', 320), // Riso
+      createPortion('2', 250), // Riso
       createPortion('25', 500), // Zucca butternut
       createPortion('37', 25), // Olio EVO
       createPortion('12', 50), // Parmigiano Reggiano
@@ -102,7 +102,7 @@ export const RECIPES_DATABASE: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>[] 
     sourceDayIndex: -1,
     photoUrl: 'https://images.unsplash.com/photo-1551183053-bf91a1d81141?w=800&q=80&auto=format&fit=crop',
     portions: [
-      createPortion('2', 320), // Pasta (riso come base)
+      createPortion('2', 250), // Pasta (riso come base)
       createPortion('22', 500), // Pomodori
       createPortion('37', 30), // Olio EVO
       createPortion('12', 30), // Parmigiano Reggiano

@@ -337,10 +337,10 @@ export const FOOD_DOSE_LIMITS: Record<string, FoodDoseLimit> = {
   // ============================================
   // CARBROIDRATI - Primi piatti / Colazioni
   // ============================================
-  '2': { min: 80, max: 320 },   // Riso Bianco: 80-320g (riso soffiato incluso)
+  '2': { min: 80, max: 250 },   // Riso Bianco: 80-250g (riso soffiato incluso)
   '3': { min: 40, max: 80 },     // Avena: 40-80g (porzione per colazione)
-  '94': { min: 80, max: 320 },  // Riso Integrale: 80-320g
-  '147': { min: 80, max: 320 }, // Riso soffiato: 80-320g
+  '94': { min: 80, max: 250 },  // Riso Integrale: 80-250g
+  '147': { min: 80, max: 250 }, // Riso soffiato: 80-250g
   '65': { min: 150, max: 300 },  // Acqua: 150-300ml (per porridge)
   '96': { min: 100, max: 250 },  // Pane senza glutine: 100-250g
 
