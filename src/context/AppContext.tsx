@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import type { TabId, AccentColor, FontFamily, FontSize } from './AppContextTypes';
 import { ACCENT_COLORS, FONT_FAMILIES, FONT_SIZES, DEFAULT_FONT_SIZE } from './AppContextTypes';
 import type { NutritionalResults, UserData } from '../utils/nutritionEngine';
-import { hexToRgb, thisIsDarkColor, lighten, darken, getHoverColor } from '../utils/colorUtils';
+import { hexToRgb, getHoverColor } from '../utils/colorUtils';
 
 // Chiave per memorizzare il colore accent custom in localStorage
 const CUSTOM_ACCENT_COLOR_KEY = 'foodmapper_accent_color_custom';
@@ -247,7 +247,7 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
 
   useEffect(() => {
     const root = document.documentElement;
-    let fontValue = FONT_FAMILIES[fontFamily];
+    const fontValue = FONT_FAMILIES[fontFamily];
     
     // Gestisci font custom
     if (fontFamily === 'custom' && customFontUrl && customFontUrl.trim()) {
