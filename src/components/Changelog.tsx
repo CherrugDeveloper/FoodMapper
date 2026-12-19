@@ -5,6 +5,7 @@ import { useSafeTranslation } from '../hooks/useSafeTranslation';
 import changelogRaw from '../../CHANGELOG.md?raw';
 
 // Import all available language-specific changelog files (e.g., CHANGELOG.it.md, CHANGELOG.en.md)
+// Files are in the project root, so we use paths relative to src/components/
 const changelogModules = import.meta.glob('../../CHANGELOG.*.md?raw', { eager: true });
 
 interface ChangelogEntry {
@@ -126,7 +127,13 @@ export default function Changelog({ showHeader = true }: ChangelogProps) {
   // Load language-specific changelog if available
   useEffect(() => {
     const lang = i18n.language;
-    const key = `../../CHANGELOG.${lang}.md?raw`;
+    // Vite glob patterns are relative to the file location
+    const key = `../CHANGELOG.${lang}.md?raw`;
+    
+    // Debug: verifica i file disponibili
+    console.log('Changelog modules:', changelogModules);
+    console.log('Searching for key:', key);
+
     const modules = changelogModules as Record<string, { default: string }>;
     const module = modules[key];
     if (module) {
@@ -134,7 +141,7 @@ export default function Changelog({ showHeader = true }: ChangelogProps) {
     } else {
       setChangelogContent(changelogRaw);
     }
-  }, [i18n.language, changelogRaw]);
+  }, [i18n.language]);
 
   // Parse changelog on first render
   const [changelogEntries, setChangelogEntries] = useState<ChangelogEntry[]>([]);

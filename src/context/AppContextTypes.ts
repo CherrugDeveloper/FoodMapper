@@ -5,10 +5,10 @@ import type { ReactNode } from 'react';
 export type TabId = 'calc' | 'diary' | 'diet' | 'recipes' | 'shopping' | 'workout' | 'foods' | 'devices' | 'hub' | 'changelog' | 'developer' | 'sleep' | 'meds' | 'water';
 
 // Type for theme colors
-export type AccentColor = 'default' | 'blue' | 'green' | 'purple' | 'orange' | 'red';
+export type AccentColor = 'default' | 'blue' | 'green' | 'purple' | 'orange' | 'red' | 'custom';
 
-// Type for font families
-export type FontFamily = 'default' | 'inter' | 'roboto' | 'system' | 'mono';
+// Type for font families - 'custom' allows user to specify a font URL
+export type FontFamily = 'default' | 'inter' | 'roboto' | 'system' | 'mono' | 'custom';
 
 // Type for font sizes
 export type FontSize = 'small' | 'medium' | 'large';
@@ -50,6 +50,7 @@ export const ACCENT_COLORS: Record<AccentColor, string> = {
   purple: '#8b5cf6',    // Violino
   orange: '#f59e0b',    // Arancione
   red: '#ef4444',       // Rosso
+  custom: '#aa3bff',    // Colore personalizzato
 };
 
 // Font families CSS
@@ -59,6 +60,7 @@ export const FONT_FAMILIES: Record<FontFamily, string> = {
   roboto: "Roboto, system-ui, sans-serif",
   system: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
   mono: "ui-monospace, Consolas, 'JetBrains Mono', monospace",
+  custom: "var(--custom-font-family, system-ui, sans-serif)",
 };
 
 // Type for the full return value of useDietPlan hook
@@ -128,13 +130,17 @@ export interface AppContextValue {
   setWaterEnabled: (enabled: boolean) => void;
   handleVisibilityChange: (tab: 'diary' | 'recipes' | 'shopping' | 'sleep' | 'foods' | 'hub' | 'water', newValue: boolean) => void;
   // Theme customization
-    accentColor: AccentColor;
-    setAccentColor: (color: AccentColor) => void;
-    fontFamily: FontFamily;
-    setFontFamily: (font: FontFamily) => void;
-    fontSize: FontSize;
-    setFontSize: (size: FontSize) => void;
-    resetSettings: () => void;
+      accentColor: AccentColor;
+      setAccentColor: (color: AccentColor) => void;
+      customAccentColor: string;
+      setCustomAccentColor: (color: string) => void;
+      fontFamily: FontFamily;
+      setFontFamily: (font: FontFamily) => void;
+      customFontUrl: string;
+      setCustomFontUrl: (url: string) => void;
+      fontSize: FontSize;
+      setFontSize: (size: FontSize) => void;
+      resetSettings: () => void;
     // Water tracking
   waterEntries: WaterEntry[];
   addWater: (amount: number) => void;

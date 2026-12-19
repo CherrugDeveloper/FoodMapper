@@ -1,39 +1,12 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@100;200;300;400;500;600;700;800;900&display=swap');
+/* Additional font options that can be loaded on demand */
 
 @import "tailwindcss";
 
-/* Integrazione dei tuoi stili nel tema nativo di Tailwind v4 */
-@theme {
-  --color-brand-text: var(--text);
-  --color-brand-text-h: var(--text-h);
-  --color-brand-bg: var(--bg);
-  --color-brand-border: var(--border);
-  --color-brand-accent: var(--accent);
-  --color-brand-accent-hover: var(--accent-hover);
-
-  --animate-fade-in: fade-in 0.3s ease-out;
-  --animate-slide-up: slide-up 0.3s ease-out;
-
-  @keyframes fade-in {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
-  }
-
-  @keyframes slide-up {
-    from {
-      opacity: 0;
-      transform: translateY(10px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
+/* Custom font URL - set dynamically via JavaScript when user selects custom font */
+:root {
+  --custom-font-url: '';
 }
 
 /* Prevenzione layout shift scrollbar */
@@ -161,8 +134,8 @@ html, body, :root {
       --shadow:
         rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
   
-      --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-      --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
+      --sans: var(--font-family, system-ui, 'Segoe UI', Roboto, sans-serif);
+      --heading: var(--font-family, system-ui, 'Segoe UI', Roboto, sans-serif);
       --mono: ui-monospace, Consolas, monospace;
       /* Font size multiplier (1 = default 18px desktop / 16px mobile) */
       --base-font-size: 1;

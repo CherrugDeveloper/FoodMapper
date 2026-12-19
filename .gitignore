@@ -88,6 +88,10 @@ tests/debug_*.ts
 *.backup[0-9]*
 CHANGELOG.md.bak
 
+# Source and public backup directories (auto-generated)
+src.backup_*
+public/backup_*
+
 # Vite and Vitest cache directories
 .vite/
 .vitest-cache/

@@ -2,6 +2,9 @@
 
 ### Added
 
+### Fixed
+- **E2E Test for Settings Modal**: Fixed flaky tests `settings modal opens on button click` and `settings modal shows enablement toggles` by improving the test selectors and adding proper accordion interaction to handle the collapsed state of the SettingsView component.
+
 ### Changed
 - **FloatingFooter Modal Layout Fix**: Added `h-screen w-screen` classes to modal containers in `FloatingFooter.tsx` to ensure the background covers the entire viewport behind the modal, fixing the incomplete backdrop coverage in the Settings and Developer modals.
 - **SleepDashboard Modal Background Fix**: Added `h-screen w-screen` classes to the modal backdrop in `SleepDashboard.tsx` to ensure the modal background fully covers the entire window behind it, providing consistent visual coverage.

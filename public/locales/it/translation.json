@@ -1837,7 +1837,9 @@
     "tips_title": "Consigli",
     "tip1": "Spunta gli elementi acquistando",
     "tip2": "Le quantità sono calcolate per tutti i giorni selezionati del piano",
-    "tip3": "Modifica il piano pasti per aggiornare automaticamente la lista"
+    "tip3": "Modifica il piano pasti per aggiornare automaticamente la lista",
+    "prev_week": "Settimana precedente",
+    "next_week": "Settimana successiva"
   },
   "diet_cancel": "Annulla",
   "diet_complete_day": "Giorno completato",
@@ -3044,5 +3046,9 @@
   "medications_detected": "Medicinali rilevati",
   "unit_mg": "mg",
   "unit_mcg": "mcg",
-  "unit_ui": "UI"
+  "unit_ui": "UI",
+  "settings_log_copied": "Log copiato negli appunti!",
+  "menu_close": "Chiudi menu",
+  "menu_open": "Apri menu",
+  "modal_close": "Chiudi"
 }

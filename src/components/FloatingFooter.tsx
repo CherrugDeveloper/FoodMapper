@@ -47,12 +47,13 @@ interface ModalProps {
   showHeader?: boolean;
 }
 
-function Modal({ title, children, onClose, testId }: ModalProps) {
+function Modal({ title, children, onClose, testId, showHeader = true }: ModalProps) {
+  const { t } = useSafeTranslation();
   if (!children) return null;
   
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center p-4 bg-black/30 animate-fade-in"
+      className="fixed inset-0 z-50 flex items-start justify-center p-4 bg-black/30 backdrop-blur-sm animate-fade-in"
       onClick={onClose}
       data-testid={testId}
     >
@@ -60,17 +61,19 @@ function Modal({ title, children, onClose, testId }: ModalProps) {
         className="w-full max-w-3xl max-h-[calc(100vh-2rem)] flex flex-col bg-(--bg) border border-(--border) rounded-2xl shadow-2xl p-4 sm:p-6 animate-slide-up"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between mb-4 flex-shrink-0">
-          <h3 className="text-lg sm:text-xl font-bold text-(--text-h)">{title}</h3>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-2.5 rounded-lg bg-(--code-bg) border border-(--border) text-(--text) hover:bg-(--accent)/10 transition-all cursor-pointer"
-            aria-label="Chiudi"
-          >
-            ✕
-          </button>
-        </div>
+        {showHeader && (
+          <div className="flex items-center justify-between mb-4 flex-shrink-0">
+            <h3 className="text-lg sm:text-xl font-bold text-(--text-h)">{title}</h3>
+            <button
+              type="button"
+              onClick={onClose}
+              className="p-2.5 rounded-lg bg-(--code-bg) border border-(--border) text-(--text) hover:bg-(--accent)/10 transition-all cursor-pointer"
+              aria-label={t('modal_close') || 'Chiudi'}
+            >
+              ✕
+            </button>
+          </div>
+        )}
         <div className="flex-1 overflow-y-auto">
           {children}
         </div>
@@ -101,10 +104,24 @@ function SettingsView(_props: SettingsViewProps) {
     isWaterEnabled, setWaterEnabled,
     handleVisibilityChange,
     accentColor, setAccentColor,
+    customAccentColor, setCustomAccentColor,
     fontFamily, setFontFamily,
+    customFontUrl, setCustomFontUrl,
     fontSize, setFontSize,
     resetSettings
   } = useAppContext();
+  
+  // Handler per il cambiamento del colore custom
+  const handleCustomColorChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const newColor = event.target.value;
+    setCustomAccentColor(newColor);
+    setAccentColor('custom');
+  };
+  
+  // Handler per resettare il colore custom al valore default
+  const handleResetCustomColor = () => {
+    setCustomAccentColor(ACCENT_COLORS.default);
+  };
   
   const [debugLog, setDebugLog] = useState<string[]>([]);
   const [theme, setTheme] = useState<'light' | 'dark' | 'system'>('system');
@@ -141,9 +158,9 @@ Platform: ${typeof navigator !== 'undefined' ? navigator.platform : 'N/A'}
 `;
     const logContent = header + debugLog.join('\n');
     navigator.clipboard.writeText(logContent).then(() => {
-      alert('Log copiato negli appunti!');
+      alert(t('settings_log_copied') || 'Log copiato negli appunti!');
     });
-  }, [debugLog]);
+  }, [debugLog, t]);
   
   const clearDebugLog = useCallback(() => {
     setDebugLog([]);
@@ -431,29 +448,76 @@ Platform: ${typeof navigator !== 'undefined' ? navigator.platform : 'N/A'}
             <span>🎯</span> {t('settings_accent_color') || 'Colore d\'accento'}
           </h5>
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-          {Object.entries(ACCENT_COLORS).map(([key, color]) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => setAccentColor(key as keyof typeof ACCENT_COLORS)}
-              className={`flex items-center gap-2 p-2 rounded-xl border transition-all ${
-                accentColor === key
-                  ? 'border-(--accent) bg-(--accent)/10'
-                  : 'border-(--border) bg-(--bg) hover:border-(--accent)'
-              }`}
-            >
-              <div
-                className="w-4 h-4 rounded-full"
-                style={{ backgroundColor: color }}
-                aria-label={`${key} color`}
-              />
-              <span className="text-xs text-(--text-h) truncate">{key.charAt(0).toUpperCase() + key.slice(1)}</span>
-              {accentColor === key && (
-                <span className="w-2 h-2 rounded-full bg-(--accent)"></span>
-              )}
-            </button>
-          ))}
+        <div className="space-y-3">
+          {/* Pulsanti colori preset */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            {Object.entries(ACCENT_COLORS).filter(([key]) => key !== 'custom').map(([key, color]) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setAccentColor(key as keyof typeof ACCENT_COLORS)}
+                className={`flex items-center gap-2 p-2 rounded-xl border transition-all ${
+                  accentColor === key
+                    ? 'border-(--accent) bg-(--accent)/10'
+                    : 'border-(--border) bg-(--bg) hover:border-(--accent)'
+                }`}
+              >
+                <div
+                  className="w-4 h-4 rounded-full"
+                  style={{ backgroundColor: color }}
+                  aria-label={`${key} color`}
+                />
+                <span className="text-xs text-(--text-h) truncate">{key.charAt(0).toUpperCase() + key.slice(1)}</span>
+                {accentColor === key && (
+                  <span className="w-2 h-2 rounded-full bg-(--accent)"></span>
+                )}
+              </button>
+            ))}
+          </div>
+          {/* Color picker personalizzato */}
+          {accentColor === 'custom' && (
+            <div className="flex items-center gap-3 pt-2 border-t border-(--border)">
+              <div className="flex items-center gap-2">
+                <input
+                  type="color"
+                  value={customAccentColor}
+                  onChange={handleCustomColorChange}
+                  className="w-8 h-8 rounded-full cursor-pointer border-2 border-(--border) hover:border-(--accent)"
+                  aria-label="Seleziona colore personalizzato"
+                />
+                <span className="text-xs text-(--text) font-mono bg-(--code-bg) px-2 py-1 rounded">
+                  {customAccentColor}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={handleResetCustomColor}
+                className="text-xs text-(--text) opacity-60 hover:opacity-100 transition-colors"
+              >
+                Reset
+              </button>
+            </div>
+          )}
+          {/* Pulsante custom */}
+          <button
+            type="button"
+            onClick={() => setAccentColor('custom')}
+            className={`flex items-center gap-2 p-2 rounded-xl border transition-all w-full ${
+              accentColor === 'custom'
+                ? 'border-(--accent) bg-(--accent)/10'
+                : 'border-(--border) bg-(--bg) hover:border-(--accent)'
+            }`}
+          >
+            <div
+              className="w-4 h-4 rounded-full"
+              style={{ backgroundColor: customAccentColor }}
+              aria-label="custom color"
+            />
+            <span className="text-xs text-(--text-h) truncate">Custom</span>
+            {accentColor === 'custom' && (
+              <span className="w-2 h-2 rounded-full bg-(--accent)"></span>
+            )}
+          </button>
         </div>
       </div>
       
@@ -464,35 +528,71 @@ Platform: ${typeof navigator !== 'undefined' ? navigator.platform : 'N/A'}
             <span>🔤</span> {t('settings_font') || 'Font'}
           </h5>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {Object.entries(FONT_FAMILIES).map(([key, font]) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => setFontFamily(key as keyof typeof FONT_FAMILIES)}
-              className={`flex flex-col items-start gap-1 p-3 rounded-xl border transition-all ${
-                fontFamily === key
-                  ? 'border-(--accent) bg-(--accent)/10'
-                  : 'border-(--border) bg-(--bg) hover:border-(--accent)'
-              }`}
-            >
-              <span className="text-xs font-medium text-(--text-h) capitalize mb-1">
-                {key.charAt(0).toUpperCase() + key.slice(1)}
-              </span>
-              <style>{`
-                .font-preview-${key} { font-family: ${font}; }
-              `}</style>
-              <span
-                className={`font-preview-${key} text-xs text-(--text) truncate w-full`}
-                style={{ fontFamily: font }}
+        <div className="space-y-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-40 overflow-y-auto">
+            {Object.entries(FONT_FAMILIES).filter(([key]) => key !== 'custom').map(([key, font]) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setFontFamily(key as keyof typeof FONT_FAMILIES)}
+                className={`flex flex-col items-start gap-1 p-3 rounded-xl border transition-all ${
+                  fontFamily === key
+                    ? 'border-(--accent) bg-(--accent)/10'
+                    : 'border-(--border) bg-(--bg) hover:border-(--accent)'
+                }`}
               >
-                {t('settings_font_preview') || 'Anteprima font'}
-              </span>
-              {fontFamily === key && (
-                <span className="w-2 h-2 rounded-full bg-(--accent) mt-1"></span>
-              )}
-            </button>
-          ))}
+                <span className="text-xs font-medium text-(--text-h) capitalize mb-1">
+                  {key.charAt(0).toUpperCase() + key.slice(1)}
+                </span>
+                <style>{`
+                  .font-preview-${key} { font-family: ${font}; }
+                `}</style>
+                <span
+                  className={`font-preview-${key} text-xs text-(--text) truncate w-full`}
+                  style={{ fontFamily: font }}
+                >
+                  {t('settings_font_preview') || 'Anteprima font'}
+                </span>
+                {fontFamily === key && (
+                  <span className="w-2 h-2 rounded-full bg-(--accent) mt-1"></span>
+                )}
+              </button>
+            ))}
+          </div>
+          {/* Font URL input per font custom */}
+          <div className="pt-2 border-t border-(--border)">
+            <label className="block text-xs font-medium text-(--text) mb-2">
+              {t('settings_custom_font_url') || 'URL Font Custom'}
+            </label>
+            <div className="flex gap-2">
+              <input
+                type="url"
+                value={customFontUrl}
+                onChange={(e) => setCustomFontUrl(e.target.value)}
+                placeholder={t('settings_custom_font_url_placeholder') || 'https://fonts.googleapis.com/css2?family=...'}
+                className="flex-1 px-3 py-2 rounded-xl border border-(--border) bg-(--bg) text-(--text) text-xs focus:outline-none focus:ring-2 focus:ring-(--accent)"
+              />
+              <button
+                type="button"
+                onClick={() => setFontFamily('custom')}
+                className={`flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-medium transition-all ${
+                  fontFamily === 'custom'
+                    ? 'border-(--accent) bg-(--accent)/10'
+                    : 'border-(--border) bg-(--bg) hover:border-(--accent)'
+                }`}
+              >
+                {t('settings_custom_font') || 'Custom'}
+                {fontFamily === 'custom' && (
+                  <span className="w-2 h-2 rounded-full bg-(--accent)"></span>
+                )}
+              </button>
+            </div>
+            {customFontUrl && (
+              <p className="text-xs text-(--text) opacity-60 mt-1">
+                {t('settings_custom_font_note') || 'Inserisci l\'URL CSS del font Google Fonts o URL @import'}
+              </p>
+            )}
+          </div>
         </div>
       </div>
       
@@ -617,7 +717,7 @@ export default function FloatingFooter() {
           type="button"
           onClick={toggleMenu}
           className="w-16 h-16 rounded-full bg-(--accent) text-white flex items-center justify-center shadow-2xl hover:shadow-2xl hover:scale-105 active:scale-95 transition-all cursor-pointer z-50"
-          aria-label={showMenu ? 'Chiudi menu' : 'Apri menu'}
+          aria-label={showMenu ? t('menu_close') || 'Chiudi menu' : t('menu_open') || 'Apri menu'}
         >
           <span className="text-2xl font-bold transition-transform duration-300">
             {showMenu ? '✕' : '☰'}

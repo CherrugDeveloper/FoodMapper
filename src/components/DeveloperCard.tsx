@@ -132,7 +132,7 @@ export default function DeveloperCard({ showHeader = true }: DeveloperCardProps)
               {t('developer.support_title')}
             </h3>
             <p className="text-(--text) text-sm sm:text-base mb-4 text-center">{t('developer.support_description')}</p>
-            <div className="flex flex-col sm:flex-row items-stretch justify-center gap-2 sm:gap-3">
+            <div className="flex flex-col sm:flex-row items-stretch justify-center gap-2 sm:gap-3 flex-wrap">
               {donationLinks.map((donation) => {
                 if (donation.type === 'paypal') {
                   return (
@@ -140,7 +140,7 @@ export default function DeveloperCard({ showHeader = true }: DeveloperCardProps)
                       key={donation.label}
                       ref={paypalContainerRef}
                       id="paypal-container-SANC9MUHSXD9N"
-                      className="flex-1 min-w-44 h-14 flex items-center justify-center"
+                      className="w-full sm:w-auto flex-1 min-w-[110px] h-14 flex items-center justify-center"
                     />
                   );
                 }
@@ -151,7 +151,7 @@ export default function DeveloperCard({ showHeader = true }: DeveloperCardProps)
                       href={donation.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-(--bg) border border-(--border) text-(--text) hover:border-(--accent) hover:text-(--accent) hover:bg-(--accent)/5 transition-all text-sm sm:text-base h-14"
+                      className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-(--bg) border border-(--border) text-(--text) hover:border-(--accent) hover:text-(--accent) hover:bg-(--accent)/5 transition-all text-sm sm:text-base h-14 min-w-[110px]"
                       aria-label={donation.label}
                     >
                       <img
@@ -168,7 +168,7 @@ export default function DeveloperCard({ showHeader = true }: DeveloperCardProps)
                     href={donation.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-(--bg) border border-(--border) text-(--text) hover:border-(--accent) hover:text-(--accent) hover:bg-(--accent)/5 transition-all h-14 text-sm sm:text-base"
+                    className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-(--bg) border border-(--border) text-(--text) hover:border-(--accent) hover:text-(--accent) hover:bg-(--accent)/5 transition-all h-14 text-sm sm:text-base min-w-[110px]"
                     aria-label={donation.label}
                   >
                     <span aria-hidden="true">{donation.icon}</span>

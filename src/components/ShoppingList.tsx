@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useSafeTranslation } from '../hooks/useSafeTranslation';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useShoppingList, type WeeklyShoppingTrip } from '../hooks/useShoppingList';
 import InfoPopup from './InfoPopup';
 import { useAppContext } from '../context/useAppContext';
@@ -76,7 +76,65 @@ export default function ShoppingList() {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<ShoppingListItem | null>(null);
   const [form, setForm] = useState<FormData>(emptyForm);
-  const [activeWeek, setActiveWeek] = useState(0);
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  // Initialize activeWeek from URL parameter, with localStorage fallback and sync
+  const [activeWeek, setActiveWeek] = useState(() => {
+    // First check URL parameter
+    const urlParam = parseInt(searchParams.get('week') || '', 10);
+    if (!isNaN(urlParam) && urlParam >= 0) return urlParam;
+    
+    // Then check localStorage
+    try {
+      const saved = localStorage.getItem('foodmapper_shopping_active_week');
+      if (saved) {
+        const week = parseInt(saved, 10);
+        if (!isNaN(week) && week >= 0) return week;
+      }
+    } catch {
+      // Storage may be full or unavailable
+    }
+    return 0;
+  });
+
+  // Sync URL with activeWeek state when it changes
+  useEffect(() => {
+    setSearchParams({ week: activeWeek.toString() }, { replace: true });
+  }, [activeWeek, setSearchParams]);
+
+  // Persist the current week in localStorage
+  useEffect(() => {
+    try {
+      localStorage.setItem('foodmapper_shopping_active_week', String(activeWeek));
+    } catch {
+      // Storage may be full or unavailable; state remains functional.
+    }
+  }, [activeWeek]);
+
+  // Handle URL param changes (when user navigates via browser back/forward)
+  useEffect(() => {
+    const urlParam = parseInt(searchParams.get('week') || '', 10);
+    if (!isNaN(urlParam) && urlParam >= 0 && urlParam !== activeWeek) {
+      setActiveWeek(urlParam);
+    }
+  }, [searchParams, activeWeek]);
+
+  const handleWeekChange = useCallback((index: number) => {
+    const safeIndex = Math.max(0, Math.min(index, weeklyTrips.length - 1));
+    setActiveWeek(safeIndex);
+  }, [weeklyTrips.length]);
+
+  const nextWeek = () => {
+    if (weeklyTrips.length > 0) {
+      handleWeekChange(activeWeek + 1);
+    }
+  };
+
+  const prevWeek = () => {
+    if (weeklyTrips.length > 0) {
+      handleWeekChange(activeWeek - 1);
+    }
+  };
 
   const openAdd = () => {
     setEditingItem(null);
@@ -264,28 +322,46 @@ export default function ShoppingList() {
         </div>
       </div>
 
-      {/* Week Navigation Tabs */}
+      {/* Week Navigation */}
       {weeklyTrips.length > 1 && (
-        <div className="mb-4 overflow-x-auto">
-          <nav className="flex gap-2" role="tablist" aria-label={t('shopping.week_navigation')}>
-            {weeklyTrips.map((trip, index) => (
-              <button
-                key={trip.weekIndex}
-                onClick={() => setActiveWeek(index)}
-                role="tab"
-                aria-selected={index === activeWeek}
-                aria-controls={`week-panel-${index}`}
-                id={`week-tab-${index}`}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition whitespace-nowrap ${
-                  index === activeWeek
-                    ? 'bg-(--accent) text-white shadow-md'
-                    : 'bg-(--code-bg) text-(--text) hover:bg-(--border) border border-(--border)'
-                }`}
-              >
-                {formatWeekLabel(trip, index)}
-              </button>
-            ))}
-          </nav>
+        <div className="mb-4 flex items-center justify-between gap-2">
+          <button
+            onClick={prevWeek}
+            disabled={activeWeek === 0}
+            className="px-3 py-2 rounded-lg bg-(--code-bg) border border-(--border) disabled:opacity-50 disabled:cursor-not-allowed hover:bg-(--border) transition"
+            aria-label={t('shopping.prev_week', { defaultValue: 'Settimana precedente' })}
+          >
+            ←
+          </button>
+          <div className="flex-1 overflow-x-auto">
+            <nav className="flex gap-2 justify-center" role="tablist" aria-label={t('shopping.week_navigation')}>
+              {weeklyTrips.map((trip, index) => (
+                <button
+                  key={trip.weekIndex}
+                  onClick={() => handleWeekChange(index)}
+                  role="tab"
+                  aria-selected={index === activeWeek}
+                  aria-controls={`week-panel-${index}`}
+                  id={`week-tab-${index}`}
+                  className={`px-4 py-2 rounded-lg text-sm font-medium transition whitespace-nowrap ${
+                    index === activeWeek
+                      ? 'bg-(--accent) text-white shadow-md'
+                      : 'bg-(--code-bg) text-(--text) hover:bg-(--border) border border-(--border)'
+                  }`}
+                >
+                  {formatWeekLabel(trip, index)}
+                </button>
+              ))}
+            </nav>
+          </div>
+          <button
+            onClick={nextWeek}
+            disabled={activeWeek === weeklyTrips.length - 1}
+            className="px-3 py-2 rounded-lg bg-(--code-bg) border border-(--border) disabled:opacity-50 disabled:cursor-not-allowed hover:bg-(--border) transition"
+            aria-label={t('shopping.next_week', { defaultValue: 'Settimana successiva' })}
+          >
+            →
+          </button>
         </div>
       )}
 
@@ -490,7 +566,7 @@ export default function ShoppingList() {
 
               <div>
                 <label htmlFor="shopping-cost" className="block text-sm font-medium text-(--text) mb-1">
-                  {t('shopping_estimated_cost_label', { defaultValue: 'Costo stimato (€)' })}
+                  {t('shopping.estimated_cost_label')}
                   <InfoPopup infoKey="shopping_estimated_cost" className="ml-1.5 align-middle" />
                 </label>
                 <input

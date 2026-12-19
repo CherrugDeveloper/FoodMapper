@@ -3,6 +3,10 @@ import type { ReactNode } from 'react';
 import type { TabId, AccentColor, FontFamily, FontSize } from './AppContextTypes';
 import { ACCENT_COLORS, FONT_FAMILIES, FONT_SIZES, DEFAULT_FONT_SIZE } from './AppContextTypes';
 import type { NutritionalResults, UserData } from '../utils/nutritionEngine';
+import { hexToRgb, thisIsDarkColor, lighten, darken, getHoverColor } from '../utils/colorUtils';
+
+// Chiave per memorizzare il colore accent custom in localStorage
+const CUSTOM_ACCENT_COLOR_KEY = 'foodmapper_accent_color_custom';
 import { useDietPlan } from '../hooks/useDietPlan';
 import { useToast } from '../hooks/useToast';
 import { Toast } from '../components/Toast';
@@ -174,10 +178,25 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
       if (saved && Object.keys(ACCENT_COLORS).includes(saved)) {
         return saved as AccentColor;
       }
+      // Check for custom hex color
+      const customColor = localStorage.getItem(CUSTOM_ACCENT_COLOR_KEY);
+      if (customColor && /^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{3})$/.test(customColor)) {
+        return 'custom';
+      }
     } catch {
       console.warn('Failed to load accent color');
     }
     return 'default';
+  });
+  
+  // State for custom hex color (when user selects custom color)
+  const [customAccentColor, setCustomAccentColor] = useState<string>(() => {
+    try {
+      const saved = localStorage.getItem(CUSTOM_ACCENT_COLOR_KEY);
+      return saved || ACCENT_COLORS.default;
+    } catch {
+      return ACCENT_COLORS.default;
+    }
   });
 
   // Theme customization - font family
@@ -191,6 +210,14 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
       console.warn('Failed to load font family');
     }
     return 'default';
+  });
+
+  const [customFontUrl, setCustomFontUrl] = useState<string>(() => {
+    try {
+      return localStorage.getItem('foodmapper_custom_font_url') || '';
+    } catch {
+      return '';
+    }
   });
 
   // Theme customization - font size
@@ -209,17 +236,43 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
   // Apply accent color and font to CSS variables
   useEffect(() => {
     const root = document.documentElement;
-    root.style.setProperty('--accent', ACCENT_COLORS[accentColor]);
-  }, [accentColor]);
+    const color = accentColor === 'custom' ? customAccentColor : ACCENT_COLORS[accentColor];
+    root.style.setProperty('--accent', color);
+    // Update accent-hover for consistent hover effects
+    const hoverColor = getHoverColor(color);
+    root.style.setProperty('--accent-hover', hoverColor);
+    root.style.setProperty('--accent-bg', `rgba(${hexToRgb(color)}, 0.1)`);
+    root.style.setProperty('--accent-border', `rgba(${hexToRgb(color)}, 0.5)`);
+  }, [accentColor, customAccentColor]);
 
   useEffect(() => {
     const root = document.documentElement;
-    const fontValue = FONT_FAMILIES[fontFamily];
+    let fontValue = FONT_FAMILIES[fontFamily];
+    
+    // Gestisci font custom
+    if (fontFamily === 'custom' && customFontUrl && customFontUrl.trim()) {
+      // Rimuovi eventuali link tag per font custom precedenti
+      const existingLink = document.querySelector('link[data-font="custom"]');
+      if (existingLink) {
+        existingLink.remove();
+      }
+      
+      // Aggiungi nuovo link tag per il font custom
+      const linkTag = document.createElement('link');
+      linkTag.rel = 'stylesheet';
+      linkTag.href = customFontUrl;
+      linkTag.setAttribute('data-font', 'custom');
+      document.head.appendChild(linkTag);
+      
+      // Per il preview, usa il font family dal URL o fallback
+      // Quando il font è caricato, usa il nome specificato nell'URL
+    }
+
     root.style.setProperty('--sans', fontValue);
     root.style.setProperty('--heading', fontValue);
     // Apply to body font
     document.body.style.fontFamily = fontValue;
-  }, [fontFamily]);
+  }, [fontFamily, customFontUrl]);
 
   // Apply font size to CSS variable (numeric multiplier)
   useEffect(() => {
@@ -332,8 +385,16 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
   }, [accentColor]);
 
   useEffect(() => {
+    localStorage.setItem(CUSTOM_ACCENT_COLOR_KEY, customAccentColor);
+  }, [customAccentColor]);
+
+  useEffect(() => {
     localStorage.setItem('foodmapper_font_family', fontFamily);
   }, [fontFamily]);
+
+  useEffect(() => {
+    localStorage.setItem('foodmapper_custom_font_url', customFontUrl);
+  }, [customFontUrl]);
 
   useEffect(() => {
     localStorage.setItem('foodmapper_font_size', fontSize);
@@ -473,9 +534,11 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
   const resetSettings = useCallback(() => {
     localStorage.removeItem('foodmapper_accent_color');
     localStorage.removeItem('foodmapper_font_family');
+    localStorage.removeItem('foodmapper_custom_font_url');
     localStorage.removeItem('foodmapper_font_size');
     setAccentColor('default');
     setFontFamily('default');
+    setCustomFontUrl('');
     setFontSize(DEFAULT_FONT_SIZE);
     setIsDietEnabled(true);
     setIsWorkoutEnabled(true);
@@ -533,8 +596,12 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
       // Theme customization
       accentColor,
       setAccentColor,
+      customAccentColor,
+      setCustomAccentColor,
       fontFamily,
       setFontFamily,
+      customFontUrl,
+      setCustomFontUrl,
       fontSize,
       setFontSize,
       resetSettings,
