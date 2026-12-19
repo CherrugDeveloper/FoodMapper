@@ -260,15 +260,9 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
       }
     }
 
-    console.log('[DEBUG CALC] performCalculation called with data:', JSON.stringify(data, null, 2));
-    console.log('[DEBUG CALC] burnedCaloriesForCalc:', freshBurnedCalories);
-    console.log('[DEBUG CALC] shouldCompensateCalories:', shouldCompensateCalories);
-    console.log('[DEBUG CALC] weeklyCaloriesBurned:', weeklyCaloriesBurned);
     try {
-      console.log('[DEBUG CALC] Calling calculateNutritionalNeeds');
       // Usa le calorie bruciate calcolate dal piano di allenamento se la compensazione è attiva
       const nutritionalNeeds = calculateNutritionalNeeds(data, freshBurnedCalories);
-      console.log('[DEBUG CALC] nutritionalNeeds result:', JSON.stringify(nutritionalNeeds, null, 2));
       onCalculate(nutritionalNeeds, data, freshBurnedCalories);
 
       // Mostra success banner solo se l'utente ha già calcolato prima (sovrascrittura)
@@ -278,8 +272,6 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
         setTimeout(() => setShowSuccessBanner(false), 3000);
       }
     } catch (error) {
-      console.error('[DEBUG CALC] Error in calculateNutritionalNeeds:', error);
-      console.error('[DEBUG CALC] Error stack:', (error as Error).stack);
       throw error;
     }
   }, [shouldCompensateCalories, weeklyCaloriesBurned, onCalculate, hasCalculatedBefore, burnedCaloriesForCalc, isWorkoutEnabled, computePersonalizedPlan]);

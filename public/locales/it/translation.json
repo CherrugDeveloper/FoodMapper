@@ -2042,7 +2042,7 @@
       "permissionNotificationDesc": "Sveglie intelligenti, promemoria per andare a letto, allerte risveglio",
       "permissionWakeLock": "Wake Lock",
       "permissionWakeLockDesc": "Mantiene lo schermo acceso durante il tracciamento notturno",
-      "allowPermissions": "Consentisci Permessi",
+      "allowPermissions": "Consenti Permessi",
       "later": "Più tardi",
       "trackingActive": "Tracciamento Attivo",
       "trackingDesc": "Il telefono rileva i tuoi movimenti per analizzare le fasi del sonno",

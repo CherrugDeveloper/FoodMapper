@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@100;200;300;400;500;600;700;800;900&display=swap');
+
 @import "tailwindcss";
 
 /* Integrazione dei tuoi stili nel tema nativo di Tailwind v4 */
@@ -7,6 +9,7 @@
   --color-brand-bg: var(--bg);
   --color-brand-border: var(--border);
   --color-brand-accent: var(--accent);
+  --color-brand-accent-hover: var(--accent-hover);
 
   --animate-fade-in: fade-in 0.3s ease-out;
   --animate-slide-up: slide-up 0.3s ease-out;
@@ -149,6 +152,7 @@ html, body, :root {
       --border: #e5e4e7;
       --code-bg: #f4f3ec;
       --accent: #aa3bff;
+      --accent-hover: #8e2bcf;
       --accent-bg: rgba(170, 59, 255, 0.1);
       --accent-border: rgba(170, 59, 255, 0.5);
       --social-bg: rgba(244, 243, 236, 0.5);
@@ -190,6 +194,7 @@ html, body, :root {
     --border: #2e303a;
     --code-bg: #1f2028;
     --accent: #c084fc;
+    --accent-hover: #a855f7;
     --accent-bg: rgba(192, 132, 252, 0.15);
     --accent-border: rgba(192, 132, 252, 0.5);
     --social-bg: rgba(47, 48, 58, 0.5);

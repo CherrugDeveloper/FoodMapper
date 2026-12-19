@@ -168,7 +168,13 @@ export default function Changelog({ showHeader = true }: ChangelogProps) {
   }, [filteredEntries, sortOrder]);
 
   if (!isParsed) {
-    return null;
+    return (
+      <section className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 lg:py-8">
+        <div className="bg-(--code-bg) border border-(--border) rounded-2xl p-4 sm:p-6 md:p-8 lg:p-10 flex justify-center items-center min-h-[400px]">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-(--accent)"></div>
+        </div>
+      </section>
+    );
   }
 
   return (

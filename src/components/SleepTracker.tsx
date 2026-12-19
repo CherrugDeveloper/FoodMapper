@@ -158,8 +158,14 @@ export default function SleepTracker({ className = '' }: SleepTrackerProps) {
     <div className={`space-y-6 ${className}`}>
       {/* Permission Modal */}
       {showPermissionModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-          <div className="bg-(--card-bg) border border-(--border) rounded-2xl p-6 w-full max-w-md">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
+          onClick={() => setShowPermissionModal(false)}
+        >
+          <div
+            className="bg-(--card-bg) border border-(--border) rounded-2xl p-6 w-full max-w-md"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="text-center mb-6">
               <span className="text-4xl">🌙</span>
               <h3 className="text-xl font-bold text-(--text-h) mt-2">{t('sleep.tracker.permissionsTitle')}</h3>
@@ -204,7 +210,7 @@ export default function SleepTracker({ className = '' }: SleepTrackerProps) {
               </button>
               <button
                 onClick={handlePermissionRequest}
-                className="flex-1 px-4 py-2 rounded-lg bg-(--accent) text-white hover:bg-(--accent-hover)"
+                className="flex-1 px-4 py-2 rounded-lg bg-(--accent) text-white hover:bg-(--accent-hover) transition-colors"
               >
                 {t('sleep.tracker.allowPermissions')}
               </button>
