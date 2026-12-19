@@ -116,11 +116,16 @@ test.describe('FloatingFooter', () => {
     const modal = page.locator('[data-testid="settings-modal"]');
     await expect(modal).toBeVisible({ timeout: 15000 });
 
-    // Wait a bit for SettingsView (lazy-loaded via Suspense) to render
-    await page.waitForTimeout(100);
+    // Wait for SettingsView to render - it uses i18n translations
+    // The SettingsView component has an accordion that's collapsed by default
+    // We need to wait for the i18n translations to be loaded
+    await page.waitForTimeout(1000);
 
-    // Check that at least one toggle item is visible (proves SettingsView rendered)
-    await expect(modal.locator('text=Calcolatore')).toBeVisible();
+    // Check that the settings modal content is rendered
+    // Look for the visibility tab header which contains the "Calcolatore" text
+    // The accordion section is collapsed by default, so the content is rendered but hidden
+    // We check for the presence of the tab name in a heading element
+    await expect(modal.locator('h5:has-text("Visibilità Tab")')).toBeVisible({ timeout: 10000 });
 
     // Check close button works
     const closeBtn = modal.locator('button[aria-label="Chiudi"]');
@@ -142,12 +147,19 @@ test.describe('FloatingFooter', () => {
     const modal = page.locator('[data-testid="settings-modal"]');
     await expect(modal).toBeVisible({ timeout: 15000 });
 
-    // Wait a bit for SettingsView (lazy-loaded via Suspense in App.tsx) to render
-    await page.waitForTimeout(100);
+    // Wait for SettingsView to render - it uses i18n translations
+    await page.waitForTimeout(1000);
 
-    // Check that toggle items are visible
-    // Use CSS locators with :text() pseudo-class to target specific span elements
-    // (toggles use span.text-sm.font-medium.text-(--text-h) class)
+    // The accordion section is collapsed by default, so we need to click the header
+    // to expand it and reveal the toggle items
+    const accordionHeader = modal.locator('h5:has-text("Visibilità Tab")');
+    await accordionHeader.click();
+
+    // Wait for the accordion content to be visible
+    await page.waitForTimeout(300);
+
+    // Now check that toggle items are visible (they're in the expanded accordion)
+    await expect(modal.locator('span:has-text("Calcolatore")')).toBeVisible();
     await expect(modal.locator('span:has-text("Dieta")')).toBeVisible();
     await expect(modal.locator('span:has-text("Allenamento")')).toBeVisible();
     await expect(modal.locator('span:has-text("Farmaci")')).toBeVisible();
