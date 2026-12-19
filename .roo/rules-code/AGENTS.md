@@ -30,7 +30,7 @@ Never wrap it in `useMemo`. Doing so causes variable hook counts between renders
 
 ### mealGenerator.ts
 - `snapToWholeUnits`: foods without unitMap entries (e.g., chicken breast ID 33) MUST return `units: 0` (not `Math.round(grams)`) so callers apply `roundToPracticalGrams`
-- `isFoodFodmapCompatible`: Phase 0 MUST exclude `fodmapLevel === 'medium'` and `'high'` foods (e.g., mais dolce ID 234b, cavolini di Bruxelles ID 232b)
+- `isFoodFodmapCompatible`: Phase 0 MUST exclude `fodmapLevel === 'medium'` and `'high'` foods (e.g., mais dolce ID 234b, cavolino di Bruxelles ID 232b)
 - `pickRotating`: fallback logic MUST handle exhausted pools (same food type) to prevent duplicate ingredients
 - `pickRotating`: map tofu and tempeh to shared "soia" food type for daily deduplication
 - IBS-D protein cap at 1.4 g/kg — do NOT scale capped protein back up
@@ -47,6 +47,14 @@ Never wrap it in `useMemo`. Doing so causes variable hook counts between renders
 ### nutritionEngine.ts
 - `UserData.ibsType` and `getMealPool` options `ibsType` include `'none'` — users without IBS get standard diet recommendations
 - `ibsRecommendationKey` logic: `ibsType === 'none' ? 'ibs_rec_none' : \`ibs_rec_${ibsType === 'unknown' ? 'unknown' : ibsType.slice(-1).toLowerCase()}\``
+
+### FloatingFooter.tsx
+- Modal component MUST include `backdrop-blur-sm` class for consistent modal backdrop styling across all modals
+- Translation keys for footer buttons must be in `footer_settings_*` format for i18n support through `safeT`
+
+### Changelog.tsx
+- Changelog loads from translated markdown files in `CHANGELOG.{lang}.md` format (it, en, de, es, fr)
+- Dynamic loading ensures locale-specific changelog content; do not hardcode changelog entries
 
 ## I18n Rules
 
