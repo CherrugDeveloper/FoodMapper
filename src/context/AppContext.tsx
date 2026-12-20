@@ -233,6 +233,15 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
     return DEFAULT_FONT_SIZE;
   });
 
+  const [customFontSizeValue, setCustomFontSizeValue] = useState<number>(() => {
+    try {
+      const saved = localStorage.getItem('foodmapper_font_size_custom');
+      return saved ? parseFloat(saved) : 1.0;
+    } catch {
+      return 1.0;
+    }
+  });
+
   // Apply accent color and font to CSS variables
   useEffect(() => {
     const root = document.documentElement;
@@ -277,9 +286,9 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
   // Apply font size to CSS variable (numeric multiplier)
   useEffect(() => {
     const root = document.documentElement;
-    const scale = FONT_SIZES[fontSize];
+    const scale = fontSize === 'custom' ? customFontSizeValue : FONT_SIZES[fontSize];
     root.style.setProperty('--base-font-size', String(scale));
-  }, [fontSize]);
+  }, [fontSize, customFontSizeValue]);
 
   // Changelog notification badge state
   const [hasNewChangelog, setHasNewChangelog] = useState(() => {
@@ -399,6 +408,10 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
   useEffect(() => {
     localStorage.setItem('foodmapper_font_size', fontSize);
   }, [fontSize]);
+
+  useEffect(() => {
+    localStorage.setItem('foodmapper_font_size_custom', String(customFontSizeValue));
+  }, [customFontSizeValue]);
 
   // Persist water entries
   useEffect(() => {
@@ -536,10 +549,12 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
     localStorage.removeItem('foodmapper_font_family');
     localStorage.removeItem('foodmapper_custom_font_url');
     localStorage.removeItem('foodmapper_font_size');
+    localStorage.removeItem('foodmapper_font_size_custom');
     setAccentColor('default');
     setFontFamily('default');
     setCustomFontUrl('');
     setFontSize(DEFAULT_FONT_SIZE);
+    setCustomFontSizeValue(1.0);
     setIsDietEnabled(true);
     setIsWorkoutEnabled(true);
     setIsMedicationEnabled(true);
@@ -604,6 +619,8 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
       setCustomFontUrl,
       fontSize,
       setFontSize,
+      customFontSizeValue,
+      setCustomFontSizeValue,
       resetSettings,
       // Water tracking
       waterEntries,

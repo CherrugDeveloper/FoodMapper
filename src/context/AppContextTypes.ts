@@ -10,15 +10,15 @@ export type AccentColor = 'default' | 'blue' | 'green' | 'purple' | 'orange' | '
 // Type for font families - 'custom' allows user to specify a font URL
 export type FontFamily = 'default' | 'inter' | 'roboto' | 'system' | 'mono' | 'custom';
 
-// Type for font sizes
-export type FontSize = 'small' | 'medium' | 'large';
+// Type for font sizes - 'custom' allows user to specify a custom scale value
+export type FontSize = 'small' | 'medium' | 'large' | 'custom';
 
 // Font size multipliers relative to base 18px (desktop) / 16px (mobile).
 // These are used as the multiplier for --base-font-size CSS variable.
 // small: 0.833 = 15/18 desktop, 13.6/16 mobile
 // medium: 1 = 18/18 desktop, 16/16 mobile (default)
 // large: 1.167 = 21/18 desktop, 18.6/16 mobile
-export const FONT_SIZES: Record<FontSize, number> = {
+export const FONT_SIZES: Record<Exclude<FontSize, 'custom'>, number> = {
   small: 0.833,
   medium: 1,
   large: 1.167,
@@ -26,6 +26,10 @@ export const FONT_SIZES: Record<FontSize, number> = {
 
 // Default font size
 export const DEFAULT_FONT_SIZE: FontSize = 'medium';
+
+// Valid range for custom font size scale (multiplier relative to base font)
+export const MIN_FONT_SCALE = 0.6;
+export const MAX_FONT_SCALE = 1.5;
 
 // Type for water serving sizes
 export interface WaterServing {
@@ -140,6 +144,8 @@ export interface AppContextValue {
       setCustomFontUrl: (url: string) => void;
       fontSize: FontSize;
       setFontSize: (size: FontSize) => void;
+      customFontSizeValue: number;
+      setCustomFontSizeValue: (value: number) => void;
       resetSettings: () => void;
     // Water tracking
   waterEntries: WaterEntry[];
