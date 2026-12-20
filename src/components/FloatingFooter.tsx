@@ -83,7 +83,7 @@ function Modal({
       data-testid={testId}
     >
       <div
-        className="w-full max-w-3xl max-h-[calc(100vh-2rem)] flex flex-col bg-(--bg) border border-(--border) rounded-2xl shadow-2xl p-4 sm:p-6 animate-slide-up"
+        className="w-full max-w-3xl h-[95vh] flex flex-col bg-(--bg) border border-(--border) rounded-2xl shadow-2xl p-4 sm:p-6 animate-slide-up"
         onClick={(e) => e.stopPropagation()}
       >
         {showHeader && (
@@ -265,10 +265,11 @@ Platform: ${typeof navigator !== "undefined" ? navigator.platform : "N/A"}
       setTheme(savedTheme);
       handleThemeChange(savedTheme);
     }
-  }, []);
+  }, [handleThemeChange]);
+
 
   return (
-    <div className="space-y-5 max-h-[70vh] overflow-y-auto">
+    <div className="space-y-5 max-h-[85vh] overflow-y-auto">
       {/* Visibilità Tab - Accordion */}
       <div className="bg-(--code-bg) border border-(--border) rounded-2xl p-5">
         <button
@@ -678,53 +679,62 @@ Platform: ${typeof navigator !== "undefined" ? navigator.platform : "N/A"}
                 </button>
               ))}
           </div>
-          {/* Color picker personalizzato */}
-          {accentColor === "custom" && (
-            <div className="flex items-center gap-3 pt-2 border-t border-(--border)">
-              <div className="flex items-center gap-2">
-                <input
-                  type="color"
-                  value={customAccentColor}
-                  onChange={handleCustomColorChange}
-                  className="w-8 h-8 rounded-full cursor-pointer border-2 border-(--border) hover:border-(--accent)"
-                  aria-label="Seleziona colore personalizzato"
-                />
-                <span className="text-xs text-(--text) font-mono bg-(--code-bg) px-2 py-1 rounded">
-                  {customAccentColor}
-                </span>
-              </div>
+
+          {/* Color picker personalizzato (sempre visibile per chiarezza) */}
+          <div className={`p-4 rounded-xl border-2 transition-all ${
+            accentColor === "custom"
+              ? "border-(--accent) bg-(--accent)/10 shadow-sm"
+              : "border-(--border) bg-(--code-bg)"
+          }`}>
+            <div className="flex items-center justify-between mb-3">
               <button
                 type="button"
-                onClick={handleResetCustomColor}
-                className="text-xs text-(--text) opacity-60 hover:opacity-100 transition-colors"
+                onClick={() => setAccentColor("custom")}
+                className="flex items-center gap-2"
               >
-                {t("settings_reset_action") || "Reset"}
+                <div
+                  className={`w-5 h-5 rounded-full border border-(--border) ${accentColor === "custom" ? 'ring-2 ring-(--accent) ring-offset-2 ring-offset-(--code-bg)' : ''}`}
+                  style={{ backgroundColor: customAccentColor }}
+                  aria-label="custom color"
+                />
+                <span className="text-xs font-medium text-(--text-h)">
+                  {t("settings_color_custom") || "Colore personalizzato"}
+                </span>
+                {accentColor === "custom" && (
+                  <span className="w-4 h-4 rounded-full bg-(--accent) text-white flex items-center justify-center text-[10px]">
+                    ✓
+                  </span>
+                )}
               </button>
+              {accentColor === "custom" && (
+                <button
+                  type="button"
+                  onClick={handleResetCustomColor}
+                  className="text-xs text-(--text) opacity-60 hover:opacity-100 transition-colors"
+                >
+                  {t("settings_reset_action") || "Reset"}
+                </button>
+              )}
             </div>
-          )}
-          {/* Pulsante custom */}
-          <button
-            type="button"
-            onClick={() => setAccentColor("custom")}
-            className={`flex items-center gap-2 p-3 rounded-xl border-2 transition-all w-full ${
-              accentColor === "custom"
-                ? "border-(--accent) bg-(--accent)/10 shadow-sm"
-                : "border-transparent bg-(--code-bg) hover:border-(--border)"
-            }`}
-            title={t("settings_color_custom") || "Colore personalizzato"}
-          >
-            <div
-              className={`w-5 h-5 rounded-full border border-(--border) ${accentColor === "custom" ? 'ring-2 ring-(--accent) ring-offset-2 ring-offset-(--code-bg)' : ''}`}
-              style={{ backgroundColor: customAccentColor }}
-              aria-label="custom color"
-            />
-            <span className="text-xs font-medium text-(--text-h) truncate">Custom</span>
-            {accentColor === "custom" && (
-              <span className="ml-auto w-4 h-4 rounded-full bg-(--accent) text-white flex items-center justify-center text-[10px]">
-                ✓
-              </span>
-            )}
-          </button>
+            
+            <div className="flex items-center gap-3">
+              <input
+                type="color"
+                value={customAccentColor}
+                onChange={handleCustomColorChange}
+                className="w-10 h-10 rounded-lg cursor-pointer border-2 border-(--border) hover:border-(--accent) bg-transparent"
+                aria-label="Seleziona colore personalizzato"
+              />
+              <div className="flex flex-col">
+                <span className="text-xs text-(--text) font-mono">
+                  {customAccentColor.toUpperCase()}
+                </span>
+                <span className="text-[10px] text-(--text) opacity-60">
+                  {t("settings_custom_color_hint") || "Clicca per scegliere"}
+                </span>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -817,82 +827,81 @@ Platform: ${typeof navigator !== "undefined" ? navigator.platform : "N/A"}
           <h5 className="text-sm font-semibold text-(--text-h) flex items-center gap-2">
             <span>🔎</span> {t("settings_font_size") || "Dimensione testo"}
           </h5>
+          <span className="text-xs font-mono bg-(--bg) px-2 py-1 rounded border border-(--border) text-(--accent)">
+            {customFontSizeValue.toFixed(2)}×
+          </span>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          {Object.entries(FONT_SIZES).map(([key, scale]) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => setFontSize(key as FontSize)}
-              className={`flex flex-col items-center gap-2 p-3 rounded-xl border transition-all ${
-                fontSize === key
-                  ? "border-(--accent) bg-(--accent)/10"
-                  : "border-(--border) bg-(--bg) hover:border-(--accent)"
-              }`}
-            >
-              <span
-                className="text-(--text-h) font-medium leading-none"
-                style={{ fontSize: `${scale * 1.5}rem` }}
-                aria-hidden="true"
-              >
-                Aa
-              </span>
-              <span className="text-xs font-medium text-(--text-h) capitalize">
-                {key === "small"
-                  ? t("settings_font_size_small") || "Piccolo"
-                  : key === "medium"
-                    ? t("settings_font_size_medium") || "Medio"
-                    : t("settings_font_size_large") || "Grande"}
-              </span>
-              {fontSize === key && (
-                <span className="w-2 h-2 rounded-full bg-(--accent)"></span>
-              )}
-            </button>
-          ))}
-          {/* Input per dimensione font custom */}
-          {fontSize === "custom" && (
-            <div className="mt-3 pt-3 border-t border-(--border)">
-              <label className="block text-xs font-medium text-(--text) mb-2">
-                {t("settings_font_size_custom_label") ||
-                  "Dimensione font personalizzata"}
-                <span className="text-xs text-(--text) opacity-60 block mt-1">
-                  {t("settings_font_size_custom_range") ||
-                    "Intervallo: 0.6 - 1.5"}
-                </span>
-              </label>
-              <div className="flex items-center gap-3">
-                <input
-                  type="number"
-                  min={MIN_FONT_SCALE}
-                  max={MAX_FONT_SCALE}
-                  step={0.05}
-                  value={customFontSizeValue}
-                  onChange={(e) => {
-                    const val = parseFloat(e.target.value);
-                    if (
-                      !isNaN(val) &&
-                      val >= MIN_FONT_SCALE &&
-                      val <= MAX_FONT_SCALE
-                    ) {
-                      setCustomFontSizeValue(val);
-                    }
-                  }}
-                  className="w-20 px-3 py-2 rounded-xl border border-(--border) bg-(--bg) text-(--text) text-sm font-medium focus:outline-none focus:ring-2 focus:ring-(--accent) [type=number]:-moz-appearance[textfield] [type=number]:::-webkit-outer-spin-button [type=number]:::-webkit-inner-spin-button [type=number]:appearance-none"
-                  aria-label={
-                    t("settings_font_size_custom_label") ||
-                    "Dimensione font personalizzata"
-                  }
-                />
-                <span className="text-sm text-(--text) font-mono bg-(--code-bg) px-3 py-1 rounded">
-                  {customFontSizeValue.toFixed(2)}×
-                </span>
-              </div>
+
+        <div className="space-y-6">
+          {/* Slider granulare (Sempre visibile per "più libertà") */}
+          <div className="p-4 rounded-xl border-2 border-(--accent) bg-(--accent)/5 shadow-sm space-y-4">
+            <div className="flex justify-between items-center text-[10px] text-(--text) uppercase tracking-wider font-bold opacity-70">
+              <span>{t("settings_font_size_smaller") || "Più piccolo"}</span>
+              <span>{t("settings_font_size_larger") || "Più grande"}</span>
             </div>
-          )}
+            <input
+              type="range"
+              min={MIN_FONT_SCALE}
+              max={MAX_FONT_SCALE}
+              step={0.01}
+              value={customFontSizeValue}
+              onChange={(e) => {
+                const val = parseFloat(e.target.value);
+                setCustomFontSizeValue(val);
+                if (fontSize !== "custom") {
+                  setFontSize("custom");
+                }
+              }}
+              className="w-full h-3 bg-(--bg) rounded-lg appearance-none cursor-pointer accent-(--accent) border border-(--border) shadow-inner"
+              aria-label={t("settings_font_size_custom_label") || "Regola dimensione testo"}
+            />
+            <div className="flex justify-center pt-1">
+               <span className="text-xs font-bold text-(--accent) bg-white dark:bg-black px-3 py-1 rounded-full border border-(--accent)/30">
+                  {customFontSizeValue.toFixed(2)}×
+               </span>
+            </div>
+          </div>
+
+          {/* Preset rapidi */}
+          <div className="grid grid-cols-3 gap-2">
+            {Object.entries(FONT_SIZES)
+              .filter(([key]) => key !== "custom")
+              .map(([key, scale]) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => {
+                    setFontSize(key as FontSize);
+                    setCustomFontSizeValue(scale);
+                  }}
+                  className={`flex flex-col items-center gap-1 p-2 rounded-xl border transition-all ${
+                    fontSize === key
+                      ? "border-(--accent) bg-(--accent)/10 shadow-sm ring-1 ring-(--accent)"
+                      : "border-(--border) bg-(--bg) hover:border-(--border)"
+                  }`}
+                >
+                  <span
+                    className="text-(--text-h) font-bold leading-none"
+                    style={{ fontSize: `${Math.max(0.8, scale * 1.2)}rem` }}
+                    aria-hidden="true"
+                  >
+                    A
+                  </span>
+                  <span className="text-[10px] font-medium text-(--text) capitalize">
+                    {key === "small"
+                      ? t("settings_font_size_small") || "Piccolo"
+                      : key === "medium"
+                        ? t("settings_font_size_medium") || "Medio"
+                        : t("settings_font_size_large") || "Grande"}
+                  </span>
+                </button>
+              ))}
+          </div>
         </div>
-        <p className="text-xs text-(--text) opacity-60 mt-3">
+
+        <p className="text-xs text-(--text) opacity-60 mt-4 leading-relaxed">
           {t("settings_font_size_desc") ||
-            "Regola la dimensione del testo in tutta l'app. Verrà mantenuta al prossimo accesso."}
+            "Regola la dimensione del testo in tutta l'app. Il valore viene salvato automaticamente."}
         </p>
       </div>
 

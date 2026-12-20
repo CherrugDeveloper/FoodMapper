@@ -127,13 +127,11 @@ export default function Changelog({ showHeader = true }: ChangelogProps) {
   // Load language-specific changelog if available
   useEffect(() => {
     const lang = i18n.language;
+    // Normalize language code: it-IT -> it, en-US -> en, etc.
+    const normalizedLang = lang.split('-')[0];
     // Vite glob patterns are relative to the file location
-    const key = `../CHANGELOG.${lang}.md?raw`;
+    const key = `../../CHANGELOG.${normalizedLang}.md?raw`;
     
-    // Debug: verifica i file disponibili
-    console.log('Changelog modules:', changelogModules);
-    console.log('Searching for key:', key);
-
     const modules = changelogModules as Record<string, { default: string }>;
     const module = modules[key];
     if (module) {

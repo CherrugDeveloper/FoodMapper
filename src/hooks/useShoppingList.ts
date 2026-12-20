@@ -182,8 +182,9 @@ export function useShoppingList(options: UseShoppingListOptions = {}) {
   const weeklyTrips = useMemo<WeeklyShoppingTrip[]>(() => {
     if (days.length === 0) return [];
     
+    const minDayIndex = Math.min(...days.map(d => d.dayIndex));
     const maxDayIndex = Math.max(...days.map(d => d.dayIndex));
-    const numWeeks = Math.ceil((maxDayIndex + 1) / weekSize);
+    const numWeeks = Math.ceil((maxDayIndex - minDayIndex + 1) / weekSize);
     const trips: WeeklyShoppingTrip[] = [];
     
     // Helper: compute ISO date (YYYY-MM-DD) from a base ISO date + day offset
@@ -195,7 +196,7 @@ export function useShoppingList(options: UseShoppingListOptions = {}) {
     };
 
     for (let weekIndex = 0; weekIndex < numWeeks; weekIndex++) {
-      const startDayIndex = weekIndex * weekSize;
+      const startDayIndex = minDayIndex + (weekIndex * weekSize);
       const endDayIndex = Math.min(startDayIndex + weekSize - 1, maxDayIndex);
       
       // Prefer the day's own date; fall back to computing from the plan start date

@@ -94,7 +94,9 @@ export default function ShoppingList() {
     } catch {
       // Storage may be full or unavailable
     }
-    return 0;
+
+    // Default to the week containing currentDayIndex
+    return Math.floor(state.currentDayIndex / 7);
   });
 
   // Sync URL with activeWeek state when it changes

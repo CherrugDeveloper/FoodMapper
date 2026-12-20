@@ -140,7 +140,7 @@ export default function DeveloperCard({ showHeader = true }: DeveloperCardProps)
                       key={donation.label}
                       ref={paypalContainerRef}
                       id="paypal-container-SANC9MUHSXD9N"
-                      className="w-full sm:w-auto flex-1 min-w-[110px] h-14 flex items-center justify-center"
+                      className="w-full sm:w-[200px] flex-shrink-0 min-h-[56px] h-14 flex items-center justify-center"
                     />
                   );
                 }
