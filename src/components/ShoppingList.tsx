@@ -314,7 +314,10 @@ export default function ShoppingList() {
             {t('shopping_add')}
           </button>
           <button
-            onClick={resetPurchases}
+            onClick={() => {
+              resetPurchases();
+              setActiveWeek(0);
+            }}
             className="flex-1 sm:flex-none px-3 py-2 rounded-lg bg-(--code-bg) text-(--text) font-medium hover:bg-(--border) transition border border-(--border) hover:border-(--accent) hover:text-(--accent) text-xs sm:text-sm text-center"
           >
             {t('shopping_reset')}

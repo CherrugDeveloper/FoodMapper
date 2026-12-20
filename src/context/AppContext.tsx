@@ -209,7 +209,7 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
     } catch {
       console.warn('Failed to load font family');
     }
-    return 'default';
+    return 'system';
   });
 
   const [customFontUrl, setCustomFontUrl] = useState<string>(() => {
@@ -551,7 +551,7 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
     localStorage.removeItem('foodmapper_font_size');
     localStorage.removeItem('foodmapper_font_size_custom');
     setAccentColor('default');
-    setFontFamily('default');
+    setFontFamily('system');
     setCustomFontUrl('');
     setFontSize(DEFAULT_FONT_SIZE);
     setCustomFontSizeValue(1.0);

@@ -8,7 +8,7 @@ export type TabId = 'calc' | 'diary' | 'diet' | 'recipes' | 'shopping' | 'workou
 export type AccentColor = 'default' | 'blue' | 'green' | 'purple' | 'orange' | 'red' | 'custom';
 
 // Type for font families - 'custom' allows user to specify a font URL
-export type FontFamily = 'default' | 'inter' | 'roboto' | 'system' | 'mono' | 'custom';
+export type FontFamily = 'inter' | 'roboto' | 'system' | 'mono' | 'custom';
 
 // Type for font sizes - 'custom' allows user to specify a custom scale value
 export type FontSize = 'small' | 'medium' | 'large' | 'custom';
@@ -59,7 +59,6 @@ export const ACCENT_COLORS: Record<AccentColor, string> = {
 
 // Font families CSS
 export const FONT_FAMILIES: Record<FontFamily, string> = {
-  default: "system-ui, 'Segoe UI', Roboto, sans-serif",
   inter: "Inter, system-ui, sans-serif",
   roboto: "Roboto, system-ui, sans-serif",
   system: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",

@@ -68,18 +68,18 @@ export default function DeveloperCard({ showHeader = true }: DeveloperCardProps)
 
   const donationLinks: DonationLink[] = [
     {
-      label: 'PayPal',
+      label: t('developer.paypal'),
       url: '#',
       icon: '💙',
       type: 'paypal'
     },
     {
-      label: 'Ko-fi',
+      label: t('developer.kofi'),
       url: 'https://ko-fi.com/foodmapper',
       icon: '☕'
     },
     {
-      label: 'Buy Me a Coffee',
+      label: t('developer.bmc'),
       url: 'https://www.buymeacoffee.com/foodmappero',
       icon: '☕',
       type: 'bmc'

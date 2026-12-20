@@ -455,6 +455,7 @@
     "vitamin_a_deficiency": "Carenza di vitamina A: aumenta verdure colorate arancioni, melone o carote.",
     "vitamin_c_deficiency": "Carenza di vitamina C: preferisci frutta fresca, peperoni o citrus.",
     "vitamin_e_deficiency": "Carenza di vitamina E: preferisci olio di semi, noci o avocado.",
+    "vitamin_b12_deficiency": "Carenza di vitamina B12: considera integratori o fonti di carne, uova, latticini fortificati.",
     "b12_deficiency": "Carenza di B12: considera integratori o fonti di carne, uova, latticini fortificati.",
     "omega3_deficiency": "Carenza di Omega-3: aumenta salmone, sardine, semi di lino o olio di alghe.",
     "selenium_deficiency": "Carenza di selenio: preferisci noci del Brasiere, uova o carne magra.",
@@ -825,7 +826,10 @@
     "star_description": "Dacci una stella su GitHub per supportare il progetto",
     "discussions_title": "Discussioni GitHub",
     "discussions_description": "Proponi nuove funzionalità e daii feedback su idee esistenti",
-    "paypal_fallback": "PayPal (Fallback)"
+    "paypal_fallback": "PayPal (Fallback)",
+    "paypal": "PayPal",
+    "bmc": "Buy Me a Coffee",
+    "kofi": "Ko-fi"
   },
   "changelog": {
     "title": "Changelog",
@@ -2407,7 +2411,8 @@
     "select_option": "Seleziona...",
     "later": "Più tardi",
     "close": "Chiudi",
-    "understood": "Capito"
+    "understood": "Capito",
+    "loading": "Caricamento..."
   },
   "caffeine_scientific_title": "Calcolo Assunzione Sicura Caffeina (EFSA)",
   "caffeine_plain_explanation": "Secondo le linee guida EFSA, un consumo sicuro di caffeina fino a {{mg}} mg al giorno (circa 4 mg per kg di peso corporeo) è ben tollerato da {{group}}. La caffeina rimane attiva nel corpo per diverse ore; moderare il dosaggio aiuta a prevenire nervosismo e accelerazione del battito cardiaco.",
@@ -3005,10 +3010,18 @@
   "settings_debug_log_empty": "Nessun evento da mostrare",
   "settings_debug_copy": "Copia Log",
   "settings_debug_clear": "Pulisci",
+  "settings_tab_enabled": "abilitata",
+  "settings_tab_disabled": "disabilitata",
+  "settings_clear": "Pulisci",
+  "settings_copy_log": "Copia Log",
+  "settings_no_events": "Nessun evento da mostrare",
   "settings_theme": "Tema",
   "settings_theme_light": "Chiaro",
+  "settings_theme_light_desc": "Tema chiaro attivo",
   "settings_theme_dark": "Scuro",
+  "settings_theme_dark_desc": "Tema scuro attivo",
   "settings_theme_system": "Sistema",
+  "settings_theme_system_desc": "Segui le impostazioni di sistema",
   "settings_accent_color": "Colore d'accento",
   "settings_accent_color_desc": "Scegli un colore per personalizzare gli elementi attivi dell'app.",
   "settings_color_custom": "Colore personalizzato",
@@ -3027,6 +3040,8 @@
   "settings_font_size_desc": "Regola la dimensione del testo in tutta l'app. Verrà mantenuta al prossimo accesso.",
   "settings_custom_font": "Font personalizzato",
   "settings_custom_font_note": "Inserisci l'URL CSS del font Google Fonts o URL @import",
+  "settings_custom_font_url": "URL Font Custom",
+  "settings_custom_font_url_placeholder": "https://fonts.googleapis.com/css2?family=...",
   "settings_font_size_custom_label": "Dimensione font personalizzata",
   "settings_font_size_custom_range": "Intervallo: 0.6 - 1.5",
   "loading": "Caricamento...",
@@ -3063,5 +3078,6 @@
   "settings_log_copied": "Log copiato negli appunti!",
   "menu_close": "Chiudi menu",
   "menu_open": "Apri menu",
-  "modal_close": "Chiudi"
+  "modal_close": "Chiudi",
+  "settings_reset_action": "Reset"
 }

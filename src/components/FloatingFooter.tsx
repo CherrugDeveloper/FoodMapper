@@ -698,7 +698,7 @@ Platform: ${typeof navigator !== "undefined" ? navigator.platform : "N/A"}
                 onClick={handleResetCustomColor}
                 className="text-xs text-(--text) opacity-60 hover:opacity-100 transition-colors"
               >
-                Reset
+                {t("settings_reset_action") || "Reset"}
               </button>
             </div>
           )}
