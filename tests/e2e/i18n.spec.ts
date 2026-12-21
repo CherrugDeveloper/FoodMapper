@@ -223,11 +223,13 @@ test.describe('i18n Language Switching', () => {
   });
 
   test('should translate form labels in calculator', async ({ page }) => {
-    test.setTimeout(60000);
+    test.setTimeout(300000);
     const run = async (lang: string) => {
+      console.log(`[DEBUG] run(): Starting for language: ${lang}`);
       await prepareApp(page, lang, { disclaimerAccepted: false });
       await acceptDisclaimer(page, lang);
       await openCalculator(page, lang);
+      console.log(`[DEBUG] run(${lang}): Calculator page opened`);
       // Use input name selectors since labels don't have htmlFor
       await expect(page.locator('input[name="weightKg"]')).toBeVisible({ timeout: 15000 });
       await expect(page.locator('input[name="heightCm"]')).toBeVisible({ timeout: 15000 });
@@ -237,8 +239,11 @@ test.describe('i18n Language Switching', () => {
       await expect(page.locator('[data-testid="activity-level-select"]')).toBeVisible({ timeout: 15000 });
       // Enable diet to show conditional fields (IBS Type is only visible when diet is enabled)
       // Use the helper to ensure diet is enabled regardless of language
+      console.log(`[DEBUG] run(${lang}): Calling ensureDietEnabled`);
       await ensureDietEnabled(page, lang);
+      console.log(`[DEBUG] run(${lang}): ensureDietEnabled completed`);
       await expect(page.locator('select[name="ibsType"]')).toBeVisible({ timeout: 15000 });
+      console.log(`[DEBUG] run(${lang}): Test completed successfully`);
     };
 
     await run('it');

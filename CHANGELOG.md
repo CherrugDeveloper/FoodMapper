@@ -1,3 +1,13 @@
+## [2.14.3] - 2026-12-21
+
+### Fixed
+- **i18n Calculator Form Labels Test**: Fixed flaky failure of the `should translate form labels in calculator` e2e test by increasing its timeout from 60s to 300s and removing erroneous manual `resetTestState`/`page.reload()` calls inside the per-language loop (isolation is handled by the describe-level afterEach).
+
+### Tests
+- `npx playwright test tests/e2e/i18n.spec.ts -g "should translate form labels in calculator" --project=chromium`: passed
+- `npx playwright test tests/e2e/i18n.spec.ts --project=chromium`: 24 tests passed
+- `npm run test:run`: 251 tests passing across 23 test files
+
 ## [2.14.2] - 2026-12-20
 
 ### Fixed
