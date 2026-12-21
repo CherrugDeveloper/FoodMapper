@@ -1,3 +1,21 @@
+## [2.14.2] - 2026-12-20
+
+### Corretto
+- **Sincronizzazione Settimane Lista della Spesa**: Ripristinata la logica in `src/components/ShoppingList.tsx` per sincronizzare correttamente le uscite settimanali con la data di inizio della dieta, assicurando che le uscite allineino correttamente quando la data di inizio della dieta cambia.
+
+### Modificato
+- **Layout Modal FloatingFooter**: Aggiunte le classi `h-screen w-screen` ai contenitori modal in `FloatingFooter.tsx` per assicurare che lo sfondo copra l'intero viewport dietro il modal, correggendo la copertura incompleta dello sfondo nei modal Settings e Developer.
+- **Chiavi Traduzione**: Aggiunte chiavi di traduzione italiana mancanti `common.loading: "Caricamento..."` e `warnings.vitamin_b12_deficiency` a `public/locales/it/translation.json`.
+- **Pulizia Codice FloatingFooter**: Rimosse le funzioni helper non utilizzate `safeT` e `getTranslationWithFallback`, pulite le importazioni e rimosso `handleVisibilityChange` dal destructuring in `FloatingFooter.tsx` per soddisfare le regole di linting.
+- **Correzione Logging AppContext**: Aggiunta la funzione `clearLogs` a `AppContext` ed esposta tramite il provider contesto per garantire coerenza API e soddisfare i requisiti di tipo, correggendo gli errori di build.
+- **Stima Costi Lista della Spesa**: Migliorata `src/hooks/useShoppingList.ts` con prezzi di mercato italiani realistici basati su categoria e sottocategoria. Aggiunta la mappa `PRICES_EUR_PER_100G` con prezzi specifici per tipo alimento (cereali: 0.65€, verdure: 0.90€, frutta: 1.30€, proteine: 2.80€/3.20€, condimenti: 3.00€) con lookup basato su priorità (pricePer100g > subCategory > category > costCategory > fallback).
+
+### Test
+- `npm run lint`: 0 errori, 0 avvertimenti
+- `npx tsc --noEmit`: passa senza errori
+- `npm run test:run`: 251 test passanti su 23 file di test
+- `npm run build`: build di produzione riuscita
+
 ## [2.14.0] - 2026-12-18
 
 ### Aggiunto

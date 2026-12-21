@@ -139,6 +139,8 @@ export interface FoodItem {
   subCategory?: string;
   /** Categoria di costo per sostenibilità economica */
   costCategory?: CostCategory;
+  /** Prezzo stimato in € per 100g (valore realistico basato su prezzi medioitaliani) */
+  pricePer100g?: number;
   /** Peso unitario in grammi per alimenti con unità specifiche (es. 50g per uovo, 125g per tofu panetto, 5g per noce) */
   unitWeight?: number;
   /** URL immagine rappresentativa dell'alimento */

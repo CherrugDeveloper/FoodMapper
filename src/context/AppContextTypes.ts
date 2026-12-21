@@ -13,6 +13,25 @@ export type FontFamily = 'inter' | 'roboto' | 'system' | 'mono' | 'custom';
 // Type for font sizes - 'custom' allows user to specify a custom scale value
 export type FontSize = 'small' | 'medium' | 'large' | 'custom';
 
+// Type for theme mode (light/dark/system)
+export type ThemeMode = 'light' | 'dark' | 'system';
+
+// Log levels for debug logging
+export type LogLevel = 'debug' | 'info' | 'warn' | 'error';
+
+// Interface for log entries (logcat-style)
+export interface LogEntry {
+  timestamp: string;
+  level: LogLevel;
+  message: string;
+}
+
+// Interface for custom color (when color picker is used)
+export interface CustomColor {
+  name: string;
+  hex: string;
+}
+
 // Font size multipliers relative to base 18px (desktop) / 16px (mobile).
 // These are used as the multiplier for --base-font-size CSS variable.
 // small: 0.833 = 15/18 desktop, 13.6/16 mobile
@@ -132,21 +151,28 @@ export interface AppContextValue {
   isWaterEnabled: boolean;
   setWaterEnabled: (enabled: boolean) => void;
   handleVisibilityChange: (tab: 'diary' | 'recipes' | 'shopping' | 'sleep' | 'foods' | 'hub' | 'water', newValue: boolean) => void;
-  // Theme customization
-      accentColor: AccentColor;
-      setAccentColor: (color: AccentColor) => void;
-      customAccentColor: string;
-      setCustomAccentColor: (color: string) => void;
-      fontFamily: FontFamily;
-      setFontFamily: (font: FontFamily) => void;
-      customFontUrl: string;
-      setCustomFontUrl: (url: string) => void;
-      fontSize: FontSize;
-      setFontSize: (size: FontSize) => void;
-      customFontSizeValue: number;
-      setCustomFontSizeValue: (value: number) => void;
-      resetSettings: () => void;
-    // Water tracking
+  // Theme mode (light/dark/system)
+        theme: ThemeMode;
+        setTheme: (theme: ThemeMode) => void;
+    // Theme customization
+        accentColor: AccentColor;
+        setAccentColor: (color: AccentColor) => void;
+        customAccentColor: string;
+        setCustomAccentColor: (color: string) => void;
+        fontFamily: FontFamily;
+        setFontFamily: (font: FontFamily) => void;
+        customFontUrl: string;
+        setCustomFontUrl: (url: string) => void;
+        fontSize: FontSize;
+        setFontSize: (size: FontSize) => void;
+        customFontSizeValue: number;
+        setCustomFontSizeValue: (value: number) => void;
+        resetSettings: () => void;
+      // Debug logging (logcat-style)
+        logs: LogEntry[];
+        addLog: (message: string, level?: LogLevel) => void;
+        clearLogs: () => void;
+      // Water tracking
   waterEntries: WaterEntry[];
   addWater: (amount: number) => void;
   clearWater: () => void;

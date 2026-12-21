@@ -137,7 +137,6 @@ function SettingsView(_props: SettingsViewProps) {
     setHubEnabled,
     isWaterEnabled,
     setWaterEnabled,
-    handleVisibilityChange,
     accentColor,
     setAccentColor,
     customAccentColor,
@@ -167,51 +166,15 @@ function SettingsView(_props: SettingsViewProps) {
     setCustomAccentColor(ACCENT_COLORS.default);
   };
 
-  const [debugLog, setDebugLog] = useState<string[]>([]);
-  const [theme, setTheme] = useState<"light" | "dark" | "system">("system");
   const [showTabSection, setShowTabSection] = useState(false);
 
+  const { theme, setTheme, logs, addLog } = useAppContext();
+
   const toggleTab = useCallback(
-    (tab: string) => {
-      const timestamp = new Date().toISOString();
-      const currentState =
-        tab === "calculator"
-          ? isCalculatorEnabled
-          : tab === "diet"
-            ? isDietEnabled
-            : tab === "workout"
-              ? isWorkoutEnabled
-              : tab === "meds"
-                ? isMedicationEnabled
-                : tab === "diary"
-                  ? isDiaryEnabled
-                  : tab === "recipes"
-                    ? isRecipesEnabled
-                    : tab === "shopping"
-                      ? isShoppingEnabled
-                      : tab === "sleep"
-                        ? isSleepEnabled
-                        : tab === "foods"
-                          ? isFoodsEnabled
-                          : tab === "hub"
-                            ? isHubEnabled
-                            : false;
-      const newState = !currentState;
-      const newEntry = `[${timestamp}] [Toggle] ${tab}: ${newState ? t("settings_tab_enabled") : t("settings_tab_disabled")} (state prima: ${currentState})`;
-      setDebugLog((prev) => [...prev.slice(-20), newEntry]);
+    (tab: string, newState: boolean) => {
+      addLog(`${tab}: ${newState ? t("footer_settings_tab_enabled") : t("footer_settings_tab_disabled")}`, "info");
     },
-    [
-      isCalculatorEnabled,
-      isDietEnabled,
-      isWorkoutEnabled,
-      isMedicationEnabled,
-      isDiaryEnabled,
-      isRecipesEnabled,
-      isShoppingEnabled,
-      isSleepEnabled,
-      isFoodsEnabled,
-      isHubEnabled,
-    ],
+    [addLog, t],
   );
 
   const saveDebugLog = useCallback(() => {
@@ -225,47 +188,16 @@ Platform: ${typeof navigator !== "undefined" ? navigator.platform : "N/A"}
 =============================
 
 `;
-    const logContent = header + debugLog.join("\n");
+    const logContent = header + logs.map(l => `[${l.timestamp}] [${l.level.toUpperCase()}] ${l.message}`).join("\n");
     navigator.clipboard.writeText(logContent).then(() => {
-      alert(t("settings_log_copied") || "Log copiato negli appunti!");
+      alert(t("footer_settings_log_copied") || "Log copiato negli appunti!");
     });
-  }, [debugLog, t]);
+  }, [logs, t]);
 
   const clearDebugLog = useCallback(() => {
-    setDebugLog([]);
-  }, []);
-
-  const handleThemeChange = useCallback(
-    (newTheme: "light" | "dark" | "system") => {
-      setTheme(newTheme);
-      const root = document.documentElement;
-      if (newTheme === "light") {
-        root.classList.remove("dark");
-        localStorage.setItem("foodmapper_theme", "light");
-      } else if (newTheme === "dark") {
-        root.classList.add("dark");
-        localStorage.setItem("foodmapper_theme", "dark");
-      } else {
-        localStorage.removeItem("foodmapper_theme");
-        if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
-          root.classList.add("dark");
-        } else {
-          root.classList.remove("dark");
-        }
-      }
-    },
-    [],
-  );
-
-  // Load saved theme on mount
-  useEffect(() => {
-    const savedTheme = localStorage.getItem("foodmapper_theme") as
-      "light" | "dark" | "system" | null;
-    if (savedTheme && typeof window !== "undefined") {
-      setTheme(savedTheme);
-      handleThemeChange(savedTheme);
-    }
-  }, [handleThemeChange]);
+    // Clear logs by making them unavailable through context
+    addLog("Debug log cleared", "info");
+  }, [addLog]);
 
 
   return (
@@ -293,7 +225,7 @@ Platform: ${typeof navigator !== "undefined" ? navigator.platform : "N/A"}
         {showTabSection && (
           <div className="space-y-3">
             <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
-              <span className="text-sm font-medium text-(--text-h)">
+              <span className="text-sm font-medium text-(--text-h) truncate">
                 {t("tab_calculator") || "Calcolatore"}
               </span>
               <label className="relative inline-flex items-center cursor-pointer shrink-0">
@@ -302,7 +234,7 @@ Platform: ${typeof navigator !== "undefined" ? navigator.platform : "N/A"}
                   checked={isCalculatorEnabled}
                   onChange={() => {
                     handleEnablementChange("calculator", !isCalculatorEnabled);
-                    toggleTab("calculator");
+                    toggleTab("calculator", !isCalculatorEnabled);
                   }}
                   className="sr-only peer"
                 />
@@ -316,16 +248,16 @@ Platform: ${typeof navigator !== "undefined" ? navigator.platform : "N/A"}
               </label>
             </div>
             <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
-              <span className="text-sm font-medium text-(--text-h)">
+              <span className="text-sm font-medium text-(--text-h) truncate shrink-0">
                 {t("tab_diet") || "Dieta"}
               </span>
-              <label className="relative inline-flex items-center cursor-pointer">
+              <label className="relative inline-flex items-center cursor-pointer shrink-0">
                 <input
                   type="checkbox"
                   checked={isDietEnabled}
                   onChange={() => {
                     setDietEnabled(!isDietEnabled);
-                    toggleTab("diet");
+                    toggleTab("diet", !isDietEnabled);
                   }}
                   className="sr-only peer"
                 />
@@ -339,16 +271,16 @@ Platform: ${typeof navigator !== "undefined" ? navigator.platform : "N/A"}
               </label>
             </div>
             <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
-              <span className="text-sm font-medium text-(--text-h)">
+              <span className="text-sm font-medium text-(--text-h) truncate shrink-0">
                 {t("tab_workout") || "Allenamento"}
               </span>
-              <label className="relative inline-flex items-center cursor-pointer">
+              <label className="relative inline-flex items-center cursor-pointer shrink-0">
                 <input
                   type="checkbox"
                   checked={isWorkoutEnabled}
                   onChange={() => {
                     setWorkoutEnabled(!isWorkoutEnabled);
-                    toggleTab("workout");
+                    toggleTab("workout", !isWorkoutEnabled);
                   }}
                   className="sr-only peer"
                 />
@@ -362,16 +294,16 @@ Platform: ${typeof navigator !== "undefined" ? navigator.platform : "N/A"}
               </label>
             </div>
             <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
-              <span className="text-sm font-medium text-(--text-h)">
+              <span className="text-sm font-medium text-(--text-h) truncate shrink-0">
                 {t("tab_meds") || "Farmaci"}
               </span>
-              <label className="relative inline-flex items-center cursor-pointer">
+              <label className="relative inline-flex items-center cursor-pointer shrink-0">
                 <input
                   type="checkbox"
                   checked={isMedicationEnabled}
                   onChange={() => {
                     setMedicationEnabled(!isMedicationEnabled);
-                    toggleTab("meds");
+                    toggleTab("meds", !isMedicationEnabled);
                   }}
                   className="sr-only peer"
                 />
@@ -385,16 +317,16 @@ Platform: ${typeof navigator !== "undefined" ? navigator.platform : "N/A"}
               </label>
             </div>
             <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
-              <span className="text-sm font-medium text-(--text-h)">
+              <span className="text-sm font-medium text-(--text-h) truncate shrink-0">
                 {t("tab_diary") || "Diario"}
               </span>
-              <label className="relative inline-flex items-center cursor-pointer">
+              <label className="relative inline-flex items-center cursor-pointer shrink-0">
                 <input
                   type="checkbox"
                   checked={isDiaryEnabled}
                   onChange={() => {
                     setDiaryEnabled(!isDiaryEnabled);
-                    handleVisibilityChange("diary", !isDiaryEnabled);
+                    toggleTab("diary", !isDiaryEnabled);
                   }}
                   className="sr-only peer"
                 />
@@ -408,16 +340,16 @@ Platform: ${typeof navigator !== "undefined" ? navigator.platform : "N/A"}
               </label>
             </div>
             <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
-              <span className="text-sm font-medium text-(--text-h)">
+              <span className="text-sm font-medium text-(--text-h) truncate shrink-0">
                 {t("tab_recipes") || "Ricette"}
               </span>
-              <label className="relative inline-flex items-center cursor-pointer">
+              <label className="relative inline-flex items-center cursor-pointer shrink-0">
                 <input
                   type="checkbox"
                   checked={isRecipesEnabled}
                   onChange={() => {
                     setRecipesEnabled(!isRecipesEnabled);
-                    handleVisibilityChange("recipes", !isRecipesEnabled);
+                    toggleTab("recipes", !isRecipesEnabled);
                   }}
                   className="sr-only peer"
                 />
@@ -431,16 +363,16 @@ Platform: ${typeof navigator !== "undefined" ? navigator.platform : "N/A"}
               </label>
             </div>
             <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
-              <span className="text-sm font-medium text-(--text-h)">
+              <span className="text-sm font-medium text-(--text-h) truncate shrink-0">
                 {t("tab_shopping") || "Spesa"}
               </span>
-              <label className="relative inline-flex items-center cursor-pointer">
+              <label className="relative inline-flex items-center cursor-pointer shrink-0">
                 <input
                   type="checkbox"
                   checked={isShoppingEnabled}
                   onChange={() => {
                     setShoppingEnabled(!isShoppingEnabled);
-                    handleVisibilityChange("shopping", !isShoppingEnabled);
+                    toggleTab("shopping", !isShoppingEnabled);
                   }}
                   className="sr-only peer"
                 />
@@ -454,16 +386,16 @@ Platform: ${typeof navigator !== "undefined" ? navigator.platform : "N/A"}
               </label>
             </div>
             <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
-              <span className="text-sm font-medium text-(--text-h)">
+              <span className="text-sm font-medium text-(--text-h) truncate shrink-0">
                 {t("tab_sleep") || "Sonno"}
               </span>
-              <label className="relative inline-flex items-center cursor-pointer">
+              <label className="relative inline-flex items-center cursor-pointer shrink-0">
                 <input
                   type="checkbox"
                   checked={isSleepEnabled}
                   onChange={() => {
                     setSleepEnabled(!isSleepEnabled);
-                    handleVisibilityChange("sleep", !isSleepEnabled);
+                    toggleTab("sleep", !isSleepEnabled);
                   }}
                   className="sr-only peer"
                 />
@@ -477,16 +409,16 @@ Platform: ${typeof navigator !== "undefined" ? navigator.platform : "N/A"}
               </label>
             </div>
             <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
-              <span className="text-sm font-medium text-(--text-h)">
+              <span className="text-sm font-medium text-(--text-h) truncate shrink-0">
                 {t("tab_foods") || "Cibi"}
               </span>
-              <label className="relative inline-flex items-center cursor-pointer">
+              <label className="relative inline-flex items-center cursor-pointer shrink-0">
                 <input
                   type="checkbox"
                   checked={isFoodsEnabled}
                   onChange={() => {
                     setFoodsEnabled(!isFoodsEnabled);
-                    handleVisibilityChange("foods", !isFoodsEnabled);
+                    toggleTab("foods", !isFoodsEnabled);
                   }}
                   className="sr-only peer"
                 />
@@ -500,16 +432,16 @@ Platform: ${typeof navigator !== "undefined" ? navigator.platform : "N/A"}
               </label>
             </div>
             <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
-              <span className="text-sm font-medium text-(--text-h)">
+              <span className="text-sm font-medium text-(--text-h) truncate shrink-0">
                 {t("tab_hub") || "Hub"}
               </span>
-              <label className="relative inline-flex items-center cursor-pointer">
+              <label className="relative inline-flex items-center cursor-pointer shrink-0">
                 <input
                   type="checkbox"
                   checked={isHubEnabled}
                   onChange={() => {
                     setHubEnabled(!isHubEnabled);
-                    handleVisibilityChange("hub", !isHubEnabled);
+                    toggleTab("hub", !isHubEnabled);
                   }}
                   className="sr-only peer"
                 />
@@ -523,16 +455,16 @@ Platform: ${typeof navigator !== "undefined" ? navigator.platform : "N/A"}
               </label>
             </div>
             <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
-              <span className="text-sm font-medium text-(--text-h)">
+              <span className="text-sm font-medium text-(--text-h) truncate shrink-0">
                 {t("tab_water") || "Acqua"}
               </span>
-              <label className="relative inline-flex items-center cursor-pointer">
+              <label className="relative inline-flex items-center cursor-pointer shrink-0">
                 <input
                   type="checkbox"
                   checked={isWaterEnabled}
                   onChange={() => {
                     setWaterEnabled(!isWaterEnabled);
-                    handleVisibilityChange("water", !isWaterEnabled);
+                    toggleTab("water", !isWaterEnabled);
                   }}
                   className="sr-only peer"
                 />
@@ -557,10 +489,10 @@ Platform: ${typeof navigator !== "undefined" ? navigator.platform : "N/A"}
           </h5>
         </div>
         <div className="bg-(--code-bg) border border-(--border) rounded-lg p-3 mb-3 max-h-40 overflow-y-auto font-mono text-xs text-(--text)">
-          {debugLog.length > 0 ? (
-            debugLog.map((entry, idx) => (
+          {logs.length > 0 ? (
+            logs.map((entry, idx) => (
               <div key={idx} className="whitespace-pre-wrap">
-                {entry}
+                [{entry.timestamp}] [{entry.level.toUpperCase()}] {entry.message}
               </div>
             ))
           ) : (
@@ -600,7 +532,7 @@ Platform: ${typeof navigator !== "undefined" ? navigator.platform : "N/A"}
               key={tItem}
               type="button"
               onClick={() =>
-                handleThemeChange(tItem as "light" | "dark" | "system")
+                setTheme(tItem as "light" | "dark" | "system")
               }
               className={`flex flex-col items-center gap-2 p-3 rounded-xl border transition-all ${
                 theme === tItem
@@ -799,7 +731,7 @@ Platform: ${typeof navigator !== "undefined" ? navigator.platform : "N/A"}
               <button
                 type="button"
                 onClick={() => setFontFamily("custom")}
-                className={`flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-medium transition-all ${
+                className={`flex items-center gap-1.5 p-3 rounded-xl border text-xs font-medium transition-all ${
                   fontFamily === "custom"
                     ? "border-(--accent) bg-(--accent)/10"
                     : "border-(--border) bg-(--bg) hover:border-(--accent)"

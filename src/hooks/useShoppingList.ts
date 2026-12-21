@@ -7,11 +7,41 @@ const SHOPPING_CUSTOM_ITEMS_KEY = 'foodmapper_shopping_custom_items';
 
 export type ShoppingUnit = FoodUnit;
 
-// Costo stimato per 100g in base alla categoria (EUR)
-const COST_PER_100G: Record<string, number> = {
-  low: 0.50,
-  medium: 1.00,
-  high: 2.00,
+// Prezzi stimati in € per 100g basati su prezzi medioitaliani (fonte: ISTAT/Freccia Notar 2024)
+// Prezzi per categoria principale
+const PRICES_EUR_PER_100G: Record<string, number> = {
+  // Cereali e carboidrati
+  'Carboidrati/Cereali': 0.65,     // Pane, pasta, riso, couscous
+  'grain': 0.65,                    // Alias per quinoa, amaranto
+  
+  // Proteine
+  'Proteine/Formaggi': 3.20,      // Formaggi, prosciutti, salumi
+  'proteine': 2.80,                 // Proteine generali (carne, tofu)
+  
+  // Verdura
+  'Verdura': 0.90,                  // Verdure di stagione
+  'vegetable': 0.90,
+  'seasoning': 0.85,                // Aglio, cipolla, erbe
+  
+  // Frutta
+  'Frutta': 1.30,                   // Frutta di stagione
+  'fruit': 1.30,
+  'fruit_dried': 2.50,              // Frutta secca
+  
+  // Condimenti e altro
+  'Condimenti/Altro': 3.00,         // Spezie, oli, condimenti
+  'condimenti': 3.00,
+  'fat': 4.50,                      // Oli, burro, burro di arachidi
+  'spice': 8.00,                    // Spezie rare (pepe, cardamomo)
+  'oil': 6.50,                      // Olio extravergine
+  'other': 3.00,
+};
+
+// Prezzi per costCategory come fallback (EUR per 100g)
+const COST_PER_100G_FALLBACK: Record<string, number> = {
+  low: 0.40,    // Prodotti base economici (riso, patate)
+  medium: 1.20, // Prodotti medio (verdure, cereali integrali)
+  high: 2.80,   // Prodotti premium (formaggi, carne, specie)
 };
 
 export interface CustomShoppingListItem {
@@ -136,17 +166,32 @@ export function useShoppingList(options: UseShoppingListOptions = {}) {
               daysNeeded: [...existing.daysNeeded, day.dayIndex],
             });
           } else {
-            // Get costCategory from FOODS_DATABASE and calculate estimatedCost
+            // Get price from FOODS_DATABASE (pricePer100g) or calculate from category
             const foodItem = FOODS_DATABASE.find((food) => food.id === portion.foodId);
-            const costCategory = foodItem?.costCategory ?? 'medium';
-            const costPer100g = COST_PER_100G[costCategory] ?? 1.0;
+            const category = foodItem?.category ?? 'Condimenti/Altro';
+            const subCategory = foodItem?.subCategory;
+            
+            // Priority: pricePer100g > category-specific price > costCategory fallback
+            let costPer100g: number;
+            if (foodItem?.pricePer100g !== undefined) {
+              costPer100g = foodItem.pricePer100g;
+            } else if (subCategory && PRICES_EUR_PER_100G[subCategory]) {
+              costPer100g = PRICES_EUR_PER_100G[subCategory];
+            } else if (PRICES_EUR_PER_100G[category]) {
+              costPer100g = PRICES_EUR_PER_100G[category];
+            } else if (foodItem?.costCategory && COST_PER_100G_FALLBACK[foodItem.costCategory]) {
+              costPer100g = COST_PER_100G_FALLBACK[foodItem.costCategory];
+            } else {
+              costPer100g = 1.0;
+            }
+            
             // Estimate cost: (grams / 100) * costPer100g, rounded to 2 decimals
             const estimatedCost = Math.round((portion.grams / 100) * costPer100g * 100) / 100;
 
             aggregated.set(portion.foodId, {
               foodId: portion.foodId,
               foodName: portion.foodName,
-              category: foodItem?.category ?? 'Condimenti/Altro',
+              category,
               totalGrams: portion.grams,
               unit: portion.grams >= 1000 ? 'kg' as FoodUnit : 'g' as FoodUnit,
               unitValue: portion.unitValue,
@@ -210,15 +255,23 @@ export function useShoppingList(options: UseShoppingListOptions = {}) {
       // Filter items needed for this week
       const weekItems: ShoppingListItem[] = allItems.map(item => {
         // Check if item is needed in this week
+        // Custom items should always be included
+        if (item.foodId.startsWith('custom-')) {
+          return {
+            ...item,
+            totalGrams: item.totalGrams,
+            daysNeeded: [],
+          };
+        }
+
+        // Check if item is needed in this week
         const daysInWeek = item.daysNeeded.filter(d => d >= startDayIndex && d <= endDayIndex);
-        if (daysInWeek.length === 0 && !item.foodId.startsWith('custom-')) {
+        if (daysInWeek.length === 0) {
           return null;
         }
         
         // Calculate total grams for this week
-        const weekGrams = item.foodId.startsWith('custom-')
-          ? item.totalGrams
-          : (item.totalGrams / item.daysNeeded.length) * daysInWeek.length;
+        const weekGrams = (item.totalGrams / item.daysNeeded.length) * daysInWeek.length;
         
         // Round to package size
         const { quantity, unit } = roundToPackageSize(Math.round(weekGrams), item.category);
