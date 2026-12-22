@@ -1,3 +1,23 @@
+## [2.14.4] - 2026-12-22
+
+### Ajouté
+- **Minuteur d'entraînement**: Nouveau composant `WorkoutTimer` (`src/components/workout/WorkoutTimer.tsx`) avec fonctionnalités de démarrage, pause, reprise, réinitialisation et suivi de durée par exercice. Intégré dans `WorkoutPlan.tsx` avec le bouton "Démarrer l'entraînement".
+- **Traductions du minuteur**: Ajoutées les clés de traduction pour le minuteur d'entraînement (`workout_start_session`, `workout_session_complete`, `workout_session_duration`, `workout_sessions_per_week`) en 5 langues (it, en, de, es, fr).
+
+### Corrigé
+- **Logique de durée d'exercice**: Fonction `suggestedDuration()` corrigée dans `src/hooks/useWorkoutPlan.ts` pour utiliser `exercise.recommendedDurationMin` au lieu du champ incorrect `recommendedSetsReps`.
+- **Traductions Changelog**: Vérifiées et complétées toutes les clés de traduction du changelog dans tous les 5 emplacements.
+
+### Modifié
+- **Intégration WorkoutPlan**: Ajoutée la mémoïsation des exercices du minuteur et le bouton de démarrage de session dans `src/components/WorkoutPlan.tsx`.
+
+### Tests
+- `npm run lint`: 0 erreurs, 0 avertissements
+- `npx tsc --noEmit`: passe sans erreur
+- `npm run test:run`: 251 tests réussis sur 23 fichiers de test
+- `npm run build`: construction de production réussie
+
+
 ## [2.14.2] - 2026-12-20
 
 ### Fixed

@@ -15,6 +15,53 @@ function formatTime(seconds: number): string {
   return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 }
 
+// Componente per l'indicatore circolare - dichiarato fuori dal render
+function CircularProgress({ progress, timeRemaining }: { progress: number; timeRemaining: number }) {
+  const radius = 35;
+  const circumference = 2 * Math.PI * radius;
+  const strokeWidth = 4;
+  const strokeDashoffset = circumference * (1 - progress / 100);
+  
+  return (
+    <div className="relative inline-block">
+      <svg className="w-20 h-20 -rotate-90" viewBox="0 0 72 72">
+        {/* Background circle */}
+        <circle
+          cx="36"
+          cy="36"
+          r={radius}
+          fill="none"
+          stroke="hsl(0 0% 90% / 0.1)"
+          strokeWidth={strokeWidth}
+        />
+        {/* Progress circle */}
+        <circle
+          cx="36"
+          cy="36"
+          r={radius}
+          fill="none"
+          stroke="hsl(274 90% 65%)"
+          strokeWidth={strokeWidth}
+          strokeDasharray={circumference}
+          strokeDashoffset={strokeDashoffset}
+          strokeLinecap="round"
+          className="transition-all duration-300"
+        />
+        {/* Inner content */}
+        <text
+          x="36"
+          y="42"
+          textAnchor="middle"
+          dominantBaseline="middle"
+          className="text-2xl font-bold fill-(--text-h)"
+        >
+          {formatTime(timeRemaining)}
+        </text>
+      </svg>
+    </div>
+  );
+}
+
 export default function WorkoutTimer({ exercises, onComplete, onClose }: WorkoutTimerProps) {
   const [state, setState] = useState<TimerState>('idle');
   const [currentExerciseIndex, setCurrentExerciseIndex] = useState(0);
@@ -95,94 +142,41 @@ export default function WorkoutTimer({ exercises, onComplete, onClose }: Workout
     }
   };
 
-  if (state === 'completed') {
-    return (
-      <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-        <div className="bg-(--code-bg) border border-(--border) rounded-2xl p-6 sm:p-8 max-w-md w-full text-center">
-          <div className="text-4xl mb-4">✅</div>
-          <h3 className="text-xl font-bold text-(--text-h) mb-2">Sessione completata!</h3>
-          <p className="text-(--text) mb-4">Hai completato tutti gli esercizi della giornata.</p>
-          <div className="flex gap-2 justify-center">
-            <button
-              onClick={onClose}
-              className="px-4 py-2 rounded-lg bg-(--accent) text-white hover:bg-(--accent-hover) transition"
-            >
-              Chiudi
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (state === 'idle') {
-    return (
-      <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-        <div className="bg-(--code-bg) border border-(--border) rounded-2xl p-6 sm:p-8 max-w-md w-full">
-          <h3 className="text-xl font-bold text-(--text-h) mb-4">Avvia Allenamento</h3>
-          
-          <div className="mb-6">
-            <p className="text-sm text-(--text-m) mb-2">Esercizi di oggi:</p>
-            <ul className="space-y-2">
-              {exercises.map((ex, idx) => {
-                const exData = getExerciseById(ex.exerciseId);
-                return (
-                  <li key={ex.exerciseId} className="flex items-center gap-2 text-sm">
-                    <span className="text-(--text-muted)">{idx + 1}.</span>
-                    <span>{exData?.name || ex.exerciseId}</span>
-                    <span className="text-(--text-muted) text-xs">({ex.durationMin} min)</span>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-
-          <div className="flex gap-2 justify-center">
-            <button
-              onClick={handleStart}
-              className="px-4 py-2 rounded-lg bg-(--accent) text-white hover:bg-(--accent-hover) transition"
-            >
-              Inizia
-            </button>
-            <button
-              onClick={onClose}
-              className="px-4 py-2 rounded-lg border border-(--border) text-(--text-h) hover:border-(--accent) hover:text-(--accent) transition"
-            >
-              Annulla
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  const progress = exercises.length > 0 
+    ? ((currentExerciseIndex) / (exercises.length - 1)) * 100 
+    : 0;
 
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="bg-(--code-bg) border border-(--border) rounded-2xl p-6 sm:p-8 max-w-md w-full">
-        <div className="text-center mb-6">
-          <h3 className="text-xl font-bold text-(--text-h) mb-2">
-            {currentExercise ? getExerciseById(currentExercise.exerciseId)?.name || currentExercise.exerciseId : 'Esercizio'}
-          </h3>
-          <div className="text-4xl font-mono font-bold text-(--accent) mb-4">
-            {formatTime(timeRemaining)}
-          </div>
-          <p className="text-sm text-(--text-m)">
+      <div className="bg-(--code-bg) border border-(--border) rounded-2xl p-6 sm:p-8 max-w-md w-full text-center shadow-2xl">
+        <div className="mb-6">
+          <h3 className="text-lg sm:text-xl font-semibold text-(--text-m) mb-2">
             Esercizio {currentExerciseIndex + 1} di {exercises.length}
-          </p>
+          </h3>
+          <h4 className="text-xl sm:text-2xl font-bold text-(--text-h) mb-4">
+            {currentExercise ? getExerciseById(currentExercise.exerciseId)?.name || currentExercise.exerciseId : 'Esercizio'}
+          </h4>
+          
+          <div className="flex flex-col items-center justify-center mb-6">
+            <CircularProgress progress={progress} timeRemaining={timeRemaining} />
+            <div className="mt-4 text-sm text-(--text-m)">
+              {formatTime(timeRemaining)} rimanente
+            </div>
+          </div>
         </div>
 
-        <div className="flex gap-2 justify-center">
+        <div className="flex gap-3 justify-center">
           {state === 'ready' && (
             <>
               <button
                 onClick={handleStart}
-                className="px-4 py-2 rounded-lg bg-(--accent) text-white hover:bg-(--accent-hover) transition"
+                className="px-5 py-2.5 rounded-lg bg-(--accent) text-white hover:bg-(--accent-hover) transition font-medium shadow-md hover:shadow-lg"
               >
                 Inizia
               </button>
               <button
                 onClick={onClose}
-                className="px-4 py-2 rounded-lg border border-(--border) text-(--text-h) hover:border-(--accent) hover:text-(--accent) transition"
+                className="px-5 py-2.5 rounded-lg border border-(--border) text-(--text-h) hover:border-(--accent) hover:text-(--accent) transition font-medium"
               >
                 Annulla
               </button>
@@ -192,7 +186,7 @@ export default function WorkoutTimer({ exercises, onComplete, onClose }: Workout
           {state === 'running' && (
             <button
               onClick={handlePause}
-              className="px-4 py-2 rounded-lg border border-(--border) text-(--text-h) hover:border-(--accent) hover:text-(--accent) transition"
+              className="px-5 py-2.5 rounded-lg border border-(--border) text-(--text-h) hover:border-(--accent) hover:text-(--accent) transition font-medium"
             >
               Pausa
             </button>
@@ -202,13 +196,13 @@ export default function WorkoutTimer({ exercises, onComplete, onClose }: Workout
             <>
               <button
                 onClick={handleResume}
-                className="px-4 py-2 rounded-lg bg-(--accent) text-white hover:bg-(--accent-hover) transition"
+                className="px-5 py-2.5 rounded-lg bg-(--accent) text-white hover:bg-(--accent-hover) transition font-medium shadow-md hover:shadow-lg"
               >
                 Riprendi
               </button>
               <button
                 onClick={handleReset}
-                className="px-4 py-2 rounded-lg border border-(--border) text-(--text-h) hover:border-(--accent) hover:text-(--accent) transition"
+                className="px-5 py-2.5 rounded-lg border border-(--border) text-(--text-h) hover:border-(--accent) hover:text-(--accent) transition font-medium"
               >
                 Reset
               </button>
@@ -217,10 +211,10 @@ export default function WorkoutTimer({ exercises, onComplete, onClose }: Workout
         </div>
 
         {currentExerciseIndex > 0 && (
-          <div className="mt-4 text-center">
+          <div className="mt-5 text-center">
             <button
               onClick={handleNext}
-              className="text-sm text-(--accent) hover:text-(--accent-hover) font-medium"
+              className="text-sm text-(--accent) hover:text-(--accent-hover) font-medium underline decoration-1 underline-offset-4"
             >
               Salta esercizio
             </button>

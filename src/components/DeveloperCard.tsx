@@ -49,10 +49,10 @@ export default function DeveloperCard({ showHeader = true }: DeveloperCardProps)
 
   const initializePayPal = useCallback((container: HTMLDivElement) => {
     if (isInitialized.current || container.dataset.paypalInitialized) return;
-    
+
     container.dataset.paypalInitialized = 'true';
     isInitialized.current = true;
-    
+
     const script = document.createElement('script');
     script.src = 'https://www.paypal.com/sdk/js?client-id=BAAkVEoKhdqm-B8Rk68H4kq7hbjeoBZp2-hA_RBRn2FayYYfLYOQPWtlwpjSR7MyZ15PD68Gqivu9ScenI&components=hosted-buttons&disable-funding=venmo&currency=EUR';
     script.async = true;
@@ -63,7 +63,7 @@ export default function DeveloperCard({ showHeader = true }: DeveloperCardProps)
           window.paypal.HostedButtons({
             hostedButtonId: 'SANC9MUHSXD9N',
           }).render('#paypal-container-SANC9MUHSXD9N');
-          
+
           // Verify button was rendered, add fallback if not after a short delay
           setTimeout(() => {
             if (container && !container.querySelector('iframe, .paypal-hosted-button')) {
@@ -159,107 +159,106 @@ export default function DeveloperCard({ showHeader = true }: DeveloperCardProps)
           </div>
         </div>
 
-        <div className="border-t border-(--border) pt-6 sm:pt-8">
-          {/* Support the Project */}
-          <div className="mb-6 sm:mb-8">
-            <h3 className="text-lg sm:text-xl font-semibold text-(--text-h) mb-3 sm:mb-4 flex items-center justify-center gap-2">
-              <span aria-hidden="true">❤️</span>
-              {t('developer.support_title')}
-            </h3>
-            <p className="text-(--text) text-sm sm:text-base mb-4 text-center max-w-2xl mx-auto">{t('developer.support_description')}</p>
-            <div className="flex flex-col sm:flex-row items-stretch justify-center gap-2 sm:gap-3 flex-wrap w-full">
-              {donationLinks.map((donation) => {
-                if (donation.type === 'paypal') {
-                  return (
-                    <div
-                      key={donation.label}
-                      ref={setPaypalContainerRef}
-                      id="paypal-container-SANC9MUHSXD9N"
-                      className="w-full sm:w-auto flex-shrink-0 min-w-[120px] h-14 flex items-center justify-center"
-                    />
-                  );
-                }
-                if (donation.type === 'bmc') {
-                  return (
-                    <a
-                      key={donation.label}
-                      href={donation.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-(--bg) border border-(--border) text-(--text) hover:border-(--accent) hover:text-(--accent) hover:bg-(--accent)/5 transition-all text-sm sm:text-base h-14 min-w-[110px]"
-                      aria-label={donation.label}
-                    >
-                      <img
-                        src="https://img.buymeacoffee.com/button-api/?text=Buy me a coffee&emoji=&slug=foodmappero&button_colour=BD5FFF&font_colour=ffffff&font_family=Inter&outline_colour=000000&coffee_colour=FFDD00"
-                        alt="Buy Me a Coffee"
-                        className="h-8 w-auto"
-                      />
-                    </a>
-                  );
-                }
+        {/* Support the Project */}
+        <div className="mb-6 sm:mb-8">
+          <h3 className="text-lg sm:text-xl font-semibold text-(--text-h) mb-3 sm:mb-4 flex items-center justify-center gap-2">
+            <span aria-hidden="true">❤️</span>
+            {t('developer.support_title')}
+          </h3>
+          <p className="text-(--text) text-sm sm:text-base mb-4 text-center max-w-2xl mx-auto">{t('developer.support_description')}</p>
+          <div className="flex flex-col sm:flex-row items-stretch justify-center gap-2 sm:gap-3 flex-wrap w-full">
+            {donationLinks.map((donation) => {
+              if (donation.type === 'paypal') {
+                return (
+                  <div
+                    key={donation.label}
+                    ref={setPaypalContainerRef}
+                    id="paypal-container-SANC9MUHSXD9N"
+                    className="w-full sm:w-auto flex-shrink-0 min-w-[140px] h-14 flex items-center justify-center relative"
+                    style={{ isolation: 'isolate' }}
+                  />
+                );
+              }
+              if (donation.type === 'bmc') {
                 return (
                   <a
                     key={donation.label}
                     href={donation.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-(--bg) border border-(--border) text-(--text) hover:border-(--accent) hover:text-(--accent) hover:bg-(--accent)/5 transition-all h-14 text-sm sm:text-base min-w-[110px]"
+                    className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-(--bg) border border-(--border) text-(--text) hover:border-(--accent) hover:text-(--accent) hover:bg-(--accent)/5 transition-all text-sm sm:text-base h-14 min-w-[110px]"
                     aria-label={donation.label}
                   >
-                    <span aria-hidden="true">{donation.icon}</span>
-                    <span className="font-medium">{donation.label}</span>
+                    <img
+                      src="https://img.buymeacoffee.com/button-api/?text=Buy me a coffee&emoji=&slug=foodmappero&button_colour=BD5FFF&font_colour=ffffff&font_family=Inter&outline_colour=000000&coffee_colour=FFDD00"
+                      alt="Buy Me a Coffee"
+                      className="h-8 w-auto"
+                    />
                   </a>
                 );
-              })}
-            </div>
-          </div>
-
-          {/* Support Links */}
-          <div className="mb-6 sm:mb-8">
-            <h3 className="text-lg sm:text-xl font-semibold text-(--text-h) mb-3 sm:mb-4 flex items-center justify-center gap-2">
-              <span aria-hidden="true">🛠️</span>
-              {t('developer.support_links_title')}
-            </h3>
-            <div className="flex flex-wrap justify-center gap-2 sm:gap-3 w-full">
-              {supportLinks.map((link) => (
+              }
+              return (
                 <a
-                  key={link.label}
-                  href={link.url}
+                  key={donation.label}
+                  href={donation.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg bg-(--bg) border border-(--border) text-(--text) hover:border-(--accent) hover:text-(--accent) hover:bg-(--accent)/5 transition-all text-sm sm:text-base"
-                  aria-label={link.label}
+                  className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-(--bg) border border-(--border) text-(--text) hover:border-(--accent) hover:text-(--accent) hover:bg-(--accent)/5 transition-all h-14 text-sm sm:text-base min-w-[110px]"
+                  aria-label={donation.label}
                 >
-                  <span aria-hidden="true">{link.icon}</span>
-                  <span className="font-medium">{link.label}</span>
+                  <span aria-hidden="true">{donation.icon}</span>
+                  <span className="font-medium">{donation.label}</span>
                 </a>
-              ))}
-            </div>
+              );
+            })}
           </div>
+        </div>
 
-          {/* Email Support */}
-          <div className="mb-6 sm:mb-8">
-            <h3 className="text-lg sm:text-xl font-semibold text-(--text-h) mb-3 sm:mb-4 flex items-center justify-center gap-2">
-              <span aria-hidden="true">📧</span>
-              {t('developer.contact_title')}
-            </h3>
-            <p className="text-(--text) text-sm sm:text-base mb-4 text-center max-w-2xl mx-auto">{t('developer.contact_description')}</p>
-            <div className="flex justify-center">
+        {/* Support Links */}
+        <div className="mb-6 sm:mb-8">
+          <h3 className="text-lg sm:text-xl font-semibold text-(--text-h) mb-3 sm:mb-4 flex items-center justify-center gap-2">
+            <span aria-hidden="true">🛠️</span>
+            {t('developer.support_links_title')}
+          </h3>
+          <div className="flex flex-wrap justify-center gap-2 sm:gap-3 w-full">
+            {supportLinks.map((link) => (
               <a
-                href="mailto:foodmappersupport@gmail.com"
+                key={link.label}
+                href={link.url}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="flex items-center gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg bg-(--bg) border border-(--border) text-(--text) hover:border-(--accent) hover:text-(--accent) hover:bg-(--accent)/5 transition-all text-sm sm:text-base"
-                aria-label="Contact support"
+                aria-label={link.label}
               >
-                <span aria-hidden="true">📧</span>
-                <span className="font-medium">{t('developer.contact_email')}</span>
+                <span aria-hidden="true">{link.icon}</span>
+                <span className="font-medium">{link.label}</span>
               </a>
-            </div>
+            ))}
           </div>
+        </div>
 
-          {/* Version Info */}
-          <div className="text-center text-xs sm:text-sm text-(--text) opacity-70">
-            <p>{t('developer.built_with')}</p>
+        {/* Email Support */}
+        <div className="mb-6 sm:mb-8">
+          <h3 className="text-lg sm:text-xl font-semibold text-(--text-h) mb-3 sm:mb-4 flex items-center justify-center gap-2">
+            <span aria-hidden="true">📧</span>
+            {t('developer.contact_title')}
+          </h3>
+          <p className="text-(--text) text-sm sm:text-base mb-4 text-center max-w-2xl mx-auto">{t('developer.contact_description')}</p>
+          <div className="flex justify-center">
+            <a
+              href="mailto:foodmappersupport@gmail.com"
+              className="flex items-center gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg bg-(--bg) border border-(--border) text-(--text) hover:border-(--accent) hover:text-(--accent) hover:bg-(--accent)/5 transition-all text-sm sm:text-base"
+              aria-label="Contact support"
+            >
+              <span aria-hidden="true">📧</span>
+              <span className="font-medium">{t('developer.contact_email')}</span>
+            </a>
           </div>
+        </div>
+
+        {/* Version Info */}
+        <div className="text-center text-xs sm:text-sm text-(--text) opacity-70">
+          <p>{t('developer.built_with')}</p>
         </div>
       </div>
     </section>

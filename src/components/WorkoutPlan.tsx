@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useWorkoutPlan } from '../hooks/useWorkoutPlan';
 import WorkoutDayCard from './workout/WorkoutDayCard';
 import { useSafeTranslation } from '../hooks/useSafeTranslation';
@@ -28,33 +28,56 @@ export default function WorkoutPlan() {
     goToNextWeek,
   } = useWorkoutPlan();
 
-  // Timer state
+  // Timer state per ogni giorno
   const [showTimer, setShowTimer] = useState(false);
+  const [currentDay, setCurrentDay] = useState<string>('mon');
 
-  // Costruisci l'elenco degli esercizi per il timer
+  // Determina il giorno corrente basato sulla data odierna
+  useEffect(() => {
+    const daysMap: Record<string, string> = {
+      'Mon': 'mon',
+      'Tue': 'tue',
+      'Wed': 'wed',
+      'Thu': 'thu',
+      'Fri': 'fri',
+      'Sat': 'sat',
+      'Sun': 'sun',
+    };
+    const today = new Date().toLocaleDateString('en-US', { weekday: 'short' });
+    setCurrentDay(daysMap[today] || 'mon');
+  }, []);
+
+  // Costruisci l'elenco degli esercizi solo per il giorno corrente
   const timerExercises = useMemo(() => {
-    return DAYS.map(day => {
-      const dayPlan = workoutPlan[day];
-      if (!dayPlan) return null;
-      
-      // Se ci sono esercizi specifici, usali; altrimenti crea un'entrata base
-      if (dayPlan.exercises && dayPlan.exercises.length > 0) {
-        return dayPlan.exercises.map(ex => ({
-          exerciseId: ex.exerciseId,
-          durationMin: ex.durationMin ?? settings.sessionDurationMin
-        }));
-      }
-      
-      // Esercizio singolo della giornata
-      return [{
-        exerciseId: dayPlan.exerciseId,
-        durationMin: settings.sessionDurationMin
-      }];
-    }).filter(Boolean).flat() as Array<{ exerciseId: string; durationMin: number }>;
-  }, [workoutPlan, settings.sessionDurationMin]);
+    const dayPlan = workoutPlan[currentDay as keyof typeof workoutPlan];
+    if (!dayPlan) return [];
 
-  // Verifica se ci sono esercizi da eseguire
-  const hasExercises = timerExercises.length > 0;
+    if (dayPlan.exercises && dayPlan.exercises.length > 0) {
+      return dayPlan.exercises.map(ex => ({
+        exerciseId: ex.exerciseId,
+        durationMin: ex.durationMin ?? settings.sessionDurationMin
+      }));
+    }
+
+    return [{
+      exerciseId: dayPlan.exerciseId,
+      durationMin: settings.sessionDurationMin
+    }];
+  }, [workoutPlan, currentDay, settings.sessionDurationMin]);
+
+  // Funzione per aprire il timer per un giorno specifico
+  const handleStartTimerForDay = (day: string) => {
+    setCurrentDay(day);
+    setShowTimer(true);
+  };
+
+  // Safe helper for translation functions in React 19 Concurrent Mode
+  const safeT = (key: string, options?: { defaultValue?: string; [key: string]: unknown }) => {
+    if (!t) return options?.defaultValue ?? key;
+    // Cast to any to avoid i18next's branded TFunction type issues
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    return (t as any)(key, options);
+  };
 
   // Return null when workout is disabled to hide the page completely
   if (!isWorkoutEnabled) {
@@ -79,17 +102,18 @@ export default function WorkoutPlan() {
             >
               {t('workout_go_to_diet', { defaultValue: 'Vai alla dieta' })}
             </button>
-            {hasExercises && (
-              <button
-                onClick={() => setShowTimer(true)}
-                className="flex-1 sm:flex-none px-3 py-2 rounded-lg bg-(--code-bg) border border-(--border) text-(--text-h) font-medium hover:border-(--accent) hover:text-(--accent) transition text-xs sm:text-sm"
-              >
-                {t('workout_start_session')}
-              </button>
-            )}
           </div>
         )}
       </div>
+
+      {/* Timer Modal */}
+      {showTimer && (
+        <WorkoutTimer
+          exercises={timerExercises}
+          onComplete={() => setShowTimer(false)}
+          onClose={() => setShowTimer(false)}
+        />
+      )}
 
       {/* Week Navigation */}
       <div className="flex items-center justify-between mb-4">
@@ -114,36 +138,47 @@ export default function WorkoutPlan() {
         </div>
       </div>
 
-      {/* Timer Modal */}
-      {showTimer && (
-        <WorkoutTimer
-          exercises={timerExercises}
-          onComplete={() => setShowTimer(false)}
-          onClose={() => setShowTimer(false)}
-        />
-      )}
-
       {/* Weekly Plan */}
       <div className="space-y-6">
         {DAYS.map(day => {
           const dayPlan = workoutPlan[day];
           // Estrai il carico stimato del primo esercizio della giornata (se esiste)
           const currentLoadKg = dayPlan.exercises?.[0]?.estimatedLoadKg;
+          
+          // Verifica se ci sono esercizi per questo giorno
+          const dayHasExercises = dayPlan.exercises && dayPlan.exercises.length > 0;
+          
           return (
-            <WorkoutDayCard
-              key={day}
-              day={day}
-              plan={dayPlan}
-              filter={filter}
-              filteredExerciseIds={filteredExerciseIds}
-              userData={userData}
-              onAddExercise={handleAddExercise}
-              onRemoveExercise={handleRemoveExercise}
-              onNoteChange={handleNoteChange}
-              onLoadChange={handleLoadChange}
-              currentLoadKg={currentLoadKg}
-              sessionDurationMin={settings.sessionDurationMin}
-            />
+            <div key={day} className="space-y-4">
+              <div className="flex items-center justify-between">
+                <h3 className="text-lg font-semibold text-(--text-h)">
+                  {safeT(`days.${day}`)}
+                </h3>
+                {dayHasExercises && (
+                  <button
+                    onClick={() => handleStartTimerForDay(day)}
+                    className="px-3 py-1.5 rounded-lg bg-(--accent) text-white text-sm font-medium hover:bg-(--accent-hover) transition"
+                    aria-label={safeT('workout_start_session')}
+                  >
+                    {safeT('workout_start_session')}
+                  </button>
+                )}
+              </div>
+              
+              <WorkoutDayCard
+                day={day}
+                plan={dayPlan}
+                filter={filter}
+                filteredExerciseIds={filteredExerciseIds}
+                userData={userData}
+                onAddExercise={handleAddExercise}
+                onRemoveExercise={handleRemoveExercise}
+                onNoteChange={handleNoteChange}
+                onLoadChange={handleLoadChange}
+                currentLoadKg={currentLoadKg}
+                sessionDurationMin={settings.sessionDurationMin}
+              />
+            </div>
           );
         })}
       </div>

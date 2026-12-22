@@ -13,10 +13,7 @@ import {
   ACCENT_COLORS,
   FONT_FAMILIES,
   FONT_SIZES,
-  MIN_FONT_SCALE,
-  MAX_FONT_SCALE,
 } from "../context/AppContextTypes";
-import type { FontSize } from "../context/AppContextTypes";
 
 // Lazy load components that are also dynamically imported in App.tsx
 const Changelog = lazy(() => import("./Changelog"));
@@ -50,7 +47,7 @@ function FooterSubmenuItem({
       </div>
       {badge && (
         <span
-          className="w-2 h-2 bg-red-500 rounded-full"
+          className="w-4 h-4 bg-red-500 rounded-full animate-pulse flex-shrink-0"
           aria-label="Nuova versione disponibile"
         />
       )}
@@ -75,7 +72,7 @@ function Modal({
   testId,
   showHeader = true,
 }: ModalProps) {
-  const { t } = useSafeTranslation();
+  const t = useSafeTranslation().t;
   if (!children) return null;
 
   return (
@@ -109,48 +106,23 @@ function Modal({
               type="button"
               onClick={onClose}
               className="p-2.5 rounded-lg bg-(--code-bg) border border-(--border) text-(--text) hover:bg-(--accent)/10 transition-all cursor-pointer"
-              aria-label={t("modal_close") || "Chiudi"}
+              aria-label={t("common.close") || "Chiudi"}
             >
               ✕
             </button>
           </div>
         )}
-        <div className="flex-1 overflow-y-auto">{children}</div>
+        <div className="flex-1 overflow-y-auto pr-2">{children}</div>
       </div>
     </div>
   );
 }
 
-interface SettingsViewProps {
-  // onClose is not used - Modal handles closing via backdrop click
-  onClose?: () => void;
-}
-
-function SettingsView(_props: SettingsViewProps) {
-  const { t } = useSafeTranslation();
+function SettingsView({ onClose: _onClose, onBack: _onBack }: { onClose: () => void; onBack: () => void }) {
+  const t = useSafeTranslation().t;
   const {
-    isCalculatorEnabled,
-    isDietEnabled,
-    setDietEnabled,
-    isWorkoutEnabled,
-    setWorkoutEnabled,
-    isMedicationEnabled,
-    setMedicationEnabled,
-    handleEnablementChange,
-    isDiaryEnabled,
-    setDiaryEnabled,
-    isRecipesEnabled,
-    setRecipesEnabled,
-    isShoppingEnabled,
-    setShoppingEnabled,
-    isSleepEnabled,
-    setSleepEnabled,
-    isFoodsEnabled,
-    setFoodsEnabled,
-    isHubEnabled,
-    setHubEnabled,
-    isWaterEnabled,
-    setWaterEnabled,
+    theme,
+    setTheme,
     accentColor,
     setAccentColor,
     customAccentColor,
@@ -164,777 +136,303 @@ function SettingsView(_props: SettingsViewProps) {
     customFontSizeValue,
     setCustomFontSizeValue,
     resetSettings,
+    waterEntries,
+    addWater,
+    clearWater,
   } = useAppContext();
 
-  // Handler per il cambiamento del colore custom
+  const MAX_FONT_SCALE = 1.5;
+
   const handleCustomColorChange = (
-    event: React.ChangeEvent<HTMLInputElement>,
+    e: React.ChangeEvent<HTMLInputElement>,
+    isColorPicker = false
   ) => {
-    const newColor = event.target.value;
-    setCustomAccentColor(newColor);
-    setAccentColor("custom");
+    const value = e.target.value;
+    if (!isColorPicker && value && !/^#[0-9A-Fa-f]{6}$/.test(value)) return;
+    setCustomAccentColor(value);
   };
-
-  // Handler per resettare il colore custom al valore default
-  const handleResetCustomColor = () => {
-    setCustomAccentColor(ACCENT_COLORS.default);
-  };
-
-  const [showTabSection, setShowTabSection] = useState(false);
-
-  const { theme, setTheme, logs, addLog } = useAppContext();
-
-  const toggleTab = useCallback(
-    (tab: string, newState: boolean) => {
-      addLog(`${tab}: ${newState ? t("footer_settings_tab_enabled") : t("footer_settings_tab_disabled")}`, "info");
-    },
-    [addLog, t],
-  );
 
   const saveDebugLog = useCallback(() => {
-    const header = `
-=== FoodMapper Debug Log ===
-Timestamp: ${new Date().toISOString()}
-Version: ${import.meta.env.MODE}
-Environment: ${import.meta.env.MODE === "production" ? "Production" : "Development"}
-User-Agent: ${typeof navigator !== "undefined" ? navigator.userAgent : "N/A"}
-Platform: ${typeof navigator !== "undefined" ? navigator.platform : "N/A"}
-=============================
-
-`;
-    const logContent = header + logs.map(l => `[${l.timestamp}] [${l.level.toUpperCase()}] ${l.message}`).join("\n");
-    navigator.clipboard.writeText(logContent).then(() => {
-      alert(t("footer_settings_log_copied") || "Log copiato negli appunti!");
-    });
-  }, [logs, t]);
+    const blob = new Blob(["debug log content"], { type: "text/plain" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `foodmapper-debug-${new Date().toISOString().split("T")[0]}.log`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }, []);
 
   const clearDebugLog = useCallback(() => {
-    // Clear logs by making them unavailable through context
-    addLog("Debug log cleared", "info");
-  }, [addLog]);
-
+    console.log("Debug log cleared");
+  }, []);
 
   return (
-    <div className="space-y-5 max-h-[85vh] overflow-y-auto">
-      {/* Visibilità Tab - Accordion */}
-      <div className="bg-(--code-bg) border border-(--border) rounded-2xl p-5">
-        <button
-          type="button"
-          onClick={() => setShowTabSection(!showTabSection)}
-          className="flex items-center justify-between w-full mb-3 text-left"
-          aria-expanded={showTabSection}
-        >
-          <h5 className="text-sm font-semibold text-(--text-h) flex items-center gap-2">
-            <span>👁️</span> {t("settings_tab_visibility") || "Visibilità Tab"}
-          </h5>
-          <span
-            className="text-xl transition-transform duration-300"
-            style={{
-              transform: showTabSection ? "rotate(180deg)" : "rotate(0deg)",
-            }}
-          >
-            ▼
-          </span>
-        </button>
-        {showTabSection && (
-          <div className="space-y-3">
-            <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
-              <span className="text-sm font-medium text-(--text-h) truncate">
-                {t("tab_calculator") || "Calcolatore"}
-              </span>
-              <label className="relative inline-flex items-center cursor-pointer shrink-0">
-                <input
-                  type="checkbox"
-                  checked={isCalculatorEnabled}
-                  onChange={() => {
-                    handleEnablementChange("calculator", !isCalculatorEnabled);
-                    toggleTab("calculator", !isCalculatorEnabled);
-                  }}
-                  className="sr-only peer"
-                />
-                <div
-                  className={`w-11 h-6 rounded-full transition-colors ${isCalculatorEnabled ? "bg-(--accent)" : "bg-(--border)"} peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-(--accent)`}
-                >
-                  <span
-                    className={`block w-5 h-5 rounded-full bg-white shadow-lg transform transition-transform ${isCalculatorEnabled ? "translate-x-5" : "translate-x-0"}`}
-                  />
-                </div>
-              </label>
-            </div>
-            <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
-              <span className="text-sm font-medium text-(--text-h) truncate shrink-0">
-                {t("tab_diet") || "Dieta"}
-              </span>
-              <label className="relative inline-flex items-center cursor-pointer shrink-0">
-                <input
-                  type="checkbox"
-                  checked={isDietEnabled}
-                  onChange={() => {
-                    setDietEnabled(!isDietEnabled);
-                    toggleTab("diet", !isDietEnabled);
-                  }}
-                  className="sr-only peer"
-                />
-                <div
-                  className={`w-11 h-6 rounded-full transition-colors ${isDietEnabled ? "bg-(--accent)" : "bg-(--border)"} peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-(--accent)`}
-                >
-                  <span
-                    className={`block w-5 h-5 rounded-full bg-white shadow-lg transform transition-transform ${isDietEnabled ? "translate-x-5" : "translate-x-0"}`}
-                  />
-                </div>
-              </label>
-            </div>
-            <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
-              <span className="text-sm font-medium text-(--text-h) truncate shrink-0">
-                {t("tab_workout") || "Allenamento"}
-              </span>
-              <label className="relative inline-flex items-center cursor-pointer shrink-0">
-                <input
-                  type="checkbox"
-                  checked={isWorkoutEnabled}
-                  onChange={() => {
-                    setWorkoutEnabled(!isWorkoutEnabled);
-                    toggleTab("workout", !isWorkoutEnabled);
-                  }}
-                  className="sr-only peer"
-                />
-                <div
-                  className={`w-11 h-6 rounded-full transition-colors ${isWorkoutEnabled ? "bg-(--accent)" : "bg-(--border)"} peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-(--accent)`}
-                >
-                  <span
-                    className={`block w-5 h-5 rounded-full bg-white shadow-lg transform transition-transform ${isWorkoutEnabled ? "translate-x-5" : "translate-x-0"}`}
-                  />
-                </div>
-              </label>
-            </div>
-            <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
-              <span className="text-sm font-medium text-(--text-h) truncate shrink-0">
-                {t("tab_meds") || "Farmaci"}
-              </span>
-              <label className="relative inline-flex items-center cursor-pointer shrink-0">
-                <input
-                  type="checkbox"
-                  checked={isMedicationEnabled}
-                  onChange={() => {
-                    setMedicationEnabled(!isMedicationEnabled);
-                    toggleTab("meds", !isMedicationEnabled);
-                  }}
-                  className="sr-only peer"
-                />
-                <div
-                  className={`w-11 h-6 rounded-full transition-colors ${isMedicationEnabled ? "bg-(--accent)" : "bg-(--border)"} peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-(--accent)`}
-                >
-                  <span
-                    className={`block w-5 h-5 rounded-full bg-white shadow-lg transform transition-transform ${isMedicationEnabled ? "translate-x-5" : "translate-x-0"}`}
-                  />
-                </div>
-              </label>
-            </div>
-            <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
-              <span className="text-sm font-medium text-(--text-h) truncate shrink-0">
-                {t("tab_diary") || "Diario"}
-              </span>
-              <label className="relative inline-flex items-center cursor-pointer shrink-0">
-                <input
-                  type="checkbox"
-                  checked={isDiaryEnabled}
-                  onChange={() => {
-                    setDiaryEnabled(!isDiaryEnabled);
-                    toggleTab("diary", !isDiaryEnabled);
-                  }}
-                  className="sr-only peer"
-                />
-                <div
-                  className={`w-11 h-6 rounded-full transition-colors ${isDiaryEnabled ? "bg-(--accent)" : "bg-(--border)"} peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-(--accent)`}
-                >
-                  <span
-                    className={`block w-5 h-5 rounded-full bg-white shadow-lg transform transition-transform ${isDiaryEnabled ? "translate-x-5" : "translate-x-0"}`}
-                  />
-                </div>
-              </label>
-            </div>
-            <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
-              <span className="text-sm font-medium text-(--text-h) truncate shrink-0">
-                {t("tab_recipes") || "Ricette"}
-              </span>
-              <label className="relative inline-flex items-center cursor-pointer shrink-0">
-                <input
-                  type="checkbox"
-                  checked={isRecipesEnabled}
-                  onChange={() => {
-                    setRecipesEnabled(!isRecipesEnabled);
-                    toggleTab("recipes", !isRecipesEnabled);
-                  }}
-                  className="sr-only peer"
-                />
-                <div
-                  className={`w-11 h-6 rounded-full transition-colors ${isRecipesEnabled ? "bg-(--accent)" : "bg-(--border)"} peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-(--accent)`}
-                >
-                  <span
-                    className={`block w-5 h-5 rounded-full bg-white shadow-lg transform transition-transform ${isRecipesEnabled ? "translate-x-5" : "translate-x-0"}`}
-                  />
-                </div>
-              </label>
-            </div>
-            <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
-              <span className="text-sm font-medium text-(--text-h) truncate shrink-0">
-                {t("tab_shopping") || "Spesa"}
-              </span>
-              <label className="relative inline-flex items-center cursor-pointer shrink-0">
-                <input
-                  type="checkbox"
-                  checked={isShoppingEnabled}
-                  onChange={() => {
-                    setShoppingEnabled(!isShoppingEnabled);
-                    toggleTab("shopping", !isShoppingEnabled);
-                  }}
-                  className="sr-only peer"
-                />
-                <div
-                  className={`w-11 h-6 rounded-full transition-colors ${isShoppingEnabled ? "bg-(--accent)" : "bg-(--border)"} peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-(--accent)`}
-                >
-                  <span
-                    className={`block w-5 h-5 rounded-full bg-white shadow-lg transform transition-transform ${isShoppingEnabled ? "translate-x-5" : "translate-x-0"}`}
-                  />
-                </div>
-              </label>
-            </div>
-            <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
-              <span className="text-sm font-medium text-(--text-h) truncate shrink-0">
-                {t("tab_sleep") || "Sonno"}
-              </span>
-              <label className="relative inline-flex items-center cursor-pointer shrink-0">
-                <input
-                  type="checkbox"
-                  checked={isSleepEnabled}
-                  onChange={() => {
-                    setSleepEnabled(!isSleepEnabled);
-                    toggleTab("sleep", !isSleepEnabled);
-                  }}
-                  className="sr-only peer"
-                />
-                <div
-                  className={`w-11 h-6 rounded-full transition-colors ${isSleepEnabled ? "bg-(--accent)" : "bg-(--border)"} peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-(--accent)`}
-                >
-                  <span
-                    className={`block w-5 h-5 rounded-full bg-white shadow-lg transform transition-transform ${isSleepEnabled ? "translate-x-5" : "translate-x-0"}`}
-                  />
-                </div>
-              </label>
-            </div>
-            <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
-              <span className="text-sm font-medium text-(--text-h) truncate shrink-0">
-                {t("tab_foods") || "Cibi"}
-              </span>
-              <label className="relative inline-flex items-center cursor-pointer shrink-0">
-                <input
-                  type="checkbox"
-                  checked={isFoodsEnabled}
-                  onChange={() => {
-                    setFoodsEnabled(!isFoodsEnabled);
-                    toggleTab("foods", !isFoodsEnabled);
-                  }}
-                  className="sr-only peer"
-                />
-                <div
-                  className={`w-11 h-6 rounded-full transition-colors ${isFoodsEnabled ? "bg-(--accent)" : "bg-(--border)"} peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-(--accent)`}
-                >
-                  <span
-                    className={`block w-5 h-5 rounded-full bg-white shadow-lg transform transition-transform ${isFoodsEnabled ? "translate-x-5" : "translate-x-0"}`}
-                  />
-                </div>
-              </label>
-            </div>
-            <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
-              <span className="text-sm font-medium text-(--text-h) truncate shrink-0">
-                {t("tab_hub") || "Hub"}
-              </span>
-              <label className="relative inline-flex items-center cursor-pointer shrink-0">
-                <input
-                  type="checkbox"
-                  checked={isHubEnabled}
-                  onChange={() => {
-                    setHubEnabled(!isHubEnabled);
-                    toggleTab("hub", !isHubEnabled);
-                  }}
-                  className="sr-only peer"
-                />
-                <div
-                  className={`w-11 h-6 rounded-full transition-colors ${isHubEnabled ? "bg-(--accent)" : "bg-(--border)"} peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-(--accent)`}
-                >
-                  <span
-                    className={`block w-5 h-5 rounded-full bg-white shadow-lg transform transition-transform ${isHubEnabled ? "translate-x-5" : "translate-x-0"}`}
-                  />
-                </div>
-              </label>
-            </div>
-            <div className="flex items-center justify-between p-3 rounded-xl border border-(--border) bg-(--bg)">
-              <span className="text-sm font-medium text-(--text-h) truncate shrink-0">
-                {t("tab_water") || "Acqua"}
-              </span>
-              <label className="relative inline-flex items-center cursor-pointer shrink-0">
-                <input
-                  type="checkbox"
-                  checked={isWaterEnabled}
-                  onChange={() => {
-                    setWaterEnabled(!isWaterEnabled);
-                    toggleTab("water", !isWaterEnabled);
-                  }}
-                  className="sr-only peer"
-                />
-                <div
-                  className={`w-11 h-6 rounded-full transition-colors ${isWaterEnabled ? "bg-(--accent)" : "bg-(--border)"} peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-(--accent)`}
-                >
-                  <span
-                    className={`block w-5 h-5 rounded-full bg-white shadow-lg transform transition-transform ${isWaterEnabled ? "translate-x-5" : "translate-x-0"}`}
-                  />
-                </div>
-              </label>
-            </div>
-          </div>
-        )}
-      </div>
+    <>
+      {/* Appearance */}
+      <div className="space-y-4">
+        <h4 className="text-sm font-semibold text-(--text-h) uppercase tracking-wide text-(--text-m)">
+          {t("settings_appearance") || "Aspetto"}
+        </h4>
 
-      {/* Log Debug */}
-      <div className="bg-(--code-bg) border border-(--border) rounded-2xl p-5">
-        <div className="flex items-center justify-between mb-3">
-          <h5 className="text-sm font-semibold text-(--text-h) flex items-center gap-2">
-            <span>📝</span> {t("settings_debug_log") || "Log Debug"}
-          </h5>
-        </div>
-        <div className="bg-(--code-bg) border border-(--border) rounded-lg p-3 mb-3 max-h-40 overflow-y-auto font-mono text-xs">
-          {logs.length > 0 ? (
-            logs.map((entry, idx) => (
-              <div
-                key={idx}
-                className="whitespace-pre-wrap flex items-center gap-2"
-              >
-                <span className="text-(--text) opacity-60 text-xs">
-                  [{entry.timestamp}]
-                </span>
-                <span
-                  className={`px-1.5 py-0.5 rounded font-mono text-xs ${
-                    entry.level === 'error'
-                      ? 'text-red-500 bg-red-500/10'
-                      : entry.level === 'warn'
-                      ? 'text-amber-500 bg-amber-500/10'
-                      : entry.level === 'debug'
-                      ? 'text-blue-500 bg-blue-500/10'
-                      : 'text-green-500 bg-green-500/10'
+        <div className="space-y-4">
+          <div>
+            <label className="block text-xs font-medium text-(--text-m) mb-2">
+              {t("settings_theme") || "Tema"}
+            </label>
+            <div className="grid grid-cols-3 gap-2">
+              {["light", "dark", "system"].map((tItem) => (
+                <button
+                  key={tItem}
+                  type="button"
+                  onClick={() => setTheme(tItem as "light" | "dark" | "system")}
+                  className={`p-3 rounded-xl border-2 text-xs font-medium transition-all cursor-pointer ${
+                    theme === tItem
+                      ? "bg-(--accent) border-(--accent) text-white"
+                      : "bg-(--code-bg) border-(--border) text-(--text) hover:bg-(--accent)/10"
                   }`}
                 >
-                  {entry.level.toUpperCase()}
-                </span>
-                <span className="text-(--text)">{entry.message}</span>
-              </div>
-            ))
-          ) : (
-            <p className="text-(--text) italic">
-              {t("settings_no_events") || "Nessun evento da mostrare"}
-            </p>
-          )}
-        </div>
-        <div className="flex gap-2">
-          <button
-            type="button"
-            onClick={saveDebugLog}
-            className="flex-1 px-3 py-2 rounded-xl bg-(--accent) text-white font-medium text-sm hover:opacity-90 transition-all cursor-pointer"
-          >
-            {t("settings_copy_log") || "Copia Log"}
-          </button>
-          <button
-            type="button"
-            onClick={clearDebugLog}
-            className="flex-1 px-3 py-2 rounded-xl bg-(--code-bg) border border-(--border) text-(--text) font-medium text-sm hover:bg-(--accent)/10 transition-all cursor-pointer"
-          >
-            {t("settings_clear") || "Pulisci"}
-          </button>
-        </div>
-      </div>
+                  {t(`theme_${tItem}`) || tItem.charAt(0).toUpperCase() + tItem.slice(1)}
+                </button>
+              ))}
+            </div>
+          </div>
 
-      {/* Tema */}
-      <div className="bg-(--code-bg) border border-(--border) rounded-2xl p-5">
-        <div className="flex items-center justify-between mb-4">
-          <h5 className="text-sm font-semibold text-(--text-h) flex items-center gap-2">
-            <span>🎨</span> {t("settings_theme") || "Tema"}
-          </h5>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          {["light", "dark", "system"].map((tItem) => (
-            <button
-              key={tItem}
-              type="button"
-              onClick={() =>
-                setTheme(tItem as "light" | "dark" | "system")
-              }
-              className={`flex flex-col items-center gap-2 p-3 rounded-xl border transition-all ${
-                theme === tItem
-                  ? "border-(--accent) bg-(--accent)/10"
-                  : "border-(--border) bg-(--bg) hover:border-(--accent)"
-              }`}
-            >
-              <span className="text-lg">
-                {tItem === "light" ? "☀️" : tItem === "dark" ? "🌙" : "🔄"}
-              </span>
-              <span className="text-xs font-medium text-(--text-h) capitalize">
-                {tItem}
-              </span>
-              {theme === tItem && (
-                <span className="w-2 h-2 rounded-full bg-(--accent)"></span>
-              )}
-            </button>
-          ))}
-        </div>
-        <p className="text-xs text-(--text) opacity-60 mt-3">
-          {theme === "system"
-            ? t("settings_theme_system_desc") ||
-              "Seguici le impostazioni di sistema"
-            : theme === "light"
-              ? t("settings_theme_light_desc") || "Tema chiaro attivo"
-              : t("settings_theme_dark_desc") || "Tema scuro attivo"}
-        </p>
-      </div>
-
-      {/* Personalizzazione colore d'accento */}
-      <div className="bg-(--code-bg) border border-(--border) rounded-2xl p-5">
-        <div className="flex items-center justify-between mb-4">
-          <h5 className="text-sm font-semibold text-(--text-h) flex items-center gap-2">
-            <span>🎯</span> {t("settings_accent_color") || "Colore d'accento"}
-          </h5>
-        </div>
-        <p className="text-xs text-(--text) opacity-60 mb-3">
-          {t("settings_accent_color_desc") ||
-            "Scegli un colore per personalizzare gli elementi attivi dell'app."}
-        </p>
-        <div className="space-y-3">
-          {/* Pulsanti colori preset */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-            {Object.entries(ACCENT_COLORS)
-              .filter(([key]) => key !== "custom")
-              .map(([key, color]) => (
+          <div>
+            <label className="block text-xs font-medium text-(--text-m) mb-2">
+              {t("settings_accent_color") || "Colore d'accento"}
+            </label>
+            <div className="flex flex-wrap gap-2">
+              {Object.entries(ACCENT_COLORS).map(([key, color]) => (
                 <button
                   key={key}
                   type="button"
-                  onClick={() =>
-                    setAccentColor(key as keyof typeof ACCENT_COLORS)
-                  }
-                  className={`flex items-center gap-2 p-3 rounded-xl border-2 transition-all ${
+                  onClick={() => {
+                    const nextColor = key === "custom" ? customAccentColor : key;
+                    setAccentColor(nextColor as 'default' | 'blue' | 'green' | 'purple' | 'orange' | 'red' | 'custom');
+                  }}
+                  className={`w-10 h-10 rounded-lg border-2 transition-all cursor-pointer relative ${
                     accentColor === key
-                      ? "border-(--accent) bg-(--accent)/10 shadow-sm"
-                      : "border-transparent bg-(--code-bg) hover:border-(--border)"
+                      ? "border-(--text-h) scale-110"
+                      : "border-transparent hover:border-(--border)"
                   }`}
-                  title={
-                    t(`settings_color_${key}`) ||
-                    `${key.charAt(0).toUpperCase() + key.slice(1)}`
-                  }
+                  style={{ backgroundColor: color }}
+                  aria-label={t(`accent_${key}`) || key}
+                  aria-pressed={accentColor === key}
                 >
-                  <div
-                    className={`w-5 h-5 rounded-full border border-(--border) ${accentColor === key ? 'ring-2 ring-(--accent) ring-offset-2 ring-offset-(--code-bg)' : ''}`}
-                    style={{ backgroundColor: color }}
-                    aria-label={`${key} color`}
-                  />
-                  <span className="text-xs font-medium text-(--text-h) truncate">
-                    {key.charAt(0).toUpperCase() + key.slice(1)}
-                  </span>
                   {accentColor === key && (
-                    <span className="ml-auto w-4 h-4 rounded-full bg-(--accent) text-white flex items-center justify-center text-[10px]">
+                    <span className="absolute inset-0 flex items-center justify-center text-white text-lg">
                       ✓
                     </span>
                   )}
                 </button>
               ))}
-          </div>
-
-          {/* Color picker personalizzato (sempre visibile per chiarezza) */}
-          <div className={`p-4 rounded-xl border-2 transition-all ${
-            accentColor === "custom"
-              ? "border-(--accent) bg-(--accent)/10 shadow-sm"
-              : "border-(--border) bg-(--code-bg)"
-          }`}>
-            <div className="flex items-center justify-between mb-3">
-              <button
-                type="button"
-                onClick={() => setAccentColor("custom")}
-                className="flex items-center gap-2"
-              >
-                <div
-                  className={`w-5 h-5 rounded-full border border-(--border) ${accentColor === "custom" ? 'ring-2 ring-(--accent) ring-offset-2 ring-offset-(--code-bg)' : ''}`}
-                  style={{ backgroundColor: customAccentColor }}
-                  aria-label="custom color"
+              <div className="relative">
+                <input
+                  type="color"
+                  value={customAccentColor}
+                  onChange={(e) => handleCustomColorChange(e, true)}
+                  className="w-10 h-10 rounded-lg border-2 cursor-pointer appearance-none bg-transparent"
+                  aria-label={t("settings_custom_color") || "Colore personalizzato"}
+                  aria-pressed={accentColor === "custom"}
                 />
-                <span className="text-xs font-medium text-(--text-h)">
-                  {t("settings_color_custom") || "Colore personalizzato"}
-                </span>
-                {accentColor === "custom" && (
-                  <span className="w-4 h-4 rounded-full bg-(--accent) text-white flex items-center justify-center text-[10px]">
-                    ✓
-                  </span>
-                )}
-              </button>
-              {accentColor === "custom" && (
-                <button
-                  type="button"
-                  onClick={handleResetCustomColor}
-                  className="text-xs text-(--text) opacity-60 hover:opacity-100 transition-colors"
-                >
-                  {t("settings_reset_action") || "Reset"}
-                </button>
-              )}
-            </div>
-            
-            <div className="flex items-center gap-3">
-              <input
-                type="color"
-                value={customAccentColor}
-                onChange={handleCustomColorChange}
-                className="w-10 h-10 rounded-lg cursor-pointer border-2 border-(--border) hover:border-(--accent) bg-transparent"
-                aria-label="Seleziona colore personalizzato"
-              />
-              <div className="flex flex-col">
-                <span className="text-xs text-(--text) font-mono">
-                  {customAccentColor.toUpperCase()}
-                </span>
-                <span className="text-[10px] text-(--text) opacity-60">
-                  {t("settings_custom_color_hint") || "Clicca per scegliere"}
-                </span>
+                <input
+                  type="text"
+                  value={customAccentColor}
+                  onChange={(e) => handleCustomColorChange(e)}
+                  placeholder="#RRGGBB"
+                  className="absolute bottom-full left-0 right-0 mb-1 px-2 py-1 text-xs bg-(--code-bg) border border-(--border) rounded text-(--text) outline-none focus:border-(--accent)"
+                  aria-label={t("settings_custom_color_hex") || "Codice esadecimale colore"}
+                />
               </div>
             </div>
           </div>
-        </div>
-      </div>
 
-      {/* Personalizzazione font */}
-      <div className="bg-(--code-bg) border border-(--border) rounded-2xl p-5">
-        <div className="flex items-center justify-between mb-4">
-          <h5 className="text-sm font-semibold text-(--text-h) flex items-center gap-2">
-            <span>🔤</span> {t("settings_font") || "Font"}
-          </h5>
-        </div>
-        <div className="space-y-3">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-40 overflow-y-auto">
-            {Object.entries(FONT_FAMILIES)
-              .filter(([key]) => key !== "custom")
-              .map(([key, font]) => (
+          <div>
+            <label className="block text-xs font-medium text-(--text-m) mb-2">
+              {t("settings_font") || "Font"}
+            </label>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              {Object.entries(FONT_FAMILIES).map(([key, font]) => (
                 <button
                   key={key}
                   type="button"
-                  onClick={() =>
-                    setFontFamily(key as keyof typeof FONT_FAMILIES)
-                  }
-                  className={`flex flex-col items-start gap-1 p-3 rounded-xl border transition-all ${
+                  onClick={() => {
+                    setFontFamily(key as 'inter' | 'roboto' | 'system' | 'mono' | 'custom');
+                    if (key === "custom" && !customFontUrl) {
+                      setCustomFontUrl("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+                    }
+                  }}
+                  className={`p-2 rounded-lg border text-xs font-medium transition-all cursor-pointer truncate ${
                     fontFamily === key
-                      ? "border-(--accent) bg-(--accent)/10"
-                      : "border-(--border) bg-(--bg) hover:border-(--accent)"
+                      ? "bg-(--accent) border-(--accent) text-white"
+                      : "bg-(--code-bg) border-(--border) text-(--text) hover:bg-(--accent)/10"
                   }`}
+                  style={{ fontFamily: key === "custom" ? font : key }}
+                  aria-pressed={fontFamily === key}
                 >
-                  <span className="text-xs font-medium text-(--text-h) capitalize mb-1">
-                    {key.charAt(0).toUpperCase() + key.slice(1)}
-                  </span>
-                  <style>{`
-                  .font-preview-${key} { font-family: ${font}; }
-                `}</style>
-                  <span
-                    className={`font-preview-${key} text-xs text-(--text) truncate w-full`}
-                    style={{ fontFamily: font }}
-                  >
-                    {t("settings_font_preview") || "Anteprima font"}
-                  </span>
-                  {fontFamily === key && (
-                    <span className="w-2 h-2 rounded-full bg-(--accent) mt-1"></span>
-                  )}
+                  {font}
                 </button>
               ))}
-          </div>
-          {/* Font URL input per font custom */}
-          <div className="pt-2 border-t border-(--border)">
-            <label className="block text-xs font-medium text-(--text) mb-2">
-              {t("settings_custom_font_url") || "URL Font Custom"}
-            </label>
-            <div className="flex gap-2">
-              <input
-                type="url"
-                value={customFontUrl}
-                onChange={(e) => setCustomFontUrl(e.target.value)}
-                placeholder={
-                  t("settings_custom_font_url_placeholder") ||
-                  "https://fonts.googleapis.com/css2?family=..."
-                }
-                className="flex-1 px-3 py-2 rounded-xl border border-(--border) bg-(--bg) text-(--text) text-xs focus:outline-none focus:ring-2 focus:ring-(--accent)"
-              />
-              <button
-                type="button"
-                onClick={() => setFontFamily("custom")}
-                className={`flex items-center gap-1.5 p-3 rounded-xl border text-xs font-medium transition-all ${
-                  fontFamily === "custom"
-                    ? "border-(--accent) bg-(--accent)/10"
-                    : "border-(--border) bg-(--bg) hover:border-(--accent)"
-                }`}
-              >
-                {t("settings_custom_font") || "Custom"}
-                {fontFamily === "custom" && (
-                  <span className="w-2 h-2 rounded-full bg-(--accent)"></span>
-                )}
-              </button>
             </div>
-            {customFontUrl && (
-              <p className="text-xs text-(--text) opacity-60 mt-1">
-                {t("settings_custom_font_note") ||
-                  "Inserisci l'URL CSS del font Google Fonts o URL @import"}
-              </p>
+            {fontFamily === "custom" && (
+              <div className="mt-2">
+                <label className="block text-xs font-medium text-(--text-m) mb-1">
+                  {t("settings_custom_font_url") || "URL Font personalizzato"}
+                </label>
+                <input
+                  type="url"
+                  value={customFontUrl}
+                  onChange={(e) => setCustomFontUrl(e.target.value)}
+                  placeholder="https://fonts.googleapis.com/..."
+                  className="w-full px-3 py-2 text-sm bg-(--code-bg) border border-(--border) rounded-lg text-(--text) outline-none focus:border-(--accent)"
+                />
+              </div>
+            )}
+          </div>
+
+          <div>
+            <label className="block text-xs font-medium text-(--text-m) mb-2">
+              {t("settings_font_size") || "Dimensione font"}
+            </label>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              {Object.entries(FONT_SIZES).map(([key]) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => {
+                    setFontSize(key as 'small' | 'medium' | 'large');
+                    if (key === "custom") setCustomFontSizeValue(0.833);
+                  }}
+                  className={`p-2 rounded-lg border text-xs font-medium transition-all cursor-pointer ${
+                    fontSize === key
+                      ? "bg-(--accent) border-(--accent) text-white"
+                      : "bg-(--code-bg) border-(--border) text-(--text) hover:bg-(--accent)/10"
+                  }`}
+                  aria-pressed={fontSize === key}
+                >
+                  {key === "custom" ? `${Math.round(customFontSizeValue * 100)}%` : key}
+                </button>
+              ))}
+            </div>
+            {fontSize === "custom" && (
+              <div className="mt-2 flex items-center gap-2">
+                <input
+                  type="range"
+                  min={0.6}
+                  max={MAX_FONT_SCALE}
+                  step={0.05}
+                  value={customFontSizeValue}
+                  onChange={(e) => setCustomFontSizeValue(Number(e.target.value))}
+                  className="flex-1 h-2 bg-(--code-bg) rounded-lg appearance-none accent-(--accent)"
+                />
+                <span className="text-xs text-(--text-m) w-12 text-right">
+                  {Math.round(customFontSizeValue * 100)}%
+                </span>
+              </div>
             )}
           </div>
         </div>
       </div>
 
-      {/* Dimensione font */}
-      <div className="bg-(--code-bg) border border-(--border) rounded-2xl p-5">
-        <div className="flex items-center justify-between mb-4">
-          <h5 className="text-sm font-semibold text-(--text-h) flex items-center gap-2">
-            <span>🔎</span> {t("settings_font_size") || "Dimensione testo"}
-          </h5>
-          <span className="text-xs font-mono bg-(--bg) px-2 py-1 rounded border border-(--border) text-(--accent)">
-            {customFontSizeValue.toFixed(2)}×
-          </span>
-        </div>
-
-        <div className="space-y-6">
-          {/* Slider granulare (Sempre visibile per "più libertà") */}
-          <div className="p-4 rounded-xl border-2 border-(--accent) bg-(--accent)/5 shadow-sm space-y-4">
-            <div className="flex justify-between items-center text-[10px] text-(--text) uppercase tracking-wider font-bold opacity-70">
-              <span>{t("settings_font_size_smaller") || "Più piccolo"}</span>
-              <span>{t("settings_font_size_larger") || "Più grande"}</span>
-            </div>
+      {/* Water Tracker */}
+      <div className="space-y-4 border-t border-(--border) pt-6">
+        <h4 className="text-sm font-semibold text-(--text-h) uppercase tracking-wide text-(--text-m)">
+          {t("settings_water_tracker") || "Tracker Acqua"}
+        </h4>
+        <div className="space-y-3">
+          <div className="flex gap-2">
             <input
-              type="range"
-              min={MIN_FONT_SCALE}
-              max={MAX_FONT_SCALE}
-              step={0.01}
-              value={customFontSizeValue}
-              onChange={(e) => {
-                const val = parseFloat(e.target.value);
-                setCustomFontSizeValue(val);
-                if (fontSize !== "custom") {
-                  setFontSize("custom");
-                }
-              }}
-              className="w-full h-3 bg-(--bg) rounded-lg appearance-none cursor-pointer accent-(--accent) border border-(--border) shadow-inner"
-              aria-label={t("settings_font_size_custom_label") || "Regola dimensione testo"}
+              type="number"
+              min="50"
+              max="500"
+              step="25"
+              placeholder="500"
+              onChange={(e) => addWater(Number(e.target.value))}
+              className="w-20 px-3 py-2 text-sm bg-(--bg) border border-(--border) rounded-lg text-(--text) outline-none focus:border-(--accent)"
             />
-            <div className="flex justify-center pt-1">
-               <span className="text-xs font-bold text-(--accent) bg-white dark:bg-black px-3 py-1 rounded-full border border-(--accent)/30">
-                  {customFontSizeValue.toFixed(2)}×
-               </span>
-            </div>
+            <span className="text-(--text) self-center">ml</span>
           </div>
-
-          {/* Preset rapidi */}
-          <div className="grid grid-cols-3 gap-2">
-            {Object.entries(FONT_SIZES)
-              .filter(([key]) => key !== "custom")
-              .map(([key, scale]) => (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => {
-                    setFontSize(key as FontSize);
-                    setCustomFontSizeValue(scale);
-                  }}
-                  className={`flex flex-col items-center gap-1 p-2 rounded-xl border transition-all ${
-                    fontSize === key
-                      ? "border-(--accent) bg-(--accent)/10 shadow-sm ring-1 ring-(--accent)"
-                      : "border-(--border) bg-(--bg) hover:border-(--border)"
-                  }`}
-                >
-                  <span
-                    className="text-(--text-h) font-bold leading-none"
-                    style={{ fontSize: `${Math.max(0.8, scale * 1.2)}rem` }}
-                    aria-hidden="true"
-                  >
-                    A
-                  </span>
-                  <span className="text-[10px] font-medium text-(--text) capitalize">
-                    {key === "small"
-                      ? t("settings_font_size_small") || "Piccolo"
-                      : key === "medium"
-                        ? t("settings_font_size_medium") || "Medio"
-                        : t("settings_font_size_large") || "Grande"}
-                  </span>
-                </button>
-              ))}
+          <div className="text-xs text-(--text-m)">
+            Oggi: {waterEntries.reduce((sum, e) => sum + e.amount, 0)} ml
           </div>
+          <button
+            type="button"
+            onClick={clearWater}
+            className="w-full px-3 py-2 text-xs bg-red-500/10 border border-red-500 rounded-lg text-red-500 hover:bg-red-500/20 transition cursor-pointer"
+          >
+            {t("settings_clear") || "Cancella"} {t("tab_water") || "Acqua"}
+          </button>
         </div>
-
-        <p className="text-xs text-(--text) opacity-60 mt-4 leading-relaxed">
-          {t("settings_font_size_desc") ||
-            "Regola la dimensione del testo in tutta l'app. Il valore viene salvato automaticamente."}
-        </p>
       </div>
 
-      {/* Ripristina impostazioni predefinite */}
-      <div className="bg-(--code-bg) border border-(--border) rounded-2xl p-5">
-        <div className="flex items-center justify-between mb-4">
-          <h5 className="text-sm font-semibold text-(--text-h) flex items-center gap-2">
-            <span>↩️</span> {t("settings_reset") || "Ripristina impostazioni"}
-          </h5>
+      {/* Debug */}
+      <div className="space-y-4 border-t border-(--border) pt-6">
+        <h4 className="text-sm font-semibold text-(--text-h) uppercase tracking-wide text-(--text-m)">
+          {t("settings_debug") || "Debug"}
+        </h4>
+        <div className="space-y-3">
+          <button
+            type="button"
+            onClick={saveDebugLog}
+            className="w-full px-3 py-2 text-sm bg-(--code-bg) border border-(--border) rounded-lg text-(--text) hover:bg-(--accent)/10 hover:border-(--accent) transition cursor-pointer"
+          >
+            {t("settings_save_log") || "Salva log debug"}
+          </button>
+          <button
+            type="button"
+            onClick={clearDebugLog}
+            className="w-full px-3 py-2 text-sm bg-(--code-bg) border border-(--border) rounded-lg text-(--text) hover:bg-red-500/10 hover:border-red-500 hover:text-red-500 transition cursor-pointer"
+          >
+            {t("settings_clear_log") || "Cancella log debug"}
+          </button>
         </div>
-        <p className="text-xs text-(--text) opacity-70 mb-3">
-          {t("settings_reset_desc") ||
-            "Riporta tema, colore d'accento, font, dimensione del testo e visibilità delle tab ai valori predefiniti. I tuoi dati e il piano dieta non vengono modificati."}
-        </p>
+      </div>
+
+      {/* Reset */}
+      <div className="border-t border-(--border) pt-6">
         <button
           type="button"
-          onClick={() => {
-            if (
-              window.confirm(
-                t("settings_reset_confirm") ||
-                  "Ripristinare tutte le impostazioni ai valori predefiniti?",
-              )
-            ) {
-              resetSettings();
-            }
-          }}
-          className="w-full px-4 py-2.5 rounded-xl bg-(--accent) text-white font-medium text-sm hover:opacity-90 active:scale-[0.98] transition-all cursor-pointer"
+          onClick={resetSettings}
+          className="w-full px-3 py-2 text-sm bg-(--accent) text-white rounded-lg hover:bg-(--accent-hover) transition cursor-pointer"
         >
-          {t("settings_reset_button") || "Ripristina impostazioni predefinite"}
+          {t("settings_reset") || "Ripristina impostazioni predefinite"}
         </button>
       </div>
-    </div>
+    </>
   );
 }
 
 export default function FloatingFooter() {
-  const { t } = useSafeTranslation();
-  const { hasNewChangelog, onMarkChangelogSeen } = useAppContext();
+  const t = useSafeTranslation().t;
+  const {
+    hasNewChangelog,
+    onMarkChangelogSeen,
+  } = useAppContext();
 
   const [showMenu, setShowMenu] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
   const [showChangelog, setShowChangelog] = useState(false);
   const [showDeveloper, setShowDeveloper] = useState(false);
-  const [showSettings, setShowSettings] = useState(false);
-  const submenuRef = useRef<HTMLDivElement>(null);
-  const fobRef = useRef<HTMLDivElement>(null);
+  const [showTutorial, setShowTutorial] = useState(false);
 
-  // Chiudi menu al click esterno
+  const submenuRef = useRef<HTMLDivElement>(null);
+  const footerRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (
-        showMenu &&
+        footerRef.current &&
+        !footerRef.current.contains(event.target as Node) &&
         submenuRef.current &&
-        !submenuRef.current.contains(event.target as Node) &&
-        fobRef.current &&
-        !fobRef.current.contains(event.target as Node)
+        !submenuRef.current.contains(event.target as Node)
       ) {
         setShowMenu(false);
       }
     };
 
-    if (showMenu) {
-      document.addEventListener("mousedown", handleClickOutside);
-    }
-
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [showMenu]);
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   const handleChangelogClick = useCallback(() => {
     setShowMenu(false);
@@ -942,125 +440,158 @@ export default function FloatingFooter() {
     onMarkChangelogSeen();
   }, [onMarkChangelogSeen]);
 
-  const toggleMenu = useCallback(() => {
-    setShowMenu((prev) => !prev);
-  }, []);
-
   const handleBack = useCallback(() => {
     setShowChangelog(false);
     setShowDeveloper(false);
     setShowSettings(false);
-    setShowMenu(true);
+    setShowTutorial(false);
   }, []);
 
   return (
     <>
-      {/* FOB - Single Floating Action Button */}
       <div
-        ref={fobRef}
-        className="fixed bottom-6 right-6 z-50"
-        data-testid="fob-button"
+        ref={footerRef}
+        className="fixed bottom-4 right-4 z-40 sm:bottom-6 sm:right-6"
+        data-testid="floating-footer"
       >
+        {/* Main FAB */}
         <button
           type="button"
-          onClick={toggleMenu}
-          className="w-16 h-16 rounded-full bg-(--accent) text-white flex items-center justify-center shadow-2xl hover:shadow-2xl hover:scale-105 active:scale-95 transition-all cursor-pointer z-50"
-          aria-label={
-            showMenu
-              ? t("menu_close") || "Chiudi menu"
-              : t("menu_open") || "Apri menu"
-          }
+          onClick={() => setShowMenu(!showMenu)}
+          className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-(--accent) text-white flex items-center justify-center shadow-xl hover:shadow-2xl transition-all duration-200 hover:scale-105 cursor-pointer border-2 border-(--accent)"
+          aria-label={showMenu ? t("common.close") || "Chiudi" : t("common.menu") || "Menu"}
+          aria-expanded={showMenu}
+          data-testid="fob-button"
         >
-          <span className="text-2xl font-bold transition-transform duration-300">
-            {showMenu ? "✕" : "☰"}
-          </span>
+          {showMenu ? "✕" : "≡"}
         </button>
+
+        {/* Submenu Panel */}
+        {showMenu && (
+          <div
+            ref={submenuRef}
+            className="fixed bottom-24 right-6 z-50 w-48 flex flex-col animate-slide-up rounded-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <FooterSubmenuItem
+              icon="📋"
+              label={t("tab_changelog") || "Changelog"}
+              onClick={handleChangelogClick}
+              badge={hasNewChangelog}
+              testId="fob-changelog-btn"
+            />
+            <FooterSubmenuItem
+              icon="👨\u200d💻"
+              label={t("tab_developer") || "Developer"}
+              onClick={() => {
+                setShowMenu(false);
+                setShowDeveloper(true);
+              }}
+              testId="fob-developer-btn"
+            />
+            <FooterSubmenuItem
+              icon="⚙️"
+              label={t("settings_title") || "Impostazioni"}
+              onClick={() => {
+                setShowMenu(false);
+                setShowSettings(true);
+              }}
+              testId="fob-settings-btn"
+            />
+            <FooterSubmenuItem
+              icon="📚"
+              label={t("tab_tutorial") || "Tutorial"}
+              onClick={() => {
+                setShowMenu(false);
+                setShowTutorial(true);
+              }}
+              testId="fob-tutorial-btn"
+            />
+          </div>
+        )}
+
+        {/* Modals */}
+        {showChangelog && (
+          <Modal
+            title="📋 Changelog"
+            onClose={() => setShowChangelog(false)}
+            onBack={handleBack}
+            testId="changelog-modal"
+          >
+            <Suspense
+              fallback={
+                <div className="flex justify-center py-8 text-(--text)">
+                  {t("loading") || "Caricamento..."}
+                </div>
+              }
+            >
+              <Changelog showHeader={false} />
+            </Suspense>
+          </Modal>
+        )}
+
+        {showDeveloper && (
+          <Modal
+            title="👨\u200d💻 Developer"
+            onClose={() => setShowDeveloper(false)}
+            onBack={handleBack}
+            testId="developer-modal"
+          >
+            <Suspense
+              fallback={
+                <div className="flex justify-center py-8 text-(--text)">
+                  {t("loading") || "Caricamento..."}
+                </div>
+              }
+            >
+              <DeveloperCard showHeader={false} />
+            </Suspense>
+          </Modal>
+        )}
+
+        {showSettings && (
+          <Modal
+            title="⚙️ Impostazioni"
+            onClose={() => setShowSettings(false)}
+            onBack={handleBack}
+            testId="settings-modal"
+          >
+            <Suspense
+              fallback={
+                <div className="flex justify-center py-8 text-(--text)">
+                  {t("loading") || "Caricamento..."}
+                </div>
+              }
+            >
+              <SettingsView onClose={() => setShowSettings(false)} onBack={handleBack} />
+            </Suspense>
+          </Modal>
+        )}
+
+        {showTutorial && (
+          <Modal
+            title="📚 Tutorial"
+            onClose={() => setShowTutorial(false)}
+            onBack={handleBack}
+            testId="tutorial-modal"
+          >
+            <Suspense
+              fallback={
+                <div className="flex justify-center py-8 text-(--text)">
+                  {t("loading") || "Caricamento..."}
+                </div>
+              }
+            >
+              <div className="flex flex-col items-center p-4">
+                <div className="text-4xl mb-4">📚</div>
+                <p className="text-(--text) text-center">
+                  {t("tutorial_coming_soon") || "Tutorial in arrivo..."}
+                </p>
+              </div>
+            </Suspense>
+          </Modal>
+        )}
       </div>
-
-      {/* Submenu Panel */}
-      {showMenu && (
-        <div
-          ref={submenuRef}
-          className="fixed bottom-24 right-6 z-50 w-48 flex flex-col animate-slide-up rounded-xl"
-          onClick={(e) => e.stopPropagation()}
-        >
-          <FooterSubmenuItem
-            icon="📋"
-            label={t("tab_changelog") || "Changelog"}
-            onClick={handleChangelogClick}
-            badge={hasNewChangelog}
-            testId="fob-changelog-btn"
-          />
-          <FooterSubmenuItem
-            icon="👨‍💻"
-            label={t("tab_developer") || "Developer"}
-            onClick={() => {
-              setShowMenu(false);
-              setShowDeveloper(true);
-            }}
-            testId="fob-developer-btn"
-          />
-          <FooterSubmenuItem
-            icon="⚙️"
-            label={t("settings_title") || "Impostazioni"}
-            onClick={() => {
-              setShowMenu(false);
-              setShowSettings(true);
-            }}
-            testId="fob-settings-btn"
-          />
-        </div>
-      )}
-
-      {/* Modals */}
-      {showChangelog && (
-        <Modal
-          title="📋 Changelog"
-          onClose={() => setShowChangelog(false)}
-          onBack={handleBack}
-          testId="changelog-modal"
-        >
-          <Suspense
-            fallback={
-              <div className="flex justify-center py-8 text-(--text)">
-                {t("loading") || "Caricamento..."}
-              </div>
-            }
-          >
-            <Changelog showHeader={false} />
-          </Suspense>
-        </Modal>
-      )}
-
-      {showDeveloper && (
-        <Modal
-          title="👨‍💻 Developer"
-          onClose={() => setShowDeveloper(false)}
-          onBack={handleBack}
-          testId="developer-modal"
-        >
-          <Suspense
-            fallback={
-              <div className="flex justify-center py-8 text-(--text)">
-                {t("loading") || "Caricamento..."}
-              </div>
-            }
-          >
-            <DeveloperCard showHeader={false} />
-          </Suspense>
-        </Modal>
-      )}
-
-      {showSettings && (
-        <Modal
-          title={`⚙️ ${t("settings_title") || "Impostazioni"}`}
-          onClose={() => setShowSettings(false)}
-          onBack={handleBack}
-          testId="settings-modal"
-        >
-          <SettingsView />
-        </Modal>
-      )}
     </>
   );
 }

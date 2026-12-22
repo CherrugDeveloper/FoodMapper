@@ -17,6 +17,7 @@
 - `npm run test:run`: 251 test passanti su 23 file di test
 - `npm run build`: build di produzione riuscita
 
+
 ## [2.14.2] - 2026-12-20
 
 ### Corretto
