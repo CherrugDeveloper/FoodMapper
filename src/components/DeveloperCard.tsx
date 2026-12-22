@@ -204,13 +204,13 @@ export default function DeveloperCard({ showHeader = true }: DeveloperCardProps)
                     href={donation.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-(--bg) text-(--text) hover:bg-(--accent)/5 transition-all text-sm sm:text:base h-14 min-w-[110px]"
+                    className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-(--bg) border-0 text-(--text) hover:bg-(--accent)/5 transition-all text-sm sm:text:base h-14 min-w-[110px]"
                     aria-label={donation.label}
                   >
                     <img
-                      src="https://img.buymeacoffee.com/button-api/?text=Buy me a coffee&emoji=&slug=foodmappero&button_colour=BD5FFF&font_colour=ffffff&font_family=Inter&outline_colour=000000&coffee_colour=FFDD00"
+                      src="https://img.buymeacoffee.com/button-api/?text=Buy me a coffee&emoji=&slug=foodmappero&button_colour=BD5FFF&font_colour=ffffff&font_family=Inter&outline_colour=BD5FFF&coffee_colour=FFDD00"
                       alt="Buy Me a Coffee"
-                      className="h-8 w-auto"
+                      className="h-8 w-auto border-0"
                     />
                   </a>
                 );

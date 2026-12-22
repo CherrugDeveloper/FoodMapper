@@ -44,33 +44,34 @@ function parseChangelog(content: string) {
     const subsectionParts = sectionContent.split(/### ([\p{L}]+(?:[\p{L}\s-]*\p{L})?)\n/u).filter(Boolean);
 
     // Mappatura delle etichette di sezione tradotte alle etichette standard
-    // USAGEM: i nomi delle chiavi devono essere univoci - usiamo il nome completo con suffisso lingua
+    // Le etichette di sezione sono riconosciute senza distinzione di locale,
+    // quindi 'Test' e 'Tests' mappano entrambi a 'improvements'
     const sectionTypeMap: Record<string, 'features' | 'fixes' | 'improvements'> = {
       // English
       'Added': 'features',
       'Changed': 'improvements',
       'Fixed': 'fixes',
-      'Tests_en': 'improvements',
       // Italian
       'Aggiunto': 'features',
       'Modificato': 'improvements',
       'Corretto': 'fixes',
-      'Test': 'improvements',
       // German
       'Hinzugefügt': 'features',
       'Geändert': 'improvements',
       'Korrigiert': 'fixes',
-      'Tests_de': 'improvements',
       // French
       'Ajouté': 'features',
       'Modifié': 'improvements',
       'Corrigé': 'fixes',
-      'Tests_fr': 'improvements',
       // Spanish
       'Agregado': 'features',
       'Cambiado': 'improvements',
       'Corregido': 'fixes',
+      // Generic labels (Test / Tests / Pruebas / Prueba) come test section
+      'Test': 'improvements',
+      'Tests': 'improvements',
       'Pruebas': 'improvements',
+      'Prueba': 'improvements',
     };
 
     for (let i = 0; i < subsectionParts.length; i += 2) {

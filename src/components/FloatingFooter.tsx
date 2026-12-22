@@ -18,6 +18,7 @@ import {
 // Lazy load components that are also dynamically imported in App.tsx
 const Changelog = lazy(() => import("./Changelog"));
 const DeveloperCard = lazy(() => import("./DeveloperCard"));
+const TutorialModal = lazy(() => import("./TutorialModal"));
 
 interface FooterSubmenuItemProps {
   icon: string;
@@ -660,12 +661,14 @@ export default function FloatingFooter() {
                 </div>
               }
             >
-              <div className="flex flex-col items-center p-4">
-                <div className="text-4xl mb-4">📚</div>
-                <p className="text-(--text) text-center">
-                  {t("tutorial_coming_soon") || "Tutorial in arrivo..."}
-                </p>
-              </div>
+              <TutorialModal
+                tutorialId="diet_plan"
+                onClose={() => setShowTutorial(false)}
+                onTabNavigate={(_tabId) => {
+                  setShowTutorial(false);
+                  // handle navigation logic if needed
+                }}
+              />
             </Suspense>
           </Modal>
         )}
