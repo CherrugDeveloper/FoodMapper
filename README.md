@@ -1,5 +1,24 @@
 # FoodMapper
 
+## v2.14.4
+
+### Added
+- **Workout Timer**: New `WorkoutTimer` component (`src/components/workout/WorkoutTimer.tsx`) with start, pause, resume, reset functionality and per-exercise duration tracking. Integrated into `WorkoutPlan.tsx` with "Avvia Allenamento" button.
+- **Timer Translations**: Added workout timer translation keys (`workout_start_session`, `workout_session_complete`, `workout_session_duration`, `workout_sessions_per_week`) in 5 languages (it, en, de, es, fr).
+
+### Fixed
+- **Exercise Duration Logic**: Corrected `suggestedDuration()` in `src/hooks/useWorkoutPlan.ts` to use `exercise.recommendedDurationMin` instead of the incorrect `recommendedSetsReps` field.
+- **Changelog Translations**: Verified and completed all changelog translation keys across all 5 locales.
+
+### Changed
+- **WorkoutPlan Integration**: Added timer exercises memoization and session start button in `src/components/WorkoutPlan.tsx`.
+
+### Tests
+- `npm run lint`: 0 errors, 0 warnings
+- `npx tsc --noEmit`: passes with no errors
+- `npm run test:run`: 251 tests passing across 23 test files
+- `npm run build`: successful production build
+
 ## v2.14.2
 
 ### Fixed
