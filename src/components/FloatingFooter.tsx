@@ -62,6 +62,7 @@ interface ModalProps {
   title: string;
   children: ReactNode;
   onClose: () => void;
+  onBack?: () => void;
   testId?: string;
   showHeader?: boolean;
 }
@@ -70,6 +71,7 @@ function Modal({
   title,
   children,
   onClose,
+  onBack,
   testId,
   showHeader = true,
 }: ModalProps) {
@@ -88,9 +90,21 @@ function Modal({
       >
         {showHeader && (
           <div className="flex items-center justify-between mb-4 flex-shrink-0">
-            <h3 className="text-lg sm:text-xl font-bold text-(--text-h)">
-              {title}
-            </h3>
+            <div className="flex items-center gap-2">
+              {onBack && (
+                <button
+                  type="button"
+                  onClick={onBack}
+                  className="p-2.5 rounded-lg bg-(--code-bg) border border-(--border) text-(--text) hover:bg-(--accent)/10 transition-all cursor-pointer"
+                  aria-label={t("common.back") || "Indietro"}
+                >
+                  ←
+                </button>
+              )}
+              <h3 className="text-lg sm:text-xl font-bold text-(--text-h)">
+                {title}
+              </h3>
+            </div>
             <button
               type="button"
               onClick={onClose}
@@ -488,11 +502,30 @@ Platform: ${typeof navigator !== "undefined" ? navigator.platform : "N/A"}
             <span>📝</span> {t("settings_debug_log") || "Log Debug"}
           </h5>
         </div>
-        <div className="bg-(--code-bg) border border-(--border) rounded-lg p-3 mb-3 max-h-40 overflow-y-auto font-mono text-xs text-(--text)">
+        <div className="bg-(--code-bg) border border-(--border) rounded-lg p-3 mb-3 max-h-40 overflow-y-auto font-mono text-xs">
           {logs.length > 0 ? (
             logs.map((entry, idx) => (
-              <div key={idx} className="whitespace-pre-wrap">
-                [{entry.timestamp}] [{entry.level.toUpperCase()}] {entry.message}
+              <div
+                key={idx}
+                className="whitespace-pre-wrap flex items-center gap-2"
+              >
+                <span className="text-(--text) opacity-60 text-xs">
+                  [{entry.timestamp}]
+                </span>
+                <span
+                  className={`px-1.5 py-0.5 rounded font-mono text-xs ${
+                    entry.level === 'error'
+                      ? 'text-red-500 bg-red-500/10'
+                      : entry.level === 'warn'
+                      ? 'text-amber-500 bg-amber-500/10'
+                      : entry.level === 'debug'
+                      ? 'text-blue-500 bg-blue-500/10'
+                      : 'text-green-500 bg-green-500/10'
+                  }`}
+                >
+                  {entry.level.toUpperCase()}
+                </span>
+                <span className="text-(--text)">{entry.message}</span>
               </div>
             ))
           ) : (
@@ -913,6 +946,13 @@ export default function FloatingFooter() {
     setShowMenu((prev) => !prev);
   }, []);
 
+  const handleBack = useCallback(() => {
+    setShowChangelog(false);
+    setShowDeveloper(false);
+    setShowSettings(false);
+    setShowMenu(true);
+  }, []);
+
   return (
     <>
       {/* FOB - Single Floating Action Button */}
@@ -977,6 +1017,7 @@ export default function FloatingFooter() {
         <Modal
           title="📋 Changelog"
           onClose={() => setShowChangelog(false)}
+          onBack={handleBack}
           testId="changelog-modal"
         >
           <Suspense
@@ -995,6 +1036,7 @@ export default function FloatingFooter() {
         <Modal
           title="👨‍💻 Developer"
           onClose={() => setShowDeveloper(false)}
+          onBack={handleBack}
           testId="developer-modal"
         >
           <Suspense
@@ -1013,6 +1055,7 @@ export default function FloatingFooter() {
         <Modal
           title={`⚙️ ${t("settings_title") || "Impostazioni"}`}
           onClose={() => setShowSettings(false)}
+          onBack={handleBack}
           testId="settings-modal"
         >
           <SettingsView />

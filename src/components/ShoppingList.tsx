@@ -348,9 +348,9 @@ export default function ShoppingList() {
                   aria-selected={index === activeWeek}
                   aria-controls={`week-panel-${index}`}
                   id={`week-tab-${index}`}
-                  className={`px-4 py-2 rounded-lg text-sm font-medium transition whitespace-nowrap ${
+                  className={`px-4 py-2 rounded-lg text-sm font-medium transition-all whitespace-nowrap ${
                     index === activeWeek
-                      ? 'bg-(--accent) text-white shadow-md'
+                      ? 'bg-(--accent) text-white shadow-lg border-2 border-(--accent)'
                       : 'bg-(--code-bg) text-(--text) hover:bg-(--border) border border-(--border)'
                   }`}
                 >

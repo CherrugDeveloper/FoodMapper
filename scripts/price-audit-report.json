@@ -1,0 +1,1380 @@
+{
+  "totalItems": 222,
+  "itemsWithCostCategory": 222,
+  "itemsWithPrice": 26,
+  "itemsMissingPrice": 196,
+  "items": [
+    {
+      "index": 27,
+      "id": "4",
+      "name": "Aglio e Cipolla",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 28,
+      "id": "5",
+      "name": "Zucchine",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 29,
+      "id": "6",
+      "name": "Carote",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 30,
+      "id": "7",
+      "name": "Carciofi e Scalogno",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 31,
+      "id": "19",
+      "name": "Spinaci freschi",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 32,
+      "id": "20",
+      "name": "Finocchio",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 33,
+      "id": "21",
+      "name": "Peperoni",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 34,
+      "id": "22",
+      "name": "Pomodori",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 35,
+      "id": "23",
+      "name": "Cavolfiore",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 36,
+      "id": "24",
+      "name": "Patate",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 37,
+      "id": "25",
+      "name": "Zucca (butternut)",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 38,
+      "id": "26",
+      "name": "Melanzane",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 39,
+      "id": "47",
+      "name": "Broccoli (cimette)",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 40,
+      "id": "48",
+      "name": "Asparagi",
+      "costCategory": "medium",
+      "needsPrice": 1.35
+    },
+    {
+      "index": 41,
+      "id": "49",
+      "name": "Cetriolo",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 42,
+      "id": "50",
+      "name": "Rucola",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 43,
+      "id": "51",
+      "name": "Barbabietola rossa cotta",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 44,
+      "id": "121",
+      "name": "Cavolo cinese (Napa)",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 45,
+      "id": "122",
+      "name": "Cavolo roso",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 46,
+      "id": "123",
+      "name": "Cavolo verzo",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 47,
+      "id": "124",
+      "name": "Cavolo rosso",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 48,
+      "id": "125",
+      "name": "Pomodori ciliegini",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 49,
+      "id": "126",
+      "name": "Pomodori datterini",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 50,
+      "id": "127",
+      "name": "Pomodori gialli",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 51,
+      "id": "128",
+      "name": "Bietole",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 52,
+      "id": "129",
+      "name": "Cavolo fresco",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 53,
+      "id": "130",
+      "name": "Cavolo riccio (Tall Corn)",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 54,
+      "id": "131",
+      "name": "Cavolo rosso cinese",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 55,
+      "id": "170",
+      "name": "Cavolo cinese (Napa)",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 56,
+      "id": "171",
+      "name": "Cavolo roso",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 57,
+      "id": "172",
+      "name": "Cavolo verzo",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 58,
+      "id": "173",
+      "name": "Cavolo rosso",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 59,
+      "id": "174",
+      "name": "Cavolo cinese (Napa)",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 60,
+      "id": "175",
+      "name": "Pomodori ciliegini",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 61,
+      "id": "176",
+      "name": "Cavolo fresco",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 62,
+      "id": "177",
+      "name": "Radicchio",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 63,
+      "id": "178",
+      "name": "Cavolo nero",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 64,
+      "id": "179",
+      "name": "Pomodori verdi",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 65,
+      "id": "180",
+      "name": "Pomodori bianco",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 66,
+      "id": "181",
+      "name": "Senape",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 67,
+      "id": "182",
+      "name": "Ravanelli",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 68,
+      "id": "183",
+      "name": "Patate dolci",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 69,
+      "id": "184",
+      "name": "Cavolo cinese (Napa)",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 70,
+      "id": "185",
+      "name": "Cavolo rosso cinese",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 71,
+      "id": "8",
+      "name": "Mele e Pere",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 72,
+      "id": "9",
+      "name": "Fragole e Mirtilli",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 73,
+      "id": "10",
+      "name": "Anguria",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 74,
+      "id": "27",
+      "name": "Arance",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 75,
+      "id": "103",
+      "name": "Mandarino",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 76,
+      "id": "28",
+      "name": "Kiwi",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 77,
+      "id": "29",
+      "name": "Banana (soda, non matura)",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 78,
+      "id": "30",
+      "name": "Melone cantalupo",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 79,
+      "id": "31",
+      "name": "Ananas",
+      "costCategory": "medium",
+      "needsPrice": 1.35
+    },
+    {
+      "index": 80,
+      "id": "32",
+      "name": "Ciliegie",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 81,
+      "id": "52",
+      "name": "Papaia",
+      "costCategory": "medium",
+      "needsPrice": 1.35
+    },
+    {
+      "index": 82,
+      "id": "53",
+      "name": "Lamponi",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 83,
+      "id": "54",
+      "name": "Prugne secche (senza nocciolo)",
+      "costCategory": "medium",
+      "needsPrice": 1.35
+    },
+    {
+      "index": 84,
+      "id": "55",
+      "name": "Uva (porzione controllata)",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 85,
+      "id": "132",
+      "name": "Uva bianca",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 86,
+      "id": "133",
+      "name": "Uva rossa",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 87,
+      "id": "134",
+      "name": "Pesca",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 88,
+      "id": "135",
+      "name": "Nectarine",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 89,
+      "id": "136",
+      "name": "Fichi freschi",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 90,
+      "id": "137",
+      "name": "Albicocche",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 91,
+      "id": "138",
+      "name": "Abete (pompelmo)",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 92,
+      "id": "139",
+      "name": "Limone",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 93,
+      "id": "140",
+      "name": "Pompelmo grande",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 94,
+      "id": "11",
+      "name": "Latte vaccino e Formaggi freschi",
+      "costCategory": "high",
+      "needsPrice": 2.5
+    },
+    {
+      "index": 95,
+      "id": "12",
+      "name": "Parmigiano Reggiano (grattugiato)",
+      "costCategory": "high",
+      "needsPrice": 2.5
+    },
+    {
+      "index": 96,
+      "id": "13",
+      "name": "Uova",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 97,
+      "id": "14",
+      "name": "Legumi (Fagioli, Lenticchie comuni)",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 98,
+      "id": "33",
+      "name": "Petto di Pollo",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 99,
+      "id": "100",
+      "name": "Petto di Tacchino",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 100,
+      "id": "141",
+      "name": "Petto di Tacchino confit",
+      "costCategory": "medium",
+      "needsPrice": 1.35
+    },
+    {
+      "index": 101,
+      "id": "142",
+      "name": "Pomodori ciliegie",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 102,
+      "id": "16",
+      "name": "Pane integrale",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 103,
+      "id": "18",
+      "name": "Pane senza glutine (fette)",
+      "costCategory": "high",
+      "needsPrice": 2.5
+    },
+    {
+      "index": 104,
+      "id": "74",
+      "name": "Farina di riso",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 105,
+      "id": "34",
+      "name": "Sardine (in scatola)",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 106,
+      "id": "35",
+      "name": "Tofu",
+      "costCategory": "medium",
+      "needsPrice": 1.35
+    },
+    {
+      "index": 107,
+      "id": "36",
+      "name": "Yogurt greco",
+      "costCategory": "medium",
+      "needsPrice": 1.35
+    },
+    {
+      "index": 108,
+      "id": "57",
+      "name": "Tempeh",
+      "costCategory": "medium",
+      "needsPrice": 1.35
+    },
+    {
+      "index": 109,
+      "id": "92",
+      "name": "Ricotta",
+      "costCategory": "medium",
+      "needsPrice": 1.35
+    },
+    {
+      "index": 110,
+      "id": "37",
+      "name": "Olio EVO (extra vergine)",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 111,
+      "id": "38",
+      "name": "Mandorle",
+      "costCategory": "medium",
+      "needsPrice": 1.35
+    },
+    {
+      "index": 112,
+      "id": "39",
+      "name": "Semi di Chia",
+      "costCategory": "medium",
+      "needsPrice": 1.35
+    },
+    {
+      "index": 113,
+      "id": "40",
+      "name": "Semi di Zucca",
+      "costCategory": "medium",
+      "needsPrice": 1.35
+    },
+    {
+      "index": 114,
+      "id": "41",
+      "name": "Cioccolato fondente",
+      "costCategory": "medium",
+      "needsPrice": 1.35
+    },
+    {
+      "index": 115,
+      "id": "67",
+      "name": "Ghee (burro chiarificato)",
+      "costCategory": "medium",
+      "needsPrice": 1.35
+    },
+    {
+      "index": 116,
+      "id": "68",
+      "name": "Noci",
+      "costCategory": "medium",
+      "needsPrice": 1.35
+    },
+    {
+      "index": 117,
+      "id": "72",
+      "name": "Olive",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 118,
+      "id": "73",
+      "name": "Pinoli",
+      "costCategory": "high",
+      "needsPrice": 2.5
+    },
+    {
+      "index": 119,
+      "id": "83",
+      "name": "Olio di Sesamo",
+      "costCategory": "medium",
+      "needsPrice": 1.35
+    },
+    {
+      "index": 120,
+      "id": "42",
+      "name": "Miele",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 121,
+      "id": "143",
+      "name": "Orzo perlato",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 122,
+      "id": "144",
+      "name": "Farro decorticato",
+      "costCategory": "medium",
+      "needsPrice": 1.35
+    },
+    {
+      "index": 123,
+      "id": "145",
+      "name": "Riso rosso",
+      "costCategory": "medium",
+      "needsPrice": 1.35
+    },
+    {
+      "index": 124,
+      "id": "146",
+      "name": "Riso nero",
+      "costCategory": "medium",
+      "needsPrice": 1.35
+    },
+    {
+      "index": 125,
+      "id": "147",
+      "name": "Riso soffiato",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 126,
+      "id": "148",
+      "name": "Cornflakes",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 127,
+      "id": "149",
+      "name": "Muesli senza frutta secca",
+      "costCategory": "medium",
+      "needsPrice": 1.35
+    },
+    {
+      "index": 128,
+      "id": "150",
+      "name": "Gallette di riso",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 129,
+      "id": "151",
+      "name": "Crackers di riso",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 130,
+      "id": "152",
+      "name": "Grissini",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 131,
+      "id": "153",
+      "name": "Couscous",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 132,
+      "id": "154",
+      "name": "Bulgur",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 133,
+      "id": "155",
+      "name": "Pasta di riso",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 134,
+      "id": "156",
+      "name": "Pasta di mais",
+      "costCategory": "medium",
+      "needsPrice": 1.35
+    },
+    {
+      "index": 135,
+      "id": "157",
+      "name": "Gnocchi di patate",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 136,
+      "id": "158",
+      "name": "Polenta istantanea",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 137,
+      "id": "159",
+      "name": "Castagne",
+      "costCategory": "medium",
+      "needsPrice": 1.35
+    },
+    {
+      "index": 138,
+      "id": "160",
+      "name": "Farina di castagne",
+      "costCategory": "high",
+      "needsPrice": 2.5
+    },
+    {
+      "index": 139,
+      "id": "161",
+      "name": "Petto di Pollo (cotto)",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 140,
+      "id": "162",
+      "name": "Coscia di pollo (senza pelle)",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 141,
+      "id": "163",
+      "name": "Filetto di manzo",
+      "costCategory": "high",
+      "needsPrice": 2.5
+    },
+    {
+      "index": 142,
+      "id": "164",
+      "name": "Macinato di manzo magro",
+      "costCategory": "medium",
+      "needsPrice": 1.35
+    },
+    {
+      "index": 143,
+      "id": "165",
+      "name": "Filetto di maiale",
+      "costCategory": "medium",
+      "needsPrice": 1.35
+    },
+    {
+      "index": 144,
+      "id": "166",
+      "name": "Prosciutto crudo",
+      "costCategory": "medium",
+      "needsPrice": 1.35
+    },
+    {
+      "index": 145,
+      "id": "167",
+      "name": "Bresaola",
+      "costCategory": "high",
+      "needsPrice": 2.5
+    },
+    {
+      "index": 146,
+      "id": "168",
+      "name": "Tonno in scatola (al naturale)",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 147,
+      "id": "169",
+      "name": "Salmone fresco",
+      "costCategory": "high",
+      "needsPrice": 2.5
+    },
+    {
+      "index": 148,
+      "id": "170b",
+      "name": "Sgombro",
+      "costCategory": "medium",
+      "needsPrice": 1.35
+    },
+    {
+      "index": 149,
+      "id": "171b",
+      "name": "Orata",
+      "costCategory": "medium",
+      "needsPrice": 1.35
+    },
+    {
+      "index": 150,
+      "id": "172b",
+      "name": "Branzino",
+      "costCategory": "high",
+      "needsPrice": 2.5
+    },
+    {
+      "index": 151,
+      "id": "173b",
+      "name": "Merluzzo",
+      "costCategory": "medium",
+      "needsPrice": 1.35
+    },
+    {
+      "index": 152,
+      "id": "174b",
+      "name": "Gamberetti",
+      "costCategory": "medium",
+      "needsPrice": 1.35
+    },
+    {
+      "index": 153,
+      "id": "175b",
+      "name": "Lenticchie cotte",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 154,
+      "id": "176b",
+      "name": "Ceci cotti",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 155,
+      "id": "177b",
+      "name": "Fagioli cannellini cotti",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 156,
+      "id": "178b",
+      "name": "Edamame",
+      "costCategory": "medium",
+      "needsPrice": 1.35
+    },
+    {
+      "index": 157,
+      "id": "179b",
+      "name": "Mozzarella",
+      "costCategory": "medium",
+      "needsPrice": 1.35
+    },
+    {
+      "index": 158,
+      "id": "180b",
+      "name": "Formaggio fresco spalmabile",
+      "costCategory": "medium",
+      "needsPrice": 1.35
+    },
+    {
+      "index": 159,
+      "id": "181b",
+      "name": "Feta",
+      "costCategory": "medium",
+      "needsPrice": 1.35
+    },
+    {
+      "index": 160,
+      "id": "182b",
+      "name": "Lattuga",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 161,
+      "id": "183b",
+      "name": "Sedano",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 162,
+      "id": "184b",
+      "name": "Fagiolini",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 163,
+      "id": "185b",
+      "name": "Piselli",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 164,
+      "id": "186b",
+      "name": "Carciofo (cuori)",
+      "costCategory": "medium",
+      "needsPrice": 1.35
+    },
+    {
+      "index": 165,
+      "id": "187b",
+      "name": "Indivia",
+      "costCategory": "medium",
+      "needsPrice": 1.35
+    },
+    {
+      "index": 166,
+      "id": "188b",
+      "name": "Scarola",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 167,
+      "id": "189b",
+      "name": "Porri",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 168,
+      "id": "190b",
+      "name": "Ravanello",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 169,
+      "id": "191b",
+      "name": "Topinambur",
+      "costCategory": "medium",
+      "needsPrice": 1.35
+    },
+    {
+      "index": 170,
+      "id": "192b",
+      "name": "Zucca mantovana",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 171,
+      "id": "193b",
+      "name": "Bok choy",
+      "costCategory": "medium",
+      "needsPrice": 1.35
+    },
+    {
+      "index": 172,
+      "id": "194b",
+      "name": "Daikon",
+      "costCategory": "medium",
+      "needsPrice": 1.35
+    },
+    {
+      "index": 173,
+      "id": "195b",
+      "name": "Cuori di palma",
+      "costCategory": "high",
+      "needsPrice": 2.5
+    },
+    {
+      "index": 174,
+      "id": "196b",
+      "name": "Germogli di soia",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 175,
+      "id": "197b",
+      "name": "Mela verde",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 176,
+      "id": "198b",
+      "name": "Pera",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 177,
+      "id": "199b",
+      "name": "Mirtilli",
+      "costCategory": "medium",
+      "needsPrice": 1.35
+    },
+    {
+      "index": 178,
+      "id": "200b",
+      "name": "Lampone",
+      "costCategory": "medium",
+      "needsPrice": 1.35
+    },
+    {
+      "index": 179,
+      "id": "201b",
+      "name": "More",
+      "costCategory": "medium",
+      "needsPrice": 1.35
+    },
+    {
+      "index": 180,
+      "id": "202b",
+      "name": "Mango",
+      "costCategory": "medium",
+      "needsPrice": 1.35
+    },
+    {
+      "index": 181,
+      "id": "203b",
+      "name": "Papaya",
+      "costCategory": "medium",
+      "needsPrice": 1.35
+    },
+    {
+      "index": 182,
+      "id": "204b",
+      "name": "Cachi",
+      "costCategory": "medium",
+      "needsPrice": 1.35
+    },
+    {
+      "index": 183,
+      "id": "205b",
+      "name": "Melograno",
+      "costCategory": "medium",
+      "needsPrice": 1.35
+    },
+    {
+      "index": 184,
+      "id": "206b",
+      "name": "Cocco fresco",
+      "costCategory": "medium",
+      "needsPrice": 1.35
+    },
+    {
+      "index": 185,
+      "id": "207b",
+      "name": "Avocado",
+      "costCategory": "medium",
+      "needsPrice": 1.35
+    },
+    {
+      "index": 186,
+      "id": "208b",
+      "name": "Datteri",
+      "costCategory": "medium",
+      "needsPrice": 1.35
+    },
+    {
+      "index": 187,
+      "id": "209b",
+      "name": "Fichi secchi",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 188,
+      "id": "210b",
+      "name": "Albume (chiara d\"uovo)",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 189,
+      "id": "211b",
+      "name": "Tuorlo d\"uovo",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 190,
+      "id": "212b",
+      "name": "Petto d\"anatra",
+      "costCategory": "high",
+      "needsPrice": 2.5
+    },
+    {
+      "index": 191,
+      "id": "213b",
+      "name": "Coniglio",
+      "costCategory": "medium",
+      "needsPrice": 1.35
+    },
+    {
+      "index": 192,
+      "id": "214b",
+      "name": "Seitan",
+      "costCategory": "medium",
+      "needsPrice": 1.35
+    },
+    {
+      "index": 193,
+      "id": "215b",
+      "name": "Lenticchie rosse decorticate cotte",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 194,
+      "id": "216b",
+      "name": "Yogurt bianco naturale",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 195,
+      "id": "217b",
+      "name": "Kefir",
+      "costCategory": "medium",
+      "needsPrice": 1.35
+    },
+    {
+      "index": 196,
+      "id": "218b",
+      "name": "Burro",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 197,
+      "id": "219b",
+      "name": "Pesto (senza aglio)",
+      "costCategory": "medium",
+      "needsPrice": 1.35
+    },
+    {
+      "index": 198,
+      "id": "220b",
+      "name": "Passata di pomodoro",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 199,
+      "id": "221b",
+      "name": "Aceto di mele",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 200,
+      "id": "222b",
+      "name": "Salsa di soia",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 201,
+      "id": "223b",
+      "name": "Limone (succo)",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 202,
+      "id": "224b",
+      "name": "Tahina (crema di sesamo)",
+      "costCategory": "medium",
+      "needsPrice": 1.35
+    },
+    {
+      "index": 203,
+      "id": "225b",
+      "name": "Hummus (senza aglio)",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 204,
+      "id": "226b",
+      "name": "Maionese",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 205,
+      "id": "227b",
+      "name": "Senape (salsa)",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 206,
+      "id": "228b",
+      "name": "Brodo vegetale",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 207,
+      "id": "229b",
+      "name": "Acqua",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 208,
+      "id": "43",
+      "name": "Sciroppo d\"acero",
+      "costCategory": "medium",
+      "needsPrice": 1.35
+    },
+    {
+      "index": 209,
+      "id": "44",
+      "name": "Zenzero fresco",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 210,
+      "id": "60",
+      "name": "Curcuma in polvere",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 211,
+      "id": "65",
+      "name": "Acqua minerale",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 212,
+      "id": "66",
+      "name": "Latte di avena",
+      "costCategory": "medium",
+      "needsPrice": 1.35
+    },
+    {
+      "index": 213,
+      "id": "230c",
+      "name": "Focaccia",
+      "costCategory": "medium",
+      "needsPrice": 1.35
+    },
+    {
+      "index": 214,
+      "id": "230d",
+      "name": "Ricotta salata",
+      "costCategory": "medium",
+      "needsPrice": 1.35
+    },
+    {
+      "index": 215,
+      "id": "230e",
+      "name": "Salsiccia",
+      "costCategory": "medium",
+      "needsPrice": 1.35
+    },
+    {
+      "index": 216,
+      "id": "230f",
+      "name": "Fagioli borlotti",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 217,
+      "id": "230g",
+      "name": "Broccolini",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 218,
+      "id": "230h",
+      "name": "Carciofi",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 219,
+      "id": "230i",
+      "name": "Porro",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 220,
+      "id": "230j",
+      "name": "Fiori di zucca",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 221,
+      "id": "230k",
+      "name": "Patate lesse",
+      "costCategory": "low",
+      "needsPrice": 0.4
+    },
+    {
+      "index": 222,
+      "id": "230l",
+      "name": "Prosciutto cotto",
+      "costCategory": "medium",
+      "needsPrice": 1.35
+    }
+  ]
+}

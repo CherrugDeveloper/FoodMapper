@@ -49,12 +49,10 @@ function parseChangelog(content: string) {
       'Added': 'features',
       'Changed': 'improvements',
       'Fixed': 'fixes',
-      'Tests': 'improvements',
       // Italian
       'Aggiunto': 'features',
       'Modificato': 'improvements',
       'Corretto': 'fixes',
-      'Test': 'improvements',
       // German
       'Hinzugefügt': 'features',
       'Geändert': 'improvements',
@@ -126,18 +124,28 @@ export default function Changelog({ showHeader = true }: ChangelogProps) {
 
   // Load language-specific changelog if available
   useEffect(() => {
-    const lang = i18n.language;
+    const lang = i18n.language || 'it';
     // Normalize language code: it-IT -> it, en-US -> en, etc.
-    const normalizedLang = lang.split('-')[0];
-    // Vite glob patterns are relative to the file location
-    const key = `../../CHANGELOG.${normalizedLang}.md?raw`;
+    const normalizedLang = lang.split('-')[0].toLowerCase();
     
     const modules = changelogModules as Record<string, { default: string }>;
+    
+    // Try exact match first, then look for the key in the modules
+    const key = `../../CHANGELOG.${normalizedLang}.md?raw`;
     const module = modules[key];
+    
     if (module) {
       setChangelogContent(module.default);
     } else {
-      setChangelogContent(changelogRaw);
+      // Fallback: search for a module that ends with the expected pattern
+      const fallbackKey = Object.keys(modules).find(k =>
+        k.toLowerCase().endsWith(`changelog.${normalizedLang}.md?raw`)
+      );
+      if (fallbackKey && modules[fallbackKey]) {
+        setChangelogContent(modules[fallbackKey].default);
+      } else {
+        setChangelogContent(changelogRaw);
+      }
     }
   }, [i18n.language]);
 

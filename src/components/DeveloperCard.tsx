@@ -131,8 +131,8 @@ export default function DeveloperCard({ showHeader = true }: DeveloperCardProps)
               <span aria-hidden="true">❤️</span>
               {t('developer.support_title')}
             </h3>
-            <p className="text-(--text) text-sm sm:text-base mb-4 text-center">{t('developer.support_description')}</p>
-            <div className="flex flex-col sm:flex-row items-stretch justify-center gap-2 sm:gap-3 flex-wrap">
+            <p className="text-(--text) text-sm sm:text-base mb-4 text-center max-w-2xl mx-auto">{t('developer.support_description')}</p>
+            <div className="flex flex-col sm:flex-row items-stretch justify-center gap-2 sm:gap-3 flex-wrap w-full">
               {donationLinks.map((donation) => {
                 if (donation.type === 'paypal') {
                   return (
@@ -140,7 +140,7 @@ export default function DeveloperCard({ showHeader = true }: DeveloperCardProps)
                       key={donation.label}
                       ref={paypalContainerRef}
                       id="paypal-container-SANC9MUHSXD9N"
-                      className="w-full sm:w-auto flex-shrink-0 h-14 flex items-center justify-center"
+                      className="w-full sm:w-auto flex-shrink-0 min-w-[120px] h-14 flex items-center justify-center"
                     />
                   );
                 }
@@ -185,7 +185,7 @@ export default function DeveloperCard({ showHeader = true }: DeveloperCardProps)
               <span aria-hidden="true">🛠️</span>
               {t('developer.support_links_title')}
             </h3>
-            <div className="flex flex-wrap justify-center gap-2 sm:gap-3">
+            <div className="flex flex-wrap justify-center gap-2 sm:gap-3 w-full">
               {supportLinks.map((link) => (
                 <a
                   key={link.label}
@@ -208,7 +208,7 @@ export default function DeveloperCard({ showHeader = true }: DeveloperCardProps)
               <span aria-hidden="true">📧</span>
               {t('developer.contact_title')}
             </h3>
-            <p className="text-(--text) text-sm sm:text-base mb-4 text-center">{t('developer.contact_description')}</p>
+            <p className="text-(--text) text-sm sm:text-base mb-4 text-center max-w-2xl mx-auto">{t('developer.contact_description')}</p>
             <div className="flex justify-center">
               <a
                 href="mailto:foodmappersupport@gmail.com"
