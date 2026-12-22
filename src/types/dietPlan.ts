@@ -184,6 +184,7 @@ export interface ShoppingListItem {
   daysNeeded: number[]; // day indices
   isPurchased: boolean;
   purchasedAt?: string;
+  costPer100g?: number;
 }
 
 export interface ShoppingList {

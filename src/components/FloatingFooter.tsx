@@ -559,7 +559,7 @@ export default function FloatingFooter() {
               testId="fob-changelog-btn"
             />
             <FooterSubmenuItem
-              icon="👨\u200d💻"
+              icon="👨‍💻"
               label={t("tab_developer") || "Developer"}
               onClick={() => {
                 setShowMenu(false);

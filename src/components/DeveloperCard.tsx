@@ -1,4 +1,4 @@
-import { useEffect, useRef, useCallback } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSafeTranslation } from '../hooks/useSafeTranslation';
 import heroImage from '../assets/hero.png';
 
@@ -24,82 +24,86 @@ const REPO_OWNER = 'CherrugDeveloper';
 const REPO_NAME = 'FoodMapper';
 const REPO_URL = `https://github.com/${REPO_OWNER}/${REPO_NAME}`;
 
-export default function DeveloperCard({ showHeader = true }: DeveloperCardProps) {
-  const { t } = useSafeTranslation();
-  const paypalContainerRef = useRef<HTMLDivElement | null>(null);
-  const isInitialized = useRef(false);
+const PAYPAL_BUTTON_ID = 'SANC9MUHSXD9N';
+const PAYPAL_SCRIPT_URL = `https://www.paypal.com/sdk/js?client-id=BAAkVEoKhdqm-B8Rk68H4kq7hbjeoBZp2-hA_RBRn2FayYYfLYOQPWtlwpjSR7MyZ15PD68Gqivu9ScenI&components=hosted-buttons&disable-funding=venmo&currency=EUR`;
 
-  const renderFallback = useCallback((container: HTMLDivElement) => {
-    const fallbackText = t('developer.paypal_fallback');
-    const link = document.createElement('a');
-    link.href = 'https://www.paypal.com/donate/?hosted_button_id=SANC9MUHSXD9N';
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    link.className = 'flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-(--bg) border border-(--border) text-(--text) hover:border-(--accent) hover:text-(--accent) hover:bg-(--accent)/5 transition-all w-full h-14';
-    link.setAttribute('aria-label', 'Donate with PayPal');
-    const heart = document.createElement('span');
-    heart.setAttribute('aria-hidden', 'true');
-    heart.textContent = '💙';
-    const label = document.createElement('span');
-    label.className = 'font-medium';
-    label.textContent = fallbackText;
-    link.append(heart, label);
-    container.appendChild(link);
-  }, [t]);
+/**
+ * Hook personalizzato per l'inizializzazione del pulsante PayPal
+ * Gestisce lo script PayPal in modo ottimizzato con gestione errori e fallback
+ */
+function usePayPalButton(
+  containerRef: React.RefObject<HTMLDivElement | null>,
+  buttonId: string,
+  scriptUrl: string
+) {
+  const [isLoaded, setIsLoaded] = useState(false);
+  const [hasError, setHasError] = useState(false);
+  const isInitializingRef = useRef(false);
 
-  const initializePayPal = useCallback((container: HTMLDivElement) => {
-    if (isInitialized.current || container.dataset.paypalInitialized) return;
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container || isLoaded || hasError) return;
 
-    container.dataset.paypalInitialized = 'true';
-    isInitialized.current = true;
+    if (isInitializingRef.current) return;
+    isInitializingRef.current = true;
+
+    // Timeout di sicurezza per test/ambienti offline (2 secondi)
+    const timeoutId = setTimeout(() => {
+      if (!isLoaded) {
+        setHasError(true);
+        isInitializingRef.current = false;
+      }
+    }, 2000);
 
     const script = document.createElement('script');
-    script.src = 'https://www.paypal.com/sdk/js?client-id=BAAkVEoKhdqm-B8Rk68H4kq7hbjeoBZp2-hA_RBRn2FayYYfLYOQPWtlwpjSR7MyZ15PD68Gqivu9ScenI&components=hosted-buttons&disable-funding=venmo&currency=EUR';
+    script.src = scriptUrl;
     script.async = true;
     script.crossOrigin = 'anonymous';
+
     script.onload = () => {
+      clearTimeout(timeoutId);
       if (window.paypal) {
         try {
-          window.paypal.HostedButtons({
-            hostedButtonId: 'SANC9MUHSXD9N',
-          }).render('#paypal-container-SANC9MUHSXD9N');
-
-          // Verify button was rendered, add fallback if not after a short delay
-          setTimeout(() => {
-            if (container && !container.querySelector('iframe, .paypal-hosted-button')) {
-              renderFallback(container);
-            }
-          }, 2000);
+          window.paypal.HostedButtons({ hostedButtonId: buttonId }).render(`#paypal-container-${buttonId}`);
+          setIsLoaded(true);
         } catch (error) {
           console.error('PayPal button render error:', error);
-          renderFallback(container);
+          setHasError(true);
         }
       } else {
         console.warn('PayPal SDK loaded but window.paypal not available');
-        renderFallback(container);
+        setHasError(true);
       }
+      isInitializingRef.current = false;
     };
+
     script.onerror = () => {
+      clearTimeout(timeoutId);
       console.warn('PayPal SDK failed to load');
-      renderFallback(container);
+      setHasError(true);
+      isInitializingRef.current = false;
     };
+
     document.head.appendChild(script);
-  }, [renderFallback]);
 
-  // Use a callback ref to ensure PayPal initializes when the element is actually in the DOM
-  const setPaypalContainerRef = useCallback((node: HTMLDivElement | null) => {
-    paypalContainerRef.current = node;
-    if (node && !isInitialized.current && !node.dataset.paypalInitialized) {
-      initializePayPal(node);
-    }
-  }, [initializePayPal]);
+    return () => {
+      clearTimeout(timeoutId);
+      isInitializingRef.current = false;
+    };
+  }, [containerRef, buttonId, scriptUrl, isLoaded, hasError]);
 
-  // Also handle case where component re-renders but ref was already set (e.g., modal open/close)
-  useEffect(() => {
-    if (paypalContainerRef.current && !isInitialized.current && !paypalContainerRef.current.dataset.paypalInitialized) {
-      initializePayPal(paypalContainerRef.current);
-    }
-  }, [initializePayPal]);
+  return { isLoaded, hasError };
+}
+
+export default function DeveloperCard({ showHeader = true }: DeveloperCardProps) {
+  const { t } = useSafeTranslation();
+  const paypalContainerRef = useRef<HTMLDivElement | null>(null);
+
+  const { isLoaded, hasError } = usePayPalButton(
+    paypalContainerRef,
+    PAYPAL_BUTTON_ID,
+    PAYPAL_SCRIPT_URL
+  );
 
   const donationLinks: DonationLink[] = [
     {
@@ -172,13 +176,27 @@ export default function DeveloperCard({ showHeader = true }: DeveloperCardProps)
                 return (
                   <div
                     key={donation.label}
-                    ref={setPaypalContainerRef}
-                    id="paypal-container-SANC9MUHSXD9N"
+                    ref={paypalContainerRef}
+                    id={`paypal-container-${PAYPAL_BUTTON_ID}`}
                     className="w-full sm:w-auto flex-shrink-0 min-w-[140px] h-14 flex items-center justify-center relative"
                     style={{ isolation: 'isolate' }}
-                  />
+                  >
+                    {(hasError || !isLoaded) && (
+                      <a
+                        href={`https://www.paypal.com/donate/?hosted_button_id=${PAYPAL_BUTTON_ID}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-(--bg) border border-(--border) text-(--text) hover:border-(--accent) hover:text-(--accent) hover:bg-(--accent)/5 transition-all h-14 text-sm sm:text-base min-w-[110px]"
+                        aria-label="Donate with PayPal"
+                      >
+                        <span aria-hidden="true">💙</span>
+                        <span className="font-medium">{t('developer.paypal_fallback')}</span>
+                      </a>
+                    )}
+                  </div>
                 );
               }
+
               if (donation.type === 'bmc') {
                 return (
                   <a
@@ -186,7 +204,7 @@ export default function DeveloperCard({ showHeader = true }: DeveloperCardProps)
                     href={donation.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-(--bg) border border-(--border) text-(--text) hover:border-(--accent) hover:text-(--accent) hover:bg-(--accent)/5 transition-all text-sm sm:text-base h-14 min-w-[110px]"
+                    className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-(--bg) text-(--text) hover:bg-(--accent)/5 transition-all text-sm sm:text:base h-14 min-w-[110px]"
                     aria-label={donation.label}
                   >
                     <img
@@ -197,6 +215,7 @@ export default function DeveloperCard({ showHeader = true }: DeveloperCardProps)
                   </a>
                 );
               }
+
               return (
                 <a
                   key={donation.label}

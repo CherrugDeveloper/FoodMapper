@@ -53,6 +53,7 @@ export interface CustomShoppingListItem {
   unit: ShoppingUnit;
   unitValue?: number;
   estimatedCost?: number;
+  costPer100g?: number;
 }
 
 export interface UseShoppingListOptions {
@@ -157,9 +158,14 @@ export function useShoppingList(options: UseShoppingListOptions = {}) {
           const existing = aggregated.get(portion.foodId);
           if (existing) {
             // Sum grams and unitValue (for whole-unit foods like eggs, potatoes)
+            const newTotalGrams = existing.totalGrams + portion.grams;
+            const costPer100g = existing.costPer100g ?? 0;
+            const newEstimatedCost = Math.round((newTotalGrams / 100) * costPer100g * 100) / 100;
+
             aggregated.set(portion.foodId, {
               ...existing,
-              totalGrams: existing.totalGrams + portion.grams,
+              totalGrams: newTotalGrams,
+              estimatedCost: newEstimatedCost,
               unitValue:
                 existing.unitValue !== undefined || portion.unitValue !== undefined
                   ? (existing.unitValue ?? 0) + (portion.unitValue ?? 0)
@@ -167,40 +173,41 @@ export function useShoppingList(options: UseShoppingListOptions = {}) {
               daysNeeded: [...existing.daysNeeded, day.dayIndex],
             });
           } else {
-            // Get price from FOODS_DATABASE (pricePer100g) or calculate from category
-            const foodItem = FOODS_DATABASE.find((food) => food.id === portion.foodId);
-            const category = foodItem?.category ?? 'Condimenti/Altro';
-            const subCategory = foodItem?.subCategory;
-            
-            // Priority: pricePer100g > category-specific price > costCategory fallback
-            let costPer100g: number;
-            if (foodItem?.pricePer100g !== undefined) {
-              costPer100g = foodItem.pricePer100g;
-            } else if (subCategory && PRICES_EUR_PER_100G[subCategory]) {
-              costPer100g = PRICES_EUR_PER_100G[subCategory];
-            } else if (PRICES_EUR_PER_100G[category]) {
-              costPer100g = PRICES_EUR_PER_100G[category];
-            } else if (foodItem?.costCategory && COST_PER_100G_FALLBACK[foodItem.costCategory]) {
-              costPer100g = COST_PER_100G_FALLBACK[foodItem.costCategory];
-            } else {
-              costPer100g = 1.0;
-            }
-            
-            // Estimate cost: (grams / 100) * costPer100g, rounded to 2 decimals
-            const estimatedCost = Math.round((portion.grams / 100) * costPer100g * 100) / 100;
+          // Get price from FOODS_DATABASE (pricePer100g) or calculate from category
+          const foodItem = FOODS_DATABASE.find((food) => food.id === portion.foodId);
+          const category = foodItem?.category ?? 'Condimenti/Altro';
+          const subCategory = foodItem?.subCategory;
+          
+          // Priority: pricePer100g > category-specific price > costCategory fallback
+          let costPer100g: number;
+          if (foodItem?.pricePer100g !== undefined) {
+            costPer100g = foodItem.pricePer100g;
+          } else if (subCategory && PRICES_EUR_PER_100G[subCategory]) {
+            costPer100g = PRICES_EUR_PER_100G[subCategory];
+          } else if (PRICES_EUR_PER_100G[category]) {
+            costPer100g = PRICES_EUR_PER_100G[category];
+          } else if (foodItem?.costCategory && COST_PER_100G_FALLBACK[foodItem.costCategory]) {
+            costPer100g = COST_PER_100G_FALLBACK[foodItem.costCategory];
+          } else {
+            costPer100g = 1.0;
+          }
+          
+          // Estimate cost: (grams / 100) * costPer100g, rounded to 2 decimals
+          const estimatedCost = Math.round((portion.grams / 100) * costPer100g * 100) / 100;
 
-            aggregated.set(portion.foodId, {
-              foodId: portion.foodId,
-              foodName: portion.foodName,
-              category,
-              totalGrams: portion.grams,
-              unit: portion.grams >= 1000 ? 'kg' as FoodUnit : 'g' as FoodUnit,
-              unitValue: portion.unitValue,
-              estimatedCost,
-              daysNeeded: [day.dayIndex],
-              isPurchased: !!purchasedItems[portion.foodId],
-              purchasedAt: purchasedItems[portion.foodId] || undefined,
-            });
+          aggregated.set(portion.foodId, {
+            foodId: portion.foodId,
+            foodName: portion.foodName,
+            category,
+            totalGrams: portion.grams,
+            unit: portion.grams >= 1000 ? 'kg' as FoodUnit : 'g' as FoodUnit,
+            unitValue: portion.unitValue,
+            estimatedCost,
+            costPer100g,
+            daysNeeded: [day.dayIndex],
+            isPurchased: !!purchasedItems[portion.foodId],
+            purchasedAt: purchasedItems[portion.foodId] || undefined,
+          });
           }
         });
       });
@@ -276,10 +283,15 @@ export function useShoppingList(options: UseShoppingListOptions = {}) {
         
         // Round to package size
         const { quantity, unit } = roundToPackageSize(Math.round(weekGrams), item.category);
+        const finalGrams = quantity * (unit === 'kg' ? 1000 : 1);
+        const weekEstimatedCost = item.costPer100g
+          ? Math.round((finalGrams / 100) * item.costPer100g * 100) / 100
+          : item.estimatedCost; // Fallback for custom items without costPer100g
         
         return {
           ...item,
-          totalGrams: quantity * (unit === 'kg' ? 1000 : 1),
+          totalGrams: finalGrams,
+          estimatedCost: weekEstimatedCost,
           unit,
           daysNeeded: daysInWeek,
         };

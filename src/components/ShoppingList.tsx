@@ -327,13 +327,6 @@ export default function ShoppingList() {
         </div>
       </div>
 
-      {/* Week Indicator - shows current week number */}
-      <div className="mb-4 p-3 sm:p-4 rounded-xl bg-(--code-bg) border border-(--border)">
-        <p className="text-sm text-(--text-h) font-medium">
-          {t('shopping.current_week', { defaultValue: 'Settimana corrente' })}: {activeWeek + 1} {t('shopping.of_total_weeks', { defaultValue: 'di {{total}}', total: weeklyTrips.length })}
-        </p>
-      </div>
-
       {/* Week Navigation */}
       {weeklyTrips.length > 1 && (
         <div className="mb-4 flex items-center justify-between gap-2">

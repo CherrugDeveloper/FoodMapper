@@ -745,6 +745,7 @@
   "tab_developer": "Developer",
   "tab_meds": "Medication",
   "tab_water": "Water",
+  "tab_tutorial": "Tutorial",
   "workout_synced_calories_week": "Calories synced this week: {calories} kcal",
   "fitness_connection_error": "Connection error",
   "fitness_not_connected": "Provider not connected",
