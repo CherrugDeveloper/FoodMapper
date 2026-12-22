@@ -130,7 +130,7 @@ function getDefaultPlan(t?: (key: string, options?: Record<string, unknown>) => 
 function suggestedDuration(exerciseId: string): string {
   const exercise = getExerciseById(exerciseId);
   if (!exercise) return '30 min';
-  return exercise.recommendedSetsReps;
+  return `${exercise.recommendedDurationMin} min`;
 }
 
 function parseDuration(durationStr: string): number {

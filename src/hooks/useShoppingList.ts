@@ -38,10 +38,11 @@ const PRICES_EUR_PER_100G: Record<string, number> = {
 };
 
 // Prezzi per costCategory come fallback (EUR per 100g)
+// Aggiornati in base a price-audit-report.json (valori medioitaliani 2024)
 const COST_PER_100G_FALLBACK: Record<string, number> = {
-  low: 0.40,    // Prodotti base economici (riso, patate)
-  medium: 1.20, // Prodotti medio (verdure, cereali integrali)
-  high: 2.80,   // Prodotti premium (formaggi, carne, specie)
+  low: 0.40,    // Prodotti base economici (riso, patate, verdure)
+  medium: 1.35, // Prodotti medio (frutta, formaggi leggeri, carne pollo)
+  high: 2.50,   // Prodotti premium (formaggi stagionati, carne di respe, frutta secca)
 };
 
 export interface CustomShoppingListItem {

@@ -1,6 +1,8 @@
+import { useState, useMemo } from 'react';
 import { useWorkoutPlan } from '../hooks/useWorkoutPlan';
 import WorkoutDayCard from './workout/WorkoutDayCard';
 import { useSafeTranslation } from '../hooks/useSafeTranslation';
+import WorkoutTimer from './workout/WorkoutTimer';
 
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
 
@@ -26,6 +28,34 @@ export default function WorkoutPlan() {
     goToNextWeek,
   } = useWorkoutPlan();
 
+  // Timer state
+  const [showTimer, setShowTimer] = useState(false);
+
+  // Costruisci l'elenco degli esercizi per il timer
+  const timerExercises = useMemo(() => {
+    return DAYS.map(day => {
+      const dayPlan = workoutPlan[day];
+      if (!dayPlan) return null;
+      
+      // Se ci sono esercizi specifici, usali; altrimenti crea un'entrata base
+      if (dayPlan.exercises && dayPlan.exercises.length > 0) {
+        return dayPlan.exercises.map(ex => ({
+          exerciseId: ex.exerciseId,
+          durationMin: ex.durationMin ?? settings.sessionDurationMin
+        }));
+      }
+      
+      // Esercizio singolo della giornata
+      return [{
+        exerciseId: dayPlan.exerciseId,
+        durationMin: settings.sessionDurationMin
+      }];
+    }).filter(Boolean).flat() as Array<{ exerciseId: string; durationMin: number }>;
+  }, [workoutPlan, settings.sessionDurationMin]);
+
+  // Verifica se ci sono esercizi da eseguire
+  const hasExercises = timerExercises.length > 0;
+
   // Return null when workout is disabled to hide the page completely
   if (!isWorkoutEnabled) {
     return null;
@@ -49,6 +79,14 @@ export default function WorkoutPlan() {
             >
               {t('workout_go_to_diet', { defaultValue: 'Vai alla dieta' })}
             </button>
+            {hasExercises && (
+              <button
+                onClick={() => setShowTimer(true)}
+                className="flex-1 sm:flex-none px-3 py-2 rounded-lg bg-(--code-bg) border border-(--border) text-(--text-h) font-medium hover:border-(--accent) hover:text-(--accent) transition text-xs sm:text-sm"
+              >
+                {t('workout_start_session')}
+              </button>
+            )}
           </div>
         )}
       </div>
@@ -75,6 +113,15 @@ export default function WorkoutPlan() {
           </button>
         </div>
       </div>
+
+      {/* Timer Modal */}
+      {showTimer && (
+        <WorkoutTimer
+          exercises={timerExercises}
+          onComplete={() => setShowTimer(false)}
+          onClose={() => setShowTimer(false)}
+        />
+      )}
 
       {/* Weekly Plan */}
       <div className="space-y-6">
