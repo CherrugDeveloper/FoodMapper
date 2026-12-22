@@ -204,7 +204,7 @@ export default function DeveloperCard({ showHeader = true }: DeveloperCardProps)
                     href={donation.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-(--bg) border-0 text-(--text) hover:bg-(--accent)/5 transition-all text-sm sm:text:base h-14 min-w-[110px]"
+                    className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-(--bg) border-0 text-(--text) hover:bg-(--accent)/5 transition-all text-sm sm:text-base h-14 min-w-[110px]"
                     aria-label={donation.label}
                   >
                     <img

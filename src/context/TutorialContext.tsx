@@ -3,6 +3,8 @@ import type { Tutorial, TutorialProgress } from '../types/tutorial';
 
 interface TutorialContextValue {
   tutorials: Tutorial[];
+  isTutorialEnabled: (tutorialId: string) => boolean;
+  toggleTutorial: (tutorialId: string) => void;
   currentTutorial: Tutorial | null;
   currentTutorialId: string | null;
   getTutorialProgress: (tutorialId: string) => TutorialProgress | null;
@@ -26,6 +28,14 @@ export function TutorialProvider({
   tutorials: Tutorial[];
 }) {
   const [progress, setProgress] = useState<Record<string, TutorialProgress>>({});
+  const [disabledTutorials, setDisabledTutorials] = useState<Set<string>>(() => {
+    try {
+      const saved = localStorage.getItem('foodmapper_disabled_tutorials');
+      return saved ? new Set(JSON.parse(saved)) : new Set();
+    } catch {
+      return new Set();
+    }
+  });
   const [currentTutorialId, setCurrentTutorialId] = useState<string | null>(null);
 
   // Load progress from localStorage on mount
@@ -54,6 +64,27 @@ export function TutorialProvider({
       }
     });
   }, [progress]);
+
+  // Persist disabled tutorials to localStorage
+  useEffect(() => {
+    localStorage.setItem('foodmapper_disabled_tutorials', JSON.stringify(Array.from(disabledTutorials)));
+  }, [disabledTutorials]);
+
+  const isTutorialEnabled = useCallback((tutorialId: string): boolean => {
+    return !disabledTutorials.has(tutorialId);
+  }, [disabledTutorials]);
+
+  const toggleTutorial = useCallback((tutorialId: string) => {
+    setDisabledTutorials(prev => {
+      const next = new Set(prev);
+      if (next.has(tutorialId)) {
+        next.delete(tutorialId);
+      } else {
+        next.add(tutorialId);
+      }
+      return next;
+    });
+  }, []);
 
   const getTutorialProgress = useCallback((tutorialId: string): TutorialProgress | null => {
     return progress[tutorialId] || null;
@@ -113,6 +144,9 @@ export function TutorialProvider({
   }, []);
 
   const showTutorial = useCallback((tutorialId: string): boolean => {
+    // Check if enabled
+    if (!isTutorialEnabled(tutorialId)) return false;
+
     const tutorial = tutorials.find(t => t.id === tutorialId);
     if (!tutorial) return false;
     
@@ -127,7 +161,7 @@ export function TutorialProvider({
     }
     
     return true;
-  }, [tutorials, progress]);
+  }, [tutorials, progress, isTutorialEnabled]);
 
   const dismissTutorial = useCallback((tutorialId: string) => {
     setProgress(prev => {
@@ -163,6 +197,8 @@ export function TutorialProvider({
   return (
     <TutorialContext.Provider value={{
       tutorials,
+      isTutorialEnabled,
+      toggleTutorial,
       currentTutorial,
       currentTutorialId,
       getTutorialProgress,

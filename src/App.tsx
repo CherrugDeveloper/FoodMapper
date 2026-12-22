@@ -52,6 +52,7 @@ const ShoppingList = lazy(() => import('./components/ShoppingList'));
 const RecipeDetail = lazy(() => import('./components/RecipeDetail'));
 const SleepTracker = lazy(() => import('./components/SleepTracker'));
 const MedicationsPage = lazy(() => import('./components/MedicationsPage'));
+const SettingsRoute = lazy(() => import('./components/Settings'));
 const ChangelogRoute = lazy(() => import('./components/Changelog'));
 const DeveloperRoute = lazy(() => import('./components/DeveloperCard'));
 
@@ -330,6 +331,7 @@ function AppContentInner({
             <Route path="/hub" element={<EducationalHub />} />
             <Route path="/meds" element={<MedicationsPage />} />
             <Route path="/water" element={<WaterRoutes />} />
+            <Route path="/settings" element={<SettingsRoute />} />
             <Route path="/changelog" element={<ChangelogRoute />} />
             <Route path="/developer" element={<DeveloperRoute />} />
             {/* Diet and Workout routes - conditionally rendered based on enablement */}
