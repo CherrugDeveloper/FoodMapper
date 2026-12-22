@@ -118,6 +118,35 @@ function Modal({
   );
 }
 
+interface ToggleItemProps {
+  label: string;
+  enabled: boolean;
+  onChange: (enabled: boolean) => void;
+}
+
+function ToggleItem({ label, enabled, onChange }: ToggleItemProps) {
+  return (
+    <div className="flex items-center justify-between">
+      <span className="text-sm text-(--text)" data-testid={`toggle-${label.toLowerCase().replace(/\s+/g, '-')}`}>
+        {label}
+      </span>
+      <button
+        type="button"
+        onClick={() => onChange(!enabled)}
+        className={`w-10 h-5 rounded-full transition-all cursor-pointer ${
+          enabled ? 'bg-(--accent) border-(--accent)' : 'bg-(--border)'
+        }`}
+        aria-pressed={enabled}
+        aria-label={enabled ? 'Disabilita' : 'Abilita'}
+      >
+        <span className={`block w-8 h-5 rounded-full transition-transform ${
+          enabled ? 'translate-x-5 bg-white' : 'translate-x-0 bg-(--text)'
+        }`}></span>
+      </button>
+    </div>
+  );
+}
+
 function SettingsView({ onClose: _onClose, onBack: _onBack }: { onClose: () => void; onBack: () => void }) {
   const t = useSafeTranslation().t;
   const {
@@ -139,6 +168,13 @@ function SettingsView({ onClose: _onClose, onBack: _onBack }: { onClose: () => v
     waterEntries,
     addWater,
     clearWater,
+    isCalculatorEnabled,
+    isDietEnabled,
+    isWorkoutEnabled,
+    isMedicationEnabled,
+    isWaterEnabled,
+    handleEnablementChange,
+    setWaterEnabled,
   } = useAppContext();
 
   const MAX_FONT_SCALE = 1.5;
@@ -168,8 +204,50 @@ function SettingsView({ onClose: _onClose, onBack: _onBack }: { onClose: () => v
 
   return (
     <>
-      {/* Appearance */}
+      {/* Tab Visibility */}
       <div className="space-y-4">
+        <h5
+          className="text-sm font-semibold text-(--text-h) uppercase tracking-wide text-(--text-m) cursor-pointer hover:bg-(--accent)/10 rounded-lg p-2 transition-all"
+          onClick={(event) => {
+            const accordion = event.currentTarget.parentElement?.querySelector('.tab-visibility-content');
+            if (accordion) {
+              accordion.classList.toggle('hidden');
+            }
+          }}
+        >
+          {t("settings_tab_visibility") || "Visibilità Tab"}
+        </h5>
+        <div className="tab-visibility-content space-y-3 hidden">
+          <ToggleItem
+            label={t("tab_calculator") || "Calcolatore"}
+            enabled={isCalculatorEnabled}
+            onChange={(checked) => handleEnablementChange('calculator', checked)}
+          />
+          <ToggleItem
+            label={t("tab_diet") || "Dieta"}
+            enabled={isDietEnabled}
+            onChange={(checked) => handleEnablementChange('diet', checked)}
+          />
+          <ToggleItem
+            label={t("tab_workout") || "Allenamento"}
+            enabled={isWorkoutEnabled}
+            onChange={(checked) => handleEnablementChange('workout', checked)}
+          />
+          <ToggleItem
+            label={t("tab_meds") || "Farmaci"}
+            enabled={isMedicationEnabled}
+            onChange={(checked) => handleEnablementChange('meds', checked)}
+          />
+          <ToggleItem
+            label={t("tab_water") || "Acqua"}
+            enabled={isWaterEnabled}
+            onChange={(checked) => setWaterEnabled(checked)}
+          />
+        </div>
+      </div>
+
+      {/* Appearance */}
+      <div className="space-y-4 border-t border-(--border) pt-6">
         <h4 className="text-sm font-semibold text-(--text-h) uppercase tracking-wide text-(--text-m)">
           {t("settings_appearance") || "Aspetto"}
         </h4>

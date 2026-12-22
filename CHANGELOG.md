@@ -7,6 +7,7 @@
 ### Fixed
 - **Exercise Duration Logic**: Corrected `suggestedDuration()` in `src/hooks/useWorkoutPlan.ts` to use `exercise.recommendedDurationMin` instead of the incorrect `recommendedSetsReps` field.
 - **Changelog Translations**: Verified and completed all changelog translation keys across all 5 locales.
+- **Settings Modal Tab Visibility Toggle**: Added `ToggleItem` component and implemented the "Visibilità Tab" accordion section in `FloatingFooter.tsx` with proper toggle handlers for calculator, diet, workout, medication, and water tabs. Fixed E2E tests `settings modal opens on button click` and `settings modal shows enablement toggles` by adding the missing section that displays tab visibility controls.
 
 ### Changed
 - **WorkoutPlan Integration**: Added timer exercises memoization and session start button in `src/components/WorkoutPlan.tsx`.
