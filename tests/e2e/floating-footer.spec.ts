@@ -152,11 +152,11 @@ test.describe('FloatingFooter', () => {
     await page.waitForTimeout(300);
 
     // Now check that toggle items are visible (they're in the expanded accordion)
-    await expect(modal.locator('span:has-text("Calcolatore")')).toBeVisible();
-    await expect(modal.locator('span:has-text("Dieta")')).toBeVisible();
-    await expect(modal.locator('span:has-text("Allenamento")')).toBeVisible();
-    await expect(modal.locator('span:has-text("Farmaci")')).toBeVisible();
-    await expect(modal.locator('span:has-text("Acqua")')).toBeVisible();
+    await expect(modal.locator('[data-testid="toggle-calcolatore"]')).toBeVisible();
+    await expect(modal.locator('[data-testid="toggle-dieta"]')).toBeVisible();
+    await expect(modal.locator('[data-testid="toggle-allenamento"]')).toBeVisible();
+    await expect(modal.locator('[data-testid="toggle-farmaci"]')).toBeVisible();
+    await expect(modal.locator('[data-testid="toggle-acqua"]')).toBeVisible();
   });
 
   test('settings modal shows tutorial toggles', async ({ page }) => {
