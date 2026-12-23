@@ -378,7 +378,7 @@ export function SettingsView({ onClose: _onClose, onBack: _onBack }: SettingsVie
 
 export default function Settings() {
   return (
-    <div className="p-4 sm:p-6 max-w-3xl mx-auto">
+    <div className="p-4 sm:p-6 max-w-3xl mx-auto" data-testid="settings-page">
       <SettingsView />
     </div>
   );
