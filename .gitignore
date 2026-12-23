@@ -123,4 +123,4 @@ build/
 
 # Local env files (keep example)
 .env.local
-.env.*.local
+.env.*.localjunit-report.xml
