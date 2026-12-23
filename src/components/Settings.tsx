@@ -1,4 +1,6 @@
-import { useCallback } from "react";
+import {
+  useCallback,
+} from "react";
 import { useSafeTranslation } from "../hooks/useSafeTranslation";
 import { useAppContext } from "../context/useAppContext";
 import {
@@ -36,7 +38,12 @@ function ToggleItem({ label, enabled, onChange }: ToggleItemProps) {
   );
 }
 
-function SettingsView() {
+interface SettingsViewProps {
+  onClose?: () => void;
+  onBack?: () => void;
+}
+
+export function SettingsView({ onClose: _onClose, onBack: _onBack }: SettingsViewProps) {
   const t = useSafeTranslation().t;
   const {
     theme,
@@ -370,23 +377,9 @@ function SettingsView() {
 }
 
 export default function Settings() {
-  const t = useSafeTranslation().t;
-
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-start justify-center p-4 bg-black/30 backdrop-blur-sm animate-fade-in"
-      data-testid="settings-page"
-    >
-      <div className="w-full max-w-3xl h-[95vh] flex flex-col bg-(--bg) border border-(--border) rounded-2xl shadow-2xl p-4 sm:p-6 animate-slide-up">
-        <div className="flex items-center justify-between mb-4 flex-shrink-0">
-          <h3 className="text-lg sm:text-xl font-bold text-(--text-h)">
-            ⚙️ {t("settings_title") || "Impostazioni"}
-          </h3>
-        </div>
-        <div className="flex-1 overflow-y-auto pr-2">
-          <SettingsView />
-        </div>
-      </div>
+    <div className="p-4 sm:p-6 max-w-3xl mx-auto">
+      <SettingsView />
     </div>
   );
 }

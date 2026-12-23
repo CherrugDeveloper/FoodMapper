@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSafeTranslation } from '../hooks/useSafeTranslation';
 import heroImage from '../assets/hero.png';
+import { getDeveloperConfig } from '../constants/developer';
 
 interface DonationLink {
   label: string;
@@ -20,12 +21,8 @@ interface DeveloperCardProps {
   showHeader?: boolean;
 }
 
-const REPO_OWNER = 'CherrugDeveloper';
-const REPO_NAME = 'FoodMapper';
-const REPO_URL = `https://github.com/${REPO_OWNER}/${REPO_NAME}`;
-
-const PAYPAL_BUTTON_ID = 'SANC9MUHSXD9N';
-const PAYPAL_SCRIPT_URL = `https://www.paypal.com/sdk/js?client-id=BAAkVEoKhdqm-B8Rk68H4kq7hbjeoBZp2-hA_RBRn2FayYYfLYOQPWtlwpjSR7MyZ15PD68Gqivu9ScenI&components=hosted-buttons&disable-funding=venmo&currency=EUR`;
+// Import type augmentation
+import '../types/paypal.d';
 
 /**
  * Hook personalizzato per l'inizializzazione del pulsante PayPal
@@ -39,6 +36,7 @@ function usePayPalButton(
   const [isLoaded, setIsLoaded] = useState(false);
   const [hasError, setHasError] = useState(false);
   const isInitializingRef = useRef(false);
+  const scriptRef = useRef<HTMLScriptElement | null>(null);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -59,6 +57,7 @@ function usePayPalButton(
     script.src = scriptUrl;
     script.async = true;
     script.crossOrigin = 'anonymous';
+    scriptRef.current = script;
 
     script.onload = () => {
       clearTimeout(timeoutId);
@@ -88,48 +87,149 @@ function usePayPalButton(
 
     return () => {
       clearTimeout(timeoutId);
+      if (scriptRef.current && scriptRef.current.parentNode) {
+        scriptRef.current.parentNode.removeChild(scriptRef.current);
+      }
+      scriptRef.current = null;
       isInitializingRef.current = false;
     };
-  }, [containerRef, buttonId, scriptUrl, isLoaded, hasError]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [buttonId, scriptUrl]);
 
   return { isLoaded, hasError };
 }
 
-export default function DeveloperCard({ showHeader = true }: DeveloperCardProps) {
+/**
+ * Componente per i link di donazione
+ */
+function DonationLinkItem({ donation }: { donation: DonationLink }) {
   const { t } = useSafeTranslation();
   const paypalContainerRef = useRef<HTMLDivElement | null>(null);
 
-  const { isLoaded, hasError } = usePayPalButton(
-    paypalContainerRef,
-    PAYPAL_BUTTON_ID,
-    PAYPAL_SCRIPT_URL
-  );
+  if (donation.type === 'paypal') {
+    const config = getDeveloperConfig();
+    const { isLoaded, hasError } = usePayPalButton(
+      paypalContainerRef,
+      config.paypal.buttonId,
+      config.paypal.scriptUrl
+    );
 
-  const donationLinks: DonationLink[] = [
+    return (
+      <div
+        key={donation.label}
+        ref={paypalContainerRef}
+        id={`paypal-container-${config.paypal.buttonId}`}
+        className="w-full sm:w-auto flex-shrink-0 min-w-[140px] h-14 flex items-center justify-center relative"
+        style={{ isolation: 'isolate' }}
+      >
+        {(hasError || !isLoaded) && (
+          <a
+            href={`https://www.paypal.com/donate/?hosted_button_id=${config.paypal.buttonId}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-(--bg) border border-(--border) text-(--text) hover:border-(--accent) hover:text-(--accent) hover:bg-(--accent)/5 transition-all h-14 text-sm sm:text-base min-w-[110px]"
+            aria-label={t('developer.paypal_fallback')}
+          >
+            <span aria-hidden="true">💙</span>
+            <span className="font-medium">{t('developer.paypal_fallback')}</span>
+          </a>
+        )}
+      </div>
+    );
+  }
+
+  if (donation.type === 'bmc') {
+    return (
+      <a
+        key={donation.label}
+        href={donation.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-(--bg) border-0 text-(--text) hover:bg-(--accent)/5 transition-all text-sm sm:text-base h-14 min-w-[110px]"
+        aria-label={donation.label}
+      >
+        <img
+          src="https://img.buymeacoffee.com/button-api/?text=Buy me a coffee&emoji=&slug=foodmappero&button_colour=BD5FFF&font_colour=ffffff&font_family=Inter&outline_colour=BD5FFF&coffee_colour=FFDD00"
+          alt="Buy Me a Coffee"
+          className="h-8 w-auto border-0"
+        />
+      </a>
+    );
+  }
+
+  return (
+    <a
+      key={donation.label}
+      href={donation.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-(--bg) border border-(--border) text-(--text) hover:border-(--accent) hover:text-(--accent) hover:bg-(--accent)/5 transition-all h-14 text-sm sm:text-base min-w-[110px]"
+      aria-label={donation.label}
+    >
+      <span aria-hidden="true">{donation.icon}</span>
+      <span className="font-medium">{donation.label}</span>
+    </a>
+  );
+}
+
+/**
+ * Componente per i link di supporto
+ */
+function SupportLinkItem({ link }: { link: SupportLink }) {
+  return (
+    <a
+      key={link.label}
+      href={link.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="flex items-center gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg bg-(--bg) border border-(--border) text-(--text) hover:border-(--accent) hover:text-(--accent) hover:bg-(--accent)/5 transition-all text-sm sm:text-base"
+      aria-label={link.label}
+    >
+      <span aria-hidden="true">{link.icon}</span>
+      <span className="font-medium">{link.label}</span>
+    </a>
+  );
+}
+
+// Links configurati una volta per evitare re-creazioni
+const getDonationLinks = (t: (key: string) => string): DonationLink[] => {
+  const config = getDeveloperConfig();
+  return [
     {
       label: t('developer.paypal'),
       url: '#',
       icon: '💙',
-      type: 'paypal'
+      type: 'paypal' as const,
     },
     {
       label: t('developer.kofi'),
-      url: 'https://ko-fi.com/foodmapper',
-      icon: '☕'
+      url: config.donations.kofi,
+      icon: '☕',
     },
     {
       label: t('developer.bmc'),
-      url: 'https://www.buymeacoffee.com/foodmappero',
+      url: config.donations.bmc,
       icon: '☕',
-      type: 'bmc'
+      type: 'bmc' as const,
     },
   ];
+};
 
-  const supportLinks: SupportLink[] = [
-    { label: t('developer.bug_report'), url: `${REPO_URL}/issues`, icon: '🐛' },
-    { label: t('developer.feature_request'), url: `${REPO_URL}/discussions`, icon: '💡' },
-    { label: t('developer.repo_link'), url: REPO_URL, icon: '📦' },
+const getSupportLinks = (t: (key: string) => string): SupportLink[] => {
+  const config = getDeveloperConfig();
+  return [
+    { label: t('developer.bug_report'), url: config.repo.issuesUrl, icon: '🐛' },
+    { label: t('developer.feature_request'), url: config.repo.discussionsUrl, icon: '💡' },
+    { label: t('developer.repo_link'), url: config.repo.url, icon: '📦' },
   ];
+};
+
+export default function DeveloperCard({ showHeader = true }: DeveloperCardProps) {
+  const { t } = useSafeTranslation();
+  const config = getDeveloperConfig();
+
+  const donationLinks = getDonationLinks(t);
+  const supportLinks = getSupportLinks(t);
 
   return (
     <section className="w-full max-w-4xl mx-auto px-4 sm:px-6 md:px-8 py-6 sm:py-8">
@@ -169,67 +269,13 @@ export default function DeveloperCard({ showHeader = true }: DeveloperCardProps)
             <span aria-hidden="true">❤️</span>
             {t('developer.support_title')}
           </h3>
-          <p className="text-(--text) text-sm sm:text-base mb-4 text-center max-w-2xl mx-auto">{t('developer.support_description')}</p>
+          <p className="text-(--text) text-sm sm:text-base mb-4 text-center max-w-2xl mx-auto">
+            {t('developer.support_description')}
+          </p>
           <div className="flex flex-col sm:flex-row items-stretch justify-center gap-2 sm:gap-3 flex-wrap w-full">
-            {donationLinks.map((donation) => {
-              if (donation.type === 'paypal') {
-                return (
-                  <div
-                    key={donation.label}
-                    ref={paypalContainerRef}
-                    id={`paypal-container-${PAYPAL_BUTTON_ID}`}
-                    className="w-full sm:w-auto flex-shrink-0 min-w-[140px] h-14 flex items-center justify-center relative"
-                    style={{ isolation: 'isolate' }}
-                  >
-                    {(hasError || !isLoaded) && (
-                      <a
-                        href={`https://www.paypal.com/donate/?hosted_button_id=${PAYPAL_BUTTON_ID}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-(--bg) border border-(--border) text-(--text) hover:border-(--accent) hover:text-(--accent) hover:bg-(--accent)/5 transition-all h-14 text-sm sm:text-base min-w-[110px]"
-                        aria-label="Donate with PayPal"
-                      >
-                        <span aria-hidden="true">💙</span>
-                        <span className="font-medium">{t('developer.paypal_fallback')}</span>
-                      </a>
-                    )}
-                  </div>
-                );
-              }
-
-              if (donation.type === 'bmc') {
-                return (
-                  <a
-                    key={donation.label}
-                    href={donation.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-(--bg) border-0 text-(--text) hover:bg-(--accent)/5 transition-all text-sm sm:text-base h-14 min-w-[110px]"
-                    aria-label={donation.label}
-                  >
-                    <img
-                      src="https://img.buymeacoffee.com/button-api/?text=Buy me a coffee&emoji=&slug=foodmappero&button_colour=BD5FFF&font_colour=ffffff&font_family=Inter&outline_colour=BD5FFF&coffee_colour=FFDD00"
-                      alt="Buy Me a Coffee"
-                      className="h-8 w-auto border-0"
-                    />
-                  </a>
-                );
-              }
-
-              return (
-                <a
-                  key={donation.label}
-                  href={donation.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-(--bg) border border-(--border) text-(--text) hover:border-(--accent) hover:text-(--accent) hover:bg-(--accent)/5 transition-all h-14 text-sm sm:text-base min-w-[110px]"
-                  aria-label={donation.label}
-                >
-                  <span aria-hidden="true">{donation.icon}</span>
-                  <span className="font-medium">{donation.label}</span>
-                </a>
-              );
-            })}
+            {donationLinks.map((donation) => (
+              <DonationLinkItem key={donation.label} donation={donation} />
+            ))}
           </div>
         </div>
 
@@ -241,17 +287,7 @@ export default function DeveloperCard({ showHeader = true }: DeveloperCardProps)
           </h3>
           <div className="flex flex-wrap justify-center gap-2 sm:gap-3 w-full">
             {supportLinks.map((link) => (
-              <a
-                key={link.label}
-                href={link.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg bg-(--bg) border border-(--border) text-(--text) hover:border-(--accent) hover:text-(--accent) hover:bg-(--accent)/5 transition-all text-sm sm:text-base"
-                aria-label={link.label}
-              >
-                <span aria-hidden="true">{link.icon}</span>
-                <span className="font-medium">{link.label}</span>
-              </a>
+              <SupportLinkItem key={link.label} link={link} />
             ))}
           </div>
         </div>
@@ -262,10 +298,12 @@ export default function DeveloperCard({ showHeader = true }: DeveloperCardProps)
             <span aria-hidden="true">📧</span>
             {t('developer.contact_title')}
           </h3>
-          <p className="text-(--text) text-sm sm:text-base mb-4 text-center max-w-2xl mx-auto">{t('developer.contact_description')}</p>
+          <p className="text-(--text) text-sm sm:text-base mb-4 text-center max-w-2xl mx-auto">
+            {t('developer.contact_description')}
+          </p>
           <div className="flex justify-center">
             <a
-              href="mailto:foodmappersupport@gmail.com"
+              href={config.contact.mailtoUrl}
               className="flex items-center gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg bg-(--bg) border border-(--border) text-(--text) hover:border-(--accent) hover:text-(--accent) hover:bg-(--accent)/5 transition-all text-sm sm:text-base"
               aria-label="Contact support"
             >
@@ -282,15 +320,4 @@ export default function DeveloperCard({ showHeader = true }: DeveloperCardProps)
       </div>
     </section>
   );
-}
-
-// Type augmentation for PayPal SDK
-declare global {
-  interface Window {
-    paypal: {
-      HostedButtons: (options: { hostedButtonId: string }) => {
-        render: (selector: string) => void;
-      };
-    };
-  }
 }

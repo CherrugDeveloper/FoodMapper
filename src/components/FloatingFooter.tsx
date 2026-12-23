@@ -7,7 +7,6 @@ import {
   Suspense,
 } from "react";
 import { useSafeTranslation } from "../hooks/useSafeTranslation";
-import type { ReactNode } from "react";
 import { useAppContext } from "../context/useAppContext";
 import { navigateTo } from "../utils/navigation";
 
@@ -54,7 +53,7 @@ function FooterSubmenuItem({
 
 interface ModalProps {
   title: string;
-  children: ReactNode;
+  children: React.ReactNode;
   onClose: () => void;
   onBack?: () => void;
   testId?: string;
@@ -243,7 +242,7 @@ export default function FloatingFooter() {
 
         {showDeveloper && (
           <Modal
-            title="👨\u200d💻 Developer"
+            title="👨‍💻 Developer"
             onClose={() => setShowDeveloper(false)}
             onBack={handleBack}
             testId="developer-modal"
