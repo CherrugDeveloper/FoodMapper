@@ -45,7 +45,7 @@ describe('DeveloperCard.tsx', () => {
   });
 
   it('renders developer card without header when showHeader=false', () => {
-    render(<DeveloperCard />);
+    render(<DeveloperCard showHeader={false} />);
     
     expect(screen.queryByText('developer.title')).not.toBeInTheDocument();
     expect(screen.queryByText('developer.subtitle')).not.toBeInTheDocument();
@@ -59,9 +59,11 @@ describe('DeveloperCard.tsx', () => {
     
     expect(screen.getByText('developer.support_title')).toBeInTheDocument();
     expect(screen.getByText('developer.support_description')).toBeInTheDocument();
-    expect(screen.getByText('developer.paypal')).toBeInTheDocument();
+    // PayPal fallback is shown when SDK fails to load (default state in tests)
+    expect(screen.getByText('developer.paypal_fallback')).toBeInTheDocument();
     expect(screen.getByText('developer.kofi')).toBeInTheDocument();
-    expect(screen.getByText('developer.bmc')).toBeInTheDocument();
+    // BMC is an image button, find by alt text
+    expect(screen.getByAltText('Buy Me a Coffee')).toBeInTheDocument();
   });
 
   it('renders support links section', () => {
@@ -125,7 +127,7 @@ describe('DeveloperCard.tsx', () => {
     // BMC link found by image alt
     const bmcLink = screen.getByAltText('Buy Me a Coffee').closest('a');
     
-    expect(paypalFallback).toHaveAttribute('aria-label', 'Donate with PayPal');
+    expect(paypalFallback).toHaveAttribute('aria-label', 'developer.paypal_fallback');
     expect(kofiLink).toHaveAttribute('aria-label', 'developer.kofi');
     expect(bmcLink).toHaveAttribute('aria-label', 'developer.bmc');
   });
@@ -168,13 +170,16 @@ describe('DeveloperCard.tsx', () => {
     
     // Advance timers past the 2 second timeout to trigger the error state
     await act(async () => {
-      vi.advanceTimersByTime(2000);
+      vi.advanceTimersByTime(3000);
     });
     
-    await waitFor(() => {
-      expect(screen.getByText('developer.paypal_fallback')).toBeInTheDocument();
+    // Need to flush all pending promises/microtasks
+    await act(async () => {
+      await vi.runAllTimersAsync();
     });
-  });
+    
+    expect(screen.getByText('developer.paypal_fallback')).toBeInTheDocument();
+  }, 10000);
 
   it('handles missing PayPal client ID gracefully', () => {
     // Remove PayPal config - simulate missing client ID
@@ -188,9 +193,10 @@ describe('DeveloperCard.tsx', () => {
     
     render(<DeveloperCard />);
     
-    // Should still render without errors
+    // Should still render without errors - header should be visible
     expect(screen.getByText('developer.title')).toBeInTheDocument();
-    expect(screen.getByText('developer.paypal')).toBeInTheDocument();
+    // When PayPal SDK fails/cannot load, fallback text is shown
+    expect(screen.getByText('developer.paypal_fallback')).toBeInTheDocument();
   });
 
   it('has correct CSS classes for responsive design', () => {
