@@ -9,6 +9,7 @@
   - Added `showHeader={false}` prop to render calls in tests expecting the component without header
   - Increased timeout for `shows PayPal fallback when SDK fails to load` test from 5000ms to 10000ms
   - Improved timer handling with `vi.runAllTimersAsync()` and `act()` for reliable PayPal fallback trigger
+  - Removed unused `waitFor` import from `tests/DeveloperCard.test.tsx` to fix linting errors.
 
 ### Tests
 - `npm run test:run`: 271 tests passing across 24 test files
