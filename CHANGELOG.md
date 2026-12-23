@@ -1,3 +1,14 @@
+## [2.14.7] - 2026-12-23
+
+### Fixed
+- **Tutorials**: Resolved duplicate tutorial definitions for "Piano Alimentare" and "Piano di Allenamento" in `src/utils/tutorialData.ts` which caused strict mode violations in E2E tests.
+- **E2E Tests**: Updated `tests/e2e/floating-footer.spec.ts` to use unique `data-testid` selectors for tutorial toggles in the settings modal, improving test robustness.
+
+### Tests
+- `npm run test:run`: 271 tests passing across 24 test files
+- `npm run lint`: 0 errors, 0 warnings
+- `npm run build`: successful production build
+
 ## [2.14.6] - 2026-12-23
 
 ### Added
