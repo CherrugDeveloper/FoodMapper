@@ -1766,7 +1766,8 @@
     "category_improvements": "Mejoras",
     "version_label": " - ",
     "scroll_top": "Desplázate arriba para recargar",
-    "top": "Arriba"
+    "top": "Arriba",
+    "unofficial_translation_note": "Nota: Los archivos del registro de cambios traducidos no son traducciones oficiales, sino que se generan automáticamente."
   },
   "notifications": {
     "title": "Notificaciones",

@@ -1,8 +1,16 @@
 # FoodMapper
 
-## v2.14.5
+## v2.14.6
+
+### Added
+- **FloatingFooter Improvements**:
+  - Implemented a notification badge on the floating footer button that shows the number of unseen changelog updates.
+  - Converted the Settings view into a full-screen modal with "dismiss-on-click-outside" behavior and smooth transitions.
+  - Updated the Tutorial section in the footer to allow individual toggling of tutorial cards instead of just static visualization.
+- **Changelog Translation Note**: Added a disclaimer note in the Changelog component for non-Italian languages, clarifying that translations are automatically generated and not official.
 
 ### Fixed
+- **ESLint Warnings**: Removed an unnecessary `eslint-disable-next-line react-hooks/exhaustive-deps` in `DeveloperCard.tsx`.
 - **DeveloperCard Tests**: Fixed 5 failing tests in `tests/DeveloperCard.test.tsx` by updating test selectors to match component implementation:
   - Updated PayPal fallback test from `getByText('developer.paypal')` to `getByText('developer.paypal_fallback')` to match actual translation key
   - Replaced `getByText('developer.bmc')` with `getByAltText('Buy Me a Coffee')` since the BMC button renders as an `<img>` element

@@ -3,6 +3,7 @@ import {
 } from "react";
 import { useSafeTranslation } from "../hooks/useSafeTranslation";
 import { useAppContext } from "../context/useAppContext";
+import { useTutorial } from "../context/TutorialContext";
 import {
   ACCENT_COLORS,
   FONT_FAMILIES,
@@ -73,6 +74,12 @@ export function SettingsView({ onClose: _onClose, onBack: _onBack }: SettingsVie
     setWaterEnabled,
   } = useAppContext();
 
+  const {
+    isTutorialEnabled,
+    toggleTutorial,
+    tutorials,
+  } = useTutorial();
+
   const MAX_FONT_SCALE = 1.5;
 
   const handleCustomColorChange = (
@@ -139,6 +146,31 @@ export function SettingsView({ onClose: _onClose, onBack: _onBack }: SettingsVie
             enabled={isWaterEnabled}
             onChange={(checked) => setWaterEnabled(checked)}
           />
+        </div>
+      </div>
+
+      {/* Tutorial Toggles */}
+      <div className="space-y-4 border-t border-(--border) pt-6">
+        <h5
+          className="text-sm font-semibold text-(--text-h) uppercase tracking-wide text-(--text-m) cursor-pointer hover:bg-(--accent)/10 rounded-lg p-2 transition-all"
+          onClick={(event) => {
+            const accordion = event.currentTarget.parentElement?.querySelector('.tutorial-content');
+            if (accordion) {
+              accordion.classList.toggle('hidden');
+            }
+          }}
+        >
+          {t("settings_tutorials") || "Tutorial"}
+        </h5>
+        <div className="tutorial-content space-y-3 hidden" data-testid="tutorial-toggles">
+          {tutorials.map((tutorial) => (
+            <ToggleItem
+              key={tutorial.id}
+              label={tutorial.title}
+              enabled={isTutorialEnabled(tutorial.id)}
+              onChange={() => toggleTutorial(tutorial.id)}
+            />
+          ))}
         </div>
       </div>
 

@@ -348,6 +348,11 @@ export default function Changelog({ showHeader = true }: ChangelogProps) {
 
         {/* Navigation */}
         <div className="mt-8 pt-8 border-t border-(--border)/50">
+          {(i18n.language || 'it').split('-')[0].toLowerCase() !== 'it' && (
+            <p className="text-(--text-muted) text-xs italic mb-4">
+              {t('changelog.unofficial_translation_note')}
+            </p>
+          )}
           <p className="text-(--text-muted) text-sm mb-4">
             {t('changelog.scroll_top')}
           </p>

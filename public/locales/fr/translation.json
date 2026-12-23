@@ -1766,7 +1766,8 @@
     "category_improvements": "Améliorations",
     "version_label": " - ",
     "scroll_top": "Faites défiler vers le haut pour recharger",
-    "top": "Haut"
+    "top": "Haut",
+    "unofficial_translation_note": "Note : Les journaux des modifications traduits ne sont pas des traductions officielles, mais sont générés automatiquement."
   },
   "notifications": {
     "title": "Notifications",

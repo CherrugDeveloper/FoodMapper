@@ -798,7 +798,8 @@
     "category_improvements": "Improvements",
     "version_label": " - ",
     "scroll_top": "Scroll to top to reload",
-    "top": "Top"
+    "top": "Top",
+    "unofficial_translation_note": "Note: The translated changelog files are not official translations, but automatically generated."
   },
   "notifications": {
     "title": "Notifications",

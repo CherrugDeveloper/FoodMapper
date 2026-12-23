@@ -280,7 +280,8 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
     try {
       const latestVersion = changelogEntries[0]?.version;
       const seenVersion = localStorage.getItem(SEEN_VERSION_KEY);
-      return latestVersion && seenVersion !== latestVersion ? true : false;
+      const badgeSeen = localStorage.getItem('foodmapper_changelog_badge_seen');
+      return latestVersion && seenVersion !== latestVersion && badgeSeen !== 'true' ? true : false;
     } catch {
       return false;
     }
@@ -290,6 +291,7 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
     const latestVersion = changelogEntries[0]?.version;
     if (latestVersion) {
       localStorage.setItem(SEEN_VERSION_KEY, latestVersion);
+      localStorage.setItem('foodmapper_changelog_badge_seen', 'true');
       setHasNewChangelog(false);
     }
   }, []);

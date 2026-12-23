@@ -1,6 +1,34 @@
-## [2.14.5] - 2026-12-23
+## [2.14.6] - 2026-12-23
+
+### Added
+- **FloatingFooter Enhancements**:
+  - Implemented notification badge on the footer button to indicate when a new app version is available.
+  - Converted Settings view into a full-screen modal with keyboard navigation support and click-outside dismissal.
+  - Replaced static tutorial list with dynamic toggle-based activation/deactivation for each tutorial card in the footer.
+  - Added tutorial toggle state persistence in `public/locales/it/tutorial_toggles.json`.
+- **Changelog Globalization**:
+  - Added `unofficial_translation_note` translation key to all 5 supported locales (it, en, de, es, fr).
+  - Implemented logic in `Changelog.tsx` to automatically display the disclaimer when viewing the changelog in non-Italian languages.
 
 ### Fixed
+- **ESLint**: Resolved "Unused eslint-disable directive" warning in `DeveloperCard.tsx`.
+
+### Tests
+- `npm run test:run`: 271 tests passing
+- `npm run lint`: 0 errors, 0 warnings
+- `npm run build`: successful production build
+
+## [2.14.6] - 2026-12-23
+
+### Added
+- **FloatingFooter Improvements**:
+  - Implemented a notification badge on the floating footer button that shows the number of unseen changelog updates.
+  - Converted the Settings view into a full-screen modal with "dismiss-on-click-outside" behavior and smooth transitions.
+  - Updated the Tutorial section in the footer to allow individual toggling of tutorial cards instead of just static visualization.
+- **Changelog Translation Note**: Added a disclaimer note in the Changelog component for non-Italian languages, clarifying that translations are automatically generated and not official.
+
+### Fixed
+- **ESLint Warnings**: Removed an unnecessary `eslint-disable-next-line react-hooks/exhaustive-deps` in `DeveloperCard.tsx`.
 - **DeveloperCard Tests**: Fixed 5 failing tests in `tests/DeveloperCard.test.tsx` by updating test selectors to match component implementation:
   - Updated PayPal fallback test from `getByText('developer.paypal')` to `getByText('developer.paypal_fallback')` to match actual translation key
   - Replaced `getByText('developer.bmc')` with `getByAltText('Buy Me a Coffee')` since the BMC button renders as an `<img>` element

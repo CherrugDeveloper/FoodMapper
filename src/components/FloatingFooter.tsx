@@ -8,9 +8,8 @@ import {
 } from "react";
 import { useSafeTranslation } from "../hooks/useSafeTranslation";
 import { useAppContext } from "../context/useAppContext";
-import { navigateTo } from "../utils/navigation";
+import { SettingsView } from "./Settings";
 
-// Lazy load components that are also dynamically imported in App.tsx
 const Changelog = lazy(() => import("./Changelog"));
 const DeveloperCard = lazy(() => import("./DeveloperCard"));
 const TutorialModal = lazy(() => import("./TutorialModal"));
@@ -116,15 +115,13 @@ function Modal({
 
 export default function FloatingFooter() {
   const t = useSafeTranslation().t;
-  const {
-    hasNewChangelog,
-    onMarkChangelogSeen,
-  } = useAppContext();
+  const { hasNewChangelog, onMarkChangelogSeen } = useAppContext();
 
   const [showMenu, setShowMenu] = useState(false);
   const [showChangelog, setShowChangelog] = useState(false);
   const [showDeveloper, setShowDeveloper] = useState(false);
   const [showTutorial, setShowTutorial] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
 
   const submenuRef = useRef<HTMLDivElement>(null);
   const footerRef = useRef<HTMLDivElement>(null);
@@ -145,16 +142,11 @@ export default function FloatingFooter() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const handleChangelogClick = useCallback(() => {
-    setShowMenu(false);
-    setShowChangelog(true);
-    onMarkChangelogSeen();
-  }, [onMarkChangelogSeen]);
-
   const handleBack = useCallback(() => {
     setShowChangelog(false);
     setShowDeveloper(false);
     setShowTutorial(false);
+    setShowSettings(false);
   }, []);
 
   return (
@@ -164,7 +156,6 @@ export default function FloatingFooter() {
         className="fixed bottom-4 right-4 z-40 sm:bottom-6 sm:right-6"
         data-testid="floating-footer"
       >
-        {/* Main FAB */}
         <button
           type="button"
           onClick={() => setShowMenu(!showMenu)}
@@ -176,17 +167,20 @@ export default function FloatingFooter() {
           {showMenu ? "✕" : "≡"}
         </button>
 
-        {/* Submenu Panel */}
         {showMenu && (
           <div
             ref={submenuRef}
-            className="fixed bottom-24 right-6 z-50 w-48 flex flex-col animate-slide-up rounded-xl"
+            className="fixed bottom-24 right-6 z-50 w-48 flex flex-col animate-slide-up rounded-xl gap-2"
             onClick={(e) => e.stopPropagation()}
           >
             <FooterSubmenuItem
               icon="📋"
               label={t("tab_changelog") || "Changelog"}
-              onClick={handleChangelogClick}
+              onClick={() => {
+                setShowMenu(false);
+                setShowChangelog(true);
+                onMarkChangelogSeen();
+              }}
               badge={hasNewChangelog}
               testId="fob-changelog-btn"
             />
@@ -204,7 +198,7 @@ export default function FloatingFooter() {
               label={t("settings_title") || "Impostazioni"}
               onClick={() => {
                 setShowMenu(false);
-                navigateTo('/settings');
+                setShowSettings(true);
               }}
               testId="fob-settings-btn"
             />
@@ -220,67 +214,32 @@ export default function FloatingFooter() {
           </div>
         )}
 
-        {/* Modals */}
         {showChangelog && (
-          <Modal
-            title="📋 Changelog"
-            onClose={() => setShowChangelog(false)}
-            onBack={handleBack}
-            testId="changelog-modal"
-          >
-            <Suspense
-              fallback={
-                <div className="flex justify-center py-8 text-(--text)">
-                  {t("loading") || "Caricamento..."}
-                </div>
-              }
-            >
+          <Modal title="📋 Changelog" onClose={() => setShowChangelog(false)} onBack={handleBack} testId="changelog-modal">
+            <Suspense fallback={<div className="p-4">{t("loading")}</div>}>
               <Changelog showHeader={false} />
             </Suspense>
           </Modal>
         )}
 
         {showDeveloper && (
-          <Modal
-            title="👨‍💻 Developer"
-            onClose={() => setShowDeveloper(false)}
-            onBack={handleBack}
-            testId="developer-modal"
-          >
-            <Suspense
-              fallback={
-                <div className="flex justify-center py-8 text-(--text)">
-                  {t("loading") || "Caricamento..."}
-                </div>
-              }
-            >
+          <Modal title="👨‍💻 Developer" onClose={() => setShowDeveloper(false)} onBack={handleBack} testId="developer-modal">
+            <Suspense fallback={<div className="p-4">{t("loading")}</div>}>
               <DeveloperCard showHeader={false} />
             </Suspense>
           </Modal>
         )}
 
+        {showSettings && (
+          <Modal title={t("settings_title") || "Impostazioni"} onClose={() => setShowSettings(false)} onBack={handleBack} testId="settings-modal">
+            <SettingsView onClose={() => setShowSettings(false)} onBack={handleBack} />
+          </Modal>
+        )}
+
         {showTutorial && (
-          <Modal
-            title="📚 Tutorial"
-            onClose={() => setShowTutorial(false)}
-            onBack={handleBack}
-            testId="tutorial-modal"
-          >
-            <Suspense
-              fallback={
-                <div className="flex justify-center py-8 text-(--text)">
-                  {t("loading") || "Caricamento..."}
-                </div>
-              }
-            >
-              <TutorialModal
-                tutorialId="diet_plan"
-                onClose={() => setShowTutorial(false)}
-                onTabNavigate={(_tabId) => {
-                  setShowTutorial(false);
-                  // handle navigation logic if needed
-                }}
-              />
+          <Modal title="📚 Tutorial" onClose={() => setShowTutorial(false)} onBack={handleBack} testId="tutorial-modal">
+            <Suspense fallback={<div className="p-4">{t("loading")}</div>}>
+              <TutorialModal tutorialId="diet_plan" onClose={() => setShowTutorial(false)} onTabNavigate={() => setShowTutorial(false)} />
             </Suspense>
           </Modal>
         )}

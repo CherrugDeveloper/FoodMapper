@@ -851,7 +851,8 @@
     "category_improvements": "Miglioramenti",
     "version_label": " - ",
     "scroll_top": "Scrolla in alto per ricaricare",
-    "top": "In alto"
+    "top": "In alto",
+    "unofficial_translation_note": "Nota: I changelog in lingua non sono traduzioni ufficiali, ma generati automaticamente."
   },
   "notifications": {
     "title": "Notifiche",
@@ -3103,5 +3104,6 @@
   "changelog.fixes": "Correzioni di Bug",
   "changelog.improvements": "Miglioramenti",
   "changelog.scroll_top": "Scrolla in alto per ricaricare",
-  "changelog.top": "In alto"
+  "changelog.top": "In alto",
+  "settings_tutorials": "Tutorial"
 }

@@ -102,7 +102,7 @@ test.describe('FloatingFooter', () => {
     await expect(modal).toBeHidden();
   });
 
-  test('settings page opens on button click', async ({ page }) => {
+  test('settings modal opens on button click', async ({ page }) => {
     await prepareApp(page, 'it', { disclaimerAccepted: true });
 
     // Open FOB first
@@ -112,10 +112,9 @@ test.describe('FloatingFooter', () => {
     const settingsBtn = page.locator('[data-testid="fob-settings-btn"]');
     await settingsBtn.click();
 
-    // Check page is navigated to
-    await expect(page).toHaveURL(/.*\/settings/);
-    const pageContainer = page.locator('[data-testid="settings-page"]');
-    await expect(pageContainer).toBeVisible({ timeout: 15000 });
+    // Check modal is visible (not a page navigation)
+    const modal = page.locator('[data-testid="settings-modal"]');
+    await expect(modal).toBeVisible({ timeout: 15000 });
 
     // Wait for SettingsView to render - it uses i18n translations
     // The SettingsView component has an accordion that's collapsed by default
@@ -123,37 +122,71 @@ test.describe('FloatingFooter', () => {
     await page.waitForTimeout(1000);
 
     // Check that the settings content is rendered
-    // Look for the visibility tab header which contains the "Calcolatore" text
-    // The accordion section is collapsed by default, so the content is rendered but hidden
-    // We check for the presence of the tab name in a heading element
-    await expect(pageContainer.locator('h5:has-text("Visibilità Tab")')).toBeVisible({ timeout: 10000 });
+    // Look for the visibility tab header which contains the "Visibilità Tab" text
+    const settingsContent = modal.locator('.overflow-y-auto');
+    await expect(settingsContent.locator('h5:has-text("Visibilità Tab")')).toBeVisible({ timeout: 10000 });
   });
 
-  test('settings page shows enablement toggles', async ({ page }) => {
+  test('settings modal shows enablement toggles', async ({ page }) => {
     await prepareApp(page, 'it', { disclaimerAccepted: true });
 
-    // Navigate to settings page
-    await page.goto('/FoodMapper/settings');
-    const pageContainer = page.locator('[data-testid="settings-page"]');
-    await expect(pageContainer).toBeVisible({ timeout: 15000 });
+    // Open FOB first
+    await page.click('[data-testid="fob-button"]');
+
+    // Click settings button
+    await page.locator('[data-testid="fob-settings-btn"]').click();
+
+    // Check modal is visible
+    const modal = page.locator('[data-testid="settings-modal"]');
+    await expect(modal).toBeVisible({ timeout: 15000 });
 
     // Wait for SettingsView to render - it uses i18n translations
     await page.waitForTimeout(1000);
 
     // The accordion section is collapsed by default, so we need to click the header
     // to expand it and reveal the toggle items
-    const accordionHeader = pageContainer.locator('h5:has-text("Visibilità Tab")');
+    const accordionHeader = modal.locator('h5:has-text("Visibilità Tab")');
     await accordionHeader.click();
 
     // Wait for the accordion content to be visible
     await page.waitForTimeout(300);
 
     // Now check that toggle items are visible (they're in the expanded accordion)
-    await expect(pageContainer.locator('span:has-text("Calcolatore")')).toBeVisible();
-    await expect(pageContainer.locator('span:has-text("Dieta")')).toBeVisible();
-    await expect(pageContainer.locator('span:has-text("Allenamento")')).toBeVisible();
-    await expect(pageContainer.locator('span:has-text("Farmaci")')).toBeVisible();
-    await expect(pageContainer.locator('span:has-text("Acqua")')).toBeVisible();
+    await expect(modal.locator('span:has-text("Calcolatore")')).toBeVisible();
+    await expect(modal.locator('span:has-text("Dieta")')).toBeVisible();
+    await expect(modal.locator('span:has-text("Allenamento")')).toBeVisible();
+    await expect(modal.locator('span:has-text("Farmaci")')).toBeVisible();
+    await expect(modal.locator('span:has-text("Acqua")')).toBeVisible();
+  });
+
+  test('settings modal shows tutorial toggles', async ({ page }) => {
+    await prepareApp(page, 'it', { disclaimerAccepted: true });
+
+    // Open FOB first
+    await page.click('[data-testid="fob-button"]');
+
+    // Click settings button
+    await page.locator('[data-testid="fob-settings-btn"]').click();
+
+    // Check modal is visible
+    const modal = page.locator('[data-testid="settings-modal"]');
+    await expect(modal).toBeVisible({ timeout: 15000 });
+
+    // Wait for SettingsView to render
+    await page.waitForTimeout(1000);
+
+    // Expand the Tutorial section
+    const tutorialHeader = modal.locator('h5:has-text("Tutorial")');
+    await tutorialHeader.click();
+
+    // Wait for the tutorial content to be visible
+    await page.waitForTimeout(300);
+
+    // Check that tutorial toggles are visible
+    await expect(modal.locator('[data-testid="tutorial-toggles"]')).toBeVisible();
+    await expect(modal.locator('span:has-text("Calcolatore Calorie")')).toBeVisible();
+    await expect(modal.locator('span:has-text("Piano Alimentare")')).toBeVisible();
+    await expect(modal.locator('span:has-text("Piano di Allenamento")')).toBeVisible();
   });
 
   test('footer button labels render in the seeded language', async ({ page }) => {

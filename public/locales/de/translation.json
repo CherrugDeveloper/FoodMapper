@@ -728,7 +728,8 @@
     "category_improvements": "Verbesserungen",
     "version_label": " - ",
     "scroll_top": "Nach oben scrollen zum Neuladen",
-    "top": "Nach oben"
+    "top": "Nach oben",
+    "unofficial_translation_note": "Hinweis: Die lokalisierten Changelog-Dateien sind keine offiziellen Übersetzungen, sondern werden automatisch generiert."
   },
   "notifications": {
     "title": "Benachrichtigungen",
