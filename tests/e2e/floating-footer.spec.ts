@@ -184,9 +184,9 @@ test.describe('FloatingFooter', () => {
 
     // Check that tutorial toggles are visible
     await expect(modal.locator('[data-testid="tutorial-toggles"]')).toBeVisible();
-    await expect(modal.locator('span:has-text("Calcolatore Calorie")')).toBeVisible();
-    await expect(modal.locator('span:has-text("Piano Alimentare")')).toBeVisible();
-    await expect(modal.locator('span:has-text("Piano di Allenamento")')).toBeVisible();
+    await expect(modal.locator('[data-testid="toggle-calcolatore-calorie"]')).toBeVisible();
+    await expect(modal.locator('[data-testid="toggle-piano-alimentare"]')).toBeVisible();
+    await expect(modal.locator('[data-testid="toggle-piano-di-allenamento"]')).toBeVisible();
   });
 
   test('footer button labels render in the seeded language', async ({ page }) => {
