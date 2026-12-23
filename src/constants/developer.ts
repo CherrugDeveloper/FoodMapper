@@ -62,11 +62,8 @@ function createPayPalConfig(): PayPalConfig {
   let buttonId = 'SANC9MUHSXD9N';
 
   try {
-    // @ts-ignore - import.meta.env potrebbe non esistere in test
     if (typeof import.meta !== 'undefined' && import.meta.env) {
-      // @ts-ignore
       clientId = import.meta.env.VITE_PAYPAL_CLIENT_ID ?? '';
-      // @ts-ignore
       buttonId = import.meta.env.VITE_PAYPAL_BUTTON_ID ?? buttonId;
     }
   } catch {
