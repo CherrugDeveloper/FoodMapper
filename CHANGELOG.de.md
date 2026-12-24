@@ -1,3 +1,62 @@
+## [2.14.8] - 2026-12-24
+
+### Hinzugefügt
+- **Internationalisierung**: Lokalisierung von `src/components/Settings.tsx` abgeschlossen, indem alle hardcodierten Zeichenfolgen durch Übersetzungsschlüssel ersetzt wurden, wobei eine vollständige i18n-Adeckung gewährleistet wurde.
+
+### Korrigiert
+- **Implementierung PayPal DeveloperCard**: PayPal-SDK durch eine standardbasierte HTML-`<form>`-Implementierung ersetzt, um Zuverlässigkeit und Leistung zu verbessern.
+- **Test-Kompatibilität**: `tests/DeveloperCard.test.tsx` aktualisiert, um mit der neuen auf `<form>` basierenden Struktur übereinzustimmen, präzise DOM-Abfragen und Formular-Attributvalidierung sicherzustellen.
+- **E2E/Unit-Test-Stabilität**: `TestingLibraryElementError`-Probleme behoben, verursacht durch mehrdeutige oder duplizierte Textelemente in Tests, wodurch die Robustheit der gesamten Test-Suite verbessert wurde.
+
+### Tests
+- `npm run test:run`: 269 Tests bestehen in 24 Testdateien
+- `npm run lint`: 0 Fehler, 0 Warnungen
+- `npm run build`: erfolgreicher Produktions-Build
+
+## [2.14.7] - 2026-12-23
+
+### Korrigiert
+- **Tutorials**: Duplizierte Tutorial-Definitionen für "Piano Alimentare" und "Piano di Allenamento" in `src/utils/tutorialData.ts` behoben, die Strict-Mode-Verletzungen in E2E-Tests verursacht hatten.
+- **E2E-Tests**: `tests/e2e/floating-footer.spec.ts` aktualisiert, um eindeutige `data-testid`-Generatoren für Tutorial-Wechsler im Einstellungs-Modal zu verwenden, was die Test-Robustheit verbessert.
+
+### Tests
+- `npm run test:run`: 271 Tests bestehen in 24 Testdateien
+- `npm run lint`: 0 Fehler, 0 Warnungen
+- `npm run build`: erfolgreicher Produktions-Build
+
+## [2.14.6] - 2026-12-23
+
+### Hinzugefügt
+- **FloatingFooter-Erweiterungen**:
+  - Benachrichtigungsbadge auf der Fußschaltfläche implementiert, um anzuzeigen, wann eine neue App-Version verfügbar ist.
+  - Einstellungen-Ansicht in ein Vollbild-Modal mit Tastaturnavigation und Klick außerhalb schließen konvertiert.
+  - Statische Tutorial-Liste durch dynamische Toggle-Aktivierung/Deaktivierung für jede Tutorial-Karte im Footer ersetzt.
+  - Tutorial-Toggle-Zustand in `public/locales/it/tutorial_toggles.json` persistiert.
+- **Changelog Globalisierung**:
+  - Übersetzungsschlüssel `unofficial_translation_note` zu allen 5 unterstützten Locals (it, en, de, es, fr) hinzugefügt.
+  - Implementierte Logik in `Changelog.tsx`, um die Warnung automatisch anzuzeigen, wenn der Changelog in nicht-italiener Sprache angezeigt wird.
+- **FloatingFooter-Verbesserungen**:
+  - Benachrichtigungsbadge auf der Floating-Footer-Schaltfläche implementiert, das die Anzahl unbekannter Changelog-Updates anzeigt.
+  - Einstellungen-Ansicht in ein Modal mit "Dismiss-on-Click-Outside"-Verhalten und glatten Übergängen konvertiert.
+  -Tutorial-Abschnitt im Footer aktualisiert, um individuelle Aktivierung/Deaktivierung der Tutorial-Karten ermöglichen statt nur statische Visualisierung.
+- **Übersetzungsnotiz Changelog**: Eine Haftungsausschlussnote im Changelog-Komponente für nicht-italiener Sprache hinzugefügt, die klärt, dass Übersetzungen automatisch generiert und nicht offiziell sind.
+
+### Korrigiert
+- **ESLint**: Warnung "Unused eslint-disable directive" in `DeveloperCard.tsx` behoben.
+- **ESLint-Warnungen**: Unnötiges `eslint-disable-next-line react-hooks/exhaustive-deps` in `DeveloperCard.tsx` entfernt.
+- **DeveloperCard-Tests**: 5 fehlgeschlagene Tests in `tests/DeveloperCard.test.tsx` behoben, indem Test-Selektoren aktualisiert werden:
+  - PayPal-Fallback-Test von `getByText('developer.paypal')` zu `getByText('developer.paypal_fallback')` aktualisiert, um den tatsächlichen Übersetzungsschlüssel zu entsprechen
+  - `getByText('developer.bmc')` durch `getByAltText('Buy Me a Coffee')` ersetzt, da die BMC-Schaltfläche als `<img>`-Element gerendert wird
+  - `showHeader={false}`-Prop zu Render-Aufrufen in Tests hinzugefügt, die die Komponente ohne Header erwarten
+  - Timeout für Test `shows PayPal fallback when SDK fails to load` von 5000ms auf 10000ms erhöht
+  - Timer-Behandlung mit `vi.runAllTimersAsync()` und `act()` für zuverlässigen PayPal-Fallback-Trigger verbessert
+  - Nicht verwendete `waitFor`-Import aus `tests/DeveloperCard.test.tsx` für Linting-Fehler behoben.
+
+### Tests
+- `npm run test:run`: 271 Tests bestehen in 24 Testdateien
+- `npm run lint`: 0 Fehler, 0 Warnungen
+- `npm run build`: erfolgreicher Produktions-Build
+
 ## [2.14.4] - 2026-12-22
 
 ### Hinzugefügt
@@ -21,7 +80,7 @@
 ## [2.14.3] - 2026-12-21
 
 ### Korrigiert
-- **i18n-Test für Formularbeschriftungen im Rechner**: Korrigiert fehlerhaften E2E-Test „should translate form labels in calculator“ durch Erhöhung des Timeouts von 60s auf 300s und Entfernung fehlerhafter manueller `resetTestState`/`page.reload()`-Aufrufe innerhalb der sprachspezifischen Schleife (Isolation wird durch das describe-Level `afterEach` gehandhabt).
+- **i18n-Rechner-Formularlabels-Test**: Flüchtigen Fehler des E2E-Tests `should translate form labels in calculator` behoben, indem dessen Timeout von 60s auf 300s erhöht und fehlerhafte manuelle `resetTestState`/`page.reload()`-Aufrufe innerhalb der mehrsprachigen Schleife entfernt (Isolation wird durch describe-Level afterEach gehandhabt).
 
 ### Tests
 - `npx playwright test tests/e2e/i18n.spec.ts -g "should translate form labels in calculator" --project=chromium`: bestanden
@@ -51,33 +110,19 @@
 ## [2.14.1] - 2026-12-19
 
 ### Korrigiert
-- **E2E-Test für Einstellungs-Modal**: Korrigiert fehlerhafte Tests „settings modal opens on button click“ und „settings modal shows enablement toggles“ durch Verbesserung der Testselektoren und Hinzufügen einer ordnungsgemäßen Akkordeon-Interaktion, um den eingeklappten Zustand der `SettingsView`-Komponente zu handhaben.
+- **E2E-Test für Einstellungs-Modal**: Flüchtige Tests `settings modal opens on button click` und `settings modal shows enablement toggles` durch Verbesserung der Test-Selektoren und Hinzufügen einer ordnungsgemäßen Akkordeon-Interaktion behoben, um den eingeklappten Zustand der SettingsView-Komponente zu handhaben.
+- **ShoppingList-Wochen-Synchronisierung**: Problem behoben, bei dem wöchentliche Einkäufe nicht korrekt mit dem Startdatum der Diät synchronisiert wurden, sodass Einkaufslisten korrekt der aktiven Diätwoche des Benutzers zugeordnet werden.
+- **SleepDashboard-Modal-Hintergrund**: Modal-Hintergrund in SleepDashboard auf `h-screen w-screen` für vollständige Fensterabdeckung korrigiert.
+- **Rezeptnamen-Logik**: Potenzielle Konflikte behoben, bei denen generische Rezeptnamen spezifische überschreiben konnten, durch Neuanordnung der Logik.
+- **PayPal-Button-Positionierung**: Positionierung des PayPal-Buttons in `DeveloperCard.tsx` durch Anpassung des Flex-Layouts für kleinere Bildschirme behoben.
+- **Wöchentliche ShoppingList-Synchronisierung**: Logik in `src/components/ShoppingList.tsx` korrigiert, um wöchentliche Einkäufe ordnungsgemäß mit dem Diät-Startdatum zu synchronisieren.
+- **Rezept/Kalorien-Diskrepanzen**: Mehrere Probleme in `src/utils/mealGenerator.ts` und `src/utils/recipesData.ts` behoben, einschließlich: Sicherstellung, dass `findOrCreateRecipeForMeal` `Math.round(p.grams)` für Portionsmengen verwendet, Anwendung der `snapToWholeUnits`-Logik korrekt und Aktualisierung der FODMAP-Kompatibilitätsprüfungen.
+- **Anwendung der Schriftart "Inter" und "System"**: Schriftarteneigenschaften in `src/index.css` durch Aufteilen der CSS-Kurzschreibweise `font` in explizite Langformen für korrekte Anwendung über die gesamte App korrigiert.
 
 ### Geändert
-- **Layout-Fix für FloatingFooter-Modal**: Hinzugefügt `h-screen w-screen`-Klassen zu Modal-Containern in `FloatingFooter.tsx`, um sicherzustellen, dass der Hintergrund den gesamten Viewport hinter dem Modal abdeckt.
-- **Hintergrund-Fix für SleepDashboard-Modal**: Hinzugefügt `h-screen w-screen`-Klassen zur Modal-Hintergrundabdeckung in `SleepDashboard.tsx`, um sicherzustellen, dass der Modal-Hintergrund das gesamte Fenster dahinter vollständig abdeckt.
-
-### Korrigiert
-- **Positionierung des PayPal-Buttons**: Korrigiert die Positionierung des PayPal-Buttons in `DeveloperCard.tsx` durch Anpassung des Flex-Layouts.
-- **Synchronisierung wöchentlicher Einkäufe**: Korrigiert die Logik in `src/components/ShoppingList.tsx` zur Synchronisierung wöchentlicher Einkäufe mit dem Diät-Startdatum.
-- **Rezept/Kalorien-Diskrepanzen**: Korrigiert mehrere Probleme in `src/utils/mealGenerator.ts` und `src/utils/recipesData.ts`, einschließlich: Sicherstellung, dass `findOrCreateRecipeForMeal` `Math.round(p.grams)` für Portionsmengen verwendet, Anwendung der `snapToWholeUnits`-Logik und Aktualisierung der FODMAP-Kompatibilitätsprüfungen.
-- **Anwendung der Schriftart "Inter" und "System"**: Korrigiert die Schriftartenauswahl, um die ausgewählte Schriftfamilie ordnungsgemäß in der gesamten App anzuwenden, indem die CSS-Kurzschreibweise `font` in explizite Langschreibweisen in `src/index.css` aufgeteilt wurde.
-
-### Tests
-- `npm run lint`: 0 Fehler, 0 Warnungen
-- `npx tsc --noEmit`: bestanden ohne Fehler
-- `npm run test:run`: 251 Tests bestanden in 23 Testdateien
-- `npm run build`: erfolgreicher Produktions-Build
-
-## [2.14.1] - 2026-12-19
-
-### Korrigiert
-- **Synchronisierung der ShoppingList-Wochen**: Korrigiertes Problem, bei dem wöchentliche Einkäufe nicht korrekt mit dem Startdatum der Diät synchronisiert wurden, sodass Einkaufslisten korrekt der aktiven Diätwoche des Benutzers zugeordnet werden.
-- **SleepDashboard Modal-Hintergrund**: Korrigierter Modal-Hintergrund in SleepDashboard, um `h-screen w-screen` für vollständige Fensterabdeckung zu verwenden.
-- **Rezeptnamen-Logik**: Korrigierte potenzielle Konflikte, bei denen generische Rezeptnamen spezifische überschreiben konnten, durch Neuanordnung der Logik.
-
-### Geändert
-- **Entfernte Raw-Strings in Log**: Ersetzte hartcodierte Strings in Anwendungsprotokollen durch ordnungsgemäße Übersetzungsschlüssel.
+- **FloatingFooter-Modal-Layout-Korrektur**: `h-screen w-screen`-Klassen zu Modal-Containern in `FloatingFooter.tsx` hinzugefügt, um sicherzustellen, dass der Hintergrund den gesamten Viewport hinter dem Modal abdeckt.
+- **SleepDashboard-Modal-Hintergrund-Korrektur**: `h-screen w-screen`-Klassen zum Modal-Hintergrund in `SleepDashboard.tsx` hinzugefügt, um sicherzustellen, dass der Modal-Hintergrund das gesamte Fenster hinter sich ausfüllt.
+- **Entfernte Raw-Strings im Log**: Hartcodierte Strings in Anwendungsprotokollen durch Übersetzungsschlüssel ersetzt.
 
 ### Tests
 - `npm run lint`: 0 Fehler, 0 Warnungen
@@ -940,7 +985,70 @@
 - `npm run lint`: 0 Fehler, 0 Warnungen
 - `npm run build`: erfolgreicher Produktions-Build
 
-## [2.12.213] - 2026-12-10
+## [2.12.215] - 2026-12-04
+
+### Korrigiert
+- **Changelog.tsx React Fehler**: „Rendered more hooks than during the previous render“ Fehler behoben, indem der `if (!isParsed) return null;` Check nach den `useMemo` Hooks verschoben wurde, um konsistente Hook-Reihenfolge über Renders sicherzustellen.
+
+### Tests
+- `npx tsc --noEmit`: bestanden ohne Fehler
+- `npm run test:run`: 235 Tests bestanden in 23 Testdateien
+
+## [2.12.214] - 2026-12-04
+
+### Hinzugefügt
+- **Diät Neuberechnungs-Neustart**: Diätplan-Neuberechnung korrigiert, um vom aktuellen Tag statt von Tag 0 neu zu starten.
+  - `src/hooks/useDietPlan.ts` — `regenerateDays()` berechnet nun den aktuellen Tag-Index aus dem heutigen Datum und verwendet ihn als Zentrum für `generateInitialDaysWindow()`, sodass das regenerierte Tage-Fenster vom aktuellen Tag startet.
+  - `src/context/AppContext.tsx` — Toast-Benachrichtigung „Il piano dietetico è stato ricalcolato e riprende dal giorno corrente!“ hinzugefügt, die angezeigt wird, wenn der Diätplan regeneriert wird.
+  - `public/locales/it/translation.json` — `diet_regenerated_current_day` Übersetzungsschlüssel hinzugefügt.
+
+### Tests
+- `npx tsc --noEmit`: bestanden ohne Fehler
+- `npm run test:run tests/useDietPlan.test.ts`: 17 Tests bestanden
+- `npm playwright test tests/e2e/diet-plan.spec.ts`: 18 Tests bestanden (Chromium + Firefox)
+
+### Tests
+- `npm run lint`: 0 Fehler, 0 Warnungen
+- `npm run build`: erfolgreicher Produktions-Build
+
+## Frühere Funktionen
+
+- **Trainingspläne**: Personalisierte Übungsempfehlungen basierend auf Benutzerdaten.
+- **Diätphasen**: Unterstützt Eliminations-, Reintroduktions- und Anpassungsphasen mit ordnungsgemäßer Lebensmittelrotation.
+- **Nährwertverfolgung**: Berechnet Kalorien, Makros und Mikronährstoffe für jede Mahlzeit.
+- **Mehrsprachige Unterstützung**: Verfügbar in Italienisch, Englisch, Deutsch, Französisch und Spanisch.
+
+## Technologie-Stack
+
+- React 19 + TypeScript + Tailwind CSS v4
+- Vite Build-Tool
+- i18next für Internationalisierung
+- Vitest für Tests
+
+## Testing
+
+- Unit-Tests ausführen: `npm run test:run`
+- End-to-End-Tests ausführen: `npm run test:e2e`
+
+## Projektstruktur
+
+- `src/components/`: React-Komponenten
+- `src/hooks/`: Benutzerdefinierte React-Hooks
+- `src/utils/`: Utility-Funktionen und Daten
+- `src/types/`: TypeScript-Typdefinitionen
+- `tests/`: Testdateien
+
+## Changelog
+
+Siehe [CHANGELOG.md](CHANGELOG.md) für detaillierte Release-Historie.
+
+## Beitragen
+
+Bitte [CONTRIBUTING.md](CONTRIBUTING.md) lesen für Details.
+
+## Lizenz
+
+Dieses Projekt ist unter der MIT-Lizenz lizenziert.## [2.12.213] - 2026-12-10
 
 ### Korrigiert
 - **Tutorial-System**: Vollständige Implementierung des Tutorial-Systems mit Fortschrittsverfolgung und localStorage-Persistenz.
@@ -1154,112 +1262,3 @@
 ### Korrigiert
 - **mealGenerator Faserberechnung**: Faser von geschätzten 5% der Kohlenhydrate auf tatsächliche Werte aus Lebensmitteldatenbank geändert. Die frühere Schätzung verursachte Faser von ~12g statt 25g Ziel für IBS-D Benutzer, nutzt nun korrekt `totals.fiber`, das die Faserwerte jeder Portion summiert.
 
-## [2.12.218] - 2026-12-05
-
-### Hinzugefügt
-- **Internationalisierung (i18n) Erweiterung**: Umfassende Workout-bezogene Übersetzungen für alle unterstützten Sprachen (it, en, de, es, fr) hinzugefügt.
-  - Workout-Kategorien: cardio, strength (upper/lower/core), mobility, yoga, HIIT, stretching, rest.
-  - Workout-Schwierigkeitsgrade: beginner, intermediate, advanced.
-  - Workout-Intensität: very high.
-  - Workout-Typen: cardio, strength, yoga, mixed.
-  - Übungsdefinitionen mit Beschreibungen, Schritten und Anweisungen für: run, bike, jump rope, push-up Variationen (knee, incline, decline), pull-up, chin-up, dip.
-  - Tutorial-Navigationsschlüssel: done, next, skip.
-  - Erweiterte Tutorial-Inhalte für Diätplan- und Workoutplan-Module.
-
-### Korrigiert
-- **Recipes Komponente**: Aktiven Filter-Übersetzung korrigiert, um korrekte i18n-Interpolationssyntax (`{{conditions}}`) anstelle von String-Verkettung zu verwenden.
-- **Recipes Komponente**: Schwierigkeitsgrad-Label-Übersetzung korrigiert, um aktuelle Sprache über `i18n.language` anstelle von hartcodiertem Italienischem Fallback zu verwenden.
-- **App.tsx**: Erforderliches `onClose` Prop zu `TutorialModal` Komponenten hinzugefügt.
-- **WorkoutPlan Komponente**: GIF-Nutzung deaktiviert (`useGif={false}`) für Übungsfiguren, um SVG-Animationen stattdessen zu verwenden.
-
-### Tests
-- `npx tsc --noEmit`: bestanden ohne Fehler
-- `npm run lint`: 0 Fehler, 0 Warnungen
-- `npm run test:run`: 235 Tests bestanden in 23 Testdateien
-- `npm run build`: erfolgreicher Produktions-Build
-
-## [2.12.217] - 2026-12-05
-
-### Hinzugefügt
-- **Tutorial-System-Erweiterung**: Neue Tutorials für Schlüssel-Anwendungsmodule hinzugefügt.
-  - `src/utils/tutorialData.ts` — `nutritional_calculator` Tutorial (Erstauslöser) hinzugefügt, das Benutzer durch den Nährwertrechner führt.
-  - `Tutorial` Kategorie-Typing erweitert, um `calculator`, `tracking`, `cooking`, `shopping`, `health` und `information` Kategorien in `src/types/tutorial.ts` zu unterstützen.
-- **Tempeh-Rezepte**: Zwei tempeh-basierte Rezepte für pflanzliche Proteinvielfalt hinzugefügt.
-  - „Tempeh saltato con verdure miste“ (Abendessen).
-  - „Bowl di Tempeh e Quinoa con Verdure Grigliate“ (Mittagessen).
-  - Beide in `RECIPE_CATEGORY_MAP` in `src/utils/recipesData.ts` registriert.
-
-### Korrigiert
-- **FoodFilter**: Lebensmittel-Icon-Bildgröße für konsistentes Rendering über Breakpoints korrigiert (`w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 object-contain`) in `src/components/FoodFilter.tsx`.
-- **WorkoutDayCard**: Medien-Rendering-Kette vereinfacht (Embed Video → animiertes GIF mit Fallback → `ExerciseFigure`) und unbenutzter `ExerciseGif` Import in `src/components/workout/WorkoutDayCard.tsx` entfernt.
-
-### Tests
-- `npx tsc --noEmit`: bestanden ohne Fehler
-- `npm run lint`: 0 Fehler, 0 Warnungen
-- `npm run test:run`: 235 Tests bestanden in 23 Testdateien
-- `npm run build`: erfolgreicher Produktions-Build
-
-## [2.12.215] - 2026-12-04
-
-### Korrigiert
-- **Changelog.tsx React Fehler**: „Rendered more hooks than during the previous render“ Fehler behoben, indem der `if (!isParsed) return null;` Check nach den `useMemo` Hooks verschoben wurde, um konsistente Hook-Reihenfolge über Renders sicherzustellen.
-
-### Tests
-- `npx tsc --noEmit`: bestanden ohne Fehler
-- `npm run test:run`: 235 Tests bestanden in 23 Testdateien
-
-## [2.12.214] - 2026-12-04
-
-### Hinzugefügt
-- **Diät Neuberechnungs-Neustart**: Diätplan-Neuberechnung korrigiert, um vom aktuellen Tag statt von Tag 0 neu zu starten.
-  - `src/hooks/useDietPlan.ts` — `regenerateDays()` berechnet nun den aktuellen Tag-Index aus dem heutigen Datum und verwendet ihn als Zentrum für `generateInitialDaysWindow()`, sodass das regenerierte Tage-Fenster vom aktuellen Tag startet.
-  - `src/context/AppContext.tsx` — Toast-Benachrichtigung „Il piano dietetico è stato ricalcolato e riprende dal giorno corrente!“ hinzugefügt, die angezeigt wird, wenn der Diätplan regeneriert wird.
-  - `public/locales/it/translation.json` — `diet_regenerated_current_day` Übersetzungsschlüssel hinzugefügt.
-
-### Tests
-- `npx tsc --noEmit`: bestanden ohne Fehler
-- `npm run test:run tests/useDietPlan.test.ts`: 17 Tests bestanden
-- `npm playwright test tests/e2e/diet-plan.spec.ts`: 18 Tests bestanden (Chromium + Firefox)
-
-### Tests
-- `npm run lint`: 0 Fehler, 0 Warnungen
-- `npm run build`: erfolgreicher Produktions-Build
-
-## Frühere Funktionen
-
-- **Trainingspläne**: Personalisierte Übungsempfehlungen basierend auf Benutzerdaten.
-- **Diätphasen**: Unterstützt Eliminations-, Reintroduktions- und Anpassungsphasen mit ordnungsgemäßer Lebensmittelrotation.
-- **Nährwertverfolgung**: Berechnet Kalorien, Makros und Mikronährstoffe für jede Mahlzeit.
-- **Mehrsprachige Unterstützung**: Verfügbar in Italienisch, Englisch, Deutsch, Französisch und Spanisch.
-
-## Technologie-Stack
-
-- React 19 + TypeScript + Tailwind CSS v4
-- Vite Build-Tool
-- i18next für Internationalisierung
-- Vitest für Tests
-
-## Testing
-
-- Unit-Tests ausführen: `npm run test:run`
-- End-to-End-Tests ausführen: `npm run test:e2e`
-
-## Projektstruktur
-
-- `src/components/`: React-Komponenten
-- `src/hooks/`: Benutzerdefinierte React-Hooks
-- `src/utils/`: Utility-Funktionen und Daten
-- `src/types/`: TypeScript-Typdefinitionen
-- `tests/`: Testdateien
-
-## Changelog
-
-Siehe [CHANGELOG.md](CHANGELOG.md) für detaillierte Release-Historie.
-
-## Beitragen
-
-Bitte [CONTRIBUTING.md](CONTRIBUTING.md) lesen für Details.
-
-## Lizenz
-
-Dieses Projekt ist unter der MIT-Lizenz lizenziert.

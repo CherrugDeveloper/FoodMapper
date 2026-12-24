@@ -1,23 +1,57 @@
-## [2.14.4] - 2026-12-22
+## [2.14.8] - 2026-12-24
 
 ### Ajouté
-- **Minuteur d'Entraînement**: Nouvelle composante `WorkoutTimer` (`src/components/workout/WorkoutTimer.tsx`) avec fonctionnalités de démarrage, pause, reprise, réinitialisation et suivi de durée par exercice. Intégré dans `WorkoutPlan.tsx` avec le bouton "Avvia Allenamento".
-- **Traductions du Minuteur**: Ajout des clés de traduction pour le minuteur d'entraînement (`workout_start_session`, `workout_session_complete`, `workout_session_duration`, `workout_sessions_per_week`) en 5 langues (it, en, de, es, fr).
+- **Internationalisation**: Finalisation de la localisation de `src/components/Settings.tsx` en remplaçant toutes les chaînes de caractères codées en dur par des clés de traduction, assurant une couverture i18n complète.
 
 ### Corrigé
-- **Logique de Durée d'Exercice**: Correction de `suggestedDuration()` dans `src/hooks/useWorkoutPlan.ts` pour utiliser `exercise.recommendedDurationMin` au lieu du champ incorrect `recommendedSetsReps`.
-- **Traductions du CHANGELOG**: Vérifiées et achevées toutes les clés de traduction du CHANGELOG dans les 5 locales.
-- **Basculement de la Visibilité des Onglets dans le Modal des Paramètres**: Ajout du composant `ToggleItem` et implémentation de la section de section repliable "Visibilità Tab" dans `FloatingFooter.tsx` avec les gestionnaires de basculement appropriés pour les onglets calculatrice, diète, entraînement, médicaments et eau. Correction des tests E2E `settings modal opens on button click` et `settings modal shows enablement toggles` en ajoutant la section manquante qui affiche les contrôles de visibilité des onglets.
-
-### Modifié
-- **Intégration WorkoutPlan**: Ajout de la mémoïsation des exercices avec minuteur et bouton de démarrage de session dans `src/components/WorkoutPlan.tsx`.
+- **Implémentation PayPal DeveloperCard**: Remplacement du SDK PayPal par une implémentation basée sur formulaire HTML standard pour améliorer la fiabilité et les performances.
+- **Compatibilité Test**: Mise à jour de `tests/DeveloperCard.test.tsx` pour s'aligner sur la nouvelle structure basée sur `<form>`, garantissant des requêtes DOM précises et une validation des attributs de formulaire.
+- **Stabilité des Tests E2E/Unitaires**: Résolution des problèmes `TestingLibraryElementError` causés par des éléments de texte ambigus ou dupliqués dans les tests, améliorant la robustesse globale de la suite de tests.
 
 ### Tests
+- `npm run test:run`: 269 tests passants sur 24 fichiers de test
 - `npm run lint`: 0 erreurs, 0 avertissements
-- `npx tsc --noEmit`: passe sans erreur
-- `npm run test:run`: 251 tests réussis sur 23 fichiers de test
-- `npm run build`: construction de production réussie
+- `npm run build`: build de production réussi
 
+## [2.14.7] - 2026-12-23
+
+### Corrigé
+- **Tutoriels**: Résolution de définitions de tutoriels dupliquées pour "Piano Alimentare" et "Piano di Allenamento" dans `src/utils/tutorialData.ts` qui provoquaient des violations de strict mode dans les tests E2E.
+- **Tests E2E**: Mise à jour des sélecteurs `data-testid` uniques pour les interrupteurs de tutoriel dans la modalité de configuration dans `tests/e2e/floating-footer.spec.ts`.
+
+### Tests
+- `npm run test:run`: 271 tests réussis sur 24 fichiers de test
+- `npm run lint`: 0 erreurs, 0 avertissements
+- `npm run build`: build de production réussi
+
+## [2.14.6] - 2026-12-23
+
+### Ajouté
+- **Améliorations de FloatingFooter** :
+  - Badge de notification sur le bouton du footer pour indiquer la disponibilité d'une nouvelle version de l'application.
+  - Conversion de la vue de Configuration en modal à écran plein avec navigation clavier et fermeture au clic en dehors.
+  - Liste de tutoriels statique remplacée par une activation/désactivation dynamique par carte de tutoriel dans le footer.
+  - Persistance de l'état des interrupteurs de tutoriels dans `public/locales/it/tutorial_toggles.json`.
+- **Globalisation du Changelog** :
+  - Ajout de la clé de traduction `unofficial_translation_note` dans les 5 langues prises en charge (it, en, de, es, fr).
+  - Logique implémentée dans `Changelog.tsx` pour afficher automatiquement le avertissement lors de la consultation du changelog dans les langues non italiennes.
+- **Améliorations de FloatingFooter** :
+  - Badge de notification sur le bouton flottant du footer indiquant le nombre de mises à jour de changelog non lues.
+  - Conversion de la vue de Configuration en modal à écran plein avec comportement "fermeture au clic en dehors" et transitions fluides.
+  - Mise à jour de la section Tutoriels dans le footer pour permettre l'interruption individuelle des cartes de tutoriel au lieu d'une simple visualisation statique.
+- **Note de traduction du Changelog** : Ajout d'un avertissement dans le composant Changelog pour les langues non italiennes, précisant que les traductions sont générées automatiquement et ne sont pas officielles.
+
+### Corrigé
+- **ESLint**: Résolution du avertissement "Directives eslint-disable inutilisées" dans `DeveloperCard.tsx`.
+- **Avertissements ESLint**: Suppression d'un `eslint-disable-next-line react-hooks/exhaustive-deps` inutile dans `DeveloperCard.tsx`.
+- **Tests DeveloperCard**: Correction de 5 tests échoués dans `tests/DeveloperCard.test.tsx` en mettant à jour les sélecteurs, en ajoutant le prop `showHeader={false}` aux appels de rendu et en gérant les timers.
+
+### Tests
+- `npm run test:run`: 271 tests réussis sur 24 fichiers de test
+- `npm run lint`: 0 erreurs, 0 avertissements
+- `npm run build`: build de production réussi
+
+## [2.14.4] - 2026-12-22
 ## [2.14.3] - 2026-12-21
 
 ### Corrigé
@@ -62,22 +96,6 @@
 - **Synchronisation des Voyages Hebdomadaires d'Achats**: Logique corrigée dans `src/components/ShoppingList.tsx` pour la synchronisation correcte des voyages de courses.
 - **Discrepances de Recette/Calories**: Correction de plusieurs problèmes dans `src/utils/mealGenerator.ts` et `src/utils/recipesData.ts`, notamment: assurer que `findOrCreateRecipeForMeal` utilise `Math.round(p.grams)` pour les quantités de portion, appliquer correctement la logique `snapToWholeUnits`, et mettre à jour les vérifications de compatibilité FODMAP.
 - **Application de la Police "Inter" et "System"**: Correction de la sélection de police pour appliquer correctement la famille de polices sélectionnée dans toute l'application, en divisant le raccourci CSS `font` en propriétés longues explicites dans `src/index.css`.
-
-### Tests
-- `npm run lint`: 0 erreurs, 0 avertissements
-- `npx tsc --noEmit`: passe sans erreur
-- `npm run test:run`: 251 tests réussis sur 23 fichiers
-- `npm run build`: construction de production réussie
-
-## [2.14.1] - 2026-12-19
-
-### Corrigé
-- **Synchronisation Hebdomadaire de ShoppingList**: Correction du problème où les voyages hebdomadaires de courses n'étaient pas correctement synchronisés avec la date de début de la diète, assurant que les listes de courses se mappent correctement à la semaine active de la diète de l'utilisateur.
-- **Fond Modal SleepDashboard**: Correction du fond du modal dans SleepDashboard pour utiliser `h-screen w-screen` garantissant une couverture complète de la fenêtre.
-- **Logique de Nom de Recette**: Correction de conflits potentiels où les noms de recettes génériques pouvaient remplacer les noms spécifiques en réorganisant la logique.
-
-### Modifié
-- **Suppression des chaînes brutes dans les Logs**: Remplacement des chaînes codées en dur dans les journaux de l'application par des clés de traduction appropriées.
 
 ### Tests
 - `npm run lint`: 0 erreurs, 0 avertissements
@@ -895,7 +913,52 @@
 - `npm run test:run`: 235 tests réussis sur 23 fichiers
 - `npm run build`: construction de production réussie
 
+## [2.12.218] - 2026-12-05
+
+### Ajouté
+- **Expansion de l'Internationalisation (i18n)**: Ajout de traductions complètes liées à l'entraînement pour toutes les langues supportées (it, en, de, es, fr)
+  - Catégories d'entraînement: cardio, force (supérieur/inférieur/core), mobilité, yoga, HIIT, étirement, repos
+  - Niveaux de difficulté d'entraînement: débutant, intermédiaire, avancé
+  - Intensité d'entraînement: très élevée
+  - Types d'entraînement: cardio, force, yoga, mixed
+  - Définitions d'exercice avec descriptions, étapes, et instructions pour: course, vélo, saut à la corde, variations de pompes (genoux, incliné, décliné), tractions, chin-up, dips
+  - Clés de navigation de tutoriel: done, next, skip
+  - Contenu de tutoriel étendu pour les modules de plan de diète et plan d'entraînement
+
+### Corrigé
+- **Composant Recettes**: Correction de la traduction du filtre actif pour utiliser la syntaxe d'interpolation i18n appropriée (`{{conditions}}`) au lieu de la concaténation de chaîne
+- **Composant Recettes**: Correction de la traduction de l'étiquette de difficulté pour utiliser la langue actuelle via `i18n.language` au lieu du fallback italien codé en dur
+- **App.tsx**: Ajout du prop requis `onClose` aux composants `TutorialModal`
+- **Composant WorkoutPlan**: Désactivation de l'utilisation de GIF (`useGif={false}`) pour les figures d'exercice pour utiliser les animations SVG à la place
+
+### Tests
+- `npx tsc --noEmit`: passe sans erreur
+- `npm run lint`: 0 erreurs, 0 avertissements
+- `npm run test:run`: 235 tests réussis sur 23 fichiers
+- `npm run build`: construction de production réussie
+
 ## [2.12.217] - 2026-12-10
+
+### Ajouté
+- **Expansion du Système de Tutoriel**: Ajout de nouveaux tutoriels pour les modules clés de l'application
+  - `src/utils/tutorialData.ts` - Ajout du tutoriel `nutritional_calculator` (déclencheur première fois) guidant les utilisateurs à travers le calculateur nutritionnel
+  - Extension du typage de catégorie `Tutorial` pour supporter `calculator`, `tracking`, `cooking`, `shopping`, `health`, et `information` dans `src/types/tutorial.ts`
+- **Recettes de Tempeh**: Ajout de deux recettes basées sur le tempeh pour la variété de protéines végétales
+  - "Tempeh saltato con verdure miste" (dîner)
+  - "Bowl di Tempeh e Quinoa con Verdure Grigliate" (déjeuner)
+  - Les deux enregistrées dans `RECIPE_CATEGORY_MAP` dans `src/utils/recipesData.ts`
+
+### Corrigé
+- **FoodFilter**: Correction du dimensionnement des images d'icône d'aliments pour un rendu cohérent à travers les points de rupture (`w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 object-contain`) dans `src/components/FoodFilter.tsx`
+- **WorkoutDayCard**: Simplification de la chaîne de rendu des médias (vidéo embed → GIF animé avec repli → `ExerciseFigure`) et suppression de l'importation non utilisée `ExerciseGif` dans `src/components/workout/WorkoutDayCard.tsx`
+
+### Tests
+- `npx tsc --noEmit`: passe sans erreur
+- `npm run lint`: 0 erreurs, 0 avertissements
+- `npm run test:run`: 235 tests réussis sur 23 fichiers
+- `npm run build`: construction de production réussie
+
+## [2.12.217] - 2026-12-05
 
 ### Ajouté
 - **Expansion du Système de Tutoriel**: Ajout de nouveaux tutoriels pour les modules clés de l'application
@@ -1156,112 +1219,3 @@
 ### Corrigé
 - **mealGenerator calcul de fibres**: Changement des fibres de 5% estimé des glucides aux valeurs réelles de la base de données d'aliments. L'estimation précédente causait les fibres ~12g au lieu de l'objectif 25g pour les utilisateurs IBS-D, maintenant utilise correctement `totals.fiber` qui somme les valeurs de fibres de chaque portion.
 
-## [2.12.218] - 2026-12-05
-
-### Ajouté
-- **Expansion de l'Internationalisation (i18n)**: Ajout de traductions complètes liées à l'entraînement pour toutes les langues supportées (it, en, de, es, fr)
-  - Catégories d'entraînement: cardio, force (supérieur/inférieur/core), mobilité, yoga, HIIT, étirement, repos
-  - Niveaux de difficulté d'entraînement: débutant, intermédiaire, avancé
-  - Intensité d'entraînement: très élevée
-  - Types d'entraînement: cardio, force, yoga, mixed
-  - Définitions d'exercice avec descriptions, étapes, et instructions pour: course, vélo, saut à la corde, variations de pompes (genoux, incliné, décliné), tractions, chin-up, dips
-  - Clés de navigation de tutoriel: done, next, skip
-  - Contenu de tutoriel étendu pour les modules de plan de diète et plan d'entraînement
-
-### Corrigé
-- **Composant Recettes**: Correction de la traduction du filtre actif pour utiliser la syntaxe d'interpolation i18n appropriée (`{{conditions}}`) au lieu de la concaténation de chaîne
-- **Composant Recettes**: Correction de la traduction de l'étiquette de difficulté pour utiliser la langue actuelle via `i18n.language` au lieu du fallback italien codé en dur
-- **App.tsx**: Ajout du prop requis `onClose` aux composants `TutorialModal`
-- **Composant WorkoutPlan**: Désactivation de l'utilisation de GIF (`useGif={false}`) pour les figures d'exercice pour utiliser les animations SVG à la place
-
-### Tests
-- `npx tsc --noEmit`: passe sans erreur
-- `npm run lint`: 0 erreurs, 0 avertissements
-- `npm run test:run`: 235 tests réussis sur 23 fichiers
-- `npm run build`: construction de production réussie
-
-## [2.12.217] - 2026-12-05
-
-### Ajouté
-- **Expansion du Système de Tutoriel**: Ajout de nouveaux tutoriels pour les modules clés de l'application
-  - `src/utils/tutorialData.ts` - Ajout du tutoriel `nutritional_calculator` (déclencheur première fois) guidant les utilisateurs à travers le calculateur nutritionnel
-  - Extension du typage de catégorie `Tutorial` pour supporter `calculator`, `tracking`, `cooking`, `shopping`, `health`, et `information` dans `src/types/tutorial.ts`
-- **Recettes de Tempeh**: Ajout de deux recettes basées sur le tempeh pour la variété de protéines végétales
-  - "Tempeh saltato con verdure miste" (dîner)
-  - "Bowl di Tempeh e Quinoa con Verdure Grigliate" (déjeuner)
-  - Les deux enregistrées dans `RECIPE_CATEGORY_MAP` dans `src/utils/recipesData.ts`
-
-### Corrigé
-- **FoodFilter**: Correction du dimensionnement des images d'icône d'aliments pour un rendu cohérent à travers les points de rupture (`w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 object-contain`) dans `src/components/FoodFilter.tsx`
-- **WorkoutDayCard**: Simplification de la chaîne de rendu des médias (vidéo embed → GIF animé avec repli → `ExerciseFigure`) et suppression de l'importation non utilisée `ExerciseGif` dans `src/components/workout/WorkoutDayCard.tsx`
-
-### Tests
-- `npx tsc --noEmit`: passe sans erreur
-- `npm run lint`: 0 erreurs, 0 avertissements
-- `npm run test:run`: 235 tests réussis sur 23 fichiers
-- `npm run build`: construction de production réussie
-
-## [2.12.215] - 2026-12-04
-
-### Corrigé
-- **Erreur React Changelog.tsx**: Correction de l'erreur "Rendered more hooks than during the previous render" en déplaçant la vérification `if (!isParsed) return null;` après les hooks `useMemo`, assurant un ordre cohérent des hooks entre les rendus
-
-### Tests
-- `npx tsc --noEmit`: passe sans erreur
-- `npm run test:run`: 235 tests réussis sur 23 fichiers
-
-## [2.12.214] - 2026-12-04
-
-### Ajouté
-- **Redémarrage du Recalcul de Diète**: Correction du recalcul du plan de diète pour redémarrer depuis le jour actuel au lieu du jour 0
-  - `src/hooks/useDietPlan.ts` - `regenerateDays()` calcule maintenant l'index du jour actuel depuis la date d'aujourd'hui et l'utilise comme centre pour `generateInitialDaysWindow()`, donc la fenêtre de jours régénérés commence depuis le jour actuel
-  - `src/context/AppContext.tsx` - Ajout de la notification toast "Il piano dietetico è stato ricalcolato e riprende dal giorno corrente!" affichée quand le plan de diète est régénéré
-  - `public/locales/it/translation.json` - Ajout de la clé de traduction `diet_regenerated_current_day`
-
-### Tests
-- `npx tsc --noEmit`: passe sans erreur
-- `npm run test:run tests/useDietPlan.test.ts`: 17 tests réussis
-- `npm playwright test tests/e2e/diet-plan.spec.ts`: 18 tests réussis (chromium + firefox)
-
-### Tests
-- `npm run lint`: 0 erreurs, 0 avertissements
-- `npm run build`: construction de production réussie
-
-## Fonctionnalités Précédentes
-
-- **Plans d'Entraînement**: Recommandations d'exercice personnalisées basées sur les données utilisateur
-- **Phases de Diète**: Supporte les phases d'élimination, de réintroduction, et de personnalisation avec rotation appropriée des aliments
-- **Suivi Nutritionnel**: Calcule les calories, les macros, et les micronutriments pour chaque repas
-- **Support Multi-langue**: Disponible en italien, anglais, allemand, français, et espagnol
-
-## Pile Technologique
-
-- React 19 + TypeScript + Tailwind CSS v4
-- Outil de construction Vite
-- i18next pour l'internationalisation
-- Vitest pour les tests
-
-## Tests
-
-- Exécuter les tests unitaires: `npm run test:run`
-- Exécuter les tests de bout en bout: `npm run test:e2e`
-
-## Structure du Projet
-
-- `src/components/`: Composants React
-- `src/hooks/`: Hooks React personnalisés
-- `src/utils/`: Fonctions utilitaires et données
-- `src/types/`: Définitions de types TypeScript
-- `tests/`: Fichiers de test
-
-## Changelog
-
-Voir [CHANGELOG.md](CHANGELOG.md) pour l'historique détaillé des versions.
-
-## Contribution
-
-Veuillez lire [CONTRIBUTING.md](CONTRIBUTING.md) pour les détails.
-
-## Licence
-
-Ce projet est sous licence MIT.

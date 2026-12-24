@@ -1,4 +1,50 @@
-## [2.14.4] - 2026-12-22
+## [2.14.8] - 2026-12-24
+
+### Agregado
+- **Internacionalización**: Completar la localización de `src/components/Settings.tsx` reemplazando todas las cadenas codificadas directamente con claves de traducción, garantizando una cobertura i18n completa.
+
+### Corregido
+- **Implementación PayPal DeveloperCard**: Reemplazar el SDK de PayPal con una implementación basada en formulario HTML estándar para mejorar la confiabilidad y el rendimiento.
+- **Compatibilidad de Pruebas**: Actualizar `tests/DeveloperCard.test.tsx` para alinearse con la nueva estructura basada en `<form>`, garantizando consultas DOM precisas y validación de atributos del formulario.
+- **Estabilidad de Pruebas E2E/Unitarias**: Resolver problemas de `TestingLibraryElementError` causados por elementos de texto ambiguos o duplicados en las pruebas, mejorando la robustez general de la suite de pruebas.
+
+### Pruebas
+- `npm run test:run`: 269 pruebas pasadas en 24 archivos de prueba
+- `npm run lint`: 0 errores, 0 advertencias
+- `npm run build`: compilación de producción exitosa
+
+## [2.14.7] - 2026-12-23
+
+### Corregido
+- **Tutoriales**: Se resolvieron definiciones duplicadas de tutoriales para "Piano Alimentare" y "Piano di Allenamento" en `src/utils/tutorialData.ts`.
+- **Pruebas E2E**: Se actualizaron los selectores `data-testid` para los toggles de tutoriales en el modal de configuración en `tests/e2e/floating-footer.spec.ts`.
+
+### Pruebas
+- `npm run test:run`: 271 pruebas pasadas en 24 archivos de prueba
+- `npm run lint`: 0 errores, 0 advertencias
+- `npm run build`: compilación de producción exitosa
+
+## [2.14.6] - 2026-12-23
+
+### Agregado
+- **Mejoras en FloatingFooter**:
+  - Insignia de notificación en el botón del footer para nuevas versiones.
+  - Vista de Configuración convertida a modal a pantalla completa con navegación por teclado y cierre al hacer clic fuera.
+  - Lista de tutoriales dinámica con activación/desactivación por tarjeta.
+  - Persistencia del estado de los toggles de tutoriales en `public/locales/it/tutorial_toggles.json`.
+- **Globalización del Changelog**:
+  - Se agregó la clave de traducción `unofficial_translation_note` a los 5 idiomas soportados.
+  - Lógica implementada en `Changelog.tsx` para mostrar el descargo de responsabilidad en idiomas no italianos.
+
+### Corregido
+- **ESLint**: Advertencia de directiva "eslint-disable" no utilizada en `DeveloperCard.tsx`.
+- **Pruebas de DeveloperCard**: 5 pruebas fallidas corregidas en `tests/DeveloperCard.test.tsx` actualizando selectores y manejadores de temporizadores.
+
+### Pruebas
+- `npm run test:run`: 271 pruebas pasadas en 24 archivos de prueba
+- `npm run lint`: 0 errores, 0 advertencias
+- `npm run build`: compilación de producción exitosa
+
 
 ### Agregado
 - **Temporizador de Entrenamiento**: Nuevo componente `WorkoutTimer` (`src/components/workout/WorkoutTimer.tsx`) con funcionalidad de inicio, pausa, reanudación, reinicio y seguimiento de duración por ejercicio. Integrado en `WorkoutPlan.tsx` con botón "Avvia Allenamento".
@@ -18,6 +64,7 @@
 - `npm run test:run`: 251 pruebas pasadas en 23 archivos de prueba
 - `npm run build`: compilación de producción exitosa
 
+## [2.14.4] - 2026-12-22
 ## [2.14.3] - 2026-12-21
 
 ### Corregido
@@ -62,22 +109,6 @@
 - **Sincronización de Viajes Semanales de Compras**: Se corrigió la lógica en `src/components/ShoppingList.tsx` para sincronizar correctamente los viajes de compras semanales.
 - **Discrepancias de Receta/Calorías**: Se corrigieron varios problemas en `src/utils/mealGenerator.ts` y `src/utils/recipesData.ts`, incluyendo: asegurar que `findOrCreateRecipeForMeal` use `Math.round(p.grams)` para cantidades de porción, aplicar correctamente la lógica `snapToWholeUnits`, y actualizar verificaciones de compatibilidad FODMAP.
 - **Aplicación de Fuente "Inter" y "System"**: Se corrigió la selección de fuentes para aplicar correctamente la familia de fuentes elegida en toda la aplicación, dividiendo la abreviatura CSS `font` en propiedades largas explícitas en `src/index.css`.
-
-### Pruebas
-- `npm run lint`: 0 errores, 0 advertencias
-- `npx tsc --noEmit`: pasa sin errores
-- `npm run test:run`: 251 pruebas pasadas en 23 archivos
-- `npm run build`: compilación de producción exitosa
-
-## [2.14.1] - 2026-12-19
-
-### Corregido
-- **Sincronización Semanal de ShoppingList**: Se corrigió el problema donde los viajes semanales de compras no se sincronizaban correctamente con la fecha de inicio de la dieta, asegurando que las listas de compras se mapeen correctamente a la semana activa de la dieta del usuario.
-- **Fondo Modal SleepDashboard**: Se corrigió el fondo del modal en SleepDashboard para usar `h-screen w-screen` garantizando cobertura completa de la ventana.
-- **Lógica de Nombre de Receta**: Se corrigieron conflictos potenciales donde los nombres de recetas genéricos podían sobrescribir los específicos reordenando la lógica.
-
-### Cambiado
-- **Eliminadas cadenas crudas en Log**: Se reemplazaron cadenas hardcodeadas en los registros de la aplicación con claves de traducción apropiadas.
 
 ### Pruebas
 - `npm run lint`: 0 errores, 0 advertencias
@@ -895,7 +926,52 @@
 - `npm run test:run`: 235 pruebas pasadas en 23 archivos
 - `npm run build`: compilación de producción exitosa
 
+## [2.12.218] - 2026-12-05
+
+### Agregado
+- **Expansión Internacionalización (i18n)**: Agregadas traducciones comprehensivas relacionadas con entrenamiento para todos los idiomas soportados (it, en, de, es, fr)
+  - Categorías de entrenamiento: cardio, fuerza (superior/inferior/core), movilidad, yoga, HIIT, estiramiento, descanso
+  - Niveles de dificultad de entrenamiento: principiante, intermedio, avanzado
+  - Intensidad de entrenamiento: muy alta
+  - Tipos de entrenamiento: cardio, fuerza, yoga, mixed
+  - Definiciones de ejercicio con descripciones, pasos, e instrucciones para: run, bike, jump rope, push-up variations (knee, incline, decline), pull-up, chin-up, dip
+  - Claves de navegación de tutorial: done, next, skip
+  - Contenido de tutorial extendido para módulos de plan de dieta y plan de entrenamiento
+
+### Corregido
+- **Componente Recetas**: Corregida traducción de filtro activo para usar sintaxis de interpolación i18n apropiada (`{{conditions}}`) en lugar de concatenación de string
+- **Componente Recetas**: Corregida traducción de etiqueta de dificultad para usar lenguaje actual via `i18n.language` en lugar de fallback italiano hardcodeado
+- **App.tsx**: Agregado prop requerido `onClose` a componentes `TutorialModal`
+- **Componente WorkoutPlan**: Deshabilitado uso de GIF (`useGif={false}`) para figuras de ejercicio para usar animaciones SVG en su lugar
+
+### Pruebas
+- `npx tsc --noEmit`: pasa sin errores
+- `npm run lint`: 0 errores, 0 advertencias
+- `npm run test:run`: 235 pruebas pasadas en 23 archivos
+- `npm run build`: compilación de producción exitosa
+
 ## [2.12.217] - 2026-12-10
+
+### Agregado
+- **Expansión del Sistema Tutorial**: Agregados nuevos tutoriales para módulos clave de la aplicación
+  - `src/utils/tutorialData.ts` - Agregado tutorial `nutritional_calculator` (disparador primera vez) guiando usuarios a través del calculador nutricional
+  - Extendido tipado de categoría `Tutorial` para soportar `calculator`, `tracking`, `cooking`, `shopping`, `health`, y `information` en `src/types/tutorial.ts`
+- **Recetas de Tempeh**: Agregadas dos recetas basadas en tempeh para variedad de proteína vegetal
+  - "Tempeh saltato con verdure miste" (cena)
+  - "Bowl di Tempeh e Quinoa con Verdure Grigliate" (almuerzo)
+  - Ambas registradas en `RECIPE_CATEGORY_MAP` en `src/utils/recipesData.ts`
+
+### Corregido
+- **FoodFilter**: Corregido dimensionamiento de imágenes de icono de alimentos para renderizado consistente a través de breakpoints (`w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 object-contain`) en `src/components/FoodFilter.tsx`
+- **WorkoutDayCard**: Simplificada cadena de renderizado de medios (embed video → GIF animado con respaldo → `ExerciseFigure`) y eliminada importación no usada `ExerciseGif` en `src/components/workout/WorkoutDayCard.tsx`
+
+### Pruebas
+- `npx tsc --noEmit`: pasa sin errores
+- `npm run lint`: 0 errores, 0 advertencias
+- `npm run test:run`: 235 pruebas pasadas en 23 archivos
+- `npm run build`: compilación de producción exitosa
+
+## [2.12.217] - 2026-12-05
 
 ### Agregado
 - **Expansión del Sistema Tutorial**: Agregados nuevos tutoriales para módulos clave de la aplicación
@@ -1156,112 +1232,3 @@
 ### Corregido
 - **mealGenerator cálculo de fibra**: Cambiada fibra de 5% estimado de carbs a valores reales de base de datos de alimentos. La estimación previa causaba fibra ~12g en lugar de objetivo 25g para usuarios IBS-D, ahora usa correctamente `totals.fiber` que suma valores de fibra de cada porción.
 
-## [2.12.218] - 2026-12-05
-
-### Agregado
-- **Expansión Internacionalización (i18n)**: Agregadas traducciones comprehensivas relacionadas con entrenamiento para todos los idiomas soportados (it, en, de, es, fr)
-  - Categorías de entrenamiento: cardio, fuerza (superior/inferior/core), movilidad, yoga, HIIT, estiramiento, descanso
-  - Niveles de dificultad de entrenamiento: principiante, intermedio, avanzado
-  - Intensidad de entrenamiento: muy alta
-  - Tipos de entrenamiento: cardio, fuerza, yoga, mixed
-  - Definiciones de ejercicio con descripciones, pasos, e instrucciones para: run, bike, jump rope, push-up variations (knee, incline, decline), pull-up, chin-up, dip
-  - Claves de navegación de tutorial: done, next, skip
-  - Contenido de tutorial extendido para módulos de plan de dieta y plan de entrenamiento
-
-### Corregido
-- **Componente Recetas**: Corregida traducción de filtro activo para usar sintaxis de interpolación i18n apropiada (`{{conditions}}`) en lugar de concatenación de string
-- **Componente Recetas**: Corregida traducción de etiqueta de dificultad para usar lenguaje actual via `i18n.language` en lugar de fallback italiano hardcodeado
-- **App.tsx**: Agregado prop requerido `onClose` a componentes `TutorialModal`
-- **Componente WorkoutPlan**: Deshabilitado uso de GIF (`useGif={false}`) para figuras de ejercicio para usar animaciones SVG en su lugar
-
-### Pruebas
-- `npx tsc --noEmit`: pasa sin errores
-- `npm run lint`: 0 errores, 0 advertencias
-- `npm run test:run`: 235 pruebas pasadas en 23 archivos
-- `npm run build`: compilación de producción exitosa
-
-## [2.12.217] - 2026-12-05
-
-### Agregado
-- **Expansión del Sistema Tutorial**: Agregados nuevos tutoriales para módulos clave de la aplicación
-  - `src/utils/tutorialData.ts` - Agregado tutorial `nutritional_calculator` (disparador primera vez) guiando usuarios a través del calculador nutricional
-  - Extendido tipado de categoría `Tutorial` para soportar `calculator`, `tracking`, `cooking`, `shopping`, `health`, y `information` en `src/types/tutorial.ts`
-- **Recetas de Tempeh**: Agregadas dos recetas basadas en tempeh para variedad de proteína vegetal
-  - "Tempeh saltato con verdure miste" (cena)
-  - "Bowl di Tempeh e Quinoa con Verdure Grigliate" (almuerzo)
-  - Ambas registradas en `RECIPE_CATEGORY_MAP` en `src/utils/recipesData.ts`
-
-### Corregido
-- **FoodFilter**: Corregido dimensionamiento de imágenes de icono de alimentos para renderizado consistente a través de breakpoints (`w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 object-contain`) en `src/components/FoodFilter.tsx`
-- **WorkoutDayCard**: Simplificada cadena de renderizado de medios (embed video → GIF animado con respaldo → `ExerciseFigure`) y eliminada importación no usada `ExerciseGif` en `src/components/workout/WorkoutDayCard.tsx`
-
-### Pruebas
-- `npx tsc --noEmit`: pasa sin errores
-- `npm run lint`: 0 errores, 0 advertencias
-- `npm run test:run`: 235 pruebas pasadas en 23 archivos
-- `npm run build`: compilación de producción exitosa
-
-## [2.12.215] - 2026-12-04
-
-### Corregido
-- **Error React Changelog.tsx**: Corregido error "Rendered more hooks than during the previous render" moviendo la comprobación `if (!isParsed) return null;` después de los hooks `useMemo`, asegurando orden consistente de hooks entre renders
-
-### Pruebas
-- `npx tsc --noEmit`: pasa sin errores
-- `npm run test:run`: 235 pruebas pasadas en 23 archivos
-
-## [2.12.214] - 2026-12-04
-
-### Agregado
-- **Reinicio de Recálculo de Dieta**: Corregido recálculo de plan de dieta para reiniciar desde el día actual en lugar del día 0
-  - `src/hooks/useDietPlan.ts` - `regenerateDays()` ahora computa el índice de día actual desde la fecha de hoy y lo usa como centro para `generateInitialDaysWindow()`, así la ventana de días regenerados comienza desde el día actual
-  - `src/context/AppContext.tsx` - Agregada notificación toast "Il piano dietetico è stato ricalcolato e riprende dal giorno corrente!" mostrada cuando el plan de dieta se regenera
-  - `public/locales/it/translation.json` - Agregada clave de traducción `diet_regenerated_current_day`
-
-### Pruebas
-- `npx tsc --noEmit`: pasa sin errores
-- `npm run test:run tests/useDietPlan.test.ts`: 17 pruebas pasando
-- `npm playwright test tests/e2e/diet-plan.spec.ts`: 18 pruebas pasando (chromium + firefox)
-
-### Pruebas
-- `npm run lint`: 0 errores, 0 advertencias
-- `npm run build`: compilación de producción exitosa
-
-## Funcionalidades Precedentes
-
-- **Planes de Entrenamiento**: Recomendaciones de ejercicio personalizadas basadas en datos de usuario
-- **Fases de Dieta**: Soporta fases de eliminación, reintroducción, y personalización con rotación apropiada de alimentos
-- **Rastreo Nutricional**: Calcula calorías, macros, y micronutrientes para cada comida
-- **Soporte Multi-idioma**: Disponible en italiano, inglés, alemán, francés, y español
-
-## Tecnología Stack
-
-- React 19 + TypeScript + Tailwind CSS v4
-- Herramienta de compilación Vite
-- i18next para internacionalización
-- Vitest para pruebas
-
-## Pruebas
-
-- Ejecutar pruebas unitarias: `npm run test:run`
-- Ejecutar pruebas end-to-end: `npm run test:e2e`
-
-## Estructura del Proyecto
-
-- `src/components/`: Componentes React
-- `src/hooks/`: Hooks personalizados de React
-- `src/utils/`: Funciones de utilidad y datos
-- `src/types/`: Definiciones de tipos TypeScript
-- `tests/`: Archivos de prueba
-
-## Registro de Cambios
-
-Ver [CHANGELOG.md](CHANGELOG.md) para historial de releases detallado.
-
-## Contribución
-
-Por favor lea [CONTRIBUTING.md](CONTRIBUTING.md) para detalles.
-
-## Licencia
-
-Este proyecto está licenciado bajo la Licencia MIT.

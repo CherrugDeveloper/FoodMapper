@@ -1,22 +1,73 @@
-## [2.14.4] - 2026-12-22
+## [2.14.8] - 2026-12-24
 
 ### Aggiunto
-- **Timer Allenamento**: Nuovo componente `WorkoutTimer` (`src/components/workout/WorkoutTimer.tsx`) con funzionalità di start, pause, resume, reset e tracciamento durata per esercizio. Integrato in `WorkoutPlan.tsx` con pulsante "Avvia Allenamento".
-- **Traduzioni Timer**: Aggiunte chiavi di traduzione per il timer dell'allenamento (`workout_start_session`, `workout_session_complete`, `workout_session_duration`, `workout_sessions_per_week`) in 5 lingue (it, en, de, es, fr).
+- **Internazionalizzazione**: Completata la localizzazione di `src/components/Settings.tsx` sostituendo tutte le stringhe hardcoded con chiavi di traduzione, garantendo una copertura i18n completa.
 
 ### Corretto
-- **Logica Durata Esercizi**: Corretta la funzione `suggestedDuration()` in `src/hooks/useWorkoutPlan.ts` per utilizzare `exercise.recommendedDurationMin` invece del campo errato `recommendedSetsReps`.
-- **Traduzioni Changelog**: Verificate e completate tutte le chiavi di traduzione del changelog in tutti e 5 i locali.
-
-### Modificato
-- **Integrazione WorkoutPlan**: Aggiunta memoizzazione degli esercizi del timer e pulsante di avvio sessione in `src/components/WorkoutPlan.tsx`.
+- **Implementazione PayPal DeveloperCard**: Sostituito l'SDK PayPal con una implementazione basata su tag HTML `<form>` standard per migliorare affidabilità e prestazioni.
+- **Compatibilità Test**: Aggiornato `tests/DeveloperCard.test.tsx` per allinearsi alla nuova struttura basata su `<form>`, garantendo interrogazioni DOM accurate e validazione degli attributi del form.
+- **Stabilità Test E2E/Unitari**: Risolti problemi di `TestingLibraryElementError` causati da elementi di testo ambigui o duplicati nei test, migliorando la robustezza complessiva della suite di test.
 
 ### Test
+- `npm run test:run`: 269 test passanti su 24 file di test
 - `npm run lint`: 0 errori, 0 avvertimenti
-- `npx tsc --noEmit`: passa senza errori
-- `npm run test:run`: 251 test passanti su 23 file di test
 - `npm run build`: build di produzione riuscita
 
+## [2.14.7] - 2026-12-23
+
+### Corretto
+- **Tutorial**: Risolti duplicati definizioni tutorial per "Piano Alimentare" e "Piano di Allenamento" in `src/utils/tutorialData.ts` che causavano violazioni della modalità stretta nei test E2E.
+- **Test E2E**: Aggiornati `tests/e2e/floating-footer.spec.ts` per utilizzare selettori `data-testid` univoci per i toggle dei tutorial nel modal settings, migliorando la robustezza dei test.
+
+### Test
+- `npm run test:run`: 271 test passanti su 24 file di test
+- `npm run lint`: 0 errori, 0 avvertimenti
+- `npm run build`: build di produzione riuscita
+
+## [2.14.6] - 2026-12-23
+
+### Aggiunto
+- **Miglioramenti FloatingFooter**:
+  - Implementata badge di notifica sul pulsante footer per indicare quando è disponibile una nuova versione dell'app.
+  - Convertito la view Settings in un modal a schermo intero con supporto per navigazione da tastiera e chiusura al click fuori.
+  - Sostituito elenco statico tutorial con attivazione/disattivazione dinamica per ogni scheda tutorial nel footer.
+  - Aggiunta persistenza stato toggle tutorial in `public/locales/it/tutorial_toggles.json`.
+- **Globalizzazione Changelog**:
+  - Aggiunta chiave di traduzione `unofficial_translation_note` a tutti e 5 i locali supportati (it, en, de, es, fr).
+  - Implementata logica in `Changelog.tsx` per visualizzare automaticamente l'avviso quando si visualizza il changelog in lingue non italiane.
+- **Miglioramenti FloatingFooter**:
+  - Implementata badge di notifica sul pulsante floating footer che mostra il numero di aggiornamenti changelog non visti.
+  - Convertito la view Settings in un modal a schermo intero con comportamento "dismiss on click outside" e transizioni fluide.
+  - Aggiornata la sezione Tutorial nel footer per consentire l'attivazione individuale delle schede tutorial invece della semplice visualizzazione statica.
+- **Nota Traduzione Changelog**: Aggiunta nota di disclaimer nel componente Changelog per lingue non italiane, chiarificando che le traduzioni sono automaticamente generate e non ufficiali.
+
+### Corretto
+- **ESLint**: Risolto warning "Unused eslint-disable directive" in `DeveloperCard.tsx`.
+- **ESLint Warnings**: Rimosso `eslint-disable-next-line react-hooks/exhaustive-deps` non necessario in `DeveloperCard.tsx`.
+- **DeveloperCard Tests**: Fixati 5 test falliti in `tests/DeveloperCard.test.tsx` aggiornando i selettori dei test per corrispondere all'implementazione del componente:
+  - Aggiornato test PayPal fallback da `getByText('developer.paypal')` a `getByText('developer.paypal_fallback')` per corrispondere alla chiave di traduzione reale
+  - Sostituito `getByText('developer.bmc')` con `getByAltText('Buy Me a Coffee')` poiché il pulsante BMC viene renderizzato come elemento `<img>`
+  - Aggiunto prop `showHeader={false}` alle chiamate di render nei test che richiedono il componente senza header
+  - Aumentato timeout per il test `shows PayPal fallback when SDK fails to load` da 5000ms a 10000ms
+  - Migliorata la gestione timer con `vi.runAllTimersAsync()` e `act()` per trigger affidabile PayPal fallback
+  - Rimosso import inutilizzato `waitFor` da `tests/DeveloperCard.test.tsx` per correggere errori di linting.
+
+### Test
+- `npm run test:run`: 271 test passanti su 24 file di test
+- `npm run lint`: 0 errori, 0 avvertimenti
+- `npm run build`: build di produzione riuscita
+
+## [2.14.4] - 2026-12-22
+
+## [2.14.3] - 2026-12-21
+
+### Corretto
+- **Test E2E Traduzione Form Label**: Fixato fallimento flaky del test `should translate form labels in calculator` aumentando il timeout da 60s a 300s e rimuovendo chiamate errate manuali `resetTestState`/`page.reload()` all'interno del ciclo per-lingua (l'isolamento è gestito dal afterEach a livello di describe).
+
+### Test
+- `npx playwright test tests/e2e/i18n.spec.ts -g "should translate form labels in calculator" --project=chromium`: passed
+- `npx playwright test tests/e2e/i18n.spec.ts --project=chromium`: 24 test passati
+- `npm run test:run`: 251 test passanti su 23 file di test
 
 ## [2.14.2] - 2026-12-20
 
@@ -35,6 +86,51 @@
 - `npx tsc --noEmit`: passa senza errori
 - `npm run test:run`: 251 test passanti su 23 file di test
 - `npm run build`: build di produzione riuscita
+
+## [2.14.1] - 2026-12-19
+
+### Aggiunto
+
+### Corretto
+- **Test E2E Modal Settings**: Fixati test flaky `settings modal opens on button click` e `settings modal shows enablement toggles` migliorando i selettori dei test e aggiungendo interazione accordion appropriata per gestire lo stato collapsed del componente SettingsView.
+- **Sincronizzazione Settimane Lista Spesa**: Fixato problema dove le uscite settimanali non venivano correttamente sincronizzate con la data di inizio della dieta, assicurando che le liste spesa mappino correttamente alla settimana attiva dell'utente.
+- **Background Modal SleepDashboard**: Fixato il backdrop modal in SleepDashboard per utilizzare `h-screen w-screen` assicurando copertura completa della finestra.
+- **Logica Nome Ricetta**: Fixata possibilità di conflitti dove nomi ricetta generici potrebbero sovrascrivere quelli specifici riordinando la logica.
+- **Posizionamento Pulsante PayPal**: Fixata la posizione del pulsante PayPal in `DeveloperCard.tsx` aggiustando il layout flex per prevenire problemi di stacking su schermi più piccoli.
+- **Sincronizzazione Settimane Lista Spesa**: Fixata la logica in `src/components/ShoppingList.tsx` per sincronizzare correttamente le uscite settimanali con la data di inizio della dieta, assicurando che le uscite allineino correttamente quando la data di inizio della dieta cambia.
+- **Discrepanze Ricetta/Calorie**: Fixati molteplici problemi in `src/utils/mealGenerator.ts` e `src/utils/recipesData.ts` inclusi: assicurare che `findOrCreateRecipeForMeal` utilizzi `Math.round(p.grams)` per quantità porzione, applicare logica `snapToWholeUnits` correttamente, e aggiornare controlli compatibilità FODMAP.
+- **Applicazione Font "Inter" e "System"**: Fixata la selezione del font per applicare correttamente la famiglia di font selezionata attraverso tutta l'app dividendo lo shorthand CSS `font` in proprietà longhand esplicite in `src/index.css`.
+
+### Modificato
+- **Fix Layout Modal FloatingFooter**: Aggiunte le classi `h-screen w-screen` ai contenitori modal in `FloatingFooter.tsx` per assicurare che lo sfondo copra l'intero viewport dietro il modal, correggendo la copertura incompleta dello sfondo nei modal Settings e Developer.
+- **Fix Background Modal SleepDashboard**: Aggiunte le classi `h-screen w-screen` al backdrop modal in `SleepDashboard.tsx` per assicurare che lo sfondo modal copra completamente tutta la finestra dietro di esso, fornendo copertura visiva coerente.
+- **Rimozione stringhe raw in Log**: Sostituite stringhe hardcoded nei log dell'applicazione con chiavi di traduzione appropriate.
+
+### Test
+- `npm run lint`: 0 errori, 0 avvertimenti
+- `npx tsc --noEmit`: passa senza errori
+- `npm run test:run`: 251 test passanti su 23 file di test
+- `npm run build`: build di produzione riuscita
+
+
+
+### Aggiunto
+- **Timer Allenamento**: Nuovo componente `WorkoutTimer` (`src/components/workout/WorkoutTimer.tsx`) con funzionalità di start, pause, resume, reset e tracciamento durata per esercizio. Integrato in `WorkoutPlan.tsx` con pulsante "Avvia Allenamento".
+- **Traduzioni Timer**: Aggiunte chiavi di traduzione per il timer dell'allenamento (`workout_start_session`, `workout_session_complete`, `workout_session_duration`, `workout_sessions_per_week`) in 5 lingue (it, en, de, es, fr).
+
+### Corretto
+- **Logica Durata Esercizi**: Corretta la funzione `suggestedDuration()` in `src/hooks/useWorkoutPlan.ts` per utilizzare `exercise.recommendedDurationMin` invece del campo errato `recommendedSetsReps`.
+- **Traduzioni Changelog**: Verificate e completate tutte le chiavi di traduzione del changelog in tutti e 5 i locali.
+
+### Modificato
+- **Integrazione WorkoutPlan**: Aggiunta memoizzazione degli esercizi del timer e pulsante di avvio sessione in `src/components/WorkoutPlan.tsx`.
+
+### Test
+- `npm run lint`: 0 errori, 0 avvertimenti
+- `npx tsc --noEmit`: passa senza errori
+- `npm run test:run`: 251 test passanti su 23 file di test
+- `npm run build`: build di produzione riuscita
+
 
 ## [2.14.0] - 2026-12-18
 

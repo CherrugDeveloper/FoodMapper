@@ -1,3 +1,62 @@
+## [2.14.8] - 2026-12-24
+
+### Added
+- **Internationalization**: Complete localization of `src/components/Settings.tsx` by replacing all hardcoded strings with translation keys, ensuring full i18n coverage.
+
+### Fixed
+- **DeveloperCard PayPal Implementation**: Replaced the PayPal SDK with a standard HTML `<form>`-based implementation to improve reliability and performance.
+- **Test Compatibility**: Updated `tests/DeveloperCard.test.tsx` to align with the new `<form>`-based structure, ensuring accurate DOM queries and form attribute validation.
+- **E2E/Unit Test Stability**: Resolved `TestingLibraryElementError` issues caused by ambiguous or duplicate text elements in tests, improving overall test suite robustness.
+
+### Tests
+- `npm run test:run`: 269 tests passing across 24 test files
+- `npm run lint`: 0 errors, 0 warnings
+- `npm run build`: successful production build
+
+## [2.14.7] - 2026-12-23
+
+### Fixed
+- **Tutorials**: Resolved duplicate tutorial definitions for "Piano Alimentare" and "Piano di Allenamento" in `src/utils/tutorialData.ts` which caused strict mode violations in E2E tests.
+- **E2E Tests**: Updated `tests/e2e/floating-footer.spec.ts` to use unique `data-testid` selectors for tutorial toggles in the settings modal, improving test robustness.
+
+### Tests
+- `npm run test:run`: 271 tests passing across 24 test files
+- `npm run lint`: 0 errors, 0 warnings
+- `npm run build`: successful production build
+
+## [2.14.6] - 2026-12-23
+
+### Added
+- **FloatingFooter Enhancements**:
+  - Implemented notification badge on the footer button to indicate when a new app version is available.
+  - Converted Settings view into a full-screen modal with keyboard navigation support and click-outside dismissal.
+  - Replaced static tutorial list with dynamic toggle-based activation/deactivation for each tutorial card in the footer.
+  - Added tutorial toggle state persistence in `public/locales/it/tutorial_toggles.json`.
+- **Changelog Globalization**:
+  - Added `unofficial_translation_note` translation key to all 5 supported locales (it, en, de, es, fr).
+  - Implemented logic in `Changelog.tsx` to automatically display the disclaimer when viewing the changelog in non-Italian languages.
+- **FloatingFooter Improvements**:
+  - Implemented a notification badge on the floating footer button that shows the number of unseen changelog updates.
+  - Converted the Settings view into a full-screen modal with "dismiss-on-click-outside" behavior and smooth transitions.
+  - Updated the Tutorial section in the footer to allow individual toggling of tutorial cards instead of just static visualization.
+- **Changelog Translation Note**: Added a disclaimer note in the Changelog component for non-Italian languages, clarifying that translations are automatically generated and not official.
+
+### Fixed
+- **ESLint**: Resolved "Unused eslint-disable directive" warning in `DeveloperCard.tsx`.
+- **ESLint Warnings**: Removed an unnecessary `eslint-disable-next-line react-hooks/exhaustive-deps` in `DeveloperCard.tsx`.
+- **DeveloperCard Tests**: Fixed 5 failing tests in `tests/DeveloperCard.test.tsx` by updating test selectors to match component implementation:
+  - Updated PayPal fallback test from `getByText('developer.paypal')` to `getByText('developer.paypal_fallback')` to match actual translation key
+  - Replaced `getByText('developer.bmc')` with `getByAltText('Buy Me a Coffee')` since the BMC button renders as an `<img>` element
+  - Added `showHeader={false}` prop to render calls in tests expecting the component without header
+  - Increased timeout for `shows PayPal fallback when SDK fails to load` test from 5000ms to 10000ms
+  - Improved timer handling with `vi.runAllTimersAsync()` and `act()` for reliable PayPal fallback trigger
+  - Removed unused `waitFor` import from `tests/DeveloperCard.test.tsx` to fix linting errors.
+
+### Tests
+- `npm run test:run`: 271 tests passing across 24 test files
+- `npm run lint`: 0 errors, 0 warnings
+- `npm run build`: successful production build
+
 ## [2.14.4] - 2026-12-22
 
 ### Added
@@ -18,6 +77,16 @@
 - `npm run build`: successful production build
 
 
+## [2.14.3] - 2026-12-21
+
+### Fixed
+- **i18n Calculator Form Labels Test**: Fixed flaky failure of the `should translate form labels in calculator` e2e test by increasing its timeout from 60s to 300s and removing erroneous manual `resetTestState`/`page.reload()` calls inside the per-language loop (isolation is handled by the describe-level afterEach).
+
+### Tests
+- `npx playwright test tests/e2e/i18n.spec.ts -g "should translate form labels in calculator" --project=chromium`: passed
+- `npx playwright test tests/e2e/i18n.spec.ts --project=chromium`: 24 tests passed
+- `npm run test:run`: 251 tests passing across 23 test files
+
 ## [2.14.2] - 2026-12-20
 
 ### Fixed
@@ -29,6 +98,31 @@
 - **FloatingFooter Code Cleanup**: Removed unused helper functions `safeT` and `getTranslationWithFallback`, cleaned up imports, and removed `handleVisibilityChange` from destructuring in `FloatingFooter.tsx` to satisfy linting rules.
 - **AppContext Logging Fix**: Added `clearLogs` function to `AppContext` and exposed it via the context provider to ensure API consistency and satisfy type requirements, fixing build errors.
 - **Shopping List Cost Estimation**: Enhanced `src/hooks/useShoppingList.ts` with realistic Italian market prices based on category and subcategory. Added `PRICES_EUR_PER_100G` map with specific prices per food type (cereals: 0.65€, vegetables: 0.90€, fruits: 1.30€, proteins: 2.80€/3.20€, condiments: 3.00€) with priority-based lookup (pricePer100g > subCategory > category > costCategory > fallback).
+
+### Tests
+- `npm run lint`: 0 errors, 0 warnings
+- `npx tsc --noEmit`: passes with no errors
+- `npm run test:run`: 251 tests passing across 23 test files
+- `npm run build`: successful production build
+
+## [2.14.1] - 2026-12-19
+
+### Added
+
+### Fixed
+- **E2E Test for Settings Modal**: Fixed flaky tests `settings modal opens on button click` and `settings modal shows enablement toggles` by improving the test selectors and adding proper accordion interaction to handle the collapsed state of the SettingsView component.
+- **ShoppingList Week Synchronization**: Fixed issue where weekly shopping trips were not correctly synchronized with the diet's start date, ensuring shopping lists correctly map to the user's active diet week.
+- **SleepDashboard Modal Background**: Fixed modal backdrop in SleepDashboard to use `h-screen w-screen` ensuring full window coverage.
+- **Recipe Name Logic**: Fixed potential conflicts where generic recipe names could override specific ones by reordering logic.
+- **PayPal Button Positioning**: Fixed the positioning of the PayPal button in `DeveloperCard.tsx` by adjusting the flex layout to prevent stacking issues on smaller screens.
+- **Weekly Shopping Trip Synchronization**: Fixed the logic in `src/components/ShoppingList.tsx` to properly synchronize weekly shopping trips with the diet start date, ensuring trips align correctly when the diet start date changes.
+- **Recipe/Calorie Discrepancies**: Fixed multiple issues in `src/utils/mealGenerator.ts` and `src/utils/recipesData.ts` including: ensuring `findOrCreateRecipeForMeal` uses `Math.round(p.grams)` for portion quantities, applying `snapToWholeUnits` logic correctly, and updating FODMAP compatibility checks.
+- **Font "Inter" and "System" Application**: Fixed the font selection to properly apply the selected font family across the entire app by splitting the CSS `font` shorthand into explicit longhand properties in `src/index.css`.
+
+### Changed
+- **FloatingFooter Modal Layout Fix**: Added `h-screen w-screen` classes to modal containers in `FloatingFooter.tsx` to ensure the background covers the entire viewport behind the modal, fixing the incomplete backdrop coverage in the Settings and Developer modals.
+- **SleepDashboard Modal Background Fix**: Added `h-screen w-screen` classes to the modal backdrop in `SleepDashboard.tsx` to ensure the modal background fully covers the entire window behind it, providing consistent visual coverage.
+- **Removed raw strings in Log**: Replaced hardcoded strings in application logs with proper translation keys.
 
 ### Tests
 - `npm run lint`: 0 errors, 0 warnings

@@ -1,4 +1,3 @@
-import { useEffect, useRef, useState } from 'react';
 import { useSafeTranslation } from '../hooks/useSafeTranslation';
 import heroImage from '../assets/hero.png';
 import { getDeveloperConfig } from '../constants/developer';
@@ -21,119 +20,57 @@ interface DeveloperCardProps {
   showHeader?: boolean;
 }
 
-// Import type augmentation
-import '../types/paypal.d';
-
-/**
- * Hook personalizzato per l'inizializzazione del pulsante PayPal
- * Gestisce lo script PayPal in modo ottimizzato con gestione errori e fallback
- */
-function usePayPalButton(
-  containerRef: React.RefObject<HTMLDivElement | null>,
-  buttonId: string,
-  scriptUrl: string
-) {
-  const [isLoaded, setIsLoaded] = useState(false);
-  const [hasError, setHasError] = useState(false);
-  const isInitializingRef = useRef(false);
-  const scriptRef = useRef<HTMLScriptElement | null>(null);
-
-  useEffect(() => {
-    const container = containerRef.current;
-    if (!container || isLoaded || hasError) return;
-
-    if (isInitializingRef.current) return;
-    isInitializingRef.current = true;
-
-    // Timeout di sicurezza per test/ambienti offline (2 secondi)
-    const timeoutId = setTimeout(() => {
-      if (!isLoaded) {
-        setHasError(true);
-        isInitializingRef.current = false;
-      }
-    }, 2000);
-
-    const script = document.createElement('script');
-    script.src = scriptUrl;
-    script.async = true;
-    script.crossOrigin = 'anonymous';
-    scriptRef.current = script;
-
-    script.onload = () => {
-      clearTimeout(timeoutId);
-      if (window.paypal) {
-        try {
-          window.paypal.HostedButtons({ hostedButtonId: buttonId }).render(`#paypal-container-${buttonId}`);
-          setIsLoaded(true);
-        } catch (error) {
-          console.error('PayPal button render error:', error);
-          setHasError(true);
-        }
-      } else {
-        console.warn('PayPal SDK loaded but window.paypal not available');
-        setHasError(true);
-      }
-      isInitializingRef.current = false;
-    };
-
-    script.onerror = () => {
-      clearTimeout(timeoutId);
-      console.warn('PayPal SDK failed to load');
-      setHasError(true);
-      isInitializingRef.current = false;
-    };
-
-    document.head.appendChild(script);
-
-    return () => {
-      clearTimeout(timeoutId);
-      if (scriptRef.current && scriptRef.current.parentNode) {
-        scriptRef.current.parentNode.removeChild(scriptRef.current);
-      }
-      scriptRef.current = null;
-      isInitializingRef.current = false;
-    };
-  }, [buttonId, scriptUrl]);
-
-  return { isLoaded, hasError };
-}
-
 /**
  * Componente per i link di donazione
  */
 function DonationLinkItem({ donation }: { donation: DonationLink }) {
-  const { t } = useSafeTranslation();
-  const paypalContainerRef = useRef<HTMLDivElement | null>(null);
-
   if (donation.type === 'paypal') {
     const config = getDeveloperConfig();
-    const { isLoaded, hasError } = usePayPalButton(
-      paypalContainerRef,
-      config.paypal.buttonId,
-      config.paypal.scriptUrl
-    );
+    const actionUrl = `https://www.paypal.com/ncp/payment/${config.paypal.buttonId}`;
 
     return (
-      <div
+      <form
         key={donation.label}
-        ref={paypalContainerRef}
-        id={`paypal-container-${config.paypal.buttonId}`}
-        className="w-full sm:w-auto flex-shrink-0 min-w-[140px] h-14 flex items-center justify-center relative"
-        style={{ isolation: 'isolate' }}
+        action={actionUrl}
+        method="post"
+        target="_blank"
+        style={{ display: 'inline-grid', justifyContent: 'center', alignContent: 'start', gap: '0.5rem' }}
+        className="w-full sm:w-auto flex-shrink-0 min-w-[140px] flex items-center justify-center"
       >
-        {(hasError || !isLoaded) && (
-          <a
-            href={`https://www.paypal.com/donate/?hosted_button_id=${config.paypal.buttonId}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-(--bg) border border-(--border) text-(--text) hover:border-(--accent) hover:text-(--accent) hover:bg-(--accent)/5 transition-all h-14 text-sm sm:text-base min-w-[110px]"
-            aria-label={t('developer.paypal_fallback')}
-          >
-            <span aria-hidden="true">💙</span>
-            <span className="font-medium">{t('developer.paypal_fallback')}</span>
-          </a>
-        )}
-      </div>
+        <input
+          type="submit"
+          value="Finanzia FoodMapper"
+          style={{
+            textAlign: 'center',
+            border: 'none',
+            borderRadius: '0.25rem',
+            minWidth: '11.625rem',
+            padding: '0 2rem',
+            height: '2.625rem',
+            fontWeight: 'bold',
+            backgroundColor: '#FFD140',
+            color: '#000000',
+            fontFamily: '"Helvetica Neue", Arial, sans-serif',
+            fontSize: '1rem',
+            lineHeight: '1.25rem',
+            cursor: 'pointer',
+          }}
+          className="w-full sm:w-auto"
+        />
+        <img
+          src="https://www.paypalobjects.com/images/Debit_Credit_APM.svg"
+          alt="cards"
+          className="h-4 w-auto"
+        />
+        <section style={{ fontSize: '0.75rem' }}>
+          Con tecnologia{' '}
+          <img
+            src="https://www.paypalobjects.com/paypal-ui/logos/svg/paypal-wordmark-color.svg"
+            alt="paypal"
+            style={{ height: '0.875rem', verticalAlign: 'middle' }}
+          />
+        </section>
+      </form>
     );
   }
 

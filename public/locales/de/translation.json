@@ -707,7 +707,9 @@
     "star_description": "Geben Sie uns einen Stern auf GitHub, um das Projekt zu unterstützen",
     "discussions_title": "GitHub-Diskussionen",
     "discussions_description": "Neue Funktionen vorschlagen und Feedback zu bestehenden Ideen geben",
-    "paypal_fallback": "PayPal (Rückfall)"
+    "paypal_fallback": "PayPal (Rückfall)",
+    "debug_log_content": "Debug-Protokollinhalt",
+    "debug_log_cleared": "Debug-Protokoll gelöscht"
   },
   "changelog": {
     "title": "Changelog",
@@ -2282,5 +2284,29 @@
   "changelog.fixes": "Bugfixes",
   "changelog.improvements": "Verbesserungen",
   "changelog.scroll_top": "Scrollen nach oben zum Aktualisieren",
-  "changelog.top": "Oben"
+  "changelog.top": "Oben",
+  "settings_appearance": "Erscheinungsbereich",
+  "settings_water_tracker": "Wassertracker",
+  "settings_debug": "Debug",
+  "settings_save_log": "Debug-Log speichern",
+  "settings_clear_log": "Debug-Log löschen",
+  "settings_custom_color": "Benutzerdefinierter Farbton",
+  "settings_custom_color_hex": "Hex-Farbcode",
+  "accent_default": "Standard",
+  "accent_blue": "Blau",
+  "accent_green": "Grün",
+  "accent_purple": "Lila",
+  "accent_orange": "Orange",
+  "accent_red": "Rot",
+  "accent_custom": "Benutzerdefiniert",
+  "theme_light": "Hell",
+  "theme_dark": "Dunkel",
+  "theme_system": "System",
+  "water_today": "Heute",
+  "water_input_placeholder": "500",
+  "ml_unit": "ml",
+  "font_google_placeholder": "https://fonts.googleapis.com/...",
+  "font_inter_default": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap",
+  "water_placeholder": "500",
+  "settings_custom_font_url": "Benutzerdefinierte Schrift-URL"
 }

@@ -17,10 +17,11 @@ interface ToggleItemProps {
 }
 
 function ToggleItem({ label, enabled, onChange }: ToggleItemProps) {
+  const t = useSafeTranslation().t;
   return (
     <div className="flex items-center justify-between">
       <span className="text-sm text-(--text)" data-testid={`toggle-${label.toLowerCase().replace(/\s+/g, '-')}`}>
-        {label}
+        {t(label)}
       </span>
       <button
         type="button"
@@ -29,7 +30,7 @@ function ToggleItem({ label, enabled, onChange }: ToggleItemProps) {
           enabled ? 'bg-(--accent) border-(--accent)' : 'bg-(--border)'
         }`}
         aria-pressed={enabled}
-        aria-label={enabled ? 'Disabilita' : 'Abilita'}
+        aria-label={enabled ? t("disable") : t("enable")}
       >
         <span className={`block w-8 h-5 rounded-full transition-transform ${
           enabled ? 'translate-x-5 bg-white' : 'translate-x-0 bg-(--text)'
@@ -92,7 +93,7 @@ export function SettingsView({ onClose: _onClose, onBack: _onBack }: SettingsVie
   };
 
   const saveDebugLog = useCallback(() => {
-    const blob = new Blob(["debug log content"], { type: "text/plain" });
+    const blob = new Blob([t("developer.debug_log_content")], { type: "text/plain" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -102,7 +103,7 @@ export function SettingsView({ onClose: _onClose, onBack: _onBack }: SettingsVie
   }, []);
 
   const clearDebugLog = useCallback(() => {
-    console.log("Debug log cleared");
+    console.log(t("developer.debug_log_cleared"));
   }, []);
 
   return (
@@ -118,72 +119,72 @@ export function SettingsView({ onClose: _onClose, onBack: _onBack }: SettingsVie
             }
           }}
         >
-          {t("settings_tab_visibility") || "Visibilità Tab"}
-        </h5>
-        <div className="tab-visibility-content space-y-3 hidden">
-          <ToggleItem
-            label={t("tab_calculator") || "Calcolatore"}
-            enabled={isCalculatorEnabled}
-            onChange={(checked) => handleEnablementChange('calculator', checked)}
-          />
-          <ToggleItem
-            label={t("tab_diet") || "Dieta"}
-            enabled={isDietEnabled}
-            onChange={(checked) => handleEnablementChange('diet', checked)}
-          />
-          <ToggleItem
-            label={t("tab_workout") || "Allenamento"}
-            enabled={isWorkoutEnabled}
-            onChange={(checked) => handleEnablementChange('workout', checked)}
-          />
-          <ToggleItem
-            label={t("tab_meds") || "Farmaci"}
-            enabled={isMedicationEnabled}
-            onChange={(checked) => handleEnablementChange('meds', checked)}
-          />
-          <ToggleItem
-            label={t("tab_water") || "Acqua"}
-            enabled={isWaterEnabled}
-            onChange={(checked) => setWaterEnabled(checked)}
-          />
-        </div>
-      </div>
-
-      {/* Tutorial Toggles */}
-      <div className="space-y-4 border-t border-(--border) pt-6">
-        <h5
-          className="text-sm font-semibold text-(--text-h) uppercase tracking-wide text-(--text-m) cursor-pointer hover:bg-(--accent)/10 rounded-lg p-2 transition-all"
-          onClick={(event) => {
-            const accordion = event.currentTarget.parentElement?.querySelector('.tutorial-content');
-            if (accordion) {
-              accordion.classList.toggle('hidden');
-            }
-          }}
-        >
-          {t("settings_tutorials") || "Tutorial"}
-        </h5>
-        <div className="tutorial-content space-y-3 hidden" data-testid="tutorial-toggles">
-          {tutorials.map((tutorial) => (
+          {t("settings_tab_visibility")}
+          </h5>
+          <div className="tab-visibility-content space-y-3 hidden">
             <ToggleItem
-              key={tutorial.id}
-              label={tutorial.title}
-              enabled={isTutorialEnabled(tutorial.id)}
-              onChange={() => toggleTutorial(tutorial.id)}
+              label={t("tab_calculator")}
+              enabled={isCalculatorEnabled}
+              onChange={(checked) => handleEnablementChange('calculator', checked)}
             />
-          ))}
+            <ToggleItem
+              label={t("tab_diet")}
+              enabled={isDietEnabled}
+              onChange={(checked) => handleEnablementChange('diet', checked)}
+            />
+            <ToggleItem
+              label={t("tab_workout")}
+              enabled={isWorkoutEnabled}
+              onChange={(checked) => handleEnablementChange('workout', checked)}
+            />
+            <ToggleItem
+              label={t("tab_meds")}
+              enabled={isMedicationEnabled}
+              onChange={(checked) => handleEnablementChange('meds', checked)}
+            />
+            <ToggleItem
+              label={t("tab_water")}
+              enabled={isWaterEnabled}
+              onChange={(checked) => setWaterEnabled(checked)}
+            />
+          </div>
         </div>
-      </div>
+
+        {/* Tutorial Toggles */}
+        <div className="space-y-4 border-t border-(--border) pt-6">
+          <h5
+            className="text-sm font-semibold text-(--text-h) uppercase tracking-wide text-(--text-m) cursor-pointer hover:bg-(--accent)/10 rounded-lg p-2 transition-all"
+            onClick={(event) => {
+              const accordion = event.currentTarget.parentElement?.querySelector('.tutorial-content');
+              if (accordion) {
+                accordion.classList.toggle('hidden');
+              }
+            }}
+          >
+            {t("settings_tutorials")}
+          </h5>
+          <div className="tutorial-content space-y-3 hidden" data-testid="tutorial-toggles">
+            {tutorials.map((tutorial) => (
+              <ToggleItem
+                key={tutorial.id}
+                label={tutorial.title}
+                enabled={isTutorialEnabled(tutorial.id)}
+                onChange={() => toggleTutorial(tutorial.id)}
+              />
+            ))}
+          </div>
+        </div>
 
       {/* Appearance */}
       <div className="space-y-4 border-t border-(--border) pt-6">
         <h4 className="text-sm font-semibold text-(--text-h) uppercase tracking-wide text-(--text-m)">
-          {t("settings_appearance") || "Aspetto"}
+          {t("settings_appearance")}
         </h4>
 
         <div className="space-y-4">
           <div>
             <label className="block text-xs font-medium text-(--text-m) mb-2">
-              {t("settings_theme") || "Tema"}
+              {t("settings_theme")}
             </label>
             <div className="grid grid-cols-3 gap-2">
               {["light", "dark", "system"].map((tItem) => (
@@ -197,7 +198,7 @@ export function SettingsView({ onClose: _onClose, onBack: _onBack }: SettingsVie
                       : "bg-(--code-bg) border-(--border) text-(--text) hover:bg-(--accent)/10"
                   }`}
                 >
-                  {t(`theme_${tItem}`) || tItem.charAt(0).toUpperCase() + tItem.slice(1)}
+                  {t(`theme_${tItem}`)}
                 </button>
               ))}
             </div>
@@ -205,7 +206,7 @@ export function SettingsView({ onClose: _onClose, onBack: _onBack }: SettingsVie
 
           <div>
             <label className="block text-xs font-medium text-(--text-m) mb-2">
-              {t("settings_accent_color") || "Colore d'accento"}
+              {t("settings_accent_color")}
             </label>
             <div className="flex flex-wrap gap-2">
               {Object.entries(ACCENT_COLORS).map(([key, color]) => (
@@ -222,7 +223,7 @@ export function SettingsView({ onClose: _onClose, onBack: _onBack }: SettingsVie
                       : "border-transparent hover:border-(--border)"
                   }`}
                   style={{ backgroundColor: color }}
-                  aria-label={t(`accent_${key}`) || key}
+                  aria-label={t(`accent_${key}`)}
                   aria-pressed={accentColor === key}
                 >
                   {accentColor === key && (
@@ -238,16 +239,16 @@ export function SettingsView({ onClose: _onClose, onBack: _onBack }: SettingsVie
                   value={customAccentColor}
                   onChange={(e) => handleCustomColorChange(e, true)}
                   className="w-10 h-10 rounded-lg border-2 cursor-pointer appearance-none bg-transparent"
-                  aria-label={t("settings_custom_color") || "Colore personalizzato"}
+                  aria-label={t("settings_custom_color")}
                   aria-pressed={accentColor === "custom"}
                 />
                 <input
                   type="text"
                   value={customAccentColor}
                   onChange={(e) => handleCustomColorChange(e)}
-                  placeholder="#RRGGBB"
+                  placeholder={t("settings_custom_color_hex")}
                   className="absolute bottom-full left-0 right-0 mb-1 px-2 py-1 text-xs bg-(--code-bg) border border-(--border) rounded text-(--text) outline-none focus:border-(--accent)"
-                  aria-label={t("settings_custom_color_hex") || "Codice esadecimale colore"}
+                  aria-label={t("settings_custom_color_hex")}
                 />
               </div>
             </div>
@@ -255,7 +256,7 @@ export function SettingsView({ onClose: _onClose, onBack: _onBack }: SettingsVie
 
           <div>
             <label className="block text-xs font-medium text-(--text-m) mb-2">
-              {t("settings_font") || "Font"}
+              {t("settings_font")}
             </label>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               {Object.entries(FONT_FAMILIES).map(([key, font]) => (
@@ -265,7 +266,7 @@ export function SettingsView({ onClose: _onClose, onBack: _onBack }: SettingsVie
                   onClick={() => {
                     setFontFamily(key as 'inter' | 'roboto' | 'system' | 'mono' | 'custom');
                     if (key === "custom" && !customFontUrl) {
-                      setCustomFontUrl("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+                      setCustomFontUrl(t("font_google_placeholder"));
                     }
                   }}
                   className={`p-2 rounded-lg border text-xs font-medium transition-all cursor-pointer truncate ${
@@ -283,13 +284,13 @@ export function SettingsView({ onClose: _onClose, onBack: _onBack }: SettingsVie
             {fontFamily === "custom" && (
               <div className="mt-2">
                 <label className="block text-xs font-medium text-(--text-m) mb-1">
-                  {t("settings_custom_font_url") || "URL Font personalizzato"}
+                  {t("settings_custom_font_url")}
                 </label>
                 <input
                   type="url"
                   value={customFontUrl}
                   onChange={(e) => setCustomFontUrl(e.target.value)}
-                  placeholder="https://fonts.googleapis.com/..."
+                  placeholder={t("font_inter_default")}
                   className="w-full px-3 py-2 text-sm bg-(--code-bg) border border-(--border) rounded-lg text-(--text) outline-none focus:border-(--accent)"
                 />
               </div>
@@ -298,7 +299,7 @@ export function SettingsView({ onClose: _onClose, onBack: _onBack }: SettingsVie
 
           <div>
             <label className="block text-xs font-medium text-(--text-m) mb-2">
-              {t("settings_font_size") || "Dimensione font"}
+              {t("settings_font_size")}
             </label>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               {Object.entries(FONT_SIZES).map(([key]) => (
@@ -343,7 +344,7 @@ export function SettingsView({ onClose: _onClose, onBack: _onBack }: SettingsVie
       {/* Water Tracker */}
       <div className="space-y-4 border-t border-(--border) pt-6">
         <h4 className="text-sm font-semibold text-(--text-h) uppercase tracking-wide text-(--text-m)">
-          {t("settings_water_tracker") || "Tracker Acqua"}
+          {t("settings_water_tracker")}
         </h4>
         <div className="space-y-3">
           <div className="flex gap-2">
@@ -352,21 +353,21 @@ export function SettingsView({ onClose: _onClose, onBack: _onBack }: SettingsVie
               min="50"
               max="500"
               step="25"
-              placeholder="500"
+              placeholder={t("water_placeholder")}
               onChange={(e) => addWater(Number(e.target.value))}
               className="w-20 px-3 py-2 text-sm bg-(--bg) border border-(--border) rounded-lg text-(--text) outline-none focus:border-(--accent)"
             />
-            <span className="text-(--text) self-center">ml</span>
+            <span className="text-(--text) self-center">{t("ml_unit")}</span>
           </div>
           <div className="text-xs text-(--text-m)">
-            Oggi: {waterEntries.reduce((sum, e) => sum + e.amount, 0)} ml
+            {t("water_today")}: {waterEntries.reduce((sum, e) => sum + e.amount, 0)} {t("ml_unit")}
           </div>
           <button
             type="button"
             onClick={clearWater}
             className="w-full px-3 py-2 text-xs bg-red-500/10 border border-red-500 rounded-lg text-red-500 hover:bg-red-500/20 transition cursor-pointer"
           >
-            {t("settings_clear") || "Cancella"} {t("tab_water") || "Acqua"}
+            {t("settings_clear")} {t("tab_water")}
           </button>
         </div>
       </div>
@@ -374,7 +375,7 @@ export function SettingsView({ onClose: _onClose, onBack: _onBack }: SettingsVie
       {/* Debug */}
       <div className="space-y-4 border-t border-(--border) pt-6">
         <h4 className="text-sm font-semibold text-(--text-h) uppercase tracking-wide text-(--text-m)">
-          {t("settings_debug") || "Debug"}
+          {t("settings_debug")}
         </h4>
         <div className="space-y-3">
           <button
@@ -382,14 +383,14 @@ export function SettingsView({ onClose: _onClose, onBack: _onBack }: SettingsVie
             onClick={saveDebugLog}
             className="w-full px-3 py-2 text-sm bg-(--code-bg) border border-(--border) rounded-lg text-(--text) hover:bg-(--accent)/10 hover:border-(--accent) transition cursor-pointer"
           >
-            {t("settings_save_log") || "Salva log debug"}
+            {t("settings_save_log")}
           </button>
           <button
             type="button"
             onClick={clearDebugLog}
             className="w-full px-3 py-2 text-sm bg-(--code-bg) border border-(--border) rounded-lg text-(--text) hover:bg-red-500/10 hover:border-red-500 hover:text-red-500 transition cursor-pointer"
           >
-            {t("settings_clear_log") || "Cancella log debug"}
+            {t("settings_clear_log")}
           </button>
         </div>
       </div>
@@ -401,7 +402,7 @@ export function SettingsView({ onClose: _onClose, onBack: _onBack }: SettingsVie
           onClick={resetSettings}
           className="w-full px-3 py-2 text-sm bg-(--accent) text-white rounded-lg hover:bg-(--accent-hover) transition cursor-pointer"
         >
-          {t("settings_reset") || "Ripristina impostazioni predefinite"}
+          {t("settings_reset")}
         </button>
       </div>
     </>

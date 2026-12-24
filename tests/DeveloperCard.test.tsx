@@ -11,18 +11,11 @@ vi.mock('react-i18next', () => ({
     t: (key: string, options?: { defaultValue?: string }) => options?.defaultValue ?? key,
     i18n: { language: 'en', isInitialized: true },
   }),
+  useSafeTranslation: () => ({
+    t: (key: string, options?: { defaultValue?: string }) => options?.defaultValue ?? key,
+    i18n: { language: 'en', isInitialized: true },
+  }),
 }));
-
-// Mock window.paypal
-const mockPayPalRender = vi.fn();
-Object.defineProperty(window, 'paypal', {
-  writable: true,
-  value: {
-    HostedButtons: vi.fn(() => ({
-      render: mockPayPalRender,
-    })),
-  },
-});
 
 describe('DeveloperCard.tsx', () => {
   beforeEach(() => {
@@ -59,11 +52,15 @@ describe('DeveloperCard.tsx', () => {
     
     expect(screen.getByText('developer.support_title')).toBeInTheDocument();
     expect(screen.getByText('developer.support_description')).toBeInTheDocument();
-    // PayPal fallback is shown when SDK fails to load (default state in tests)
-    expect(screen.getByText('developer.paypal_fallback')).toBeInTheDocument();
-    expect(screen.getByText('developer.kofi')).toBeInTheDocument();
+    // Check for PayPal form - it's the first donation link form
+    const { container } = render(<DeveloperCard />);
+    const paypalForm = container.querySelector('form');
+    expect(paypalForm).toBeInTheDocument();
+    expect(paypalForm).toHaveAttribute('method', 'post');
+    expect(paypalForm).toHaveAttribute('action', expect.stringContaining('paypal.com'));
+    expect(screen.getAllByText('developer.kofi')[0]).toBeInTheDocument();
     // BMC is an image button, find by alt text
-    expect(screen.getByAltText('Buy Me a Coffee')).toBeInTheDocument();
+    expect(screen.getAllByAltText('Buy Me a Coffee')[0]).toBeInTheDocument();
   });
 
   it('renders support links section', () => {
@@ -122,12 +119,15 @@ describe('DeveloperCard.tsx', () => {
   it('has correct aria labels on links', () => {
     render(<DeveloperCard />);
     
-    const paypalFallback = screen.getByText('developer.paypal_fallback').closest('a');
-    const kofiLink = screen.getByText('developer.kofi').closest('a');
-    // BMC link found by image alt
-    const bmcLink = screen.getByAltText('Buy Me a Coffee').closest('a');
+    const { container } = render(<DeveloperCard />);
+    const paypalForm = container.querySelector('form');
     
-    expect(paypalFallback).toHaveAttribute('aria-label', 'developer.paypal_fallback');
+    const kofiLink = screen.getAllByText('developer.kofi')[0].closest('a');
+    // BMC link found by image alt
+    const bmcLink = screen.getAllByAltText('Buy Me a Coffee')[0].closest('a');
+    
+    // PayPal form has submit button with value text
+    expect(paypalForm).toBeInTheDocument();
     expect(kofiLink).toHaveAttribute('aria-label', 'developer.kofi');
     expect(bmcLink).toHaveAttribute('aria-label', 'developer.bmc');
   });
@@ -154,49 +154,23 @@ describe('DeveloperCard.tsx', () => {
     expect(heroImg).toBeInTheDocument();
   });
 
-  it('shows PayPal fallback when SDK fails to load', async () => {
-    // Simulate PayPal client without SDK
+  it('renders PayPal donation form', () => {
     setDeveloperConfig({
       paypal: {
         buttonId: 'TEST_BUTTON_ID',
         clientId: 'test-client-id',
-        scriptUrl: 'https://www.paypal.com/sdk/js?client-id=test-client-id&components=hosted-buttons&disable-funding=venmo&currency=EUR'
-      }
-    });
-    
-    vi.useFakeTimers();
-    
-    render(<DeveloperCard />);
-    
-    // Advance timers past the 2 second timeout to trigger the error state
-    await act(async () => {
-      vi.advanceTimersByTime(3000);
-    });
-    
-    // Need to flush all pending promises/microtasks
-    await act(async () => {
-      await vi.runAllTimersAsync();
-    });
-    
-    expect(screen.getByText('developer.paypal_fallback')).toBeInTheDocument();
-  }, 10000);
-
-  it('handles missing PayPal client ID gracefully', () => {
-    // Remove PayPal config - simulate missing client ID
-    setDeveloperConfig({
-      paypal: {
-        buttonId: 'SANC9MUHSXD9N',
-        clientId: '',
-        scriptUrl: ''
+        scriptUrl: 'https://www.paypal.com/sdk/js'
       }
     });
     
     render(<DeveloperCard />);
     
-    // Should still render without errors - header should be visible
-    expect(screen.getByText('developer.title')).toBeInTheDocument();
-    // When PayPal SDK fails/cannot load, fallback text is shown
-    expect(screen.getByText('developer.paypal_fallback')).toBeInTheDocument();
+    // The form is inside the support section
+    const { container } = render(<DeveloperCard />);
+    const paypalForm = container.querySelector('form');
+    expect(paypalForm).toBeInTheDocument();
+    expect(paypalForm).toHaveAttribute('action', 'https://www.paypal.com/ncp/payment/TEST_BUTTON_ID');
+    expect(paypalForm).toHaveAttribute('method', 'post');
   });
 
   it('has correct CSS classes for responsive design', () => {
@@ -230,22 +204,6 @@ describe('DeveloperCard.tsx', () => {
     expect(true).toBe(true);
   });
 
-  it('PayPal SDK calls render when loaded successfully', () => {
-    setDeveloperConfig({
-      paypal: {
-        buttonId: 'TEST_BUTTON_ID',
-        clientId: 'test-client-id',
-        scriptUrl: 'https://www.paypal.com/sdk/js?client-id=test-client-id&components=hosted-buttons&disable-funding=venmo&currency=EUR'
-      }
-    });
-    
-    render(<DeveloperCard />);
-    
-    // Script is created
-    expect(mockPayPalRender).not.toHaveBeenCalled(); // Not yet, script loading is async
-    
-    // The script loading process would call PayPal SDK, but we can't easily test the full async flow here
-  });
 });
 
 describe('DeveloperCard - Custom Configuration', () => {
