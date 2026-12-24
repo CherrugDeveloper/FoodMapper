@@ -30,7 +30,6 @@ function DonationLinkItem({ donation }: { donation: DonationLink }) {
 
     return (
       <form
-        key={donation.label}
         action={actionUrl}
         method="post"
         target="_blank"
