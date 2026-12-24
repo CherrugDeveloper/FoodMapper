@@ -26,6 +26,23 @@ interface DeveloperCardProps {
 function DonationLinkItem({ donation }: { donation: DonationLink }) {
   if (donation.type === 'paypal') {
     const config = getDeveloperConfig();
+    // Only render the form if we have a valid button ID configured
+    if (!config?.paypal?.buttonId) {
+      // Fallback to external link when PayPal is not configured
+      return (
+        <a
+          key={donation.label}
+          href="https://www.paypal.com/donate"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-(--bg) border border-(--border) text-(--text) hover:border-(--accent) hover:text-(--accent) hover:bg-(--accent)/5 transition-all h-14 text-sm sm:text-base min-w-[110px]"
+          aria-label={donation.label}
+        >
+          <span aria-hidden="true">💙</span>
+          <span className="font-medium">{donation.label}</span>
+        </a>
+      );
+    }
     const actionUrl = `https://www.paypal.com/ncp/payment/${config.paypal.buttonId}`;
 
     return (
@@ -33,42 +50,28 @@ function DonationLinkItem({ donation }: { donation: DonationLink }) {
         action={actionUrl}
         method="post"
         target="_blank"
-        style={{ display: 'inline-grid', justifyContent: 'center', alignContent: 'start', gap: '0.5rem' }}
-        className="w-full sm:w-auto flex-shrink-0 min-w-[140px] flex items-center justify-center"
+        className="w-full sm:w-auto shrink-0 min-w-[110px] flex flex-col items-center justify-center gap-1.5 rounded-lg bg-(--bg) border border-(--border) h-14"
       >
         <input
           type="submit"
-          value="Finanzia FoodMapper"
-          style={{
-            textAlign: 'center',
-            border: 'none',
-            borderRadius: '0.25rem',
-            minWidth: '11.625rem',
-            padding: '0 2rem',
-            height: '2.625rem',
-            fontWeight: 'bold',
-            backgroundColor: '#FFD140',
-            color: '#000000',
-            fontFamily: '"Helvetica Neue", Arial, sans-serif',
-            fontSize: '1rem',
-            lineHeight: '1.25rem',
-            cursor: 'pointer',
-          }}
-          className="w-full sm:w-auto"
+          value={donation.label}
+          className="w-full px-4 py-2 rounded-lg bg-amber-400 text-black font-bold text-sm cursor-pointer hover:brightness-95 transition-all"
         />
-        <img
-          src="https://www.paypalobjects.com/images/Debit_Credit_APM.svg"
-          alt="cards"
-          className="h-4 w-auto"
-        />
-        <section style={{ fontSize: '0.75rem' }}>
-          Con tecnologia{' '}
+        <div className="flex items-center gap-1.5">
           <img
-            src="https://www.paypalobjects.com/paypal-ui/logos/svg/paypal-wordmark-color.svg"
-            alt="paypal"
-            style={{ height: '0.875rem', verticalAlign: 'middle' }}
+            src="https://www.paypalobjects.com/images/Debit_Credit_APM.svg"
+            alt="cards"
+            className="h-4 w-auto"
           />
-        </section>
+          <div className="text-xs text-(--text-muted) whitespace-nowrap">
+            with{' '}
+            <img
+              src="https://www.paypalobjects.com/paypal-ui/logos/svg/paypal-wordmark-color.svg"
+              alt="paypal"
+              className="h-4 w-auto inline-block align-middle"
+            />
+          </div>
+        </div>
       </form>
     );
   }

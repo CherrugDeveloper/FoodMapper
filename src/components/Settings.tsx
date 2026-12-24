@@ -63,16 +63,13 @@ export function SettingsView({ onClose: _onClose, onBack: _onBack }: SettingsVie
     customFontSizeValue,
     setCustomFontSizeValue,
     resetSettings,
-    waterEntries,
-    addWater,
-    clearWater,
     isCalculatorEnabled,
     isDietEnabled,
     isWorkoutEnabled,
     isMedicationEnabled,
-    isWaterEnabled,
     handleEnablementChange,
-    setWaterEnabled,
+    logs,
+    clearLogs,
   } = useAppContext();
 
   const {
@@ -103,24 +100,26 @@ export function SettingsView({ onClose: _onClose, onBack: _onBack }: SettingsVie
   }, []);
 
   const clearDebugLog = useCallback(() => {
-    console.log(t("developer.debug_log_cleared"));
-  }, []);
+    clearLogs?.();
+  }, [clearLogs]);
 
   return (
     <>
       {/* Tab Visibility */}
       <div className="space-y-4">
         <h5
-          className="text-sm font-semibold text-(--text-h) uppercase tracking-wide text-(--text-m) cursor-pointer hover:bg-(--accent)/10 rounded-lg p-2 transition-all"
+          className="flex items-center justify-between text-sm font-semibold text-(--text-h) uppercase tracking-wide text-(--text-m) cursor-pointer hover:bg-(--accent)/10 rounded-lg p-2 transition-all"
           onClick={(event) => {
             const accordion = event.currentTarget.parentElement?.querySelector('.tab-visibility-content');
             if (accordion) {
               accordion.classList.toggle('hidden');
+              event.currentTarget.querySelector('svg')?.classList.toggle('rotate-180');
             }
           }}
         >
           {t("settings_tab_visibility")}
-          </h5>
+          <svg className="w-4 h-4 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
+        </h5>
           <div className="tab-visibility-content space-y-3 hidden">
             <ToggleItem
               label={t("tab_calculator")}
@@ -142,26 +141,23 @@ export function SettingsView({ onClose: _onClose, onBack: _onBack }: SettingsVie
               enabled={isMedicationEnabled}
               onChange={(checked) => handleEnablementChange('meds', checked)}
             />
-            <ToggleItem
-              label={t("tab_water")}
-              enabled={isWaterEnabled}
-              onChange={(checked) => setWaterEnabled(checked)}
-            />
           </div>
         </div>
 
         {/* Tutorial Toggles */}
         <div className="space-y-4 border-t border-(--border) pt-6">
           <h5
-            className="text-sm font-semibold text-(--text-h) uppercase tracking-wide text-(--text-m) cursor-pointer hover:bg-(--accent)/10 rounded-lg p-2 transition-all"
+            className="flex items-center justify-between text-sm font-semibold text-(--text-h) uppercase tracking-wide text-(--text-m) cursor-pointer hover:bg-(--accent)/10 rounded-lg p-2 transition-all"
             onClick={(event) => {
               const accordion = event.currentTarget.parentElement?.querySelector('.tutorial-content');
               if (accordion) {
                 accordion.classList.toggle('hidden');
+                event.currentTarget.querySelector('svg')?.classList.toggle('rotate-180');
               }
             }}
           >
             {t("settings_tutorials")}
+            <svg className="w-4 h-4 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
           </h5>
           <div className="tutorial-content space-y-3 hidden" data-testid="tutorial-toggles">
             {tutorials.map((tutorial) => (
@@ -236,7 +232,7 @@ export function SettingsView({ onClose: _onClose, onBack: _onBack }: SettingsVie
               <div className="relative">
                 <input
                   type="color"
-                  value={customAccentColor}
+                  value={customAccentColor ?? '#000000'}
                   onChange={(e) => handleCustomColorChange(e, true)}
                   className="w-10 h-10 rounded-lg border-2 cursor-pointer appearance-none bg-transparent"
                   aria-label={t("settings_custom_color")}
@@ -244,7 +240,7 @@ export function SettingsView({ onClose: _onClose, onBack: _onBack }: SettingsVie
                 />
                 <input
                   type="text"
-                  value={customAccentColor}
+                  value={customAccentColor ?? ''}
                   onChange={(e) => handleCustomColorChange(e)}
                   placeholder={t("settings_custom_color_hex")}
                   className="absolute bottom-full left-0 right-0 mb-1 px-2 py-1 text-xs bg-(--code-bg) border border-(--border) rounded text-(--text) outline-none focus:border-(--accent)"
@@ -301,74 +297,25 @@ export function SettingsView({ onClose: _onClose, onBack: _onBack }: SettingsVie
             <label className="block text-xs font-medium text-(--text-m) mb-2">
               {t("settings_font_size")}
             </label>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-              {Object.entries(FONT_SIZES).map(([key]) => (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => {
-                    setFontSize(key as 'small' | 'medium' | 'large');
-                    if (key === "custom") setCustomFontSizeValue(0.833);
-                  }}
-                  className={`p-2 rounded-lg border text-xs font-medium transition-all cursor-pointer ${
-                    fontSize === key
-                      ? "bg-(--accent) border-(--accent) text-white"
-                      : "bg-(--code-bg) border-(--border) text-(--text) hover:bg-(--accent)/10"
-                  }`}
-                  aria-pressed={fontSize === key}
-                >
-                  {key === "custom" ? `${Math.round(customFontSizeValue * 100)}%` : key}
-                </button>
-              ))}
+            <div className="flex items-center gap-4">
+              <input
+                type="range"
+                min={0.6}
+                max={MAX_FONT_SCALE}
+                step={0.05}
+                value={fontSize === 'custom' ? customFontSizeValue : (FONT_SIZES[fontSize as keyof typeof FONT_SIZES] || 1.0)}
+                onChange={(e) => {
+                  setFontSize('custom');
+                  setCustomFontSizeValue(Number(e.target.value));
+                }}
+                className="flex-1 h-2 bg-(--code-bg) rounded-lg appearance-none accent-(--accent) cursor-pointer"
+                aria-label={t("settings_font_size")}
+              />
+              <span className="text-xs font-mono text-(--text-m) w-12 text-right">
+                {Math.round((fontSize === 'custom' ? customFontSizeValue : (FONT_SIZES[fontSize as keyof typeof FONT_SIZES] || 1.0)) * 100)}%
+              </span>
             </div>
-            {fontSize === "custom" && (
-              <div className="mt-2 flex items-center gap-2">
-                <input
-                  type="range"
-                  min={0.6}
-                  max={MAX_FONT_SCALE}
-                  step={0.05}
-                  value={customFontSizeValue}
-                  onChange={(e) => setCustomFontSizeValue(Number(e.target.value))}
-                  className="flex-1 h-2 bg-(--code-bg) rounded-lg appearance-none accent-(--accent)"
-                />
-                <span className="text-xs text-(--text-m) w-12 text-right">
-                  {Math.round(customFontSizeValue * 100)}%
-                </span>
-              </div>
-            )}
           </div>
-        </div>
-      </div>
-
-      {/* Water Tracker */}
-      <div className="space-y-4 border-t border-(--border) pt-6">
-        <h4 className="text-sm font-semibold text-(--text-h) uppercase tracking-wide text-(--text-m)">
-          {t("settings_water_tracker")}
-        </h4>
-        <div className="space-y-3">
-          <div className="flex gap-2">
-            <input
-              type="number"
-              min="50"
-              max="500"
-              step="25"
-              placeholder={t("water_placeholder")}
-              onChange={(e) => addWater(Number(e.target.value))}
-              className="w-20 px-3 py-2 text-sm bg-(--bg) border border-(--border) rounded-lg text-(--text) outline-none focus:border-(--accent)"
-            />
-            <span className="text-(--text) self-center">{t("ml_unit")}</span>
-          </div>
-          <div className="text-xs text-(--text-m)">
-            {t("water_today")}: {waterEntries.reduce((sum, e) => sum + e.amount, 0)} {t("ml_unit")}
-          </div>
-          <button
-            type="button"
-            onClick={clearWater}
-            className="w-full px-3 py-2 text-xs bg-red-500/10 border border-red-500 rounded-lg text-red-500 hover:bg-red-500/20 transition cursor-pointer"
-          >
-            {t("settings_clear")} {t("tab_water")}
-          </button>
         </div>
       </div>
 
@@ -377,21 +324,38 @@ export function SettingsView({ onClose: _onClose, onBack: _onBack }: SettingsVie
         <h4 className="text-sm font-semibold text-(--text-h) uppercase tracking-wide text-(--text-m)">
           {t("settings_debug")}
         </h4>
+        
         <div className="space-y-3">
-          <button
-            type="button"
-            onClick={saveDebugLog}
-            className="w-full px-3 py-2 text-sm bg-(--code-bg) border border-(--border) rounded-lg text-(--text) hover:bg-(--accent)/10 hover:border-(--accent) transition cursor-pointer"
-          >
-            {t("settings_save_log")}
-          </button>
-          <button
-            type="button"
-            onClick={clearDebugLog}
-            className="w-full px-3 py-2 text-sm bg-(--code-bg) border border-(--border) rounded-lg text-(--text) hover:bg-red-500/10 hover:border-red-500 hover:text-red-500 transition cursor-pointer"
-          >
-            {t("settings_clear_log")}
-          </button>
+          <div className="bg-(--code-bg) border border-(--border) rounded-lg p-3 h-48 overflow-y-auto font-mono text-[10px] space-y-1">
+            {logs && logs.length > 0 ? (
+              logs.map((log, i) => (
+                <div key={i} className={`flex gap-2 ${log.level === 'error' ? 'text-red-500' : log.level === 'warn' ? 'text-orange-500' : 'text-(--text-m)'}`}>
+                  <span className="opacity-50">[{log.timestamp.split('T')[1].split('.')[0]}]</span>
+                  <span className="font-bold uppercase w-8">[{log.level}]</span>
+                  <span>{log.message}</span>
+                </div>
+              ))
+            ) : (
+              <div className="text-(--text-m) opacity-50 italic">{t("no_logs_available")}</div>
+            )}
+          </div>
+
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={saveDebugLog}
+              className="px-3 py-2 text-sm bg-(--code-bg) border border-(--border) rounded-lg text-(--text) hover:bg-(--accent)/10 hover:border-(--accent) transition cursor-pointer"
+            >
+              {t("settings_save_log")}
+            </button>
+            <button
+              type="button"
+              onClick={clearDebugLog}
+              className="px-3 py-2 text-sm bg-(--code-bg) border border-(--border) rounded-lg text-(--text) hover:bg-red-500/10 hover:border-red-500 hover:text-red-500 transition cursor-pointer"
+            >
+              {t("settings_clear_log")}
+            </button>
+          </div>
         </div>
       </div>
 
