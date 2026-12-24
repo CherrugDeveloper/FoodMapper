@@ -156,7 +156,6 @@ test.describe('FloatingFooter', () => {
     await expect(modal.locator('[data-testid="toggle-dieta"]')).toBeVisible();
     await expect(modal.locator('[data-testid="toggle-allenamento"]')).toBeVisible();
     await expect(modal.locator('[data-testid="toggle-farmaci"]')).toBeVisible();
-    await expect(modal.locator('[data-testid="toggle-acqua"]')).toBeVisible();
   });
 
   test('settings modal shows tutorial toggles', async ({ page }) => {

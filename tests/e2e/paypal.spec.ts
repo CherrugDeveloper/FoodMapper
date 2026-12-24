@@ -18,8 +18,8 @@ test.describe('DeveloperCard PayPal', () => {
     await expect(paypalForm).toBeVisible();
 
     // Verify the form contains the submit button
-    const submitButton = paypalForm.getByRole('button', { name: /Finanzia/i });
-    await expect(submitButton).toBeVisible();
+    const submitInput = paypalForm.locator('input[type="submit"]');
+    await expect(submitInput).toBeVisible();
 
     // Verify the form contains at least one PayPal-related image
     // Using .first() to avoid strict mode violation (multiple images in form)
