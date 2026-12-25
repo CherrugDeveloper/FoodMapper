@@ -12,8 +12,8 @@ test.describe('Changelog Localization E2E Tests', () => {
     await page.goto('/FoodMapper/changelog');
     await page.waitForLoadState('networkidle');
 
-    // Verify Italian heading 'Aggiunto' or version label
-    await expect(page.locator('text=Aggiunto').first()).toBeVisible({ timeout: 10000 });
+    // Verify Italian translated section label "Nuove Funzionalità" (features header)
+    await expect(page.locator('h3 >> text=Nuove Funzionalità').first()).toBeVisible({ timeout: 10000 });
   });
 
   test('should display English changelog sections when language is English', async ({ page }) => {
@@ -24,8 +24,8 @@ test.describe('Changelog Localization E2E Tests', () => {
     await page.goto('/FoodMapper/changelog');
     await page.waitForLoadState('networkidle');
 
-    // Verify English heading 'Added'
-    await expect(page.locator('text=Added').first()).toBeVisible({ timeout: 10000 });
+    // Verify English translated section label "New Features"
+    await expect(page.locator('h3 >> text=New Features').first()).toBeVisible({ timeout: 10000 });
   });
 
   test('should display German changelog sections when language is German', async ({ page }) => {
@@ -36,8 +36,9 @@ test.describe('Changelog Localization E2E Tests', () => {
     await page.goto('/FoodMapper/changelog');
     await page.waitForLoadState('networkidle');
 
-    // Verify German heading 'Hinzugefügt'
-    await expect(page.locator('text=Hinzugefügt').first()).toBeVisible({ timeout: 10000 });
+    // Verify German translated section label "Neue Funktionen" (features header)
+    // Using h3 selector to target the section header, not the filter button
+    await expect(page.locator('h3 >> text=Neue Funktionen').first()).toBeVisible({ timeout: 10000 });
   });
 
   test('should display Spanish changelog sections when language is Spanish', async ({ page }) => {
@@ -48,8 +49,8 @@ test.describe('Changelog Localization E2E Tests', () => {
     await page.goto('/FoodMapper/changelog');
     await page.waitForLoadState('networkidle');
 
-    // Verify Spanish heading 'Agregado'
-    await expect(page.locator('text=Agregado').first()).toBeVisible({ timeout: 10000 });
+    // Verify Spanish translated section label "Nuevas Funcionalidades" (features header)
+    await expect(page.locator('h3 >> text=Nuevas Funcionalidades').first()).toBeVisible({ timeout: 10000 });
   });
 
   test('should display French changelog sections when language is French', async ({ page }) => {
@@ -60,7 +61,7 @@ test.describe('Changelog Localization E2E Tests', () => {
     await page.goto('/FoodMapper/changelog');
     await page.waitForLoadState('networkidle');
 
-    // Verify French heading 'Ajouté'
-    await expect(page.locator('text=Ajouté').first()).toBeVisible({ timeout: 10000 });
+    // Verify French translated section label "Nouvelles Fonctionnalités" (features header)
+    await expect(page.locator('h3 >> text=Nouvelles Fonctionnalités').first()).toBeVisible({ timeout: 10000 });
   });
 });
