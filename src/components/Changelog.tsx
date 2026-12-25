@@ -119,6 +119,22 @@ function renderMarkdown(text: string): React.ReactNode {
   );
 }
 
+function getChangelogForLanguage(lang: string): string {
+  const normalizedLang = lang.split('-')[0].toLowerCase();
+  const modules = changelogModules as Record<string, { default: string }>;
+  const key = `../../CHANGELOG.${normalizedLang}.md?raw`;
+  if (modules[key]) {
+    return modules[key].default;
+  }
+  const fallbackKey = Object.keys(modules).find(k =>
+    k.toLowerCase().endsWith(`changelog.${normalizedLang}.md?raw`)
+  );
+  if (fallbackKey && modules[fallbackKey]) {
+    return modules[fallbackKey].default;
+  }
+  return changelogRaw;
+}
+
 interface ChangelogProps {
   /** When false, hides the internal page header (use when embedded in a modal) */
   showHeader?: boolean;
@@ -126,36 +142,20 @@ interface ChangelogProps {
 
 export default function Changelog({ showHeader = true }: ChangelogProps) {
   const { t, i18n } = useSafeTranslation();
-  const [changelogContent, setChangelogContent] = useState<string>(changelogRaw);
+  
+  // Initialize changelog content immediately based on user language to avoid flash of default language
+  const [changelogContent, setChangelogContent] = useState<string>(() => {
+    const lang = i18n.language || (typeof window !== 'undefined' ? localStorage.getItem('foodmapper_i18nextLng') || navigator.language || 'it' : 'it');
+    return getChangelogForLanguage(lang);
+  });
 
-  // Load language-specific changelog if available
+  // Load language-specific changelog when language changes
   useEffect(() => {
     const lang = i18n.language || 'it';
-    // Normalize language code: it-IT -> it, en-US -> en, etc.
-    const normalizedLang = lang.split('-')[0].toLowerCase();
-    
-    const modules = changelogModules as Record<string, { default: string }>;
-    
-    // Try exact match first, then look for the key in the modules
-    const key = `../../CHANGELOG.${normalizedLang}.md?raw`;
-    const module = modules[key];
-    
-    if (module) {
-      setChangelogContent(module.default);
-    } else {
-      // Fallback: search for a module that ends with the expected pattern
-      const fallbackKey = Object.keys(modules).find(k =>
-        k.toLowerCase().endsWith(`changelog.${normalizedLang}.md?raw`)
-      );
-      if (fallbackKey && modules[fallbackKey]) {
-        setChangelogContent(modules[fallbackKey].default);
-      } else {
-        setChangelogContent(changelogRaw);
-      }
-    }
+    setChangelogContent(getChangelogForLanguage(lang));
   }, [i18n.language]);
 
-  // Parse changelog on first render
+  // Parse changelog on first render or content change
   const [changelogEntries, setChangelogEntries] = useState<ChangelogEntry[]>([]);
   const [isParsed, setIsParsed] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');

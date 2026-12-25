@@ -1,5 +1,35 @@
 # FoodMapper
 
+## v2.14.10
+
+### Added
+- **Changelog Localization**: Implemented local loading of `CHANGELOG.{lang}.md` files based on user's language preference, enabling full localization support for the changelog.
+- **E2E Changelog Tests**: Added comprehensive E2E tests for changelog localization in 5 languages (it, en, de, es, fr) in `tests/e2e/changelog.spec.ts`.
+
+### Changed
+- **Changelog Component**: Updated `getChangelogForLanguage()` to load language-specific changelog files from `CHANGELOG.{lang}.md`, with fallback to the default `CHANGELOG.md`.
+- **Changelog State Initialization**: Modified `changelogContent` initial state to use the user's current language instead of hardcoded Italian.
+
+### Tests
+- `npm run test:run`: 269 tests passing across 24 test files
+- `npm run lint`: 0 errors, 0 warnings
+- `npm run build`: successful production build
+
+## v2.14.9
+
+### Added
+- **Medication Management**: Added Medication tab visibility toggle in App settings.
+- **Navigation Safety**: Enhanced `handleTabClick` in `App.tsx` and `AppContentInner` to correctly handle and redirect from disabled medication tab.
+
+### Changed
+- **Settings**: Removed `TutorialModal` and associated tutorial state, streamlining settings menu.
+- **Cleanup**: Removed unused tutorial components and state management from `FloatingFooter.tsx` and `Settings.tsx`.
+
+### Tests
+- `npm run test:run`: 269 tests passing across 24 test files
+- `npm run lint`: 0 errors, 0 warnings
+- `npm run build`: successful production build
+
 ## v2.14.8
 
 ### Added

@@ -1,3 +1,16 @@
+## [2.14.10] - 2026-12-25
+
+### Aggiunto
+- **Test E2E Changelog**: Aggiunti test E2E in `tests/e2e/changelog.spec.ts` per verificare la localizzazione corretta delle sezioni del changelog in tutte e 5 le lingue supportate (it, en, de, es, fr).
+
+### Modificato
+- **Caricamento Locale Changelog**: Aggiornato `src/components/Changelog.md` / `src/components/Changelog.tsx` per caricare dinamicamente i contenuti localizzati del changelog in base alla lingua corrente dell'utente.
+
+### Test
+- `npm run test:run`: 269 test passanti su 24 file di test
+- `npm run lint`: 0 errori, 0 avvertimenti
+- `npm run build`: build di produzione riuscita
+
 ## [2.14.9] - 2026-12-25
 
 ### Aggiunto
