@@ -3130,5 +3130,6 @@
   "ml_unit": "ml",
   "font_google_placeholder": "https://fonts.googleapis.com/...",
   "font_inter_default": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap",
-  "water_placeholder": "500"
+  "water_placeholder": "500",
+  "settings_import_local_font": "Importa Font Locale"
 }
