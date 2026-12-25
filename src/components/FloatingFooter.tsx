@@ -12,7 +12,6 @@ import { SettingsView } from "./Settings";
 
 const Changelog = lazy(() => import("./Changelog"));
 const DeveloperCard = lazy(() => import("./DeveloperCard"));
-const TutorialModal = lazy(() => import("./TutorialModal"));
 
 interface FooterSubmenuItemProps {
   icon: string;
@@ -120,7 +119,6 @@ export default function FloatingFooter() {
   const [showMenu, setShowMenu] = useState(false);
   const [showChangelog, setShowChangelog] = useState(false);
   const [showDeveloper, setShowDeveloper] = useState(false);
-  const [showTutorial, setShowTutorial] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
 
   const submenuRef = useRef<HTMLDivElement>(null);
@@ -145,7 +143,6 @@ export default function FloatingFooter() {
   const handleBack = useCallback(() => {
     setShowChangelog(false);
     setShowDeveloper(false);
-    setShowTutorial(false);
     setShowSettings(false);
   }, []);
 

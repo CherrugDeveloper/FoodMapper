@@ -1,10 +1,8 @@
 import {
   useCallback,
-  useEffect,
 } from "react";
 import { useSafeTranslation } from "../hooks/useSafeTranslation";
 import { useAppContext } from "../context/useAppContext";
-import { useTutorial } from "../context/TutorialContext";
 import {
   ACCENT_COLORS,
   FONT_FAMILIES,
@@ -65,38 +63,22 @@ export function SettingsView({ onClose: _onClose, onBack: _onBack }: SettingsVie
     setCustomFontSizeValue,
     resetSettings,
     isCalculatorEnabled,
-    setCalculatorEnabled,
     isDietEnabled,
-    setDietEnabled,
     isWorkoutEnabled,
-    setWorkoutEnabled,
     isMedicationEnabled,
-    setMedicationEnabled,
     isDiaryEnabled,
-    setDiaryEnabled,
     isRecipesEnabled,
-    setRecipesEnabled,
     isShoppingEnabled,
-    setShoppingEnabled,
     isSleepEnabled,
-    setSleepEnabled,
     isFoodsEnabled,
-    setFoodsEnabled,
     isHubEnabled,
-    setHubEnabled,
     isWaterEnabled,
-    setWaterEnabled,
     handleVisibilityChange,
     handleEnablementChange,
     logs,
     clearLogs,
   } = useAppContext();
 
-  const {
-    isTutorialEnabled,
-    toggleTutorial,
-    tutorials,
-  } = useTutorial();
 
   const MAX_FONT_SCALE = 1.5;
 
