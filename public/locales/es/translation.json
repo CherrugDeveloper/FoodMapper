@@ -1,12 +1,11 @@
 {
   "disclaimer": {
-    "title": "Aviso Médico y Limitación de Responsabilidad",
-    "p1": "Esta app es una <b>herramienta informativa y de auto-seguimiento</b> basada en evidencia científica (guías de la Universidad de Monash, estudios de PubMed). <b>NO es un dispositivo médico</b> y no sustituye al criterio profesional.",
-    "p2": "<b>Lo que esta app NO hace:</b> no proporciona diagnósticos, no prescribe tratamientos y no sustituye a médico, gastroenterólogo o dietista.",
-    "p3": "<b>Contexto médico importante:</b> los síntomas del SII pueden solaparse con enfermedades graves (celiaquía, EII, cáncer). Descártalas con pruebas clínicas <b>antes</b> de iniciar una dieta baja en FODMAP.",
-    "p4": "<b>Riesgos de una dieta no guiada:</b> una exclusión prolongada sin supervisión puede alterar negativamente la microbiota intestinal.",
-    "p5": "<b>Contenidos formativos:</b> son resúmenes divulgativos — verifica siempre las fuentes originales. No modifiques terapias o dietas prescritas para enfermedades diagnosticadas sin consultar a tu médico.",
-    "ai_text": "⚠️ <b>Aviso de IA:</b> Esta aplicación utiliza textos generados por inteligencia artificial. La información es de carácter general y puede no estar actualizada o ser completa. Consulta siempre a un profesional sanitario para consejos médicos personalizados.",
+    "title": "⚠️ Aviso Médico y Limitación de Responsabilidad",
+    "p1": "⚠️ <b>Aviso de IA:</b> Esta aplicación utiliza texto generado por inteligencia artificial. La información es general y podría no estar actualizada o ser completa. Consulta siempre a un profesional sanitario para recibir consejos médicos personalizados.",
+    "p2": "Esta aplicación es una herramienta informativa y de auto-monitorización basada en evidencia científica, por ejemplo guías de la Universidad de Monash y estudios de PubMed. NO es un centro médico reconocido y, como ya se ha afirmado, no sustituye consejos médicos profesionales.",
+    "p3": "Esta aplicación no proporciona diagnósticos, no prescribe terapias y no sustituye a un médico, un gastroenterólogo o un dietista.",
+    "p4": "Importante: los síntomas del SII pueden solaparse con enfermedades graves (celiaquía, EII, cáncer). Descártalos con pruebas clínicas antes de iniciar una dieta baja en FODMAP. Una eliminación prolongada sin supervisión puede alterar negativamente la microbiota intestinal.",
+    "p5": "Contenidos educativos: estos son resúmenes generales. Verifica siempre las fuentes originales. No modifiques terapias o dietas prescritas para enfermedades diagnosticadas sin consultar a tu médico.",
     "accept": "He leído, comprendido y acepto",
     "language": "Idioma"
   },

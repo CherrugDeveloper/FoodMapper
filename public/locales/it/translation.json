@@ -1,12 +1,11 @@
 {
   "disclaimer": {
-    "title": "Disclaimer Medico e Limitazione della Responsabilità",
-    "p1": "Questa app è uno <strong>strumento informativo e di auto-monitoraggio</strong> basato su prove scientifiche (linee guida Monash University, studi PubMed). <b>NON è un dispositivo medico</b> e non sostituisce consigli medici professionali.",
-    "p2": "<b>Cosa fa questa app NON:</b> non fornisce diagnosi, non prescrive terapie e non sostituisce un medico, gastroenterologo o dietista.",
-    "p3": "<b>Contesto medico importante:</b> i sintomi dell'IBS possono sovrapporsi a condizioni serie (celiachia, IBD, cancro). Escluderli con test clinici <b>prima</b> di iniziare una dieta a basso FODMAP.",
-    "p4": "<b>Rischi di una dieta non guidata:</b> un'esclusione prolungata senza supervisione può alterare negativamente la microbiota intestinale.",
-    "p5": "<b>Contenuti educativi:</b> questi sono sintesi per il pubblico generale — verifica sempre le fonti originali. Non modificare terapie o diete prescritte per condizioni diagnosticate senza consultare il tuo medico.",
-    "ai_text": "⚠️ <b>Avviso AI:</b> Questa applicazione utilizza testo generato da intelligenza artificiale. Le informazioni sono generali e potrebbero non essere aggiornate o complete. Consulta sempre un professionista sanitario per consigli medici personalizzati.",
+    "title": "⚠️ Disclaimer Medico e Limitazione della Responsabilità",
+    "p1": "⚠️ <b>Avviso AI:</b> Questa applicazione utilizza testo generato con l'intelligenza artificiale. Le informazioni sono generiche e potrebbero non essere aggiornate o complete. Consulta sempre un professionista sanitario per consigli medici personalizzati.",
+    "p2": "Questa applicazione è uno strumento informativo e di auto-monitoraggio basato su prove scientifiche, ad esempio linee guida Monash University e studi PubMed. NON è un presidio medico riconosciuto e, come già affermato, non sostituisce consigli medici professionali.",
+    "p3": "Questa applicazione non fornisce diagnosi, non prescrive terapie e non sostituisce un medico, un gastroenterologo o un dietista.",
+    "p4": "Importante: i sintomi dell'IBS possono sovrapporsi a condizioni serie (celiachia, IBD, cancro). Escluderli con test clinici prima di iniziare una dieta a basso contenuto di FODMAP. Un'esclusione prolungata senza supervisione può alterare negativamente la microbiota intestinale.",
+    "p5": "Contenuti educativi: questi sono sintesi generali. Verifica sempre le fonti originali. Non modificare terapie o diete prescritte per condizioni diagnosticate senza consultare il tuo medico.",
     "accept": "Ho letto, capito e accettato",
     "language": "Lingua"
   },

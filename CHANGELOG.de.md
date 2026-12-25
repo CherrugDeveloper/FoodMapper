@@ -1,3 +1,18 @@
+## [2.14.10] - 2026-12-25
+
+### Hinzugefügt
+- **Changelog-Lokalisierung**: Lokale Ladung von `CHANGELOG.{lang}.md` Dateien basierend sulla preferenza linguistica dell'utente implementata, consentendo il supporto completo alla localizzazione per il changelog.
+- **E2E Changelog Tests**: Test E2E completi per la localizzazione del changelog in 5 lingue (it, en, de, es, fr) aggiunti in `tests/e2e/changelog.spec.ts`.
+
+### Geändert
+- **Changelog-Komponente**: `getChangelogForLanguage()` aggiornato per caricare file di changelog specifici per lingua da `CHANGELOG.{lang}.md`, con fallback al `CHANGELOG.md` predefinito.
+- **Initialisierung del Changelog-Status**: Stato iniziale di `changelogContent` modificato per utilizzare la lingua corrente dell'utente invece dell'italiano codificato.
+
+### Tests
+- `npm run test:run`: 269 test superati in 24 file di test
+- `npm run lint`: 0 errori, 0 avvisi
+- `npm run build`: build di produzione riuscita
+
 ## [2.14.9] - 2026-12-25
 
 ### Hinzugefügt

@@ -145,13 +145,15 @@ export default function Changelog({ showHeader = true }: ChangelogProps) {
   
   // Initialize changelog content immediately based on user language to avoid flash of default language
   const [changelogContent, setChangelogContent] = useState<string>(() => {
-    const lang = i18n.language || (typeof window !== 'undefined' ? localStorage.getItem('foodmapper_i18nextLng') || navigator.language || 'it' : 'it');
+    const storedLang = typeof window !== 'undefined' ? localStorage.getItem('foodmapper_i18nextLng') : null;
+    const navLang = typeof navigator !== 'undefined' ? navigator.language : 'en';
+    const lang = (i18n.language || storedLang || navLang || 'en').split('-')[0].toLowerCase();
     return getChangelogForLanguage(lang);
   });
 
   // Load language-specific changelog when language changes
   useEffect(() => {
-    const lang = i18n.language || 'it';
+    const lang = (i18n.language || 'en').split('-')[0].toLowerCase();
     setChangelogContent(getChangelogForLanguage(lang));
   }, [i18n.language]);
 

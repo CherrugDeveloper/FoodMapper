@@ -1,12 +1,11 @@
 {
   "disclaimer": {
-    "title": "Medizinischer Haftungsausschluss und Beschränkung der Haftung",
-    "p1": "Diese App ist ein <b>informationelles und Selbst-Tracking-Tool</b> auf Basis wissenschaftlicher Evidenz (Monash University Richtlinien, PubMed-Studien). <b>Sie ist kein medizinisches Gerät</b> und ersetzt keine professionelle medizinische Beratung.",
-    "p2": "<b>Was diese App NICHT tut:</b> Sie stellt keine Diagnosen, therapie­empfohlene Therapien oder medizinische Ratschläge bereit und ersetzt keinen Arzt, Gastroenterologen oder Ernährungsberater.",
-    "p3": "<b>Wichtiger medizinischer Kontext:</b> IBS-Symptome können mit schweren Erkrankungen (Zöliakie, Morbus Crohns, Krebs) zusammenhängen. Vorderzählen Sie diese mit klinischen Tests <b>vor</b> Beginn einer Low-FODMAP-Diät aus.",
-    "p4": "<b>Risiken einer ungefährdeten Diät:</b> Eine längere Eliminierung ohne Aufsicht kann die intestinationale Mikrobiota negativ beeinflussen.",
-    "p5": "<b>Bildungsinhalte:</b> Dies sind Zusammenfassungen für Laien — prüfen Sie stets die Originalquellen. Modifizieren Sie keine vorgeschriebenen Therapien oder Diäten für diagnostizierte Erkrankungen ohne Rücksprache mit Ihrem Arzt.",
-    "ai_text": "⚠️ <b>KI-Hinweis:</b> Diese Anwendung verwendet KI-generierten Text. Die Informationen sind grundsätzlich und können nicht vollständig oder aktuell sein. Konsultieren Sie stets einen medizinischen Fachmann für personalisierte medizinische Beratung.",
+    "title": "⚠️ Medizinischer Haftungsausschluss und Beschränkung der Haftung",
+    "p1": "⚠️ <b>KI-Hinweis:</b> Diese Anwendung verwendet Text, der mit künstlicher Intelligenz generiert wurde. Die Informationen sind allgemein gehalten und könnten veraltet oder unvollständig sein. Konsultieren Sie stets einen medizinischen Fachmann für personalisierte medizinische Beratung.",
+    "p2": "Diese Anwendung ist ein Informations- und Selbstüberwachungstool basierend auf wissenschaftlicher Evidenz, z. B. Monash University Richtlinien und PubMed-Studien. Es ist KEIN anerkanntes medizinisches Zentrum und ersetzt, wie bereits ausgesagt, keine professionelle medizinische Beratung.",
+    "p3": "Diese Anwendung stellt keine Diagnosen bereit, verschreibt keine Therapien und ersetzt keinen Arzt, Gastroenterologen oder Ernährungsberater.",
+    "p4": "Wichtig: IBS-Symptome können mit schweren Erkrankungen (Zöliakie, Morbus Crohns, Krebs) überschneiden. Schließen Sie diese mit klinischen Tests aus, bevor Sie eine Low-FODMAP-Diät beginnen. Eine verlängerte Eliminierung ohne Aufsicht kann die intestinale Mikrobiota negativ beeinflussen.",
+    "p5": "Bildungsinhalte: Dies sind allgemeine Zusammenfassungen. Prüfen Sie stets die Originalquellen. Ändern Sie keine vorgeschriebenen Therapien oder Diäten für diagnostizierte Erkrankungen ohne Rücksprache mit Ihrem Arzt.",
     "accept": "Ich habe gelesen, verstanden und akzeptiere ich",
     "language": "Sprache"
   },

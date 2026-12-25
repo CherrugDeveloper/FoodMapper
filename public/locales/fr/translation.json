@@ -1,12 +1,11 @@
 {
   "disclaimer": {
-    "title": "Avis Médical et Limitation de Responsabilité",
-    "p1": "Cette appli est un <b>outil informatif et d'auto-suivi</b> basé sur des preuves scientifiques (guides de l'Université Monash, études PubMed). <b>CE N'EST PAS un dispositif médical</b> et ne remplace pas l'avis professionnel.",
-    "p2": "<b>Ce que l'appli ne fait PAS :</b> elle ne fournit pas de diagnostics, ne prescrit pas de traitements et ne remplace pas médecin, gastro-entérologue ou diététicien.",
-    "p3": "<b>Contexte médical important :</b> les symptômes du SII peuvent recouvrir des maladies graves (maladie cœliaque, MICI, cancer). Écartez-les par des tests cliniques <b>avant</b> de commencer un régime pauvre en FODMAP.",
-    "p4": "<b>Risques d'un régime non supervisé :</b> une exclusion prolongée sans suivi peut altérer négativement le microbiote intestinal.",
-    "p5": "<b>Contenu pédagogique :</b> ce sont des synthèses vulgarisées — vérifiez toujours les sources originales. Ne modifiez pas les traitements ou régimes prescrits pour des maladies diagnostiquées sans consulter votre médecin.",
-    "ai_text": "⚠️ <b>Avis sur l'IA :</b> Cette application utilise des textes générés par intelligence artificielle. Les informations sont de nature générale et peuvent ne pas être à jour ou complètes. Consultez toujours un professionnel de santé pour des conseils médicaux personnalisés.",
+    "title": "⚠️ Avis Médical et Limitation de Responsabilité",
+    "p1": "⚠️ <b>Avis sur l'IA :</b> Cette application utilise un texte généré par intelligence artificielle. Les informations sont générales et pourraient ne pas être à jour ou complètes. Consultez toujours un professionnel de santé pour des conseils médicaux personnalisés.",
+    "p2": "Cette application est un outil informatif et d'auto-surveillance basé sur des preuves scientifiques, par exemple des guides de l'Université Monash et des études PubMed. CE N'EST PAS un établissement médical reconnu et, comme déjà indiqué, ne remplace pas les conseils médicaux professionnels.",
+    "p3": "Cette application ne fournit pas de diagnostics, ne prescrit pas de traitements et ne remplace pas un médecin, un gastro-entérologue ou un diététicien.",
+    "p4": "Important : les symptômes du SII peuvent recouvrir des maladies graves (maladie cœliaque, MICI, cancer). Écartez-les par des tests cliniques avant de commencer un régime pauvre en FODMAP. Une exclusion prolongée sans suivi peut altérer négativement le microbiote intestinal.",
+    "p5": "Contenu éducatif : ce sont des synthèses générales. Vérifiez toujours les sources originales. Ne modifiez pas les traitements ou régimes prescrits pour des maladies diagnostiquées sans consulter votre médecin.",
     "accept": "J'ai lu, compris et j'accepte",
     "language": "Langue"
   },
