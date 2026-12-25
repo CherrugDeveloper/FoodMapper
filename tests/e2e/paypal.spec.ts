@@ -17,12 +17,8 @@ test.describe('DeveloperCard PayPal', () => {
     const paypalForm = page.locator('form[action*="paypal.com/ncp/payment"]');
     await expect(paypalForm).toBeVisible();
 
-    // Verify the form contains the submit button
-    const submitInput = paypalForm.locator('input[type="submit"]');
-    await expect(submitInput).toBeVisible();
-
     // Verify the form contains at least one PayPal-related image
-    // Using .first() to avoid strict mode violation (multiple images in form)
+    // The form uses an image as the clickable submit element
     const paypalCardImg = paypalForm.locator('img[alt="PayPal"]').first();
     await expect(paypalCardImg).toBeVisible();
   });
