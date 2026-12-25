@@ -23,7 +23,7 @@ test.describe('DeveloperCard PayPal', () => {
 
     // Verify the form contains at least one PayPal-related image
     // Using .first() to avoid strict mode violation (multiple images in form)
-    const paypalCardImg = paypalForm.locator('img[alt="cards"]').first();
+    const paypalCardImg = paypalForm.locator('img[alt="PayPal"]').first();
     await expect(paypalCardImg).toBeVisible();
   });
 

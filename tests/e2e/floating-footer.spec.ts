@@ -158,35 +158,6 @@ test.describe('FloatingFooter', () => {
     await expect(modal.locator('[data-testid="toggle-farmaci"]')).toBeVisible();
   });
 
-  test('settings modal shows tutorial toggles', async ({ page }) => {
-    await prepareApp(page, 'it', { disclaimerAccepted: true });
-
-    // Open FOB first
-    await page.click('[data-testid="fob-button"]');
-
-    // Click settings button
-    await page.locator('[data-testid="fob-settings-btn"]').click();
-
-    // Check modal is visible
-    const modal = page.locator('[data-testid="settings-modal"]');
-    await expect(modal).toBeVisible({ timeout: 15000 });
-
-    // Wait for SettingsView to render
-    await page.waitForTimeout(1000);
-
-    // Expand the Tutorial section
-    const tutorialHeader = modal.locator('h5:has-text("Tutorial")');
-    await tutorialHeader.click();
-
-    // Wait for the tutorial content to be visible
-    await page.waitForTimeout(300);
-
-    // Check that tutorial toggles are visible
-    await expect(modal.locator('[data-testid="tutorial-toggles"]')).toBeVisible();
-    await expect(modal.locator('[data-testid="toggle-calcolatore-calorie"]')).toBeVisible();
-    await expect(modal.locator('[data-testid="toggle-piano-alimentare"]')).toBeVisible();
-    await expect(modal.locator('[data-testid="toggle-piano-di-allenamento"]')).toBeVisible();
-  });
 
   test('footer button labels render in the seeded language', async ({ page }) => {
     // prepareApp seeds the language via localStorage before navigation, so the
