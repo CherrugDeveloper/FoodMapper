@@ -202,15 +202,6 @@ export default function FloatingFooter() {
               }}
               testId="fob-settings-btn"
             />
-            <FooterSubmenuItem
-              icon="📚"
-              label={t("tab_tutorial") || "Tutorial"}
-              onClick={() => {
-                setShowMenu(false);
-                setShowTutorial(true);
-              }}
-              testId="fob-tutorial-btn"
-            />
           </div>
         )}
 
@@ -236,13 +227,6 @@ export default function FloatingFooter() {
           </Modal>
         )}
 
-        {showTutorial && (
-          <Modal title="📚 Tutorial" onClose={() => setShowTutorial(false)} onBack={handleBack} testId="tutorial-modal">
-            <Suspense fallback={<div className="p-4">{t("loading")}</div>}>
-              <TutorialModal tutorialId="diet_plan" onClose={() => setShowTutorial(false)} onTabNavigate={() => setShowTutorial(false)} />
-            </Suspense>
-          </Modal>
-        )}
       </div>
     </>
   );

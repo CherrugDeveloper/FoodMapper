@@ -50,27 +50,19 @@ function DonationLinkItem({ donation }: { donation: DonationLink }) {
         action={actionUrl}
         method="post"
         target="_blank"
-        className="w-full sm:w-auto shrink-0 min-w-[110px] flex flex-col items-center justify-center gap-1.5 rounded-lg bg-(--bg) border border-(--border) h-14"
+        className="w-full sm:w-auto shrink-0 min-w-[110px] flex flex-col items-center justify-center gap-2 rounded-lg bg-(--bg) border border-(--border) p-2"
       >
         <input
           type="submit"
           value={donation.label}
           className="w-full px-4 py-2 rounded-lg bg-amber-400 text-black font-bold text-sm cursor-pointer hover:brightness-95 transition-all"
         />
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center justify-center gap-1">
           <img
-            src="https://www.paypalobjects.com/images/Debit_Credit_APM.svg"
-            alt="cards"
-            className="h-4 w-auto"
+            src="https://www.paypalobjects.com/paypal-ui/logos/svg/paypal-wordmark-color.svg"
+            alt="PayPal"
+            className="h-5 w-auto"
           />
-          <div className="text-xs text-(--text-muted) whitespace-nowrap">
-            with{' '}
-            <img
-              src="https://www.paypalobjects.com/paypal-ui/logos/svg/paypal-wordmark-color.svg"
-              alt="paypal"
-              className="h-4 w-auto inline-block align-middle"
-            />
-          </div>
         </div>
       </form>
     );
