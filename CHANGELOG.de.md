@@ -1,3 +1,18 @@
+## [2.14.9] - 2026-12-25
+
+### Hinzugefügt
+- **Medikamentenverwaltung**: Umschalter für die Sichtbarkeit der Medikamenten-Registerkarte in den App-Einstellungen hinzugefügt.
+- **Navigationssicherheit**: `handleTabClick` in `App.tsx` und `AppContentInner` verbessert, um die deaktivierte Medikamenten-Registerkarte korrekt zu verarbeiten und umzuleiten.
+
+### Geändert
+- **Einstellungen**: `TutorialModal` und den zugehörigen Tutorial-Status entfernt, wodurch das Einstellungsmenü optimiert wurde.
+- **Bereinigung**: Nicht verwendete Tutorial-Komponenten und Statusverwaltung aus `FloatingFooter.tsx` und `Settings.tsx` entfernt.
+
+### Tests
+- `npm run test:run`: 269 Tests bestehen in 24 Testdateien
+- `npm run lint`: 0 Fehler, 0 Warnungen
+- `npm run build`: erfolgreicher Produktions-Build
+
 ## [2.14.8] - 2026-12-24
 
 ### Hinzugefügt

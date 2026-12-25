@@ -222,8 +222,13 @@ export function SettingsView({ onClose: _onClose, onBack: _onBack }: SettingsVie
                   key={key}
                   type="button"
                   onClick={() => {
-                    const nextColor = key === "custom" ? customAccentColor : key;
-                    setAccentColor(nextColor as 'default' | 'blue' | 'green' | 'purple' | 'orange' | 'red' | 'custom');
+                    if (key === "custom") {
+                      setAccentColor("custom");
+                    } else {
+                      setAccentColor(key as 'default' | 'blue' | 'green' | 'purple' | 'orange' | 'red');
+                      // Reset custom color when selecting a preset color
+                      setCustomAccentColor(ACCENT_COLORS[key as 'default' | 'blue' | 'green' | 'purple' | 'orange' | 'red']);
+                    }
                   }}
                   className={`w-10 h-10 rounded-lg border-2 transition-all cursor-pointer relative ${
                     accentColor === key
@@ -252,14 +257,14 @@ export function SettingsView({ onClose: _onClose, onBack: _onBack }: SettingsVie
               <div className="flex items-center gap-3">
                 <input
                   type="color"
-                  value={customAccentColor ?? '#000000'}
+                  value={customAccentColor && /^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{3})$/.test(customAccentColor) ? customAccentColor : '#aa3bff'}
                   onChange={(e) => handleCustomColorChange(e, true)}
                   className="w-12 h-10 rounded-lg border border-(--border) cursor-pointer bg-transparent p-1"
                   aria-label={t("settings_custom_color")}
                 />
                 <input
                   type="text"
-                  value={customAccentColor ?? ''}
+                  value={customAccentColor || ''}
                   onChange={(e) => handleCustomColorChange(e)}
                   placeholder="#FF5733"
                   className="flex-1 px-3 py-2 text-xs bg-(--bg) border border-(--border) rounded-lg text-(--text) outline-none focus:border-(--accent) font-mono"
@@ -309,6 +314,27 @@ export function SettingsView({ onClose: _onClose, onBack: _onBack }: SettingsVie
                   className="w-full px-3 py-2 text-xs bg-(--bg) border border-(--border) rounded-lg text-(--text) outline-none focus:border-(--accent) font-mono"
                 />
                 <p className="text-[10px] text-(--text-m)">Inserisci l'URL completo del foglio di stile di Google Fonts o un link CSS valido.</p>
+                <div className="pt-2 border-t border-(--border)">
+                  <label className="block text-xs font-semibold text-(--text-h) mb-1">
+                    {t("settings_import_local_font") || "Importa Font Locale"}
+                  </label>
+                  <input
+                    type="file"
+                    accept=".ttf,.otf,.woff,.woff2"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) {
+                        const reader = new FileReader();
+                        reader.onload = (event) => {
+                          const dataUrl = event.target?.result as string;
+                          setCustomFontUrl(dataUrl);
+                        };
+                        reader.readAsDataURL(file);
+                      }
+                    }}
+                    className="block w-full text-xs text-(--text-m) file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-(--accent)/10 file:text-(--accent) hover:file:bg-(--accent)/20"
+                  />
+                </div>
               </div>
             )}
           </div>
@@ -317,7 +343,20 @@ export function SettingsView({ onClose: _onClose, onBack: _onBack }: SettingsVie
             <label className="block text-xs font-medium text-(--text-m) mb-2">
               {t("settings_font_size")}
             </label>
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  const currentVal = fontSize === 'custom' ? customFontSizeValue : (FONT_SIZES[fontSize as keyof typeof FONT_SIZES] || 1.0);
+                  const newVal = Math.max(0.6, Number((currentVal - 0.05).toFixed(2)));
+                  setFontSize('custom');
+                  setCustomFontSizeValue(newVal);
+                }}
+                className="w-8 h-8 rounded-lg bg-(--code-bg) border border-(--border) text-(--text-h) flex items-center justify-center font-bold hover:bg-(--accent)/10 hover:border-(--accent) transition cursor-pointer"
+                aria-label={t("decrease_font_size") || "Diminuisci dimensione font"}
+              >
+                -
+              </button>
               <input
                 type="range"
                 min={0.6}
@@ -331,6 +370,19 @@ export function SettingsView({ onClose: _onClose, onBack: _onBack }: SettingsVie
                 className="flex-1 h-2 bg-(--code-bg) rounded-lg appearance-none accent-(--accent) cursor-pointer"
                 aria-label={t("settings_font_size")}
               />
+              <button
+                type="button"
+                onClick={() => {
+                  const currentVal = fontSize === 'custom' ? customFontSizeValue : (FONT_SIZES[fontSize as keyof typeof FONT_SIZES] || 1.0);
+                  const newVal = Math.min(MAX_FONT_SCALE, Number((currentVal + 0.05).toFixed(2)));
+                  setFontSize('custom');
+                  setCustomFontSizeValue(newVal);
+                }}
+                className="w-8 h-8 rounded-lg bg-(--code-bg) border border-(--border) text-(--text-h) flex items-center justify-center font-bold hover:bg-(--accent)/10 hover:border-(--accent) transition cursor-pointer"
+                aria-label={t("increase_font_size") || "Aumenta dimensione font"}
+              >
+                +
+              </button>
               <span className="text-xs font-mono text-(--text-m) w-12 text-right">
                 {Math.round((fontSize === 'custom' ? customFontSizeValue : (FONT_SIZES[fontSize as keyof typeof FONT_SIZES] || 1.0)) * 100)}%
               </span>

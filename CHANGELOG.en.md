@@ -1,3 +1,18 @@
+## [2.14.9] - 2026-12-25
+
+### Added
+- **Medication Management**: Added Medication tab visibility toggle in App settings.
+- **Navigation Safety**: Enhanced `handleTabClick` in `App.tsx` and `AppContentInner` to correctly handle and redirect from disabled medication tab.
+
+### Changed
+- **Settings**: Removed `TutorialModal` and associated tutorial state, streamlining settings menu.
+- **Cleanup**: Removed unused tutorial components and state management from `FloatingFooter.tsx` and `Settings.tsx`.
+
+### Tests
+- `npm run test:run`: 269 tests passing across 24 test files
+- `npm run lint`: 0 errors, 0 warnings
+- `npm run build`: successful production build
+
 ## [2.14.8] - 2026-12-24
 
 ### Added

@@ -1,3 +1,18 @@
+## [2.14.9] - 2026-12-25
+
+### Agregado
+- **Gestión de Medicamentos**: Se añadió un interruptor para la visibilidad de la pestaña de Medicamentos en los ajustes de la aplicación.
+- **Seguridad de Navegación**: Mejora en `handleTabClick` en `App.tsx` y `AppContentInner` para gestionar correctamente la redirección desde la pestaña de medicamentos deshabilitada.
+
+### Cambiado
+- **Ajustes**: Se eliminó `TutorialModal` y el estado del tutorial asociado, simplificando el menú de ajustes.
+- **Limpieza**: Se eliminaron componentes de tutoriales no utilizados y la gestión de estado de `FloatingFooter.tsx` y `Settings.tsx`.
+
+### Pruebas
+- `npm run test:run`: 269 pruebas pasadas en 24 archivos de prueba
+- `npm run lint`: 0 errores, 0 advertencias
+- `npm run build`: compilación de producción exitosa
+
 ## [2.14.8] - 2026-12-24
 
 ### Agregado

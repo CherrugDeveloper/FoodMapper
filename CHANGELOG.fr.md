@@ -1,3 +1,18 @@
+## [2.14.9] - 2026-12-25
+
+### Ajouté
+- **Gestion des Médicaments**: Ajout d'un commutateur de visibilité de l'onglet Médicaments dans les paramètres de l'application.
+- **Sécurité de Navigation**: Amélioration de `handleTabClick` dans `App.tsx` et `AppContentInner` pour gérer et rediriger correctement depuis l'onglet Médicaments désactivé.
+
+### Modifié
+- **Paramètres**: Suppression de `TutorialModal` et de l'état de tutoriel associé, simplifiant le menu des paramètres.
+- **Nettoyage**: Suppression des composants de tutoriel inutilisés et de la gestion d'état dans `FloatingFooter.tsx` et `Settings.tsx`.
+
+### Tests
+- `npm run test:run`: 269 tests passants sur 24 fichiers de test
+- `npm run lint`: 0 erreurs, 0 avertissements
+- `npm run build`: build de production réussi
+
 ## [2.14.8] - 2026-12-24
 
 ### Ajouté

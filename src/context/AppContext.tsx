@@ -189,7 +189,8 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
   
   const [customAccentColor, setCustomAccentColor] = useState<string>(() => {
     try {
-      return localStorage.getItem('foodmapper_accent_color_custom') || ACCENT_COLORS.default;
+      const saved = localStorage.getItem('foodmapper_accent_color_custom');
+      return (saved && /^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{3})$/.test(saved)) ? saved : ACCENT_COLORS.default;
     } catch {
       return ACCENT_COLORS.default;
     }
