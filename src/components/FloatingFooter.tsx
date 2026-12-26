@@ -165,11 +165,16 @@ export default function FloatingFooter() {
         </button>
 
         {showMenu && (
-          <div
-            ref={submenuRef}
-            className="fixed bottom-24 right-6 z-50 w-48 flex flex-col animate-slide-up rounded-xl gap-2"
-            onClick={(e) => e.stopPropagation()}
-          >
+          <>
+            <div
+              className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm animate-fade-in"
+              onClick={() => setShowMenu(false)}
+            />
+            <div
+              ref={submenuRef}
+              className="fixed bottom-24 right-6 z-50 w-48 flex flex-col animate-slide-up rounded-xl gap-2"
+              onClick={(e) => e.stopPropagation()}
+            >
             <FooterSubmenuItem
               icon="📋"
               label={t("tab_changelog") || "Changelog"}
@@ -200,6 +205,7 @@ export default function FloatingFooter() {
               testId="fob-settings-btn"
             />
           </div>
+          </>
         )}
 
         {showChangelog && (
