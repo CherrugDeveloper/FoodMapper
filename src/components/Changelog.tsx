@@ -1,15 +1,20 @@
 import { useState, useMemo, useEffect } from 'react';
 import { useSafeTranslation } from '../hooks/useSafeTranslation';
 
-// Import changelog content directly from CHANGELOG.md so every version is shown
-import changelogRaw from '../../CHANGELOG.md?raw';
+// Static imports to guarantee language file loading and eliminate globbing ambiguity
+import changelogEn from '../../CHANGELOG.en.md?raw';
+import changelogIt from '../../CHANGELOG.it.md?raw';
+import changelogDe from '../../CHANGELOG.de.md?raw';
+import changelogEs from '../../CHANGELOG.es.md?raw';
+import changelogFr from '../../CHANGELOG.fr.md?raw';
 
-// Import all available language-specific changelog files (e.g., CHANGELOG.it.md, CHANGELOG.en.md)
-// Files are in the project root, so we use paths relative to src/components/
-const changelogModules = import.meta.glob('../../CHANGELOG.*.md?raw', { eager: true });
-
-// Type for changelog modules loaded by Vite's import.meta.glob
-type ChangelogModule = string | { default: string };
+const changelogMap: Record<string, string> = {
+  en: changelogEn,
+  it: changelogIt,
+  de: changelogDe,
+  es: changelogEs,
+  fr: changelogFr,
+};
 
 interface ChangelogEntry {
   version: string;
@@ -21,8 +26,6 @@ interface ChangelogEntry {
 
 function parseChangelog(content: string) {
   const entries: ChangelogEntry[] = [];
-
-  // Split content by version headers
   const versionSectionRegex = /## \[([^\]]+)\] - (\d{4}-\d{2}-\d{2})\n/g;
   let match;
 
@@ -30,91 +33,47 @@ function parseChangelog(content: string) {
     const version = match[1];
     const date = match[2];
     const startIndex = match.index + match[0].length;
-
-    // Find the next version section
     const nextMatch = content.indexOf('## [', startIndex);
     const sectionContent = nextMatch !== -1
       ? content.substring(startIndex, nextMatch).trim()
       : content.substring(startIndex).trim();
 
-    // Parse subsections
     const features: string[] = [];
     const fixes: string[] = [];
     const improvements: string[] = [];
 
-    // Split by subsection headers using Unicode-aware regex
-    // Matches words including accented characters and umlauts
     const subsectionParts = sectionContent.split(/### ([\p{L}]+(?:[\p{L}\s-]*\p{L})?)\n/u).filter(Boolean);
 
-    // Mappatura delle etichette di sezione tradotte alle etichette standard
-    // Le etichette di sezione sono riconosciute senza distinzione di locale,
-    // quindi 'Test' e 'Tests' mappano entrambi a 'improvements'
     const sectionTypeMap: Record<string, 'features' | 'fixes' | 'improvements'> = {
-      // English
-      'Added': 'features',
-      'Changed': 'improvements',
-      'Fixed': 'fixes',
-      // Italian
-      'Aggiunto': 'features',
-      'Modificato': 'improvements',
-      'Corretto': 'fixes',
-      // German
-      'Hinzugefügt': 'features',
-      'Geändert': 'improvements',
-      'Korrigiert': 'fixes',
-      // French
-      'Ajouté': 'features',
-      'Modifié': 'improvements',
-      'Corrigé': 'fixes',
-      // Spanish
-      'Agregado': 'features',
-      'Cambiado': 'improvements',
-      'Corregido': 'fixes',
-      // Generic labels (Test / Tests / Pruebas / Prueba) come test section
-      'Test': 'improvements',
-      'Tests': 'improvements',
-      'Pruebas': 'improvements',
-      'Prueba': 'improvements',
+      'Added': 'features', 'Changed': 'improvements', 'Fixed': 'fixes',
+      'Aggiunto': 'features', 'Modificato': 'improvements', 'Corretto': 'fixes',
+      'Hinzugefügt': 'features', 'Geändert': 'improvements', 'Korrigiert': 'fixes',
+      'Ajouté': 'features', 'Modifié': 'improvements', 'Corrigé': 'fixes',
+      'Agregado': 'features', 'Cambiado': 'improvements', 'Corregido': 'fixes',
+      'Test': 'improvements', 'Tests': 'improvements', 'Pruebas': 'improvements', 'Prueba': 'improvements',
     };
 
     for (let i = 0; i < subsectionParts.length; i += 2) {
       if (i + 1 >= subsectionParts.length) break;
-
       const originalLabel = subsectionParts[i];
       const sectionType = sectionTypeMap[originalLabel];
       const subsectionContent = subsectionParts[i + 1];
 
-      // Parse items in this subsection
       const items = subsectionContent
         .split('\n')
         .map(line => line.trim().replace(/^[-\u2013]\s*/, ''))
         .filter(line => line.length > 0);
 
-      if (sectionType === 'features') {
-        features.push(...items);
-      } else if (sectionType === 'fixes') {
-        fixes.push(...items);
-      } else if (sectionType === 'improvements') {
-        improvements.push(...items);
-      }
+      if (sectionType === 'features') features.push(...items);
+      else if (sectionType === 'fixes') fixes.push(...items);
+      else if (sectionType === 'improvements') improvements.push(...items);
     }
 
-    entries.push({
-      version,
-      date,
-      features,
-      fixes,
-      improvements,
-    });
+    entries.push({ version, date, features, fixes, improvements });
   }
-
   return entries;
 }
 
-/**
- * Renders inline markdown bold (**text**) as <strong> elements.
- * Safely splits on **...** without using dangerouslySetInnerHTML.
- */
 function renderMarkdown(text: string): React.ReactNode {
   const parts = text.split(/\*\*(.*?)\*\*/);
   return parts.map((part, i) =>
@@ -124,56 +83,26 @@ function renderMarkdown(text: string): React.ReactNode {
 
 function getChangelogForLanguage(lang: string): string {
   const normalizedLang = lang.split('-')[0].toLowerCase();
-  const modules = changelogModules as Record<string, ChangelogModule>;
-  
-  // Try exact match with normalized lang
-  const key = `../../CHANGELOG.${normalizedLang}.md?raw`;
-  if (modules[key]) {
-    const val = modules[key];
-    return typeof val === 'string' ? val : (val.default || changelogRaw);
-  }
-  
-  // Try case-insensitive search in keys to be more resilient to path differences
-  const targetSuffix = `CHANGELOG.${normalizedLang}.md?raw`.toLowerCase();
-  const foundKey = Object.keys(modules).find(k =>
-    k.toLowerCase().endsWith(targetSuffix) ||
-    k.toLowerCase().includes(`changelog.${normalizedLang}.md`)
-  );
-  
-  if (foundKey) {
-    const val = modules[foundKey];
-    return typeof val === 'string' ? val : (val.default || changelogRaw);
-  }
-  
-  // If we are looking for 'en' and didn't find CHANGELOG.en.md,
-  // changelogRaw is already the English version
-  return changelogRaw;
+  return changelogMap[normalizedLang] || changelogMap['en'];
 }
 
 interface ChangelogProps {
-  /** When false, hides the internal page header (use when embedded in a modal) */
   showHeader?: boolean;
 }
 
 export default function Changelog({ showHeader = true }: ChangelogProps) {
   const { t, i18n } = useSafeTranslation();
   
-  // Initialize changelog content immediately based on user language to avoid flash of default language
-  // Use 'en' as the default fallback language (not 'it') to match the English changelog
   const [changelogContent, setChangelogContent] = useState<string>(() => {
-    const storedLang = typeof window !== 'undefined' ? localStorage.getItem('foodmapper_i18nextLng') : null;
-    const navLang = typeof navigator !== 'undefined' ? navigator.language : 'en';
-    const lang = (i18n.language || storedLang || navLang || 'en').split('-')[0].toLowerCase();
+    const lang = (i18n.language || 'en').split('-')[0].toLowerCase();
     return getChangelogForLanguage(lang);
   });
 
-  // Load language-specific changelog when language changes
   useEffect(() => {
     const lang = (i18n.language || 'en').split('-')[0].toLowerCase();
     setChangelogContent(getChangelogForLanguage(lang));
   }, [i18n.language]);
 
-  // Parse changelog on first render or content change
   const [changelogEntries, setChangelogEntries] = useState<ChangelogEntry[]>([]);
   const [isParsed, setIsParsed] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -186,7 +115,6 @@ export default function Changelog({ showHeader = true }: ChangelogProps) {
     setIsParsed(true);
   }, [changelogContent]);
 
-  // Category labels for button display
   const categoryLabels: Record<'all' | 'features' | 'fixes' | 'improvements', string> = {
     all: t('categories.All') || 'Tutte',
     features: t('changelog.category_features'),
@@ -196,8 +124,6 @@ export default function Changelog({ showHeader = true }: ChangelogProps) {
 
   const filteredEntries = useMemo(() => {
     let filtered = [...changelogEntries];
-
-    // Apply search filter
     if (searchQuery.trim()) {
       const query = searchQuery.toLowerCase();
       filtered = filtered.filter(entry =>
@@ -207,8 +133,6 @@ export default function Changelog({ showHeader = true }: ChangelogProps) {
         entry.improvements.some(f => f.toLowerCase().includes(query))
       );
     }
-
-    // Apply category filter
     if (categoryFilter !== 'all') {
       filtered = filtered.map(entry => ({
         ...entry,
@@ -219,18 +143,16 @@ export default function Changelog({ showHeader = true }: ChangelogProps) {
         entry.features.length > 0 || entry.fixes.length > 0 || entry.improvements.length > 0
       );
     }
-
     return filtered;
   }, [changelogEntries, searchQuery, categoryFilter]);
 
   const sortedEntries = useMemo(() => {
-    const sorted = [...filteredEntries].sort((a, b) => {
+    return [...filteredEntries].sort((a, b) => {
       const dateA = new Date(a.date).getTime();
       const dateB = new Date(b.date).getTime();
       if (isNaN(dateA) || isNaN(dateB)) return 0;
       return sortOrder === 'asc' ? dateA - dateB : dateB - dateA;
     });
-    return sorted;
   }, [filteredEntries, sortOrder]);
 
   if (!isParsed) {
@@ -257,7 +179,6 @@ export default function Changelog({ showHeader = true }: ChangelogProps) {
         </header>
         )}
 
-        {/* Search and filters - always visible, not inside header */}
         <div className="mb-6 sm:mb-8">
           <div className="flex flex-col sm:flex-row gap-4 items-center sm:items-end lg:items-center mb-4">
             <div className="relative flex-1 sm:w-auto max-w-md">
@@ -290,16 +211,8 @@ export default function Changelog({ showHeader = true }: ChangelogProps) {
               </button>
             </div>
           </div>
-          
-          {/* Category filter state for accessibility */}
-          <div id="category-filter" className="hidden">
-            <span id="filter-features">{t('changelog.category_features')}</span>
-            <span id="filter-fixes">{t('changelog.category_fixes')}</span>
-            <span id="filter-improvements">{t('changelog.category_improvements')}</span>
-          </div>
         </div>
 
-        {/* Entries list */}
         <div className="space-y-6">
           {sortedEntries.map((entry) => (
             <div key={entry.version} className="border border-(--border) rounded-xl bg-(--code-bg) p-4 sm:p-6 mb-4">
@@ -310,7 +223,6 @@ export default function Changelog({ showHeader = true }: ChangelogProps) {
                 </span>
               </h2>
 
-              {/* Features */}
               {entry.features.length > 0 && (
                 <div className="mb-4">
                   <h3 className="text-(--text) text-sm font-medium mb-2">
@@ -327,7 +239,6 @@ export default function Changelog({ showHeader = true }: ChangelogProps) {
                 </div>
               )}
 
-              {/* Fixes */}
               {entry.fixes.length > 0 && (
                 <div className="mb-4">
                   <h3 className="text-(--text) text-sm font-medium mb-2">
@@ -344,7 +255,6 @@ export default function Changelog({ showHeader = true }: ChangelogProps) {
                 </div>
               )}
 
-              {/* Improvements */}
               {entry.improvements.length > 0 && (
                 <div className="mb-4">
                   <h3 className="text-(--text) text-sm font-medium mb-2">
@@ -364,7 +274,6 @@ export default function Changelog({ showHeader = true }: ChangelogProps) {
           ))}
         </div>
 
-        {/* Navigation */}
         <div className="mt-8 pt-8 border-t border-(--border)/50">
           {(i18n.language || 'en').split('-')[0].toLowerCase() !== 'en' && (
             <p className="text-(--text-muted) text-xs italic mb-4">

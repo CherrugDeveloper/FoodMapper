@@ -19,7 +19,7 @@ i18n
   .use(initReactI18next)
   .init({
     lng: typeof window !== 'undefined' ? (localStorage.getItem('foodmapper_i18nextLng') || navigator.language?.split('-')[0] || 'it') : 'it',
-    fallbackLng: 'it',
+    fallbackLng: 'en',
     supportedLngs: ['it', 'en', 'de', 'es', 'fr'],
     nonExplicitSupportedLngs: true,
     load: 'languageOnly',
