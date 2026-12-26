@@ -1,3 +1,11 @@
+## [2.14.11] - 2026-12-26
+
+### Geändert
+- **DeveloperCard Styling**: Die Buy Me a Coffee Spendier-Button im `src/components/DeveloperCard.tsx` harmonisiert:
+  - ClassName des Buttons aktualisiert mit `bg-transparent`, `p-0`, und `transition-opacity hover:opacity-90` für einen flüssigeren Hover-Effekt
+  - Bildgröße des Spendier-Buttons von `h-10` auf `h-14` mit `rounded-lg`-Stil erhöht
+  - Ausrichtung des Flex-Containers von `items-stretch` auf `items-center` für besseres vertikales Zentrieren
+
 ## [2.14.10] - 2026-12-25
 
 ### Hinzugefügt

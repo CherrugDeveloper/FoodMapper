@@ -1,3 +1,11 @@
+## [2.14.11] - 2026-12-26
+
+### Modificato
+- **Stile DeveloperCard**: Armonizzata la stile del pulsante donation Buy Me a Coffee in `src/components/DeveloperCard.tsx`:
+  - Aggiornata la className del pulsante con `bg-transparent`, `p-0`, e `transition-opacity hover:opacity-90` per un effetto hover più fluido
+  - Aumentata la dimensione dell'immagine del donation da `h-10` a `h-14` con stile `rounded-lg`
+  - Modificato l'allineamento del contenitore flex da `items-stretch` a `items-center` per un migliore allineamento verticale
+
 ## [2.14.10] - 2026-12-25
 
 ### Aggiunto

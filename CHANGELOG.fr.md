@@ -1,3 +1,11 @@
+## [2.14.11] - 2026-12-26
+
+### Modifié
+- **Style DeveloperCard**: Harmonisation du style du bouton de don de Buy Me a Coffee dans `src/components/DeveloperCard.tsx`:
+  - La className du bouton a été mise à jour avec `bg-transparent`, `p-0`, et `transition-opacity hover:opacity-90` pour un effet hover plus fluide
+  - La taille de l'image du bouton a été augmentée de `h-10` à `h-14` avec le style `rounded-lg`
+  - L'alignement du conteneur flex a été changé de `items-stretch` à `items-center` pour un meilleur centrage vertical
+
 ## [2.14.10] - 2026-12-25
 
 ### Ajouté

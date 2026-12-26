@@ -72,13 +72,13 @@ function DonationLinkItem({ donation }: { donation: DonationLink }) {
         href={donation.url}
         target="_blank"
         rel="noopener noreferrer"
-        className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-(--bg) border-0 text-(--text) hover:bg-(--accent)/5 transition-all text-sm sm:text-base h-14 min-w-[110px]"
+        className="w-full sm:w-auto flex items-center justify-center bg-transparent border-0 p-0 h-14 min-w-[110px] transition-opacity hover:opacity-90"
         aria-label={donation.label}
       >
         <img
           src="https://img.buymeacoffee.com/button-api/?text=Buy me a coffee&emoji=&slug=foodmappero&button_colour=BD5FFF&font_colour=ffffff&font_family=Inter&outline_colour=BD5FFF&coffee_colour=FFDD00"
           alt="Buy Me a Coffee"
-          className="h-10 w-auto border-0"
+          className="h-14 w-auto rounded-lg border-0"
         />
       </a>
     );
@@ -199,7 +199,7 @@ export default function DeveloperCard({ showHeader = true }: DeveloperCardProps)
           <p className="text-(--text) text-sm sm:text-base mb-4 text-center max-w-2xl mx-auto">
             {t('developer.support_description')}
           </p>
-          <div className="flex flex-col sm:flex-row items-stretch justify-center gap-2 sm:gap-3 flex-wrap w-full">
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-3 flex-wrap w-full">
             {donationLinks.map((donation) => (
               <DonationLinkItem key={donation.label} donation={donation} />
             ))}

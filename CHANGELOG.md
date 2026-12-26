@@ -1,3 +1,11 @@
+## [2.14.11] - 2026-12-26
+
+### Changed
+- **DeveloperCard Styling**: Harmonized Buy Me a Coffee donation button styling in `DeveloperCard.tsx`:
+  - Updated button className to use `bg-transparent`, `p-0`, and `transition-opacity hover:opacity-90` for smoother hover effect
+  - Increased donation image size from `h-10` to `h-14` with `rounded-lg` styling
+  - Changed flex container alignment from `items-stretch` to `items-center` for better vertical centering
+
 ## [2.14.10] - 2026-12-25
 
 ### Added
@@ -12,7 +20,6 @@
 - `npm run test:run`: 269 tests passing across 24 test files
 - `npm run lint`: 0 errors, 0 warnings
 - `npm run build`: successful production build
-
 ## [2.14.9] - 2026-12-25
 
 ### Added
