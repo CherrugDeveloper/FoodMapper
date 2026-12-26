@@ -8,6 +8,9 @@ import changelogRaw from '../../CHANGELOG.md?raw';
 // Files are in the project root, so we use paths relative to src/components/
 const changelogModules = import.meta.glob('../../CHANGELOG.*.md?raw', { eager: true });
 
+// Type for changelog modules loaded by Vite's import.meta.glob
+type ChangelogModule = string | { default: string };
+
 interface ChangelogEntry {
   version: string;
   date: string;
@@ -121,17 +124,29 @@ function renderMarkdown(text: string): React.ReactNode {
 
 function getChangelogForLanguage(lang: string): string {
   const normalizedLang = lang.split('-')[0].toLowerCase();
-  const modules = changelogModules as Record<string, { default: string }>;
+  const modules = changelogModules as Record<string, ChangelogModule>;
+  
+  // Try exact match with normalized lang
   const key = `../../CHANGELOG.${normalizedLang}.md?raw`;
   if (modules[key]) {
-    return modules[key].default;
+    const val = modules[key];
+    return typeof val === 'string' ? val : (val.default || changelogRaw);
   }
-  const fallbackKey = Object.keys(modules).find(k =>
-    k.toLowerCase().endsWith(`changelog.${normalizedLang}.md?raw`)
+  
+  // Try case-insensitive search in keys to be more resilient to path differences
+  const targetSuffix = `CHANGELOG.${normalizedLang}.md?raw`.toLowerCase();
+  const foundKey = Object.keys(modules).find(k =>
+    k.toLowerCase().endsWith(targetSuffix) ||
+    k.toLowerCase().includes(`changelog.${normalizedLang}.md`)
   );
-  if (fallbackKey && modules[fallbackKey]) {
-    return modules[fallbackKey].default;
+  
+  if (foundKey) {
+    const val = modules[foundKey];
+    return typeof val === 'string' ? val : (val.default || changelogRaw);
   }
+  
+  // If we are looking for 'en' and didn't find CHANGELOG.en.md,
+  // changelogRaw is already the English version
   return changelogRaw;
 }
 
@@ -144,6 +159,7 @@ export default function Changelog({ showHeader = true }: ChangelogProps) {
   const { t, i18n } = useSafeTranslation();
   
   // Initialize changelog content immediately based on user language to avoid flash of default language
+  // Use 'en' as the default fallback language (not 'it') to match the English changelog
   const [changelogContent, setChangelogContent] = useState<string>(() => {
     const storedLang = typeof window !== 'undefined' ? localStorage.getItem('foodmapper_i18nextLng') : null;
     const navLang = typeof navigator !== 'undefined' ? navigator.language : 'en';
@@ -350,7 +366,7 @@ export default function Changelog({ showHeader = true }: ChangelogProps) {
 
         {/* Navigation */}
         <div className="mt-8 pt-8 border-t border-(--border)/50">
-          {(i18n.language || 'it').split('-')[0].toLowerCase() !== 'it' && (
+          {(i18n.language || 'en').split('-')[0].toLowerCase() !== 'en' && (
             <p className="text-(--text-muted) text-xs italic mb-4">
               {t('changelog.unofficial_translation_note')}
             </p>
