@@ -1,3 +1,11 @@
+## [2.14.16] - 2026-12-27
+
+### Behoben
+- **E2E-Tests**: Stabilisiert den Test "should translate form labels in calculator" in `tests/e2e/i18n.spec.ts`:
+  - Globale Testzeitüberschreitung von 300s auf 600s erhöht
+  - Nach dem Öffnen des Taschenrechners `page.waitForLoadState('networkidle')` hinzugefügt
+  - Assertions-Zeitüberschreitungen von 15s auf 30s erhöht, um Flutterigkeit in langsamen Umgebungen (z. B. Mobile Chrome) zu reduzieren
+
 ## [2.14.15] - 2026-12-27
 
 ### Geändert

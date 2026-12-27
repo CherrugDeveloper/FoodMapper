@@ -1,3 +1,11 @@
+## [2.14.16] - 2026-12-27
+
+### Corregido
+- **Pruebas E2E**: Estabilizado el test "should translate form labels in calculator" en `tests/e2e/i18n.spec.ts`:
+  - Timeout global del test aumentado de 300s a 600s
+  - Agregado `page.waitForLoadState('networkidle')` tras abrir la calculadora
+  - Timeouts de las aserciones aumentados de 15s a 30s para reducir flakiness en entornos lentos (p. ej., Mobile Chrome)
+
 ## [2.14.15] - 2026-12-27
 
 ### Cambiado

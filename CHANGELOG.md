@@ -1,3 +1,11 @@
+## [2.14.16] - 2026-12-27
+
+### Fixed
+- **E2E Tests**: Stabilized the "should translate form labels in calculator" test in `tests/e2e/i18n.spec.ts`:
+  - Increased global test timeout from 300s to 600s
+  - Added `page.waitForLoadState('networkidle')` after opening the calculator
+  - Increased assertion timeouts from 15s to 30s to reduce flakiness on slow environments (e.g., Mobile Chrome)
+
 ## [2.14.15] - 2026-12-27
 
 ### Changed
