@@ -63,13 +63,61 @@ describe('DeveloperCard.tsx', () => {
     expect(screen.getAllByAltText('Buy Me a Coffee')[0]).toBeInTheDocument();
   });
 
-  it('renders support links section', () => {
-    render(<DeveloperCard />);
+  it('renders donation buttons in order PayPal, Buy Me a Coffee, Ko-fi', () => {
+    const { container } = render(<DeveloperCard />);
+    // Collect donation button roots in DOM order
+    const buttons = Array.from(container.querySelectorAll('form, a[href], a:not([href])')).filter(el => {
+      return el.getAttribute('action')?.includes('paypal.com') || el.querySelector('img[alt="Buy Me a Coffee"]') || el.textContent?.includes('developer.kofi');
+    });
+    const order = buttons.map(b => {
+      if (b.querySelector('img[alt="Buy Me a Coffee"]')) return 'bmc';
+      if (b.querySelector('img[alt="PayPal"]')) return 'paypal';
+      return 'kofi';
+    });
+    expect(order).toEqual(['paypal', 'bmc', 'kofi']);
+  });
+
+  it('uses official PayPal logo and yellow color #FFC439', () => {
+    const { container } = render(<DeveloperCard />);
+    const paypalImg = container.querySelector('img[alt="PayPal"]');
+    expect(paypalImg).toBeInTheDocument();
+    expect(paypalImg).toHaveAttribute('src', '/paypal-logo.svg');
+    const paypalRoot = paypalImg?.closest('a, form');
+    expect(paypalRoot).toBeInTheDocument();
+    expect(paypalRoot?.className).toContain('#FFC439');
+  });
+
+  it('harmonizes all donation buttons with same height h-14', () => {
+    const { container } = render(<DeveloperCard />);
+    // Donation button roots: form (PayPal) and anchors (bmc, kofi)
+    const roots = Array.from(container.querySelectorAll('form, a'))
+      .filter(el => el.querySelector('img[alt="PayPal"]') || el.querySelector('img[alt="Buy Me a Coffee"]') || el.getAttribute('aria-label')?.includes('kofi'));
+    expect(roots.length).toBe(3);
+    roots.forEach(el => {
+      expect(el.className).toContain('h-14');
+    });
+  });
+
+  it('all donation buttons have uniform width classes (PayPal and Ko-fi same width)', () => {
+    const { container } = render(<DeveloperCard />);
+    const paypalRoot = container.querySelector('form');
+    const kofiLink = screen.getAllByText('developer.kofi')[0].closest('a');
+    expect(paypalRoot?.className).toContain('sm:w-64');
+    expect(kofiLink?.className).toContain('sm:w-64');
+  });
+
+  it('renders support links section in order repo, bug report, feature request', () => {
+    const { container } = render(<DeveloperCard />);
     
     expect(screen.getByText('developer.support_links_title')).toBeInTheDocument();
+    expect(screen.getByText('developer.repo_link')).toBeInTheDocument();
     expect(screen.getByText('developer.bug_report')).toBeInTheDocument();
     expect(screen.getByText('developer.feature_request')).toBeInTheDocument();
-    expect(screen.getByText('developer.repo_link')).toBeInTheDocument();
+    // DOM order: repo_link, bug_report, feature_request
+    const supportLabels = Array.from(container.querySelectorAll('a'))
+      .map(a => a.getAttribute('aria-label'))
+      .filter(l => l === 'developer.repo_link' || l === 'developer.bug_report' || l === 'developer.feature_request');
+    expect(supportLabels).toEqual(['developer.repo_link', 'developer.bug_report', 'developer.feature_request']);
   });
 
   it('renders contact section', () => {

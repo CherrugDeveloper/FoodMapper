@@ -21,7 +21,7 @@ interface DeveloperCardProps {
 }
 
 const DONATION_BUTTON_BASE_CLASSES =
-  "w-full sm:w-auto shrink-0 min-w-[110px] flex items-center justify-center gap-2 rounded-lg border-2 border-(--border) bg-(--bg) text-(--text) hover:border-(--accent) hover:bg-(--accent)/5 transition-all h-14 cursor-pointer text-xs sm:text-sm";
+  "w-full sm:w-64 h-14 shrink-0 flex items-center justify-center gap-2 rounded-lg border-2 border-(--border) bg-(--bg) text-(--text) hover:border-(--accent) hover:bg-(--accent)/5 transition-all cursor-pointer text-xs sm:text-sm";
 
 function SupportLinkItem({ link }: { link: SupportLink }) {
   return (
@@ -30,7 +30,7 @@ function SupportLinkItem({ link }: { link: SupportLink }) {
       href={link.url}
       target="_blank"
       rel="noopener noreferrer"
-      className="flex items-center gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg bg-(--bg) border border-(--border) text-(--text) hover:border-(--accent) hover:text-(--accent) hover:bg-(--accent)/5 transition-all text-sm sm:text-base"
+      className="flex items-center justify-center w-full h-full gap-2 px-3 sm:px-4 rounded-lg bg-(--bg) border border-(--border) text-(--text) hover:border-(--accent) hover:text-(--accent) hover:bg-(--accent)/5 transition-all text-sm sm:text-base"
       aria-label={link.label}
     >
       <span aria-hidden="true">{link.icon}</span>
@@ -54,13 +54,13 @@ function DonationLinkItem({ donation }: { donation: DonationLink }) {
           href="https://www.paypal.com/donate"
           target="_blank"
           rel="noopener noreferrer"
-          className={`${DONATION_BUTTON_BASE_CLASSES} bg-[#F66B12] hover:bg-[#F66B12]/90 text-white`}
+          className={`${DONATION_BUTTON_BASE_CLASSES} bg-[#FFC439] hover:bg-[#FFC439]/90`}
           aria-label={donation.label}
         >
           <img
-            src="https://www.paypalobjects.com/paypal-ui/logos/svg/paypal-wordmark-color.svg"
+            src="/paypal-logo.svg"
             alt="PayPal"
-            className="h-5 w-auto"
+            className="h-7 w-auto"
           />
         </a>
       );
@@ -72,13 +72,13 @@ function DonationLinkItem({ donation }: { donation: DonationLink }) {
         action={actionUrl}
         method="post"
         target="_blank"
-        className={`${DONATION_BUTTON_BASE_CLASSES} bg-[#F66B12] hover:bg-[#F66B12]/90 text-white`}
+        className={`${DONATION_BUTTON_BASE_CLASSES} bg-[#FFC439] hover:bg-[#FFC439]/90`}
       >
         <input type="submit" className="hidden" />
         <img
-          src="https://www.paypalobjects.com/paypal-ui/logos/svg/paypal-wordmark-color.svg"
+          src="/paypal-logo.svg"
           alt="PayPal"
-          className="h-5 w-auto"
+          className="h-7 w-auto"
         />
       </form>
     );
@@ -91,13 +91,13 @@ function DonationLinkItem({ donation }: { donation: DonationLink }) {
         href={donation.url}
         target="_blank"
         rel="noopener noreferrer"
-        className="flex items-center gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg text-(--text) hover:border-(--accent) hover:text-(--accent) hover:bg-(--accent)/5 transition-all text-sm sm:text-base"
+        className={`${DONATION_BUTTON_BASE_CLASSES} bg-[#6200EA] hover:bg-[#6200EA]/90`}
         aria-label={donation.label}
       >
         <img
           src="https://img.buymeacoffee.com/button-api/?text=Buy me a coffee&emoji=&slug=foodmappero&button_colour=BD5FFF&font_colour=ffffff&font_family=Inter&outline_colour=BD5FFF&coffee_colour=FFDD00"
           alt="Buy Me a Coffee"
-          className="h-10 w-auto object-contain"
+          className="h-14 w-auto object-contain"
         />
       </a>
     );
@@ -109,7 +109,7 @@ function DonationLinkItem({ donation }: { donation: DonationLink }) {
       href={donation.url}
       target="_blank"
       rel="noopener noreferrer"
-      className="flex items-center gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg bg-(--bg) border border-(--border) text-(--text) hover:border-(--accent) hover:text-(--accent) hover:bg-(--accent)/5 transition-all text-sm sm:text-base"
+      className={DONATION_BUTTON_BASE_CLASSES}
       aria-label={donation.label}
     >
       <span aria-hidden="true">{donation.icon}</span>
@@ -131,15 +131,15 @@ const getDonationLinks = (t: (key: string) => string): DonationLink[] => {
       type: 'paypal' as const,
     },
     {
-      label: t('developer.kofi'),
-      url: config.donations.kofi,
-      icon: '☕',
-    },
-    {
       label: t('developer.bmc'),
       url: config.donations.bmc,
       icon: '☕',
       type: 'bmc' as const,
+    },
+    {
+      label: t('developer.kofi'),
+      url: config.donations.kofi,
+      icon: '☕',
     },
   ];
 };
@@ -147,9 +147,9 @@ const getDonationLinks = (t: (key: string) => string): DonationLink[] => {
 const getSupportLinks = (t: (key: string) => string): SupportLink[] => {
   const config = getDeveloperConfig();
   return [
+    { label: t('developer.repo_link'), url: config.repo.url, icon: '📦' },
     { label: t('developer.bug_report'), url: config.repo.issuesUrl, icon: '🐛' },
     { label: t('developer.feature_request'), url: config.repo.discussionsUrl, icon: '💡' },
-    { label: t('developer.repo_link'), url: config.repo.url, icon: '📦' },
   ];
 };
 
@@ -201,7 +201,7 @@ export default function DeveloperCard({ showHeader = true }: DeveloperCardProps)
           <p className="text-(--text) text-sm sm:text-base mb-4 text-center max-w-2xl mx-auto">
             {t('developer.support_description')}
           </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-3 flex-wrap w-full">
+          <div className="flex flex-col items-center justify-center gap-3 w-full">
             {donationLinks.map((donation) => (
               <DonationLinkItem key={donation.label} donation={donation} />
             ))}
@@ -214,10 +214,17 @@ export default function DeveloperCard({ showHeader = true }: DeveloperCardProps)
             <span aria-hidden="true">🛠️</span>
             {t('developer.support_links_title')}
           </h3>
-          <div className="flex flex-wrap justify-center gap-2 sm:gap-3 w-full">
-            {supportLinks.map((link) => (
-              <SupportLinkItem key={link.label} link={link} />
-            ))}
+          <div className="flex flex-col items-center gap-3 w-full max-w-md mx-auto">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
+              {supportLinks.slice(0, 2).map((link) => (
+                <div key={link.label} className="w-full h-14">
+                  <SupportLinkItem link={link} />
+                </div>
+              ))}
+            </div>
+            <div className="w-full h-14 flex justify-center">
+              <SupportLinkItem link={supportLinks[2]} />
+            </div>
           </div>
         </div>
 

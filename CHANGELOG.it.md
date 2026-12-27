@@ -1,3 +1,24 @@
+## [2.14.15] - 2026-12-27
+
+### Modificato
+- **Styling DeveloperCard**: Armonizzato il design dei pulsanti donazione in `src/components/DeveloperCard.tsx`:
+  - Corretto il colore del pulsante PayPal al giallo ufficiale `#FFC439` e sostituito il wordmark con l'SVG ufficiale blu scuro
+  - Applicata un'altezza uniforme `h-14` a tutti i pulsanti donazione (PayPal, BMC, Ko-fi) usando `DONATION_BUTTON_BASE_CLASSES`
+  - Riordinati i link donazione: PayPal, Buy Me a Coffee, Ko-fi (permettendo centratura simmetrica con PayPal e Ko-fi della stessa larghezza)
+  - Tutti i pulsanti donazione ora condividono uno stile coerente: `h-14 flex items-center justify-center gap-2 rounded-lg border-2`
+
+### Modificato
+- **Link di Supporto DeveloperCard**: Riordinati e ridisegnati i link di supporto in `src/components/DeveloperCard.tsx`:
+  - Ordine dei link: Repository GitHub, Segnala un bug (stessa riga), Richiedi una funzionalità (centrato sotto)
+  - Implementata griglia a 2 colonne per i primi due link con altezza coerente `h-14`
+  - Il terzo link (Richiedi una funzionalità) è centrato sotto tramite div wrapper
+  - Tutti i 3 pulsanti di supporto condividono le stesse dimensioni e lo stile
+
+### Test
+- Aggiunto test `renders donation buttons in order PayPal, Buy Me a Coffee, Ko-fi`
+- Aggiunto test `uses official PayPal logo and yellow color #FFC439`
+- Modificato il test dei link di supporto per verificare l'ordine corretto del DOM
+
 ## [2.14.14] - 2026-12-27
 
 ### Corretto
