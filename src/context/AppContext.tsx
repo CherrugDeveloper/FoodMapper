@@ -13,6 +13,21 @@ import { changelogEntries } from '../utils/changelogData';
 const SEEN_VERSION_KEY = 'foodmapper_seen_changelog_version';
 const WATER_STORAGE_KEY = 'foodmapper_water_data';
 
+// Helper to find the latest version from changelogEntries
+const getLatestVersion = () => {
+  if (changelogEntries.length === 0) return null;
+  // Assuming version format is SemVer string 'x.y.z'
+  return changelogEntries.reduce((latest, current) => {
+    const latestParts = latest.split('.').map(Number);
+    const currentParts = current.version.split('.').map(Number);
+    for (let i = 0; i < 3; i++) {
+      if (currentParts[i] > (latestParts[i] || 0)) return current.version;
+      if (currentParts[i] < (latestParts[i] || 0)) return latest;
+    }
+    return latest;
+  }, changelogEntries[0].version);
+};
+
 interface WaterEntry {
   date: string;
   amount: number; // in ml
@@ -21,11 +36,8 @@ interface WaterEntry {
 interface AppProviderProps {
   children: ReactNode;
   setActiveTab?: (tab: TabId) => void;
-  /** Current i18n language - used to detect language changes and reset disclaimer state */
   currentLanguage?: string;
-  /** Counter that increments on language change - forces remount and disclaimer reset */
   languageKey?: number;
-  /** Calorie bruciate settimanali dal workout (per compensazione) */
   weeklyBurnedCalories?: number;
 }
 
@@ -36,19 +48,16 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
   const [isDisclaimerAccepted, setIsDisclaimerAccepted] = useState(() => disclaimerStorage.get()?.accepted || false);
   const [hasCalculatedBefore, setHasCalculatedBefore] = useState(() => !!calcStorage.get());
   
-  // Theme state
   const [theme, setThemeState] = useState<ThemeMode>(() => {
     return (localStorage.getItem('foodmapper_theme') as ThemeMode) || 'system';
   });
 
-  // Logging state
   const [logs, setLogs] = useState<LogEntry[]>([]);
 
   const addLog = useCallback((message: string, level: LogLevel = 'info') => {
     setLogs(prev => [...prev.slice(-99), { timestamp: new Date().toISOString(), level, message }]);
   }, []);
 
-  // Theme effect
   useEffect(() => {
     const root = document.documentElement;
     const isDark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
@@ -57,7 +66,6 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
     localStorage.setItem('foodmapper_theme', theme);
   }, [theme]);
 
-  // Water tracking - load from localStorage
   const [waterEntries, setWaterEntries] = useState<WaterEntry[]>(() => {
     try {
       const saved = localStorage.getItem(WATER_STORAGE_KEY);
@@ -67,7 +75,6 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
     }
   });
 
-  // Diet/Workout/Medication enablement toggles
   const [isDietEnabled, setIsDietEnabled] = useState(() => {
     try {
       const saved = localStorage.getItem('foodmapper_toggles');
@@ -105,7 +112,6 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
     return true;
   });
 
-  // Additional tab visibility toggles
   const [isDiaryEnabled, setIsDiaryEnabled] = useState(() => {
     try {
       const saved = localStorage.getItem('foodmapper_toggles');
@@ -170,7 +176,6 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
     return true;
   });
 
-  // Theme customization - accent color
   const [accentColor, setAccentColor] = useState<AccentColor>(() => {
     try {
       const saved = localStorage.getItem('foodmapper_accent_color');
@@ -196,7 +201,6 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
     }
   });
 
-  // Theme customization - font family
   const [fontFamily, setFontFamily] = useState<FontFamily>(() => {
     try {
       const saved = localStorage.getItem('foodmapper_font_family');
@@ -217,7 +221,6 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
     }
   });
 
-  // Theme customization - font size
   const [fontSize, setFontSize] = useState<FontSize>(() => {
     try {
       const saved = localStorage.getItem('foodmapper_font_size');
@@ -239,7 +242,6 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
     }
   });
 
-  // Apply accent color and font to CSS variables
   useEffect(() => {
     const root = document.documentElement;
     const color = accentColor === 'custom' ? customAccentColor : ACCENT_COLORS[accentColor];
@@ -279,7 +281,7 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
   // Changelog notification badge
   const [hasNewChangelog, setHasNewChangelog] = useState(() => {
     try {
-      const latestVersion = changelogEntries[0]?.version;
+      const latestVersion = getLatestVersion();
       const seenVersion = localStorage.getItem(SEEN_VERSION_KEY);
       return latestVersion && seenVersion !== latestVersion ? true : false;
     } catch {
@@ -288,14 +290,13 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
   });
 
   const markChangelogSeen = useCallback(() => {
-    const latestVersion = changelogEntries[0]?.version;
+    const latestVersion = getLatestVersion();
     if (latestVersion) {
       localStorage.setItem(SEEN_VERSION_KEY, latestVersion);
       setHasNewChangelog(false);
     }
   }, []);
 
-  // Visibility toggles
   const handleVisibilityChange = useCallback((tab: 'diary' | 'recipes' | 'shopping' | 'sleep' | 'foods' | 'hub' | 'water', newValue: boolean) => {
     if (!newValue) {
       const state = {
@@ -348,7 +349,6 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
     addLog(`Tab "${tab}" set to ${newValue ? 'enabled' : 'disabled'}`, 'info');
   }, [isCalculatorEnabled, isDietEnabled, isWorkoutEnabled, addLog]);
 
-  // Persist toggles
   useEffect(() => {
     const toggles = {
       isDietEnabled, isWorkoutEnabled, isMedicationEnabled, isCalculatorEnabled,
@@ -357,7 +357,6 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
     localStorage.setItem('foodmapper_toggles', JSON.stringify(toggles));
   }, [isDietEnabled, isWorkoutEnabled, isMedicationEnabled, isCalculatorEnabled, isDiaryEnabled, isRecipesEnabled, isShoppingEnabled, isSleepEnabled, isFoodsEnabled, isHubEnabled, isWaterEnabled]);
 
-  // Other persists
   useEffect(() => { localStorage.setItem('foodmapper_accent_color', accentColor); }, [accentColor]);
   useEffect(() => { localStorage.setItem('foodmapper_accent_color_custom', customAccentColor); }, [customAccentColor]);
   useEffect(() => { localStorage.setItem('foodmapper_font_family', fontFamily); }, [fontFamily]);

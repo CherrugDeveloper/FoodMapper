@@ -20,12 +20,24 @@ interface DeveloperCardProps {
   showHeader?: boolean;
 }
 
-/**
- * Base classes for unified button styling
- * Applied to all donation buttons for consistent height, width, and styling
- */
 const DONATION_BUTTON_BASE_CLASSES =
   "w-full sm:w-auto shrink-0 min-w-[110px] flex items-center justify-center gap-2 rounded-lg border-2 border-(--border) bg-(--bg) text-(--text) hover:border-(--accent) hover:bg-(--accent)/5 transition-all h-14 cursor-pointer text-xs sm:text-sm";
+
+function SupportLinkItem({ link }: { link: SupportLink }) {
+  return (
+    <a
+      key={link.label}
+      href={link.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="flex items-center gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg bg-(--bg) border border-(--border) text-(--text) hover:border-(--accent) hover:text-(--accent) hover:bg-(--accent)/5 transition-all text-sm sm:text-base"
+      aria-label={link.label}
+    >
+      <span aria-hidden="true">{link.icon}</span>
+      <span className="font-medium">{link.label}</span>
+    </a>
+  );
+}
 
 /**
  * Componente per i link di donazione
@@ -42,7 +54,7 @@ function DonationLinkItem({ donation }: { donation: DonationLink }) {
           href="https://www.paypal.com/donate"
           target="_blank"
           rel="noopener noreferrer"
-          className={DONATION_BUTTON_BASE_CLASSES}
+          className={`${DONATION_BUTTON_BASE_CLASSES} bg-[#F66B12] hover:bg-[#F66B12]/90 text-white`}
           aria-label={donation.label}
         >
           <img
@@ -60,7 +72,7 @@ function DonationLinkItem({ donation }: { donation: DonationLink }) {
         action={actionUrl}
         method="post"
         target="_blank"
-        className={DONATION_BUTTON_BASE_CLASSES}
+        className={`${DONATION_BUTTON_BASE_CLASSES} bg-[#F66B12] hover:bg-[#F66B12]/90 text-white`}
       >
         <input type="submit" className="hidden" />
         <img
@@ -79,7 +91,7 @@ function DonationLinkItem({ donation }: { donation: DonationLink }) {
         href={donation.url}
         target="_blank"
         rel="noopener noreferrer"
-        className={DONATION_BUTTON_BASE_CLASSES}
+        className="flex items-center gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg text-(--text) hover:border-(--accent) hover:text-(--accent) hover:bg-(--accent)/5 transition-all text-sm sm:text-base"
         aria-label={donation.label}
       >
         <img
@@ -97,7 +109,7 @@ function DonationLinkItem({ donation }: { donation: DonationLink }) {
       href={donation.url}
       target="_blank"
       rel="noopener noreferrer"
-      className={DONATION_BUTTON_BASE_CLASSES}
+      className="flex items-center gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg bg-(--bg) border border-(--border) text-(--text) hover:border-(--accent) hover:text-(--accent) hover:bg-(--accent)/5 transition-all text-sm sm:text-base"
       aria-label={donation.label}
     >
       <span aria-hidden="true">{donation.icon}</span>
@@ -107,25 +119,8 @@ function DonationLinkItem({ donation }: { donation: DonationLink }) {
 }
 
 /**
- * Componente per i link di supporto
+ * Links configurati una volta per evitare re-creazioni
  */
-function SupportLinkItem({ link }: { link: SupportLink }) {
-  return (
-    <a
-      key={link.label}
-      href={link.url}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="flex items-center gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg bg-(--bg) border border-(--border) text-(--text) hover:border-(--accent) hover:text-(--accent) hover:bg-(--accent)/5 transition-all text-sm sm:text-base"
-      aria-label={link.label}
-    >
-      <span aria-hidden="true">{link.icon}</span>
-      <span className="font-medium">{link.label}</span>
-    </a>
-  );
-}
-
-// Links configurati una volta per evitare re-creazioni
 const getDonationLinks = (t: (key: string) => string): DonationLink[] => {
   const config = getDeveloperConfig();
   return [
