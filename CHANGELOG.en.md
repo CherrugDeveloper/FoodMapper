@@ -1,9 +1,9 @@
-## [2.14.12] - 2026-12-27
+## [2.14.14] - 2026-12-27
 
 ### Fixed
-- **Changelog Badge Logic**: Fixed update badge logic in `src/context/AppContext.tsx` — the badge now reappears whenever a newer version is available, without relying on the persistent `badgeSeen` flag.
-- **Footer Navigation**: Fixed `handleBack` in `src/components/FloatingFooter.tsx` to reopen the submenu after hiding submenu views, so Back buttons return to the footer menu as expected.
-- **DeveloperCard Donation Buttons**: Standardized donation button styles in `src/components/DeveloperCard.tsx` via a shared `DONATION_BUTTON_BASE_CLASSES` constant, ensuring consistent height, width, and styling across PayPal, Ko-fi, and Buy Me a Coffee buttons; also adjusted the Buy Me a Coffee image size to `h-10`.
+- **Changelog Badge**: Fixed changelog badge not appearing for version 2.14.12 by implementing `getLatestVersion()` helper that finds the highest version from `changelogEntries` instead of using `changelogEntries[0].version` (which returned '2.8.7').
+- **PayPal Button Design**: Restored PayPal button's characteristic yellow branding by adding `bg-[#F66B12] hover:bg-[#F66B12]/90 text-white` classes to both fallback `<a>` and `<form>` PayPal buttons.
+- **Buy Me a Coffee Button**: Removed ugly black box wrapper from BMC button by replacing `DONATION_BUTTON_BASE_CLASSES` (which included `bg-(--bg)` and `border-2 border-(--border)`) with clean styling.
 
 ## [2.14.11] - 2026-12-26
 

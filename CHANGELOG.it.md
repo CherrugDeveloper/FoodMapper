@@ -1,3 +1,10 @@
+## [2.14.14] - 2026-12-27
+
+### Corretto
+- **Badge Changelog**: Risolto il problema del badge changelog non che apparisse per la versione 2.14.12 implementando la funzione `getLatestVersion()` che trova la versione più alta da `changelogEntries` invece di usare `changelogEntries[0].version` (che restituiva '2.8.7').
+- **Design Pulsante PayPal**: Ripristinato il caracteristico design giallo del pulsante PayPal aggiungendo le classi `bg-[#F66B12] hover:bg-[#F66B12]/90 text-white` ai pulsanti `<a>` e `<form>` di fallback.
+- **Pulsante Buy Me a Coffee**: Rimosso il riquadro nero intorno al pulsante BMC sostituendo `DONATION_BUTTON_BASE_CLASSES` (che includeva `bg-(--bg)` e `border-2 border-(--border)`) con uno stile pulito.
+
 ## [2.14.12] - 2026-12-27
 
 ### Corretto
