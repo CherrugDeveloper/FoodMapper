@@ -144,6 +144,7 @@ export default function FloatingFooter() {
     setShowChangelog(false);
     setShowDeveloper(false);
     setShowSettings(false);
+    setShowMenu(true);
   }, []);
 
   return (
@@ -156,12 +157,20 @@ export default function FloatingFooter() {
         <button
           type="button"
           onClick={() => setShowMenu(!showMenu)}
-          className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-(--accent) text-white flex items-center justify-center shadow-xl hover:shadow-2xl transition-all duration-200 hover:scale-105 cursor-pointer border-2 border-(--accent)"
-          aria-label={showMenu ? t("common.close") || "Chiudi" : t("common.menu") || "Menu"}
+          className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-(--accent) text-white flex items-center justify-center shadow-xl hover:shadow-2xl transition-all duration-200 hover:scale-105 cursor-pointer border-2 border-(--accent)"
+          aria-label={
+            showMenu ? t("common.close") || "Chiudi" : t("common.menu") || "Menu"
+          }
           aria-expanded={showMenu}
           data-testid="fob-button"
         >
           {showMenu ? "✕" : "≡"}
+          {!showMenu && hasNewChangelog && (
+            <span
+              className="absolute top-0 right-0 w-4 h-4 bg-red-500 rounded-full border-2 border-(--bg) animate-pulse"
+              aria-hidden="true"
+            />
+          )}
         </button>
 
         {showMenu && (

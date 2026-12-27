@@ -1,3 +1,10 @@
+## [2.14.12] - 2026-12-27
+
+### Corrigé
+- **Logique du Badge Changelog**: Correction de la logique du badge de mise à jour dans `src/context/AppContext.tsx` — le badge réapparaît maintenant lorsqu'une version plus récente est disponible, sans dépendre du drapeau persistant `badgeSeen`.
+- **Navigation Footer**: Correction de `handleBack` dans `src/components/FloatingFooter.tsx` pour rouvrir le menu après avoir masqué les vues du sous-menu, de sorte que les boutons Retour reviennent dans le menu footer comme prévu.
+- **Boutons de Dotation DeveloperCard**: Standardisation des styles des boutons de dotation dans `src/components/DeveloperCard.tsx` via une constante partagée `DONATION_BUTTON_BASE_CLASSES`, assurant une hauteur, largeur et style cohérents entre les boutons PayPal, Ko-fi et Buy Me a Coffee ; également ajusté la taille de l'image Buy Me a Coffee à `h-10`.
+
 ## [2.14.11] - 2026-12-26
 
 ### Modifié

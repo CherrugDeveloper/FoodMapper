@@ -21,6 +21,13 @@ interface DeveloperCardProps {
 }
 
 /**
+ * Base classes for unified button styling
+ * Applied to all donation buttons for consistent height, width, and styling
+ */
+const DONATION_BUTTON_BASE_CLASSES =
+  "w-full sm:w-auto shrink-0 min-w-[110px] flex items-center justify-center gap-2 rounded-lg border-2 border-(--border) bg-(--bg) text-(--text) hover:border-(--accent) hover:bg-(--accent)/5 transition-all h-14 cursor-pointer text-xs sm:text-sm";
+
+/**
  * Componente per i link di donazione
  */
 function DonationLinkItem({ donation }: { donation: DonationLink }) {
@@ -35,7 +42,7 @@ function DonationLinkItem({ donation }: { donation: DonationLink }) {
           href="https://www.paypal.com/donate"
           target="_blank"
           rel="noopener noreferrer"
-          className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-amber-400 text-black hover:brightness-95 transition-all h-14 text-sm sm:text-base min-w-[110px] cursor-pointer"
+          className={DONATION_BUTTON_BASE_CLASSES}
           aria-label={donation.label}
         >
           <img
@@ -53,7 +60,7 @@ function DonationLinkItem({ donation }: { donation: DonationLink }) {
         action={actionUrl}
         method="post"
         target="_blank"
-        className="w-full sm:w-auto shrink-0 min-w-[110px] flex items-center justify-center gap-2 rounded-lg bg-amber-400 p-2 h-14 cursor-pointer hover:brightness-95 transition-all"
+        className={DONATION_BUTTON_BASE_CLASSES}
       >
         <input type="submit" className="hidden" />
         <img
@@ -72,13 +79,13 @@ function DonationLinkItem({ donation }: { donation: DonationLink }) {
         href={donation.url}
         target="_blank"
         rel="noopener noreferrer"
-        className="w-full sm:w-auto flex items-center justify-center bg-transparent border-0 p-0 h-14 min-w-[110px] transition-opacity hover:opacity-90"
+        className={DONATION_BUTTON_BASE_CLASSES}
         aria-label={donation.label}
       >
         <img
           src="https://img.buymeacoffee.com/button-api/?text=Buy me a coffee&emoji=&slug=foodmappero&button_colour=BD5FFF&font_colour=ffffff&font_family=Inter&outline_colour=BD5FFF&coffee_colour=FFDD00"
           alt="Buy Me a Coffee"
-          className="h-14 w-auto rounded-lg border-0"
+          className="h-10 w-auto object-contain"
         />
       </a>
     );
@@ -90,7 +97,7 @@ function DonationLinkItem({ donation }: { donation: DonationLink }) {
       href={donation.url}
       target="_blank"
       rel="noopener noreferrer"
-      className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-(--bg) border border-(--border) text-(--text) hover:border-(--accent) hover:text-(--accent) hover:bg-(--accent)/5 transition-all h-14 text-sm sm:text-base min-w-[110px]"
+      className={DONATION_BUTTON_BASE_CLASSES}
       aria-label={donation.label}
     >
       <span aria-hidden="true">{donation.icon}</span>
