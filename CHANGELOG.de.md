@@ -1,3 +1,10 @@
+## [2.14.14] - 2026-12-27
+
+### Korrigiert
+- **Changelog-Badge**: Behebung des Problems, dass der Changelog-Badge für Version 2.14.12 nicht erschien, indem die Funktion `getLatestVersion()` implementiert wird, die die höchste Version aus `changelogEntries` findet, anstatt `changelogEntries[0].version` zu verwenden (was '2.8.7' zurückgab).
+- **PayPal-Button-Design**: Wiederherstellung des typischen Gelb-Designs des PayPal-Buttons durch Hinzufügen der Klassen `bg-[#F66B12] hover:bg-[#F66B12]/90 text-white` zu beiden Fallback `<a>`- und `<form>`-Buttons.
+- **Buy Me a Coffee-Button**: Entfernung des schwarzen Rahmens um die BMC-Schaltfläche durch Ersetzen von `DONATION_BUTTON_BASE_CLASSES` (das `bg-(--bg)` und `border-2 border-(--border)` enthielt) durch eine saubere Formatierung.
+
 ## [2.14.12] - 2026-12-27
 
 ### Korrigiert
@@ -1093,7 +1100,9 @@ Bitte [CONTRIBUTING.md](CONTRIBUTING.md) lesen für Details.
 
 ## Lizenz
 
-Dieses Projekt ist unter der MIT-Lizenz lizenziert.## [2.12.213] - 2026-12-10
+Dieses Projekt ist unter der MIT-Lizenz lizenziert.
+
+## [2.12.213] - 2026-12-10
 
 ### Korrigiert
 - **Tutorial-System**: Vollständige Implementierung des Tutorial-Systems mit Fortschrittsverfolgung und localStorage-Persistenz.

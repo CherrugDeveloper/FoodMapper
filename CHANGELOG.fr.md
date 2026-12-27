@@ -1,3 +1,10 @@
+## [2.14.14] - 2026-12-27
+
+### Corrigé
+- **Badge Changelog** : Correction du problème du badge changelog qui n'apparaissait pas pour la version 2.14.12 en implémentant la fonction `getLatestVersion()` qui trouve la version la plus élevée à partir de `changelogEntries` au lieu d'utiliser `changelogEntries[0].version` (qui retournait '2.8.7').
+- **Design du Bouton PayPal** : Restauré le design jaune caractéristique du bouton PayPal en ajoutant les classes `bg-[#F66B12] hover:bg-[#F66B12]/90 text-white` aux boutons `<a>` et `<form>` de secours.
+- **Bouton Buy Me a Coffee** : Supprimé la boîte noire autour du bouton BMC en remplaçant `DONATION_BUTTON_BASE_CLASSES` (qui incluait `bg-(--bg)` et `border-2 border-(--border)`) par un style propre.
+
 ## [2.14.12] - 2026-12-27
 
 ### Corrigé
@@ -97,6 +104,12 @@
 - `npm run build`: build de production réussi
 
 ## [2.14.4] - 2026-12-22
+
+### Tests
+- npx playwright test tests/e2e/i18n.spec.ts -g "should translate form labels in calculator" --project=chromium: passé
+- npx playwright test tests/e2e/i18n.spec.ts --project=chromium: 24 tests réussis
+- npm run test:run: 251 tests réussis sur 23 fichiers
+
 ## [2.14.3] - 2026-12-21
 
 ### Corrigé

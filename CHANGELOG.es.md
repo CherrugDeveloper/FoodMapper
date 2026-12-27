@@ -1,3 +1,10 @@
+## [2.14.14] - 2026-12-27
+
+### Corregido
+- **Badge Changelog**: Corregido el problema del badge que no aparecía para la versión 2.14.12 implementando la función `getLatestVersion()` que encuentra la versión más alta desde `changelogEntries` en lugar de usar `changelogEntries[0].version` (que devolvía '2.8.7').
+- **Diseño Botón PayPal**: Restaurado el característico diseño amarillo del botón PayPal agregando las clases `bg-[#F66B12] hover:bg-[#F66B12]/90 text-white` a los botones de respaldo `<a>` y `<form>`.
+- **Botón Buy Me a Coffee**: Removido la caja negra alrededor del botón BMC reemplazando `DONATION_BUTTON_BASE_CLASSES` (que incluía `bg-(--bg)` y `border-2 border-(--border)`) con un estilo limpio.
+
 ## [2.14.12] - 2026-12-27
 
 ### Corregido
@@ -110,6 +117,15 @@
 - `npm run build`: compilación de producción exitosa
 
 ## [2.14.4] - 2026-12-22
+
+### Pruebas
+- npx playwright test tests/e2e/i18n.spec.ts -g "should translate form labels in calculator" --project=chromium: pasado
+- npx playwright test tests/e2e/i18n.spec.ts --project=chromium: 24 pruebas pasadas
+- npm run test:run: 251 pruebas pasadas en 23 archivi
+
+### Corregido
+- **Prueba E2E de Traducción de Etiquetas de Formulario en Calculadora**: Se corrigió el fallo intermitente de la prueba `should translate form labels in calculator` aumentando su timeout de 60s a 300s y eliminando llamadas incorrectas a `resetTestState`/`page.reload()` dentro del bucle por idioma (aislación manejada por afterEach a nivel de describe).
+
 ## [2.14.3] - 2026-12-21
 
 ### Corregido
