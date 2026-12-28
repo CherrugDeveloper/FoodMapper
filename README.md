@@ -1,8 +1,9 @@
 # FoodMapper
 
-## v2.14.12
+## v2.14.18
 
 ### Fixed
+- **Changelog Badge**: Fixed the update badge logic in `src/context/AppContext.tsx` by reading the latest version from `package.json` instead of the outdated `changelogEntries` data in `src/utils/changelogData.ts`; the previous `getLatestVersion()` compared against a stale version (2.12.190) while the actual latest is 2.14.17, so the badge never appeared correctly
 - **Changelog Badge Logic**: Fixed update badge logic in `src/context/AppContext.tsx` — the badge now reappears whenever a newer version is available, without relying on the persistent `badgeSeen` flag.
 - **Footer Navigation**: Fixed `handleBack` in `src/components/FloatingFooter.tsx` to reopen the submenu after hiding submenu views, so Back buttons return to the footer menu as expected.
 - **DeveloperCard Donation Buttons**: Standardized donation button styles in `src/components/DeveloperCard.tsx` via a shared `DONATION_BUTTON_BASE_CLASSES` constant, ensuring consistent height, width, and styling across PayPal, Ko-fi, and Buy Me a Coffee buttons; also adjusted the Buy Me a Coffee image size to `h-10`.

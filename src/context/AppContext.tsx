@@ -8,24 +8,16 @@ import { useToast } from '../hooks/useToast';
 import { Toast } from '../components/Toast';
 import { calcStorage, userDataStorage, dietStartDateStorage, disclaimerStorage } from '../utils/storage';
 import AppContext from './AppContext.ts';
-import { changelogEntries } from '../utils/changelogData';
+import packageJson from '../../package.json';
 
 const SEEN_VERSION_KEY = 'foodmapper_seen_changelog_version';
 const WATER_STORAGE_KEY = 'foodmapper_water_data';
 
-// Helper to find the latest version from changelogEntries
+// Helper to get the latest version from package.json (source of truth,
+// kept in sync with the top entry of the localized CHANGELOG files).
 const getLatestVersion = () => {
-  if (changelogEntries.length === 0) return null;
-  // Assuming version format is SemVer string 'x.y.z'
-  return changelogEntries.reduce((latest, current) => {
-    const latestParts = latest.split('.').map(Number);
-    const currentParts = current.version.split('.').map(Number);
-    for (let i = 0; i < 3; i++) {
-      if (currentParts[i] > (latestParts[i] || 0)) return current.version;
-      if (currentParts[i] < (latestParts[i] || 0)) return latest;
-    }
-    return latest;
-  }, changelogEntries[0].version);
+  const version = packageJson.version;
+  return version || null;
 };
 
 interface WaterEntry {

@@ -1,3 +1,10 @@
+## [2.14.18] - 2026-12-28
+
+### Corretto
+- **Badge changelog**: Corretto il logica del badge dell'aggiornamento in `src/context/AppContext.tsx` leggendo la versione più recente da `package.json` invece dei dati obsoleti in `changelogEntries` (`src/utils/changelogData.ts`):
+  - La precedente implementazione di `getLatestVersion()` confrontava con una versione vecchia (2.12.190) mentre la versione attuale è 2.14.17, quindi il badge non appariva correttamente
+  - Il badge ora riflette la versione attuale da `package.json` (source of truth, sincronizzata con la prima voce del CHANGELOG)
+
 ## [2.14.17] - 2026-12-27
 
 ### Modificato

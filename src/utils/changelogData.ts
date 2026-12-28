@@ -19,6 +19,19 @@ export interface ChangelogEntry {
 
 export const changelogEntries: ChangelogEntry[] = [
   {
+    version: '2.14.18',
+    date: '2026-12-28',
+    features: { en: [], it: [], de: [], es: [], fr: [] },
+    fixes: {
+      en: ['Fixed the update badge logic in `src/context/AppContext.tsx` by reading the latest version from `package.json` instead of the outdated `changelogEntries` data in `src/utils/changelogData.ts`.'],
+      it: ['Corretto il logica del badge dell aggiornamento in `src/context/AppContext.tsx` leggendo la versione piu recente da `package.json` invece dei dati obsoleti in `changelogEntries` (`src/utils/changelogData.ts`).'],
+      de: ['Die Badge-Logik in `src/context/AppContext.tsx` korrigiert, indem die aktuelle Version aus `package.json` gelesen wird, anstelle der veralteten `changelogEntries`-Daten in `src/utils/changelogData.ts`.'],
+      es: ['Corregido el logica del badge de actualización en `src/context/AppContext.tsx` leyendo la versión más reciente de `package.json` en lugar de los datos obsoletos en `changelogEntries` (`src/utils/changelogData.ts`).'],
+      fr: ['Correction de la logique du badge de mise à jour dans `src/context/AppContext.tsx` en lisant la version la plus récente depuis `package.json` au lieu des données obsolètes dans `changelogEntries` (`src/utils/changelogData.ts`).'],
+    },
+    improvements: { en: [], it: [], de: [], es: [], fr: [] },
+  },
+  {
     version: '2.8.7',
     date: '2026-10-19',
     features: {
