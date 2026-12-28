@@ -124,3 +124,6 @@ build/
 # Local env files (keep example)
 .env.local
 .env.*.localjunit-report.xml
+
+# Vite development entry (redundant with index.html; kept out of version control)
+.vite-index.html

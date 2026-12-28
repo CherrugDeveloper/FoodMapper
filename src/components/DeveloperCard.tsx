@@ -58,7 +58,7 @@ function DonationLinkItem({ donation }: { donation: DonationLink }) {
           aria-label={donation.label}
         >
           <img
-            src="/paypal-logo.svg"
+            src={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/paypal-logo.svg`}
             alt="PayPal"
             className="h-7 w-auto"
           />
@@ -76,7 +76,7 @@ function DonationLinkItem({ donation }: { donation: DonationLink }) {
       >
         <input type="submit" className="hidden" />
         <img
-          src="/paypal-logo.svg"
+          src={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/paypal-logo.svg`}
           alt="PayPal"
           className="h-7 w-auto"
         />

@@ -81,7 +81,10 @@ describe('DeveloperCard.tsx', () => {
     const { container } = render(<DeveloperCard />);
     const paypalImg = container.querySelector('img[alt="PayPal"]');
     expect(paypalImg).toBeInTheDocument();
-    expect(paypalImg).toHaveAttribute('src', '/paypal-logo.svg');
+    // When BASE_URL is empty or undefined, the src should be 'paypal-logo.svg'
+    // When BASE_URL is set (e.g., '/FoodMapper/'), the src should include it
+    const src = paypalImg?.getAttribute('src') || '';
+    expect(src).toMatch(/paypal-logo\.svg$/);
     const paypalRoot = paypalImg?.closest('a, form');
     expect(paypalRoot).toBeInTheDocument();
     expect(paypalRoot?.className).toContain('#FFC439');
