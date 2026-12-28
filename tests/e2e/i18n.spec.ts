@@ -222,42 +222,38 @@ test.describe('i18n Language Switching', () => {
     await expect(page.locator(`button:has-text("${translations.it.acceptBtn}")`)).toBeVisible();
   });
 
-  test('should translate form labels in calculator', async ({ page }) => {
-    test.setTimeout(600000);
-    const run = async (lang: string) => {
-      console.log(`[DEBUG] run(): Starting for language: ${lang}`);
-      await prepareApp(page, lang, { disclaimerAccepted: false });
-      await acceptDisclaimer(page, lang);
-      await openCalculator(page, lang);
-      console.log(`[DEBUG] run(${lang}): Calculator page opened`);
-      // Wait for network idle to let assets settle before asserting elements
-      await page.waitForLoadState('networkidle').catch(() => {});
-      // Wait for the calculator form to be present in the DOM
-      // (form fields render conditionally on slower mobile viewports)
-      const formContainer = page.locator('[data-testid="nutritional-calculator"] form');
-      await formContainer.waitFor({ state: 'visible', timeout: 30000 });
-      // Poll for all form field locators to appear (they may render after async data load)
-      await expect(page.locator('input[name="weightKg"]')).toBeVisible({ timeout: 30000 });
-      await expect(page.locator('input[name="heightCm"]')).toBeVisible({ timeout: 30000 });
-      await expect(page.locator('input[name="ageYears"]')).toBeVisible({ timeout: 30000 });
-      await expect(page.locator('select[name="biologicalSex"]')).toBeVisible({ timeout: 30000 });
-      // activityLevel select is always visible in DietSettingsPanel (before diet toggle)
-      await expect(page.locator('[data-testid="activity-level-select"]')).toBeVisible({ timeout: 30000 });
-      // Enable diet to show conditional fields (IBS Type is only visible when diet is enabled)
-      // Use the helper to ensure diet is enabled regardless of language
-      console.log(`[DEBUG] run(${lang}): Calling ensureDietEnabled`);
-      await ensureDietEnabled(page, lang);
-      console.log(`[DEBUG] run(${lang}): ensureDietEnabled completed`);
-      await expect(page.locator('select[name="ibsType"]')).toBeVisible({ timeout: 30000 });
-      console.log(`[DEBUG] run(${lang}): Test completed successfully`);
-    };
-
-    await run('it');
-    await run('en');
-    await run('de');
-    await run('es');
-    await run('fr');
-  });
+  for (const lang of supportedCalculatorLangs) {
+    test(`should translate form labels in calculator (${lang})`, async ({ page }) => {
+      test.setTimeout(120000);
+      const run = async () => {
+        await prepareApp(page, lang, { disclaimerAccepted: false });
+        await acceptDisclaimer(page, lang);
+        await openCalculator(page, lang);
+        console.log(`[DEBUG] run(${lang}): Calculator page opened`);
+        // Wait for network idle to let assets settle before asserting elements
+        await page.waitForLoadState('networkidle').catch(() => {});
+        // Wait for the calculator form to be present in the DOM
+        // (form fields render conditionally on slower mobile viewports)
+        const formContainer = page.locator('[data-testid="nutritional-calculator"] form');
+        await formContainer.waitFor({ state: 'visible', timeout: 30000 });
+        // Poll for all form field locators to appear (they may render after async data load)
+        await expect(page.locator('input[name="weightKg"]')).toBeVisible({ timeout: 30000 });
+        await expect(page.locator('input[name="heightCm"]')).toBeVisible({ timeout: 30000 });
+        await expect(page.locator('input[name="ageYears"]')).toBeVisible({ timeout: 30000 });
+        await expect(page.locator('select[name="biologicalSex"]')).toBeVisible({ timeout: 30000 });
+        // activityLevel select is always visible in DietSettingsPanel (before diet toggle)
+        await expect(page.locator('[data-testid="activity-level-select"]')).toBeVisible({ timeout: 30000 });
+        // Enable diet to show conditional fields (IBS Type is only visible when diet is enabled)
+        // Use the helper to ensure diet is enabled regardless of language
+        console.log(`[DEBUG] run(${lang}): Calling ensureDietEnabled`);
+        await ensureDietEnabled(page, lang);
+        console.log(`[DEBUG] run(${lang}): ensureDietEnabled completed`);
+        await expect(page.locator('select[name="ibsType"]')).toBeVisible({ timeout: 30000 });
+        console.log(`[DEBUG] run(${lang}): Test completed successfully`);
+      };
+      await run();
+    });
+  }
 
   const verifyCalculatorResults = async (page: Page, lang: string) => {
     console.log(`[DEBUG E2E] running calculator results translation check for language: ${lang}`);

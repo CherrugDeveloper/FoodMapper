@@ -1,3 +1,11 @@
+## [2.14.17] - 2026-12-27
+
+### Changed
+- **E2E Tests**: Split the "should translate form labels in calculator" test into per-language tests to fix Mobile Chrome timeouts:
+  - The single test executed 5 languages sequentially, exceeding the Mobile Chrome per-test timeout (90s)
+  - Now there are 5 tests: `should translate form labels in calculator (it)`, `(en)`, `(de)`, `(es)`, `(fr)`
+  - Each has its own timeout (120s) and waits for the calculator form before asserting fields
+
 ## [2.14.16] - 2026-12-27
 
 ### Fixed
