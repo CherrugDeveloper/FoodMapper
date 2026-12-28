@@ -1,3 +1,8 @@
+## [2.14.19] - 2026-12-28
+
+### Modifié
+- **Logo PayPal**: Le placeholder local `public/paypal-logo.svg` a été remplacé par le SVG officiel du wordmark PayPal téléchargé depuis `https://www.paypalobjects.com/paypal-ui/logos/svg/paypal-wordmark-color.svg` (utilisé dans le bouton de don PayPal) :
+
 ## [2.14.18] - 2026-12-28
 
 ### Corrigé

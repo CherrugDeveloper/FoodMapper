@@ -1,3 +1,8 @@
+## [2.14.19] - 2026-12-28
+
+### Geändert
+- **PayPal-Logo**: Der lokale Platzhalter `public/paypal-logo.svg` wurde durch das offizielle PayPal Wordmark-SVG ersetzt, das von `https://www.paypalobjects.com/paypal-ui/logos/svg/paypal-wordmark-color.svg` heruntergeladen wurde (wird im PayPal-Spenden-Button verwendet):
+
 ## [2.14.18] - 2026-12-28
 
 ### Behoben
