@@ -403,13 +403,26 @@ export function SettingsView({ onClose: _onClose, onBack: _onBack }: SettingsVie
         </div>
         
         <div className="space-y-3">
+          <input
+            type="text"
+            placeholder={t("settings_filter_logs") || "Filtra log..."}
+            className="w-full px-3 py-2 text-xs bg-(--bg) border border-(--border) rounded-lg text-(--text) outline-none focus:border-(--accent)"
+            onChange={(e) => {
+              const filter = e.target.value.toLowerCase();
+              const logElements = document.querySelectorAll('.log-entry');
+              logElements.forEach((el) => {
+                const message = (el as HTMLElement).dataset.message?.toLowerCase() || '';
+                (el as HTMLElement).style.display = message.includes(filter) ? 'flex' : 'none';
+              });
+            }}
+          />
           <div className="bg-black/95 text-green-400 border border-(--border) rounded-xl p-3 h-52 overflow-y-auto font-mono text-xs space-y-1 shadow-inner">
             {logs && logs.length > 0 ? (
               logs.map((log, i) => (
-                <div key={i} className={`flex gap-2 leading-relaxed ${log.level === 'error' ? 'text-red-400 font-bold' : log.level === 'warn' ? 'text-yellow-300' : log.level === 'debug' ? 'text-cyan-300' : 'text-green-400'}`}>
+                <div key={i} className={`log-entry flex gap-2 leading-relaxed ${log.level === 'error' ? 'text-red-400 font-bold' : log.level === 'warn' ? 'text-yellow-300' : log.level === 'debug' ? 'text-cyan-300' : 'text-green-400'}`} data-message={log.message}>
                   <span className="opacity-60 select-none">[{log.timestamp ? log.timestamp.split('T')[1]?.split('.')[0] || log.timestamp : '00:00:00'}]</span>
                   <span className="font-bold uppercase w-10 text-center select-none bg-white/10 rounded px-1">{log.level.slice(0, 1)}</span>
-                  <span className="break-all">{log.message}</span>
+                  <span className="break-all" onClick={() => navigator.clipboard.writeText(log.message)} title="Click to copy">{log.message}</span>
                 </div>
               ))
             ) : (
@@ -417,20 +430,34 @@ export function SettingsView({ onClose: _onClose, onBack: _onBack }: SettingsVie
             )}
           </div>
 
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-3 gap-2">
             <button
               type="button"
               onClick={saveDebugLog}
               className="px-3 py-2 text-sm bg-(--code-bg) border border-(--border) rounded-lg text-(--text) hover:bg-(--accent)/10 hover:border-(--accent) transition cursor-pointer font-medium"
             >
-              {t("settings_save_log") || "Salva Logcat"}
+              {t("settings_save_log") || "Salva"}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                const logText = logs.map(l => `[${l.timestamp}] [${l.level.toUpperCase()}] ${l.message}`).join('\n');
+                if (navigator.share) {
+                  navigator.share({ title: 'FoodMapper Log', text: logText }).catch(console.error);
+                } else {
+                    alert(t("settings_share_not_supported"));
+                }
+              }}
+              className="px-3 py-2 text-sm bg-(--code-bg) border border-(--border) rounded-lg text-(--text) hover:bg-(--accent)/10 hover:border-(--accent) transition cursor-pointer font-medium"
+            >
+              {t("settings_share_log") || "Condividi"}
             </button>
             <button
               type="button"
               onClick={clearDebugLog}
               className="px-3 py-2 text-sm bg-(--code-bg) border border-(--border) rounded-lg text-(--text) hover:bg-red-500/10 hover:border-red-500 hover:text-red-500 transition cursor-pointer font-medium"
             >
-              {t("settings_clear_log") || "Pulisci Log"}
+              {t("settings_clear_log") || "Pulisci"}
             </button>
           </div>
         </div>

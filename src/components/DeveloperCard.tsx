@@ -60,7 +60,7 @@ function DonationLinkItem({ donation }: { donation: DonationLink }) {
           <img
             src={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/paypal-logo.svg`}
             alt="PayPal"
-            className="h-7 w-auto"
+            className="h-14 w-auto"
           />
         </a>
       );
@@ -78,7 +78,7 @@ function DonationLinkItem({ donation }: { donation: DonationLink }) {
         <img
           src={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/paypal-logo.svg`}
           alt="PayPal"
-          className="h-7 w-auto"
+          className="h-14 w-auto"
         />
       </form>
     );
