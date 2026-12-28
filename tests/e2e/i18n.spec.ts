@@ -232,11 +232,12 @@ test.describe('i18n Language Switching', () => {
       console.log(`[DEBUG] run(${lang}): Calculator page opened`);
       // Wait for network idle to let assets settle before asserting elements
       await page.waitForLoadState('networkidle').catch(() => {});
-      // Give mobile viewports extra time for layout to settle
-      // (form elements may render conditionally after async i18n/data load)
-      const weightInput = page.locator('input[name="weightKg"]');
-      // Poll for element visibility with generous timeout (30s) to avoid flakiness
-      await expect(weightInput).toBeVisible({ timeout: 30000 });
+      // Wait for the calculator form to be present in the DOM
+      // (form fields render conditionally on slower mobile viewports)
+      const formContainer = page.locator('[data-testid="nutritional-calculator"] form');
+      await formContainer.waitFor({ state: 'visible', timeout: 30000 });
+      // Poll for all form field locators to appear (they may render after async data load)
+      await expect(page.locator('input[name="weightKg"]')).toBeVisible({ timeout: 30000 });
       await expect(page.locator('input[name="heightCm"]')).toBeVisible({ timeout: 30000 });
       await expect(page.locator('input[name="ageYears"]')).toBeVisible({ timeout: 30000 });
       await expect(page.locator('select[name="biologicalSex"]')).toBeVisible({ timeout: 30000 });
