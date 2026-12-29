@@ -1,3 +1,9 @@
+## [2.14.22] - 2026-12-30
+
+### Added
+- **Minor version bump**: Changed DeveloperCard styling, enhanced logcat UI, fixed email box sizing, translated remaining strings in Settings, added sample log entry, and updated i18n.
+- **Changed**: Bumped `version` to `2.14.22` in `package.json` and updated changelog.
+
 ## [2.14.21] - 2026-12-29
 
 ### Changed

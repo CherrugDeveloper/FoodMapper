@@ -411,14 +411,19 @@ export function SettingsView({ onClose: _onClose, onBack: _onBack }: SettingsVie
             {t("settings_debug") || "Logcat & Debug"}
           </h4>
           <span className="text-[10px] font-mono px-2 py-0.5 bg-(--accent)/10 text-(--accent) rounded-full">
-            LIVE LOGCAT
+            Live Logcat
           </span>
         </div>
         
+  // Add one sample log entry to demonstrate the logcat output
+  useEffect(() => {
+    addLog('Sample log entry', 'info');
+  }, [])
+
         <div className="space-y-3">
           <input
             type="text"
-            placeholder={t("settings_filter_logs") || "Filtra log..."}
+            placeholder={t("settings_filter_logs") || "Filter Logs..."}
             className="w-full px-3 py-2 text-xs bg-(--bg) border border-(--border) rounded-lg text-(--text) outline-none focus:border-(--accent)"
             value={logSearchQuery}
             onChange={(e) => setLogSearchQuery(e.target.value.toLowerCase())}
