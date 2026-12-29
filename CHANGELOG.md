@@ -1,3 +1,12 @@
+## [2.14.24] - 2026-12-29
+
+### Fixed
+- **Logcat UI**: Fixed missing translation keys; added developer.* namespace for log level and logcat messages in Settings.
+- **DeveloperCard**: Resized email frame; changed `sm:w-64` to `sm:w-auto` with larger padding for `foodmappersupport@gmail.com` wrapping.
+- **NutritionalCalculator**: Hidden result columns when no calculation has been performed.
+- **WorkoutPlan**: Added guard `if (!calcResults) return null` to prevent plan display before calculation.
+- **SleepDashboard**: Changed modal backgrounds from `bg-black/95` to `bg-black/40 backdrop-blur-sm` (blur-only pattern matching FOB).
+
 ## [2.14.23] - 2026-12-29
 
 ### Fixed

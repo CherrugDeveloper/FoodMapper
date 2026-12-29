@@ -1,3 +1,12 @@
+## [2.14.24] - 2026-12-29
+
+### Corrigé
+- **Interface Logcat**: Corrigé les clés de traduction manquantes ; ajout du namespace developer.* pour les niveaux et messages logcat dans Settings.
+- **DeveloperCard**: Redimensionné le cadre de l'e-mail ; `sm:w-64` remplacé par `sm:w-auto` avec un padding plus grand pour que `foodmappersupport@gmail.com` s'enroule.
+- **NutritionalCalculator**: Colonnes de résultats masquées lorsqu'aucun calcul n'a encore été effectué.
+- **WorkoutPlan**: Ajout de la garde `if (!calcResults) return null` pour éviter l'affichage du plan avant le calcul.
+- **SleepDashboard**: Changement des fondus des modales de `bg-black/95` à `bg-black/40 backdrop-blur-sm` (modèle uniquement flou, comme le menu FOB).
+
 ## [2.14.23] - 2026-12-29
 
 ### Corrigé
