@@ -581,6 +581,15 @@ FoodMapper is a comprehensive nutrition and fitness tracking application.
 - **Multi-language Support**: Available in Italian, English, German, French, and Spanish
 
 
+## v2.14.22
+
+### Added
+- **Version bump to 2.14.22**.
+
+### Fixed
+- **Email button width restored**: `w-full sm:w-64 h-14` in `DeveloperCard.tsx`.
+- **Logcat UI**: Enhanced display and sample log entry in `Settings.tsx`.
+
 ## Latest Release (v2.12.256)
 
 ### Fixed
