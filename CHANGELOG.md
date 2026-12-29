@@ -1,3 +1,8 @@
+## [2.14.23] - 2026-12-29
+
+### Fixed
+- **Logcat UI**: Removed the sample log entry `useEffect` from `Settings.tsx` so no spurious demo log entry is added on mount.
+
 ## [2.14.22] - 2026-12-30
 
 ### Added

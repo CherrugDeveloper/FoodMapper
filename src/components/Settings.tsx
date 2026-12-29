@@ -414,11 +414,6 @@ export function SettingsView({ onClose: _onClose, onBack: _onBack }: SettingsVie
             Live Logcat
           </span>
         </div>
-        
-  // Add one sample log entry to demonstrate the logcat output
-  useEffect(() => {
-    addLog('Sample log entry', 'info');
-  }, [])
 
         <div className="space-y-3">
           <input

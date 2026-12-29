@@ -1,3 +1,8 @@
+## [2.14.23] - 2026-12-29
+
+### Corretto
+- **UI Logcat**: Rimosso l'effetto `useEffect` dell'entry di esempio da `Settings.tsx` affinché nessun entry di log demo venga aggiunto al montaggio.
+
 ## [2.14.21] - 2026-12-29
 
 ### Modificato

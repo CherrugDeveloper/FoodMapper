@@ -1,3 +1,8 @@
+## [2.14.23] - 2026-12-29
+
+### Corrigé
+- **Interface Logcat**: Suppression du `useEffect` d'exemple d'entrée de journal dans `Settings.tsx` afin qu'aucune entrée de journal de démo ne soit ajoutée au montage.
+
 ## [2.14.21] - 2026-12-29
 
 ### Modifié

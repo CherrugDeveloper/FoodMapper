@@ -1,3 +1,8 @@
+## [2.14.23] - 2026-12-29
+
+### Behoben
+- **Logcat-UI**: Den Protokoll-Eintrag-Beispiel-`useEffect` aus `Settings.tsx` entfernt, sodass kein beispielhafter Logeintrag beim Mount hinzugefügt wird.
+
 ## [2.14.21] - 2026-12-29
 
 ### Geändert

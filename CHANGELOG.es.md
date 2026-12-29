@@ -1,3 +1,8 @@
+## [2.14.23] - 2026-12-29
+
+### Corregido
+- **Interfaz de Logcat**: Eliminado el `useEffect` de entrada de ejemplo de `Settings.tsx` para que no se agregue ninguna entrada de log de demostración al montar.
+
 ## [2.14.21] - 2026-12-29
 
 ### Cambiado
