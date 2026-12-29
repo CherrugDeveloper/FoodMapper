@@ -778,7 +778,13 @@
     "discussions_description": "Propose new features and give feedback on existing ideas",
     "paypal_fallback": "PayPal (Fallback)",
     "debug_log_content": "Debug log content",
-    "debug_log_cleared": "Debug log cleared"
+    "debug_log_cleared": "Debug log cleared",
+    "log_level_all": "All",
+    "log_level_debug": "Debug",
+    "log_level_info": "Info",
+    "log_level_warn": "Warning",
+    "log_level_error": "Error",
+    "logcat_no_logs": "No logcat events recorded yet"
   },
   "changelog": {
     "title": "Changelog",
@@ -2405,5 +2411,14 @@
   "font_inter_default": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap",
   "water_placeholder": "500",
   "settings_custom_font_url": "Custom font URL",
-  "settings_import_local_font": "Import Local Font"
+  "settings_import_local_font": "Import Local Font",
+  "settings": {
+    "settings_filter_logs": "Filter logs...",
+    "settings_share_log": "Share",
+    "settings_share_not_supported": "Sharing not supported",
+    "settings_copy_all": "Copy all",
+    "settings_copy_line": "Copy line",
+    "settings_clear_log": "Clear",
+    "settings_save_log": "Save"
+  }
 }

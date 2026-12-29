@@ -831,7 +831,13 @@
     "bmc": "Buy Me a Coffee",
     "kofi": "Ko-fi",
     "debug_log_content": "Contenuto del log di debug",
-    "debug_log_cleared": "Log di debug cancellato"
+    "debug_log_cleared": "Log di debug cancellato",
+    "log_level_all": "Tutte",
+    "log_level_debug": "Diagnostica",
+    "log_level_info": "Info",
+    "log_level_warn": "Avviso",
+    "log_level_error": "Errore",
+    "logcat_no_logs": "Nessun evento logcat registrato"
   },
   "changelog": {
     "title": "Changelog",
@@ -3130,5 +3136,14 @@
   "font_google_placeholder": "https://fonts.googleapis.com/...",
   "font_inter_default": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap",
   "water_placeholder": "500",
-  "settings_import_local_font": "Importa Font Locale"
+  "settings_import_local_font": "Importa Font Locale",
+  "settings": {
+    "settings_filter_logs": "Filtra log...",
+    "settings_share_log": "Condividi",
+    "settings_share_not_supported": "Condivisione non supportata",
+    "settings_copy_all": "Copia tutto",
+    "settings_copy_line": "Copia riga",
+    "settings_clear_log": "Pulisci",
+    "settings_save_log": "Salva"
+  }
 }

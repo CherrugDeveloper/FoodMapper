@@ -708,7 +708,13 @@
     "discussions_description": "Neue Funktionen vorschlagen und Feedback zu bestehenden Ideen geben",
     "paypal_fallback": "PayPal (Rückfall)",
     "debug_log_content": "Debug-Protokollinhalt",
-    "debug_log_cleared": "Debug-Protokoll gelöscht"
+    "debug_log_cleared": "Debug-Protokoll gelöscht",
+    "log_level_all": "Alle",
+    "log_level_debug": "Debug",
+    "log_level_info": "Info",
+    "log_level_warn": "Warnung",
+    "log_level_error": "Fehler",
+    "logcat_no_logs": "Noch keine Logcat-Ereignisse aufgezeichnet"
   },
   "changelog": {
     "title": "Changelog",
@@ -2308,5 +2314,14 @@
   "font_inter_default": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap",
   "water_placeholder": "500",
   "settings_custom_font_url": "Benutzerdefinierte Schrift-URL",
-  "settings_import_local_font": "Lokalen Font importieren"
+  "settings_import_local_font": "Lokalen Font importieren",
+  "settings": {
+    "settings_filter_logs": "Logs filtern...",
+    "settings_share_log": "Teilen",
+    "settings_share_not_supported": "Teilen nicht unterstützt",
+    "settings_copy_all": "Alle kopieren",
+    "settings_copy_line": "Zeile kopieren",
+    "settings_clear_log": "Löschen",
+    "settings_save_log": "Speichern"
+  }
 }

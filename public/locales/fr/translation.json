@@ -1803,7 +1803,13 @@
     "discussions_description": "Proposez de nouvelles fonctionnalités et donnez votre avis sur les idées existantes",
     "paypal_fallback": "PayPal (Fallback)",
     "debug_log_content": "Contenu du journal de débogage",
-    "debug_log_cleared": "Journal de débogage effacé"
+    "debug_log_cleared": "Journal de débogage effacé",
+    "log_level_all": "Tout",
+    "log_level_debug": "Débogage",
+    "log_level_info": "Info",
+    "log_level_warn": "Avertissement",
+    "log_level_error": "Erreur",
+    "logcat_no_logs": "Aucun événement logcat enregistré"
   },
   "calc_go_to_diet": "Aller au régime",
   "calc_go_to_workout": "Aller aux entraînements",
@@ -2308,5 +2314,14 @@
   "font_inter_default": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap",
   "water_placeholder": "500",
   "settings_custom_font_url": "URL de police personnalisée",
-  "settings_import_local_font": "Importer la police locale"
+  "settings_import_local_font": "Importer la police locale",
+  "settings": {
+    "settings_filter_logs": "Filtre les logs...",
+    "settings_share_log": "Partager",
+    "settings_share_not_supported": "Partage non pris en charge",
+    "settings_copy_all": "Copier tout",
+    "settings_copy_line": "Copier la ligne",
+    "settings_clear_log": "Effacer",
+    "settings_save_log": "Enregistrer"
+  }
 }

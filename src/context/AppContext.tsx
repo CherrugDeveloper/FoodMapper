@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
-import type { TabId, AccentColor, FontFamily, FontSize, ThemeMode, LogEntry, LogLevel } from './AppContextTypes';
+import type { TabId, AccentColor, FontFamily, FontSize, ThemeMode, LogEntry, LogLevel, LogLevelFilter } from './AppContextTypes';
 import { ACCENT_COLORS, FONT_FAMILIES, FONT_SIZES, DEFAULT_FONT_SIZE } from './AppContextTypes';
 import { hexToRgb, getHoverColor } from '../utils/colorUtils';
 import { useDietPlan } from '../hooks/useDietPlan';
@@ -45,9 +45,15 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
   });
 
   const [logs, setLogs] = useState<LogEntry[]>([]);
-
-  const addLog = useCallback((message: string, level: LogLevel = 'info') => {
-    setLogs(prev => [...prev.slice(-99), { timestamp: new Date().toISOString(), level, message }]);
+  const [logLevelFilter, setLogLevelFilter] = useState<LogLevelFilter>('all');
+  const [logSearchQuery, setLogSearchQuery] = useState('');
+ 
+  const addLog = useCallback((message: string, level: LogLevel = 'info', tag?: string) => {
+    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    setLogs(prev => {
+      const next = [...prev.slice(-499), { id, timestamp: new Date().toISOString(), level, message, ...(tag ? { tag } : {}) }];
+      return next;
+    });
   }, []);
 
   useEffect(() => {
@@ -363,6 +369,23 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
     return () => window.removeEventListener('language-changed', handleLanguageChange);
   }, []);
 
+  // Global error interception for logcat
+  useEffect(() => {
+    const handleError = (ev: ErrorEvent) => {
+      addLog(`Global error: ${ev.error?.message || ev.message}`, 'error');
+    };
+    const handleRejection = (ev: PromiseRejectionEvent) => {
+      const reason = ev.reason;
+      addLog(`Unhandled promise rejection: ${reason instanceof Error ? reason.message : String(reason)}`, 'error');
+    };
+    window.addEventListener('error', handleError);
+    window.addEventListener('unhandledrejection', handleRejection);
+    return () => {
+      window.removeEventListener('error', handleError);
+      window.removeEventListener('unhandledrejection', handleRejection);
+    };
+  }, [addLog]);
+
   const prevLanguageRef = useRef<string | undefined>(currentLanguage);
   useEffect(() => {
     if (prevLanguageRef.current !== undefined && prevLanguageRef.current !== currentLanguage) setIsDisclaimerAccepted(false);
@@ -472,7 +495,7 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
       isWaterEnabled, setWaterEnabled: setIsWaterEnabled,
       handleVisibilityChange,
       theme, setTheme: setThemeState,
-      logs, addLog,
+      logs, addLog, logLevelFilter, setLogLevelFilter, logSearchQuery, setLogSearchQuery,
       accentColor, setAccentColor, customAccentColor, setCustomAccentColor,
       fontFamily, setFontFamily, customFontUrl, setCustomFontUrl,
       fontSize, setFontSize, customFontSizeValue, setCustomFontSizeValue,

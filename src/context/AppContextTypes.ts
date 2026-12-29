@@ -19,11 +19,16 @@ export type ThemeMode = 'light' | 'dark' | 'system';
 // Log levels for debug logging
 export type LogLevel = 'debug' | 'info' | 'warn' | 'error';
 
+// Log level filter value - 'all' shows every level
+export type LogLevelFilter = LogLevel | 'all';
+
 // Interface for log entries (logcat-style)
 export interface LogEntry {
+  id: string;
   timestamp: string;
   level: LogLevel;
   message: string;
+  tag?: string;
 }
 
 // Interface for custom color (when color picker is used)
@@ -170,8 +175,12 @@ export interface AppContextValue {
         resetSettings: () => void;
       // Debug logging (logcat-style)
         logs: LogEntry[];
-        addLog: (message: string, level?: LogLevel) => void;
+        addLog: (message: string, level?: LogLevel, tag?: string) => void;
         clearLogs: () => void;
+        logLevelFilter: LogLevelFilter;
+        setLogLevelFilter: (filter: LogLevelFilter) => void;
+        logSearchQuery: string;
+        setLogSearchQuery: (query: string) => void;
       // Water tracking
   waterEntries: WaterEntry[];
   addWater: (amount: number) => void;

@@ -60,7 +60,7 @@ function DonationLinkItem({ donation }: { donation: DonationLink }) {
           <img
             src={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/paypal-logo.svg`}
             alt="PayPal"
-            className="h-14 w-auto"
+            className="h-7 w-auto"
           />
         </a>
       );
@@ -78,7 +78,7 @@ function DonationLinkItem({ donation }: { donation: DonationLink }) {
         <img
           src={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/paypal-logo.svg`}
           alt="PayPal"
-          className="h-14 w-auto"
+          className="h-7 w-auto"
         />
       </form>
     );
@@ -240,7 +240,7 @@ export default function DeveloperCard({ showHeader = true }: DeveloperCardProps)
           <div className="flex justify-center">
             <a
               href={config.contact.mailtoUrl}
-              className="flex items-center gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg bg-(--bg) border border-(--border) text-(--text) hover:border-(--accent) hover:text-(--accent) hover:bg-(--accent)/5 transition-all text-sm sm:text-base"
+              className="w-full sm:w-64 h-14 flex items-center justify-center gap-2 px-3 sm:px-4 rounded-lg bg-(--bg) border border-(--border) text-(--text) hover:border-(--accent) hover:text-(--accent) hover:bg-(--accent)/5 transition-all text-sm sm:text-base"
               aria-label="Contact support"
             >
               <span aria-hidden="true">📧</span>

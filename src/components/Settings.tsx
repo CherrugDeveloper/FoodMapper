@@ -77,8 +77,22 @@ export function SettingsView({ onClose: _onClose, onBack: _onBack }: SettingsVie
     handleEnablementChange,
     logs,
     clearLogs,
+    logLevelFilter,
+    setLogLevelFilter,
+    logSearchQuery,
+    setLogSearchQuery,
   } = useAppContext();
 
+  // Apply React state filtering: level filter + search query
+  const filteredLogs = (logs || []).filter((log) => {
+    if (logLevelFilter !== 'all' && log.level !== logLevelFilter) return false;
+    if (logSearchQuery) {
+      const q = logSearchQuery.toLowerCase();
+      const hay = `${log.timestamp} ${log.level} ${log.message}${log.tag ? ' ' + log.tag : ''}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
 
   const MAX_FONT_SCALE = 1.5;
 
@@ -92,7 +106,7 @@ export function SettingsView({ onClose: _onClose, onBack: _onBack }: SettingsVie
   };
 
   const saveDebugLog = useCallback(() => {
-    const logText = logs.map(l => `[${l.timestamp}] [${l.level.toUpperCase()}] ${l.message}`).join('\n');
+    const logText = filteredLogs.map(l => `[${l.timestamp}] [${l.level.toUpperCase()}] ${l.message}`).join('\n');
     const blob = new Blob([logText || t("developer.debug_log_content")], { type: "text/plain" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -100,7 +114,7 @@ export function SettingsView({ onClose: _onClose, onBack: _onBack }: SettingsVie
     a.download = `foodmapper-logcat-${new Date().toISOString().split("T")[0]}.log`;
     a.click();
     URL.revokeObjectURL(url);
-  }, [logs, t]);
+  }, [filteredLogs, t]);
 
   const clearDebugLog = useCallback(() => {
     clearLogs?.();
@@ -123,65 +137,64 @@ export function SettingsView({ onClose: _onClose, onBack: _onBack }: SettingsVie
           {t("settings_tab_visibility")}
           <svg className="w-4 h-4 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
         </h5>
-          <div className="tab-visibility-content space-y-3 hidden">
-            <ToggleItem
-              label={t("tab_calc") || "Calcolatore"}
-              enabled={isCalculatorEnabled}
-              onChange={(checked) => handleEnablementChange('calculator', checked)}
-            />
-            <ToggleItem
-              label={t("tab_diary") || "Diario"}
-              enabled={isDiaryEnabled}
-              onChange={(checked) => handleVisibilityChange('diary', checked)}
-            />
-            <ToggleItem
-              label={t("tab_diet") || "Dieta"}
-              enabled={isDietEnabled}
-              onChange={(checked) => handleEnablementChange('diet', checked)}
-            />
-            <ToggleItem
-              label={t("tab_recipes") || "Ricette"}
-              enabled={isRecipesEnabled}
-              onChange={(checked) => handleVisibilityChange('recipes', checked)}
-            />
-            <ToggleItem
-              label={t("tab_shopping") || "Lista Spesa"}
-              enabled={isShoppingEnabled}
-              onChange={(checked) => handleVisibilityChange('shopping', checked)}
-            />
-            <ToggleItem
-              label={t("tab_water") || "Acqua"}
-              enabled={isWaterEnabled}
-              onChange={(checked) => handleVisibilityChange('water', checked)}
-            />
-            <ToggleItem
-              label={t("tab_workout") || "Allenamento"}
-              enabled={isWorkoutEnabled}
-              onChange={(checked) => handleEnablementChange('workout', checked)}
-            />
-            <ToggleItem
-              label={t("tab_meds") || "Farmaci"}
-              enabled={isMedicationEnabled}
-              onChange={(checked) => handleEnablementChange('meds', checked)}
-            />
-            <ToggleItem
-              label={t("tab_sleep") || "Sonno"}
-              enabled={isSleepEnabled}
-              onChange={(checked) => handleVisibilityChange('sleep', checked)}
-            />
-            <ToggleItem
-              label={t("tab_foods") || "Alimenti"}
-              enabled={isFoodsEnabled}
-              onChange={(checked) => handleVisibilityChange('foods', checked)}
-            />
-            <ToggleItem
-              label={t("tab_hub") || "Hub Educativo"}
-              enabled={isHubEnabled}
-              onChange={(checked) => handleVisibilityChange('hub', checked)}
-            />
-          </div>
+        <div className="tab-visibility-content space-y-3 hidden">
+          <ToggleItem
+            label={t("tab_calc") || "Calcolatore"}
+            enabled={isCalculatorEnabled}
+            onChange={(checked) => handleEnablementChange('calculator', checked)}
+          />
+          <ToggleItem
+            label={t("tab_diary") || "Diario"}
+            enabled={isDiaryEnabled}
+            onChange={(checked) => handleVisibilityChange('diary', checked)}
+          />
+          <ToggleItem
+            label={t("tab_diet") || "Dieta"}
+            enabled={isDietEnabled}
+            onChange={(checked) => handleEnablementChange('diet', checked)}
+          />
+          <ToggleItem
+            label={t("tab_recipes") || "Ricette"}
+            enabled={isRecipesEnabled}
+            onChange={(checked) => handleVisibilityChange('recipes', checked)}
+          />
+          <ToggleItem
+            label={t("tab_shopping") || "Lista Spesa"}
+            enabled={isShoppingEnabled}
+            onChange={(checked) => handleVisibilityChange('shopping', checked)}
+          />
+          <ToggleItem
+            label={t("tab_water") || "Acqua"}
+            enabled={isWaterEnabled}
+            onChange={(checked) => handleVisibilityChange('water', checked)}
+          />
+          <ToggleItem
+            label={t("tab_workout") || "Allenamento"}
+            enabled={isWorkoutEnabled}
+            onChange={(checked) => handleEnablementChange('workout', checked)}
+          />
+          <ToggleItem
+            label={t("tab_meds") || "Farmaci"}
+            enabled={isMedicationEnabled}
+            onChange={(checked) => handleEnablementChange('meds', checked)}
+          />
+          <ToggleItem
+            label={t("tab_sleep") || "Sonno"}
+            enabled={isSleepEnabled}
+            onChange={(checked) => handleVisibilityChange('sleep', checked)}
+          />
+          <ToggleItem
+            label={t("tab_foods") || "Alimenti"}
+            enabled={isFoodsEnabled}
+            onChange={(checked) => handleVisibilityChange('foods', checked)}
+          />
+          <ToggleItem
+            label={t("tab_hub") || "Hub Educativo"}
+            enabled={isHubEnabled}
+            onChange={(checked) => handleVisibilityChange('hub', checked)}
+          />
         </div>
-
+      </div>
 
       {/* Appearance */}
       <div className="space-y-4 border-t border-(--border) pt-6">
@@ -247,146 +260,146 @@ export function SettingsView({ onClose: _onClose, onBack: _onBack }: SettingsVie
                 </button>
               ))}
             </div>
-            
-            {/* Clearer Custom Accent Color section without overlaps */}
-            <div className="mt-3 p-3 bg-(--code-bg) border border-(--border) rounded-xl space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-(--text-h)">{t("settings_custom_color") || "Colore Personalizzato"}</span>
-                <span className="text-[10px] text-(--text-m)">HEX format (#RRGGBB)</span>
-              </div>
-              <div className="flex items-center gap-3">
-                <input
-                  type="color"
-                  value={customAccentColor && /^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{3})$/.test(customAccentColor) ? customAccentColor : '#aa3bff'}
-                  onChange={(e) => handleCustomColorChange(e, true)}
-                  className="w-12 h-10 rounded-lg border border-(--border) cursor-pointer bg-transparent p-1"
-                  aria-label={t("settings_custom_color")}
-                />
-                <input
-                  type="text"
-                  value={customAccentColor || ''}
-                  onChange={(e) => handleCustomColorChange(e)}
-                  placeholder="#FF5733"
-                  className="flex-1 px-3 py-2 text-xs bg-(--bg) border border-(--border) rounded-lg text-(--text) outline-none focus:border-(--accent) font-mono"
-                  aria-label={t("settings_custom_color_hex")}
-                />
-              </div>
-            </div>
           </div>
 
-          <div>
-            <label className="block text-xs font-medium text-(--text-m) mb-2">
-              {t("settings_font")}
-            </label>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-              {Object.entries(FONT_FAMILIES).map(([key, font]) => (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => {
-                    setFontFamily(key as 'inter' | 'roboto' | 'system' | 'mono' | 'custom');
-                    if (key === "custom" && !customFontUrl) {
-                      setCustomFontUrl("https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap");
-                    }
-                  }}
-                  className={`p-2 rounded-lg border text-xs font-medium transition-all cursor-pointer truncate ${
-                    fontFamily === key
-                      ? "bg-(--accent) border-(--accent) text-white"
-                      : "bg-(--code-bg) border-(--border) text-(--text) hover:bg-(--accent)/10"
-                  }`}
-                  style={{ fontFamily: key === "custom" ? font : key }}
-                  aria-pressed={fontFamily === key}
-                >
-                  {font}
-                </button>
-              ))}
+          {/* Clearer Custom Accent Color section without overlaps */}
+          <div className="mt-3 p-3 bg-(--code-bg) border border-(--border) rounded-xl space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-(--text-h)">{t("settings_custom_color") || "Colore Personalizzato"}</span>
+              <span className="text-[10px] text-(--text-m)">HEX format (#RRGGBB)</span>
             </div>
-            {fontFamily === "custom" && (
-              <div className="mt-3 p-3 bg-(--code-bg) border border-(--border) rounded-xl space-y-2">
-                <label className="block text-xs font-semibold text-(--text-h)">
-                  {t("settings_custom_font_url") || "URL Font Personalizzato (Google Fonts CSS)"}
+            <div className="flex items-center gap-3">
+              <input
+                type="color"
+                value={customAccentColor && /^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{3})$/.test(customAccentColor) ? customAccentColor : '#aa3bff'}
+                onChange={(e) => handleCustomColorChange(e, true)}
+                className="w-12 h-10 rounded-lg border border-(--border) cursor-pointer bg-transparent p-1"
+                aria-label={t("settings_custom_color")}
+              />
+              <input
+                type="text"
+                value={customAccentColor || ''}
+                onChange={(e) => handleCustomColorChange(e)}
+                placeholder="#FF5733"
+                className="flex-1 px-3 py-2 text-xs bg-(--bg) border border-(--border) rounded-lg text-(--text) outline-none focus:border-(--accent) font-mono"
+                aria-label={t("settings_custom_color_hex")}
+              />
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label className="block text-xs font-medium text-(--text-m) mb-2">
+            {t("settings_font")}
+          </label>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            {Object.entries(FONT_FAMILIES).map(([key, font]) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => {
+                  setFontFamily(key as 'inter' | 'roboto' | 'system' | 'mono' | 'custom');
+                  if (key === "custom" && !customFontUrl) {
+                    setCustomFontUrl("https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap");
+                  }
+                }}
+                className={`p-2 rounded-lg border text-xs font-medium transition-all cursor-pointer truncate ${
+                  fontFamily === key
+                    ? "bg-(--accent) border-(--accent) text-white"
+                    : "bg-(--code-bg) border-(--border) text-(--text) hover:bg-(--accent)/10"
+                }`}
+                style={{ fontFamily: key === "custom" ? font : key }}
+                aria-pressed={fontFamily === key}
+              >
+                {font}
+              </button>
+            ))}
+          </div>
+          {fontFamily === "custom" && (
+            <div className="mt-3 p-3 bg-(--code-bg) border border-(--border) rounded-xl space-y-2">
+              <label className="block text-xs font-semibold text-(--text-h)">
+                {t("settings_custom_font_url") || "URL Font Personalizzato (Google Fonts CSS)"}
+              </label>
+              <input
+                type="url"
+                value={customFontUrl}
+                onChange={(e) => setCustomFontUrl(e.target.value)}
+                placeholder="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap"
+                className="w-full px-3 py-2 text-xs bg-(--bg) border border-(--border) rounded-lg text-(--text) outline-none focus:border-(--accent) font-mono"
+              />
+              <p className="text-[10px] text-(--text-m)">Inserisci l'URL completo del foglio di stile di Google Fonts o un link CSS valido.</p>
+              <div className="pt-2 border-t border-(--border)">
+                <label className="block text-xs font-semibold text-(--text-h) mb-1">
+                  {t("settings_import_local_font") || "Importa Font Locale"}
                 </label>
                 <input
-                  type="url"
-                  value={customFontUrl}
-                  onChange={(e) => setCustomFontUrl(e.target.value)}
-                  placeholder="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap"
-                  className="w-full px-3 py-2 text-xs bg-(--bg) border border-(--border) rounded-lg text-(--text) outline-none focus:border-(--accent) font-mono"
+                  type="file"
+                  accept=".ttf,.otf,.woff,.woff2"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) {
+                      const reader = new FileReader();
+                      reader.onload = (event) => {
+                        const dataUrl = event.target?.result as string;
+                        setCustomFontUrl(dataUrl);
+                      };
+                      reader.readAsDataURL(file);
+                    }
+                  }}
+                  className="block w-full text-xs text-(--text-m) file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-(--accent)/10 file:text-(--accent) hover:file:bg-(--accent)/20"
                 />
-                <p className="text-[10px] text-(--text-m)">Inserisci l'URL completo del foglio di stile di Google Fonts o un link CSS valido.</p>
-                <div className="pt-2 border-t border-(--border)">
-                  <label className="block text-xs font-semibold text-(--text-h) mb-1">
-                    {t("settings_import_local_font") || "Importa Font Locale"}
-                  </label>
-                  <input
-                    type="file"
-                    accept=".ttf,.otf,.woff,.woff2"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (file) {
-                        const reader = new FileReader();
-                        reader.onload = (event) => {
-                          const dataUrl = event.target?.result as string;
-                          setCustomFontUrl(dataUrl);
-                        };
-                        reader.readAsDataURL(file);
-                      }
-                    }}
-                    className="block w-full text-xs text-(--text-m) file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-(--accent)/10 file:text-(--accent) hover:file:bg-(--accent)/20"
-                  />
-                </div>
               </div>
-            )}
-          </div>
-
-          <div>
-            <label className="block text-xs font-medium text-(--text-m) mb-2">
-              {t("settings_font_size")}
-            </label>
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={() => {
-                  const currentVal = fontSize === 'custom' ? customFontSizeValue : (FONT_SIZES[fontSize as keyof typeof FONT_SIZES] || 1.0);
-                  const newVal = Math.max(0.6, Number((currentVal - 0.05).toFixed(2)));
-                  setFontSize('custom');
-                  setCustomFontSizeValue(newVal);
-                }}
-                className="w-8 h-8 rounded-lg bg-(--code-bg) border border-(--border) text-(--text-h) flex items-center justify-center font-bold hover:bg-(--accent)/10 hover:border-(--accent) transition cursor-pointer"
-                aria-label={t("decrease_font_size") || "Diminuisci dimensione font"}
-              >
-                -
-              </button>
-              <input
-                type="range"
-                min={0.6}
-                max={MAX_FONT_SCALE}
-                step={0.05}
-                value={fontSize === 'custom' ? customFontSizeValue : (FONT_SIZES[fontSize as keyof typeof FONT_SIZES] || 1.0)}
-                onChange={(e) => {
-                  setFontSize('custom');
-                  setCustomFontSizeValue(Number(e.target.value));
-                }}
-                className="flex-1 h-2 bg-(--code-bg) rounded-lg appearance-none accent-(--accent) cursor-pointer"
-                aria-label={t("settings_font_size")}
-              />
-              <button
-                type="button"
-                onClick={() => {
-                  const currentVal = fontSize === 'custom' ? customFontSizeValue : (FONT_SIZES[fontSize as keyof typeof FONT_SIZES] || 1.0);
-                  const newVal = Math.min(MAX_FONT_SCALE, Number((currentVal + 0.05).toFixed(2)));
-                  setFontSize('custom');
-                  setCustomFontSizeValue(newVal);
-                }}
-                className="w-8 h-8 rounded-lg bg-(--code-bg) border border-(--border) text-(--text-h) flex items-center justify-center font-bold hover:bg-(--accent)/10 hover:border-(--accent) transition cursor-pointer"
-                aria-label={t("increase_font_size") || "Aumenta dimensione font"}
-              >
-                +
-              </button>
-              <span className="text-xs font-mono text-(--text-m) w-12 text-right">
-                {Math.round((fontSize === 'custom' ? customFontSizeValue : (FONT_SIZES[fontSize as keyof typeof FONT_SIZES] || 1.0)) * 100)}%
-              </span>
             </div>
+          )}
+        </div>
+
+        <div>
+          <label className="block text-xs font-medium text-(--text-m) mb-2">
+            {t("settings_font_size")}
+          </label>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                const currentVal = fontSize === 'custom' ? customFontSizeValue : (FONT_SIZES[fontSize as keyof typeof FONT_SIZES] || 1.0);
+                const newVal = Math.max(0.6, Number((currentVal - 0.05).toFixed(2)));
+                setFontSize('custom');
+                setCustomFontSizeValue(newVal);
+              }}
+              className="w-8 h-8 rounded-lg bg-(--code-bg) border border-(--border) text-(--text-h) flex items-center justify-center font-bold hover:bg-(--accent)/10 hover:border-(--accent) transition cursor-pointer"
+              aria-label={t("decrease_font_size") || "Diminuisci dimensione font"}
+            >
+              -
+            </button>
+            <input
+              type="range"
+              min={0.6}
+              max={MAX_FONT_SCALE}
+              step={0.05}
+              value={fontSize === 'custom' ? customFontSizeValue : (FONT_SIZES[fontSize as keyof typeof FONT_SIZES] || 1.0)}
+              onChange={(e) => {
+                setFontSize('custom');
+                setCustomFontSizeValue(Number(e.target.value));
+              }}
+              className="flex-1 h-2 bg-(--code-bg) rounded-lg appearance-none accent-(--accent) cursor-pointer"
+              aria-label={t("settings_font_size")}
+            />
+            <button
+              type="button"
+              onClick={() => {
+                const currentVal = fontSize === 'custom' ? customFontSizeValue : (FONT_SIZES[fontSize as keyof typeof FONT_SIZES] || 1.0);
+                const newVal = Math.min(MAX_FONT_SCALE, Number((currentVal + 0.05).toFixed(2)));
+                setFontSize('custom');
+                setCustomFontSizeValue(newVal);
+              }}
+              className="w-8 h-8 rounded-lg bg-(--code-bg) border border-(--border) text-(--text-h) flex items-center justify-center font-bold hover:bg-(--accent)/10 hover:border-(--accent) transition cursor-pointer"
+              aria-label={t("increase_font_size") || "Aumenta dimensione font"}
+            >
+              +
+            </button>
+            <span className="text-xs font-mono text-(--text-m) w-12 text-right">
+              {Math.round((fontSize === 'custom' ? customFontSizeValue : (FONT_SIZES[fontSize as keyof typeof FONT_SIZES] || 1.0)) * 100)}%
+            </span>
           </div>
         </div>
       </div>
@@ -407,29 +420,42 @@ export function SettingsView({ onClose: _onClose, onBack: _onBack }: SettingsVie
             type="text"
             placeholder={t("settings_filter_logs") || "Filtra log..."}
             className="w-full px-3 py-2 text-xs bg-(--bg) border border-(--border) rounded-lg text-(--text) outline-none focus:border-(--accent)"
-            onChange={(e) => {
-              const filter = e.target.value.toLowerCase();
-              const logElements = document.querySelectorAll('.log-entry');
-              logElements.forEach((el) => {
-                const message = (el as HTMLElement).dataset.message?.toLowerCase() || '';
-                (el as HTMLElement).style.display = message.includes(filter) ? 'flex' : 'none';
-              });
-            }}
+            value={logSearchQuery}
+            onChange={(e) => setLogSearchQuery(e.target.value.toLowerCase())}
           />
+          {/* Level filter pills */}
+          <div className="flex flex-wrap gap-2">
+            {(['all', 'debug', 'info', 'warn', 'error'] as const).map((lvl) => (
+              <button
+                key={lvl}
+                type="button"
+                onClick={() => setLogLevelFilter(lvl)}
+                className={`px-3 py-1 text-xs rounded-full border transition-all cursor-pointer ${
+                  logLevelFilter === lvl
+                    ? "bg-(--accent) border-(--accent) text-white"
+                    : "bg-(--code-bg) border-(--border) text-(--text) hover:bg-(--accent)/10"
+                }`}
+                data-testid={`log-level-filter-${lvl}`}
+              >
+                {t(`log_level_${lvl}`)}
+              </button>
+            ))}
+          </div>
+          {/* Logcat output */}
           <div className="bg-black/95 text-green-400 border border-(--border) rounded-xl p-3 h-52 overflow-y-auto font-mono text-xs space-y-1 shadow-inner">
-            {logs && logs.length > 0 ? (
-              logs.map((log, i) => (
-                <div key={i} className={`log-entry flex gap-2 leading-relaxed ${log.level === 'error' ? 'text-red-400 font-bold' : log.level === 'warn' ? 'text-yellow-300' : log.level === 'debug' ? 'text-cyan-300' : 'text-green-400'}`} data-message={log.message}>
+            {filteredLogs && filteredLogs.length > 0 ? (
+              filteredLogs.map((log, i) => (
+                <div key={log.id || i} className={`log-entry flex gap-2 leading-relaxed cursor-pointer ${log.level === 'error' ? 'text-red-400 font-bold' : log.level === 'warn' ? 'text-yellow-300' : log.level === 'debug' ? 'text-cyan-300' : 'text-green-400'}`} onClick={() => navigator.clipboard.writeText(log.message)}>
                   <span className="opacity-60 select-none">[{log.timestamp ? log.timestamp.split('T')[1]?.split('.')[0] || log.timestamp : '00:00:00'}]</span>
                   <span className="font-bold uppercase w-10 text-center select-none bg-white/10 rounded px-1">{log.level.slice(0, 1)}</span>
-                  <span className="break-all" onClick={() => navigator.clipboard.writeText(log.message)} title="Click to copy">{log.message}</span>
+                  <span className="break-all" title="Click to copy">{log.message}{log.tag ? ` [${log.tag}]` : ''}</span>
                 </div>
               ))
             ) : (
-              <div className="text-gray-500 italic">No logcat events recorded yet...</div>
+              <div className="text-gray-500 italic">{t("logcat_no_logs")}</div>
             )}
           </div>
-
+          
           <div className="grid grid-cols-3 gap-2">
             <button
               type="button"
@@ -441,16 +467,23 @@ export function SettingsView({ onClose: _onClose, onBack: _onBack }: SettingsVie
             <button
               type="button"
               onClick={() => {
-                const logText = logs.map(l => `[${l.timestamp}] [${l.level.toUpperCase()}] ${l.message}`).join('\n');
+                const logText = filteredLogs.map(l => `[${l.timestamp}] [${l.level.toUpperCase()}] ${l.message}`).join('\n');
                 if (navigator.share) {
                   navigator.share({ title: 'FoodMapper Log', text: logText }).catch(console.error);
                 } else {
-                    alert(t("settings_share_not_supported"));
+                  alert(t("settings_share_not_supported"));
                 }
               }}
               className="px-3 py-2 text-sm bg-(--code-bg) border border-(--border) rounded-lg text-(--text) hover:bg-(--accent)/10 hover:border-(--accent) transition cursor-pointer font-medium"
             >
               {t("settings_share_log") || "Condividi"}
+            </button>
+            <button
+              type="button"
+              onClick={() => navigator.clipboard.writeText(filteredLogs.map(l => l.message).join('\n'))}
+              className="px-3 py-2 text-sm bg-(--code-bg) border border-(--border) rounded-lg text-(--text) hover:bg-(--accent)/10 hover:border-(--accent) transition cursor-pointer font-medium"
+            >
+              {t("settings_copy_all") || "Copia Tutti"}
             </button>
             <button
               type="button"
