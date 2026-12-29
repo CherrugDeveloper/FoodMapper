@@ -2420,5 +2420,10 @@
     "settings_copy_line": "Copy line",
     "settings_clear_log": "Clear",
     "settings_save_log": "Save"
-  }
+  },
+  "settings_filter_logs": "Filter logs...",
+  "settings_share_log": "Share",
+  "settings_share_not_supported": "Sharing not supported",
+  "settings_copy_all": "Copy all",
+  "settings_copy_line": "Copy line"
 }

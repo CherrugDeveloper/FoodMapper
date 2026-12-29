@@ -240,7 +240,7 @@ export default function DeveloperCard({ showHeader = true }: DeveloperCardProps)
           <div className="flex justify-center">
             <a
               href={config.contact.mailtoUrl}
-              className="w-full sm:w-64 h-14 flex items-center justify-center gap-2 px-3 sm:px-4 rounded-lg bg-(--bg) border border-(--border) text-(--text) hover:border-(--accent) hover:text-(--accent) hover:bg-(--accent)/5 transition-all text-sm sm:text-base"
+              className="w-full sm:w-auto h-14 flex items-center justify-center gap-2 px-4 sm:px-8 rounded-lg bg-(--bg) border border-(--border) text-(--text) hover:border-(--accent) hover:text-(--accent) hover:bg-(--accent)/5 transition-all text-sm sm:text-base break-all"
               aria-label="Contact support"
             >
               <span aria-hidden="true">📧</span>

@@ -11,6 +11,7 @@ export default function WorkoutPlan() {
   const {
     filter,
     workoutPlan,
+    calcResults,
     filteredExerciseIds,
     handleAddExercise,
     handleRemoveExercise,
@@ -79,8 +80,8 @@ export default function WorkoutPlan() {
     return (t as any)(key, options);
   };
 
-  // Return null when workout is disabled to hide the page completely
-  if (!isWorkoutEnabled) {
+  // Return null when workout is disabled or no calculation has been performed
+  if (!isWorkoutEnabled || !calcResults) {
     return null;
   }
 

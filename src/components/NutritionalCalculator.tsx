@@ -422,7 +422,7 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
           </div>
         )}
       
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 md:gap-8 lg:gap-10 xl:gap-12 min-w-0">
+        <div className={`grid grid-cols-1 ${computedResults ? 'lg:grid-cols-2' : ''} gap-5 md:gap-8 lg:gap-10 xl:gap-12 min-w-0`}>
 
           {/* COLONNA FORM */}
           <div className="min-w-0 p-4 sm:p-6 md:p-7 rounded-2xl bg-(--bg) border border-(--border) shadow-sm">
@@ -599,7 +599,8 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
             </form>
           </div>
 
-          {/* COLONNA RISULTATI */}
+          {/* COLONNA RISULTATI - visibile solo dopo un calcolo */}
+          {computedResults && (
           <div className="min-w-0 p-4 sm:p-6 md:p-7 rounded-2xl bg-(--bg) border border-(--border) shadow-sm">
 
             {/* Banner condizioni attive */}
@@ -627,7 +628,6 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
             <div>
               <h2 className="text-lg sm:text-xl font-bold text-(--text-h) mb-5 md:mb-7">{safeT('report_title', { defaultValue: 'Risultati' })}</h2>
 
-              {computedResults ? (
                 <div className="space-y-4 sm:space-y-5 animate-fade-in">
                   <div className="grid grid-cols-3 gap-2 sm:gap-3 text-center items-stretch">
                     <div className="p-3 sm:p-4 rounded-xl bg-(--code-bg) border border-(--border) min-w-0 flex flex-col justify-center items-center">
@@ -776,13 +776,9 @@ export default function NutritionalCalculator({ onCalculate, initialResults }: N
                 </div>
 
                 </div>
-              ) : (
-                <div className="min-h-40 sm:h-45 flex items-center justify-center border border-dashed border-(--border) rounded-xl text-(--text) italic text-center p-4 sm:p-5 text-sm sm:text-base">
-                  {safeT('report_placeholder', { defaultValue: 'Inserisci i dati per vedere i risultati' })}
-                </div>
-              )}
             </div>
           </div>
+          )}
         </div>
     </div>
   );

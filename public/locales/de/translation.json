@@ -2323,5 +2323,10 @@
     "settings_copy_line": "Zeile kopieren",
     "settings_clear_log": "Löschen",
     "settings_save_log": "Speichern"
-  }
+  },
+  "settings_filter_logs": "Logs filtern...",
+  "settings_share_log": "Teilen",
+  "settings_share_not_supported": "Teilen nicht unterstützt",
+  "settings_copy_all": "Alle kopieren",
+  "settings_copy_line": "Zeile kopieren"
 }

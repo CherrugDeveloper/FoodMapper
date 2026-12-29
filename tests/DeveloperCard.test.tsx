@@ -39,7 +39,7 @@ describe('DeveloperCard.tsx', () => {
     render(<DeveloperCard />);
     const emailButton = screen.getByText('developer.contact_email').closest('a');
     expect(emailButton).toHaveClass('h-14');
-    expect(emailButton).toHaveClass('w-full sm:w-64');
+    expect(emailButton).toHaveClass('w-full sm:w-auto');
   });
 
   // ... rest of existing tests ...

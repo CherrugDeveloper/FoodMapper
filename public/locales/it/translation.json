@@ -3137,6 +3137,12 @@
   "font_inter_default": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap",
   "water_placeholder": "500",
   "settings_import_local_font": "Importa Font Locale",
+  "settings_filter_logs": "Filtra log...",
+  "settings_share_log": "Condividi",
+  "settings_share_not_supported": "Condivisione non supportata",
+  "settings_copy_all": "Copia tutto",
+  "settings_copy_line": "Copia riga",
+  "logcat_no_logs": "Nessun evento logcat registrato",
   "settings": {
     "settings_filter_logs": "Filtra log...",
     "settings_share_log": "Condividi",

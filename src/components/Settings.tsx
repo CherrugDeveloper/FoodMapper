@@ -437,7 +437,7 @@ export function SettingsView({ onClose: _onClose, onBack: _onBack }: SettingsVie
                 }`}
                 data-testid={`log-level-filter-${lvl}`}
               >
-                {t(`log_level_${lvl}`)}
+                {t(`developer.log_level_${lvl}`)}
               </button>
             ))}
           </div>
@@ -452,7 +452,7 @@ export function SettingsView({ onClose: _onClose, onBack: _onBack }: SettingsVie
                 </div>
               ))
             ) : (
-              <div className="text-gray-500 italic">{t("logcat_no_logs")}</div>
+              <div className="text-gray-500 italic">{t("developer.logcat_no_logs")}</div>
             )}
           </div>
           
