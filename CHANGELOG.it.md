@@ -1,3 +1,8 @@
+## [2.14.21] - 2026-12-29
+
+### Modificato
+- **Test DeveloperCard**: Rimosso gli import non utilizzati (`getDeveloperConfig`, `setDeveloperConfig`) da `tests/DeveloperCard.test.tsx`
+
 ## [2.14.20] - 2026-12-29
 
 ### Modificato

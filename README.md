@@ -1,5 +1,10 @@
 # FoodMapper
 
+## v2.14.21
+
+### Changed
+- **DeveloperCard Tests**: Removed unused imports (`getDeveloperConfig`, `setDeveloperConfig`) from `tests/DeveloperCard.test.tsx`
+
 ## v2.14.20
 
 ### Changed

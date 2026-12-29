@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import DeveloperCard from '../src/components/DeveloperCard';
-import { getDeveloperConfig, resetDeveloperConfig, setDeveloperConfig } from '../src/constants/developer';
+import { resetDeveloperConfig } from '../src/constants/developer';
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
