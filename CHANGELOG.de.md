@@ -1,3 +1,11 @@
+## [2.14.20] - 2026-12-29
+
+### Geändert
+- **i18n Cache-Busting**: `TRANSLATION_VERSION` von 4 auf 5 in `src/i18n.ts` erhöht, um eine ordnungsgemäße Cache-Invalidierung der Übersetzungsbundles zu gewährleisten
+
+### Behoben
+- **Changelog**: Neuer Versions-Eintrag gemäß Keep-a-Changelog-Konventionen hinzugefügt
+
 ## [2.14.19] - 2026-12-28
 
 ### Geändert

@@ -1,3 +1,11 @@
+## [2.14.20] - 2026-12-29
+
+### Modificato
+- **Cache invalidazione i18n**: Incrementato `TRANSLATION_VERSION` da 4 a 5 in `src/i18n.ts` per una corretta invalidazione della cache dei bundle di traduzione
+
+### Corretto
+- **Changelog**: Aggiunto il nuovo entry della versione secondo le convenzioni Keep-a-Changelog
+
 ## [2.14.19] - 2026-12-28
 
 ### Modificato

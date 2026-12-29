@@ -1,5 +1,14 @@
 # FoodMapper
 
+## v2.14.20
+
+### Changed
+- **i18n Cache-Busting**: Incremented `TRANSLATION_VERSION` from 4 to 5 in `src/i18n.ts` for proper cache invalidation of translation bundles
+- **Changelog**: Added new version entry following Keep-a-Changelog conventions
+
+### Fixed
+- **i18n Tests**: Updated `tests/i18n.test.ts` expected loadPath cache version to `v=5` to match the incremented `TRANSLATION_VERSION`
+
 ## v2.14.18
 
 ### Fixed
