@@ -76,7 +76,7 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
   const [isDietEnabled, setIsDietEnabled] = useState(() => {
     try {
       const saved = localStorage.getItem('foodmapper_toggles');
-      if (saved) return JSON.parse(saved).isDietEnabled;
+      if (saved) return JSON.parse(saved).isDietEnabled ?? true;
     } catch {
       console.warn('Failed to load diet toggle state');
     }
@@ -85,7 +85,7 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
   const [isWorkoutEnabled, setIsWorkoutEnabled] = useState(() => {
     try {
       const saved = localStorage.getItem('foodmapper_toggles');
-      if (saved) return JSON.parse(saved).isWorkoutEnabled;
+      if (saved) return JSON.parse(saved).isWorkoutEnabled ?? true;
     } catch {
       console.warn('Failed to load workout toggle state');
     }
@@ -275,6 +275,21 @@ export function AppProvider({ children, setActiveTab, currentLanguage, weeklyBur
     const scale = fontSize === 'custom' ? customFontSizeValue : FONT_SIZES[fontSize];
     root.style.setProperty('--base-font-size', String(scale));
   }, [fontSize, customFontSizeValue]);
+
+  // Diet and Workout tabs depend on a completed calculation (calcResults).
+  // When no calculation exists yet, these tabs are hidden (user request:
+  // "quando calcResults è assente le tab dipendenti vengano direttamente
+  // nascoste").
+  useEffect(() => {
+    if (!calcResults) {
+      setIsDietEnabled(false);
+      setIsWorkoutEnabled(false);
+    } else {
+      // calcResults present: the diet and workout tabs become available again
+      setIsDietEnabled(true);
+      setIsWorkoutEnabled(true);
+    }
+  }, [calcResults]);
 
   // Changelog notification badge
   const [hasNewChangelog, setHasNewChangelog] = useState(() => {

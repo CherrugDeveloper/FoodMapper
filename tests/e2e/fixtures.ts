@@ -1,4 +1,5 @@
 import { expect, Locator, Page } from '@playwright/test';
+import type { NutritionalResults } from '../../src/utils/nutritionEngine';
 
 export const DISCLAIMER_STORAGE_KEY = 'ibs_disclaimer_accepted';
 export const LANGUAGE_STORAGE_KEY = 'foodmapper_i18nextLng';
@@ -559,4 +560,25 @@ export async function resetTestState(page: Page): Promise<void> {
   await page.evaluate(() => {
     sessionStorage.removeItem('foodmapper_e2e_disclaimer_seeded');
   });
+}
+// --------------------------------------------------------------------------
+// Calculator result seeding
+// --------------------------------------------------------------------------
+
+export async function seedCalcResults(
+  page: Page,
+  results: Partial<NutritionalResults> = {
+    proteins: 70,
+    fats: 15,
+    carbs: 250,
+    fiber: 25,
+    waterLiters: 2.0,
+    estimatedTotalEnergyKcal: 2000,
+    targetCaloriesKcal: 2000
+  }
+): Promise<void> {
+  // calcStorage reads the key 'foodmapper_calc_results' (with foodmapper_ prefix)
+  await page.addInitScript((results) => {
+    window.localStorage.setItem('foodmapper_calc_results', JSON.stringify(results));
+  }, results);
 }

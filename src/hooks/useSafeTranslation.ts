@@ -14,12 +14,14 @@ export function useSafeTranslation() {
   
   // Create a safe translation function that handles undefined `t`
   // We use any to avoid the branded TFunction type issues
-  const safeT = t
-    ? t
-    : ((key: string, options?: Record<string, unknown>) => {
-        // Return the key as fallback, or defaultValue if provided
-        return (options?.defaultValue as string | undefined) ?? key;
-      }) as unknown as TFunction;
+  const safeT = (key: string, options?: Record<string, unknown>) => {
+    // Return the translation function if t is available
+    if (t) {
+      return t(key, options);
+    }
+    // Fallback when t is not ready
+    return (options?.defaultValue as string | undefined) ?? key;
+  };
   
   // Create a safe i18n object that handles undefined language
   // This prevents errors when i18n is not yet initialized in lazy-loaded components
@@ -30,7 +32,7 @@ export function useSafeTranslation() {
     options: i18n?.options ?? {},
   };
   
-  return { t: safeT, i18n: safeI18n as unknown as typeof i18n };
+  return { t: safeT as TFunction, i18n: safeI18n as unknown as typeof i18n };
 }
 
 export default useSafeTranslation;

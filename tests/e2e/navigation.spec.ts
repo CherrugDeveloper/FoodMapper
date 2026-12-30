@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { prepareApp, waitForCalculator, waitForAppReady } from './fixtures';
+import { prepareApp, waitForCalculator, waitForAppReady, seedCalcResults } from './fixtures';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -22,6 +22,10 @@ test.describe('Navigation Between Routes', () => {
   });
 
   test('should navigate to diet plan tab', async ({ page }) => {
+    // Seed calc results so the diet tab is enabled (tabs are hidden without them)
+    await seedCalcResults(page);
+    await page.reload();
+    await waitForAppReady(page);
     await page.click('button:has-text("🍽️")');
     await page.waitForLoadState('networkidle');
     await expect(page.getByRole('heading', { name: /🍽️ Dieta Trifasica/ })).toBeVisible({ timeout: 15000 });
@@ -40,6 +44,12 @@ test.describe('Navigation Between Routes', () => {
   });
 
   test('should navigate to workout plan tab', async ({ page }) => {
+    // Seed calc results to enable workout tab visibility
+    await seedCalcResults(page);
+    await page.reload();
+    await waitForAppReady(page);
+    
+    // Navigate to workout plan tab
     await page.click('button:has-text("💪")');
     await page.waitForLoadState('networkidle');
     await expect(page.getByRole('heading', { name: /💪 Piano di allenamento/ })).toBeVisible({ timeout: 15000 });
@@ -69,6 +79,11 @@ test.describe('Navigation Between Routes', () => {
   });
 
   test('should maintain tab state on reload', async ({ page }) => {
+    // Seed calc results so diet tab is visible
+    await seedCalcResults(page);
+    await page.reload();
+    await waitForAppReady(page);
+    
     await page.click('button:has-text("🍽️")');
     // Wait for the diet plan heading to appear before reloading
     // (prevents WebKit browser context crash when reload fires during page transition)
@@ -76,9 +91,9 @@ test.describe('Navigation Between Routes', () => {
     await page.reload();
     await page.waitForLoadState('networkidle');
     await waitForAppReady(page);
-    await expect(page.getByRole('button', { name: 'Dieta' })).toBeVisible();
+    await expect(page.getByTestId('tab_diet')).toBeVisible();
     // Language preference is stored in localStorage, so it should persist
     // Just verify the tab is still visible and clickable
-    await expect(page.getByRole('button', { name: 'Dieta' })).toBeVisible();
+    await expect(page.getByTestId('tab_diet')).toBeVisible();
   });
 });
