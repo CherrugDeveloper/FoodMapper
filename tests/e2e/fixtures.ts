@@ -259,21 +259,13 @@ export async function ensureDietEnabled(page: Page, language?: string): Promise<
   // Check if it's already checked
   const isChecked = await dietCheckbox.isChecked({ timeout: 5000 });
   if (!isChecked) {
-    console.log('[DEBUG E2E] Dieta non abilitata, abilitazione tramite page.evaluate...');
+    console.log('[DEBUG E2E] Dieta non abilitata, abilitazione tramite click...');
     // React 19 Concurrent Mode can have issues with label-click propagation
     // when the checkbox is sr-only and uses peer styling.
     // Use page.evaluate to directly set checked state and dispatch change event.
-    await page.evaluate(() => {
-      const checkbox = document.querySelector('[data-testid="nutritional-calculator"] input[type="checkbox"]') as HTMLInputElement;
-      if (checkbox && !checkbox.checked) {
-        checkbox.checked = true;
-        ['input', 'change'].forEach(eventType => {
-          const event = new Event(eventType, { bubbles: true });
-          Object.defineProperty(event, 'target', { value: checkbox });
-          checkbox.dispatchEvent(event);
-        });
-      }
-    });
+    // The checkbox is sr-only (zero size): click it programmatically via a
+    // real DOM click so React's onChange fires.
+    await dietCheckbox.evaluate((el) => (el as HTMLElement).click());
     
     // Wait for checkbox to be checked first
     await expect(dietCheckbox).toBeChecked({ timeout: 10000 });
@@ -296,7 +288,7 @@ export async function ensureDietEnabled(page: Page, language?: string): Promise<
     // Use waitForSelector for broader browser compatibility including Firefox
     await expect(ibsSelect).toBeVisible({ timeout: 60000 });
     
-    console.log('[DEBUG E2E] Dieta abilitata con page.evaluate - IBS select visible');
+    console.log('[DEBUG E2E] Dieta abilitata (checkbox click) - IBS select visible');
   } else {
     console.log('[DEBUG E2E] Dieta già abilitata');
   }

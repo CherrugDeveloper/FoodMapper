@@ -1,5 +1,5 @@
 import { test as baseTest, expect, Page } from '@playwright/test';
-import { waitForCalculator, openCalculator, setLanguage, acceptDisclaimer, prepareApp, fillCalculatorForm, calculatorSubmitButton, REPORT_TITLE, getCurrentLanguage, LANGUAGE_STORAGE_KEY, ensureDietEnabled, resetTestState } from './fixtures';
+import { waitForCalculator, openCalculator, setLanguage, acceptDisclaimer, prepareApp, fillCalculatorForm, calculatorSubmitButton, REPORT_TITLE, getCurrentLanguage, LANGUAGE_STORAGE_KEY, ensureDietEnabled, resetTestState, seedCalcResults, waitForAppReady } from './fixtures';
 
 // Extend test with language parameter
 type I18nTestOptions = {
@@ -208,6 +208,15 @@ test.describe('i18n Language Switching', () => {
     test(`should translate diet plan tab to ${lang}`, async ({ page }) => {
       await prepareApp(page, lang, { disclaimerAccepted: false });
       await acceptDisclaimer(page, lang);
+      // Seed calc results so the diet tab is enabled/visible
+      await seedCalcResults(page);
+      await page.reload();
+      await waitForAppReady(page);
+      // After reload the disclaimer may reappear; accept it again
+      const modal = page.locator('[data-testid="medical-disclaimer-dialog"]');
+      if (await modal.isVisible()) {
+        await acceptDisclaimer(page, lang);
+      }
       await page.click('button:has-text("🍽️")');
       await page.waitForLoadState('networkidle');
       await expect(page.getByRole('heading', { name: translations[lang].diet_title })).toBeVisible({ timeout: 15000 });
